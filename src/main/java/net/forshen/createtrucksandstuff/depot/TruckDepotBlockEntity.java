@@ -12,7 +12,7 @@ public final class TruckDepotBlockEntity extends StationBlockEntity {
         super(TruckDepots.TRUCK_DEPOT_ENTITY.get(), position, state);
     }
 
-    // Create's station has no flag to draw here (the depot has a garage door), and its screen shows no flag either
+    // Create's station has no flag to draw here (the depot has a garage door and a barrier), and its screen shows no flag either
     @Override
     public boolean resolveFlagAngle() {
         return false;

@@ -1,6 +1,6 @@
 package net.forshen.createtrucksandstuff.depot;
 
-/** The side of a truck depot that has its garage door: the side that faces the depot's track target. */
+/** The side of a truck depot that has its garage door and barrier: the side that faces the depot's track target. */
 public enum DoorFacing {
     NORTH(180f),
     EAST(90f),
@@ -27,8 +27,11 @@ public enum DoorFacing {
         return yRotDegrees;
     }
 
-    /** 0 = door closed, 1 = fully rolled up, from the station flag's value. */
-    public static float doorOpenness(float flagValue) {
-        return Math.max(0f, Math.min(1f, flagValue));
+    /**
+     * How far the barrier arm is turned around its hinge, from the station flag's value: 0 = down across the door,
+     * -90 = straight up (the arm lies towards -x, so turning it up is a negative turn around z).
+     */
+    public static float armAngleDegrees(float flagValue) {
+        return -90f * Math.max(0f, Math.min(1f, flagValue));
     }
 }

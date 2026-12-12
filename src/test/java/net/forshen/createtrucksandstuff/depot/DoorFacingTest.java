@@ -22,13 +22,13 @@ public class DoorFacingTest {
     }
 
     @Test
-    void doorFollowsTheFlag() {
-        assertEquals(0f, DoorFacing.doorOpenness(0f));
-        assertEquals(1f, DoorFacing.doorOpenness(1f));
-        assertEquals(0f, DoorFacing.doorOpenness(-0.2f));
-        assertEquals(1f, DoorFacing.doorOpenness(1.3f));
-        assertTrue(DoorFacing.doorOpenness(0.25f) < DoorFacing.doorOpenness(0.5f));
-        assertTrue(DoorFacing.doorOpenness(0.5f) < DoorFacing.doorOpenness(0.75f));
+    void armFollowsTheFlag() {
+        assertEquals(0f, DoorFacing.armAngleDegrees(0f), 1e-4f);
+        assertEquals(-90f, DoorFacing.armAngleDegrees(1f), 1e-4f);
+        assertEquals(0f, DoorFacing.armAngleDegrees(-0.2f), 1e-4f);
+        assertEquals(-90f, DoorFacing.armAngleDegrees(1.3f), 1e-4f);
+        assertTrue(DoorFacing.armAngleDegrees(0.25f) > DoorFacing.armAngleDegrees(0.5f));
+        assertTrue(DoorFacing.armAngleDegrees(0.5f) > DoorFacing.armAngleDegrees(0.75f));
     }
 
     @Test

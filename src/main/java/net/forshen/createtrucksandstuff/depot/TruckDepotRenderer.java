@@ -16,13 +16,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Create's station renderer (schedule on the depot, track overlay, assembly overlay) plus the garage door. The flag
- * is left out because {@link TruckDepotBlockEntity} never resolves a flag angle. The door follows the station flag:
- * it rolls up in assembly mode and while a truck stands at the depot; the lamp is on in assembly mode only.
+ * Create's station renderer (schedule on the depot, track overlay, assembly overlay) plus the depot's track side: the
+ * closed garage door, the barrier post and its arm. The flag is left out because {@link TruckDepotBlockEntity} never
+ * resolves a flag angle. The barrier follows the station flag: it lifts in assembly mode and while a truck stands at
+ * the depot; the lamp is on in assembly mode only.
  */
 public final class TruckDepotRenderer extends StationRenderer {
-    /** Top edge of the door opening in the model (y 14 px): the door rolls up towards it. */
-    private static final float DOOR_TOP = 14f / 16f;
+    /** The arm's hinge on the barrier post, in the model drawn facing south (x 15, y 9, z 16.5 px). */
+    private static final float HINGE_X = 15f / 16f;
+    private static final float HINGE_Y = 9f / 16f;
+    private static final float HINGE_Z = 16.5f / 16f;
 
     public TruckDepotRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
@@ -36,28 +39,25 @@ public final class TruckDepotRenderer extends StationRenderer {
         BlockState state = blockEntity.getBlockState();
         BlockPos offset = blockEntity.edgePoint.getGlobalPosition().subtract(blockEntity.getBlockPos());
         DoorFacing facing = DoorFacing.towards(offset.getX(), offset.getZ());
-        float closed = 1f - DoorFacing.doorOpenness(blockEntity.flag.getValue(partialTicks));
+        float armAngle = DoorFacing.armAngleDegrees(blockEntity.flag.getValue(partialTicks));
         VertexConsumer consumer = buffer.getBuffer(RenderType.cutoutMipped());
 
-        place(TruckDepotPartials.OPENING, state, facing).light(light).renderInto(poseStack, consumer);
+        place(TruckDepotPartials.DOOR, state, facing).light(light).renderInto(poseStack, consumer);
+        place(TruckDepotPartials.BOOM, state, facing)
+            .translate(HINGE_X, HINGE_Y, HINGE_Z)
+            .rotateZDegrees(armAngle)
+            .translate(-HINGE_X, -HINGE_Y, -HINGE_Z)
+            .light(light)
+            .renderInto(poseStack, consumer);
 
-        if (state.getValue(StationBlock.ASSEMBLING)) {
-            place(TruckDepotPartials.LAMP, state, facing).light(LightTexture.FULL_BRIGHT).renderInto(poseStack, consumer);
-        }
-
-        if (closed <= 0f) {
+        if (!state.getValue(StationBlock.ASSEMBLING)) {
             return;
         }
 
-        place(TruckDepotPartials.DOOR, state, facing)
-            .translate(0, DOOR_TOP, 0)
-            .scale(1, closed, 1)
-            .translate(0, -DOOR_TOP, 0)
-            .light(light)
-            .renderInto(poseStack, consumer);
+        place(TruckDepotPartials.LAMP, state, facing).light(LightTexture.FULL_BRIGHT).renderInto(poseStack, consumer);
     }
 
-    /** The partial (modelled facing south) turned around the block's centre to the door side. */
+    /** The partial (modelled facing south) turned around the block's centre to the track side. */
     private static SuperByteBuffer place(PartialModel partial, BlockState state, DoorFacing facing) {
         return CachedBuffers.partial(partial, state)
             .center()
