@@ -4,6 +4,7 @@
     "create_trucksandstuff:truck_frame",
     "create_trucksandstuff:truck_fender",
     "create_trucksandstuff:truck_casing",
-    "create_trucksandstuff:truck_depot"
+    "create_trucksandstuff:truck_depot",
+    "create_trucksandstuff:truck_steering_wheel"
   ]
 }

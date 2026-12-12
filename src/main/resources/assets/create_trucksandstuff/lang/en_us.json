@@ -10,6 +10,8 @@
   "block.create_trucksandstuff.truck_depot.tooltip.summary": "A _station_ for trucks, placed beside a _road_. It works like a _Train Station_, with the same assembly mode, schedules and name. Its garage door rolls up when a truck is there or while you assemble.",
   "block.create_trucksandstuff.truck_frame": "Truck Frame",
   "block.create_trucksandstuff.truck_frame.tooltip.summary": "The _chassis_ of a truck. Place it between the _truck bogeys_, with the rails along the direction of travel.",
+  "block.create_trucksandstuff.truck_steering_wheel": "Truck Steering Wheel",
+  "block.create_trucksandstuff.truck_steering_wheel.tooltip.summary": "The _driver's seat controls_ of a truck. Its steering wheel turns with the front wheels.",
   "block.create_trucksandstuff.truck_frame.tooltip.condition1": "When Wrenched",
   "block.create_trucksandstuff.truck_frame.tooltip.behaviour1": "Adds or removes a _drive shaft_ under the frame, for a truck that drives more than one axle. It spins while the truck drives.",
   "block.create_trucksandstuff.truck_fender": "Truck Fender",

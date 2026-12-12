@@ -19,6 +19,7 @@ import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.resources.ResourceLocation;
@@ -63,7 +64,8 @@ public final class CreateTrucksAndStuffClient {
     // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys
     private static void registerTooltips() {
         for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(),
-            TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.TRUCK_DEPOT_ITEM.get())) {
+            TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.TRUCK_DEPOT_ITEM.get(),
+            TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get())) {
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
         }
     }
