@@ -3,9 +3,9 @@ package net.forshen.createtrucksandstuff.depot;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.track.ITrackBlock;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import com.simibubi.create.foundation.utility.CreateLang;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -72,7 +72,7 @@ public final class TruckCasingPlacement {
             track.getBogeyAnchor(level, trackPos, trackState), trackPos);
 
         level.setBlock(targetPos, bogeyAnchor, Block.UPDATE_ALL);
-        player.displayClientMessage(CreateLang.translateDirect("train_assembly.bogey_created"), true);
+        player.displayClientMessage(Component.translatable(TruckDepotTexts.AXLE_CREATED), true);
 
         SoundType soundType = bogeyAnchor.getBlock().getSoundType(trackState, level, trackPos, player);
 

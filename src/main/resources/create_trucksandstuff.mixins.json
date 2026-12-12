@@ -9,6 +9,7 @@
   ],
   "client": [
     "SegmentAnglesMixin",
+    "StationScreenTextsMixin",
     "TrackRendererMixin",
     "TrackVisualMixin",
     "TruckBogeyPoseMixin"
