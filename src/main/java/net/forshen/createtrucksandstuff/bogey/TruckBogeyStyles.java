@@ -18,8 +18,6 @@ import net.minecraft.world.level.block.Blocks;
  */
 public final class TruckBogeyStyles {
     private static final ResourceLocation CYCLE_GROUP = id("truck");
-    // twin-tyre axles in a set stand this far apart (in blocks): 4 px between the tyres, and the frame pieces meet
-    private static final float AXLE_SPACING = 24 / 16f;
 
     // the renderer suppliers only run on the client, so the client classes are never loaded on a server
     public static final BogeyStyle FRONT = frontStyle("truck_front", false);
@@ -60,13 +58,7 @@ public final class TruckBogeyStyles {
 
     /** Axles evenly spaced around the bogey centre, in blocks along the direction of travel. */
     static float[] axleOffsets(int axleCount) {
-        float[] axleOffsets = new float[axleCount];
-
-        for (int axleIndex = 0; axleIndex < axleCount; axleIndex++) {
-            axleOffsets[axleIndex] = (axleIndex - (axleCount - 1) / 2f) * AXLE_SPACING;
-        }
-
-        return axleOffsets;
+        return AxleAttributes.axleOffsets(axleCount);
     }
 
     private static BogeyStyle style(String name, Supplier<Supplier<? extends BogeyStyle.SizeRenderer>> renderer) {
