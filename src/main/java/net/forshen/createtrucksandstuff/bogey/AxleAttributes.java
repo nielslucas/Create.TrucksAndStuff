@@ -1,5 +1,7 @@
 package net.forshen.createtrucksandstuff.bogey;
 
+import java.util.Optional;
+
 /** What a truck axle looks like and does: one to four axles, single or twin tyres, with a differential or not. */
 public record AxleAttributes(int axles, boolean twinTyres, boolean driven) {
     public static final int MIN_AXLES = 1;
@@ -12,6 +14,15 @@ public record AxleAttributes(int axles, boolean twinTyres, boolean driven) {
     /** Values read from saved data: an axle count out of range becomes the default count. */
     public static AxleAttributes fromStored(int axles, boolean twinTyres, boolean driven) {
         return new AxleAttributes(isValid(axles) ? axles : DEFAULT.axles(), twinTyres, driven);
+    }
+
+    /** The attributes a player asks for, or empty when the axle count is out of range: a request is never clamped. */
+    public static Optional<AxleAttributes> fromRequest(int axles, boolean twinTyres, boolean driven) {
+        if (!isValid(axles)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new AxleAttributes(axles, twinTyres, driven));
     }
 
     public static boolean isValid(int axles) {

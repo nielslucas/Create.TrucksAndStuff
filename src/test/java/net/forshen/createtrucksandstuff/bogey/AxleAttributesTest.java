@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /** The settings of one truck axle: how many axles, single or twin tyres, driven or not. */
@@ -47,5 +49,12 @@ class AxleAttributesTest {
     void withersChangeOnlyTheirOwnField() {
         assertEquals(new AxleAttributes(2, true, false), new AxleAttributes(2, false, false).withTwinTyres(true));
         assertEquals(new AxleAttributes(2, false, true), new AxleAttributes(2, false, false).withDriven(true));
+    }
+
+    @Test
+    void rejectsOutOfRangeValues() {
+        assertEquals(Optional.empty(), AxleAttributes.fromRequest(0, false, false));
+        assertEquals(Optional.empty(), AxleAttributes.fromRequest(5, true, true));
+        assertEquals(Optional.of(new AxleAttributes(4, true, false)), AxleAttributes.fromRequest(4, true, false));
     }
 }
