@@ -9,6 +9,7 @@
     "StationMarkerMixin"
   ],
   "client": [
+    "CarriageBogeyAccessor",
     "SegmentAnglesMixin",
     "StationScreenTextsMixin",
     "TrackRendererMixin",
