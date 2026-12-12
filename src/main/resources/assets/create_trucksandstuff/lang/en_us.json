@@ -15,6 +15,14 @@
   "block.create_trucksandstuff.truck_fender": "Truck Fender",
   "block.create_trucksandstuff.truck_fender.tooltip.summary": "Covers the _tyres_ of a truck. Place it beside the _Truck Frame_, above the wheels. Like a fence, fenders in a row join into one long fender: only the open ends curve down.",
   "create_trucksandstuff.bogey.style.truck": "Truck Axle",
+  "create_trucksandstuff.gui.truck_axle.title": "Truck Axle",
+  "create_trucksandstuff.gui.truck_axle.axles": "Axles",
+  "create_trucksandstuff.gui.truck_axle.tyres": "Tyres",
+  "create_trucksandstuff.gui.truck_axle.single": "Single",
+  "create_trucksandstuff.gui.truck_axle.twin": "Twin",
+  "create_trucksandstuff.gui.truck_axle.driven": "Driven",
+  "create_trucksandstuff.gui.truck_axle.yes": "Yes",
+  "create_trucksandstuff.gui.truck_axle.no": "No",
   "itemGroup.create_trucksandstuff": "Create: Trucks and Stuff",
   "subtitles.create_trucksandstuff.truck_rumble": "Truck rumbles"
 }

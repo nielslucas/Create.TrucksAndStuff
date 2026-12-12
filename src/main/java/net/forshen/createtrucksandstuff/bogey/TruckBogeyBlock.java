@@ -1,5 +1,6 @@
 package net.forshen.createtrucksandstuff.bogey;
 
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.bogey.BogeySizes;
 import com.simibubi.create.content.trains.bogey.BogeyStyle;
@@ -8,7 +9,12 @@ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.bogey.client.TruckAxleScreens;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
@@ -50,6 +56,25 @@ public final class TruckBogeyBlock extends AbstractBogeyBlock<TruckBogeyBlockEnt
     @Override
     public BogeyStyle getDefaultStyle() {
         return TruckBogeyStyles.TRUCK;
+    }
+
+    // the wrench opens the axle screen (client only); sneaking keeps Create's own wrench behaviour
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (player.isShiftKeyDown() || !AllItems.WRENCH.isIn(stack)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        }
+
+        if (!(level.getBlockEntity(pos) instanceof TruckBogeyBlockEntity bogey)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        }
+
+        if (level.isClientSide) {
+            TruckAxleScreens.open(pos, AxleAttributesData.read(bogey.getBogeyData()));
+        }
+
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override
