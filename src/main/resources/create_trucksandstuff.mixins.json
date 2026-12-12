@@ -4,7 +4,8 @@
   "package": "net.forshen.createtrucksandstuff.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BezierConnectionMixin"
+    "BezierConnectionMixin",
+    "StationMarkerMixin"
   ],
   "client": [
     "SegmentAnglesMixin",
