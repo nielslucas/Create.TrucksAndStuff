@@ -9,6 +9,7 @@ import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageBogey;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
+import com.simibubi.create.infrastructure.config.AllConfigs;
 import java.util.Collection;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
@@ -35,9 +36,17 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
     private static final int BACK_KEY = 1;
 
     /**
+     * The speed of a full needle, in blocks per tick: Create's powered top speed. Not the train's own maxSpeed, which
+     * depends on fuel that Create only syncs to the driver, so every player sees the same needle.
+     */
+    private static float fullScaleSpeed() {
+        return AllConfigs.server().trains.poweredTrainTopSpeed.getF() / 20;
+    }
+
+    /**
      * Client-side positions of the lever and needle of one steering wheel on one contraption, like Create's
-     * LeverAngles.
-     * The wheel needs none: it is drawn at the front wheels' own partial-tick angle, so both always agree.
+     * LeverAngles. The wheel needs none: it is drawn at the front wheels' own partial-tick angle, so both always
+     * agree.
      */
     private static final class DashboardAngles {
         final LerpedFloat lever = LerpedFloat.linear();
@@ -77,10 +86,6 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
     @OnlyIn(Dist.CLIENT)
     public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
         ContraptionMatrices matrices, MultiBufferSource buffer) {
-        if (!(context.temporaryData instanceof DashboardAngles angles)) {
-            return;
-        }
-
         if (!(context.contraption.entity instanceof CarriageContraptionEntity entity)) {
             return;
         }
@@ -92,6 +97,11 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
             return;
         }
 
+        if (!(context.temporaryData instanceof DashboardAngles)) {
+            context.temporaryData = new DashboardAngles();
+        }
+
+        DashboardAngles angles = (DashboardAngles) context.temporaryData;
         float partialTicks = AnimationTickHolder.getPartialTicks(context.world);
         Direction facing = context.state.getValue(ControlsBlock.FACING);
         Direction carriageDirection = entity.getInitialOrientation().getCounterClockWise();
@@ -104,7 +114,7 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
 
         angles.lever.chase(SteeringWheelPose.leverTarget(driving, pressed.contains(FORWARD_KEY),
             pressed.contains(BACK_KEY)), CHASE_SPEED, Chaser.EXP);
-        angles.needle.chase(SteeringWheelPose.needleFraction(context.motion.length(), carriage.train.maxSpeed()),
+        angles.needle.chase(SteeringWheelPose.needleFraction(context.motion.length(), fullScaleSpeed()),
             CHASE_SPEED, Chaser.EXP);
         TruckSteeringWheelRenderer.render(context, renderWorld, matrices, buffer,
             wheelDegrees(entity, carriage, front, partialTicks),

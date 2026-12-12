@@ -4,7 +4,7 @@
     "particle": "create_trucksandstuff:block/truck_casing"
   },
   "elements": [
-    {"name": "lever stick", "from": [1.5, 8.5, 11], "to": [2.5, 13, 12], "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "lever stick", "from": [1.5, 8.5, 11], "to": [2.5, 13, 12], "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "south": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
     {"name": "lever knob", "from": [1.25, 12.5, 10.75], "to": [2.75, 14, 12.25], "faces": {"north": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "east": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "south": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "west": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "up": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "down": {"uv": [12, 6, 13, 7], "texture": "#sheet"}}}
   ]
 }

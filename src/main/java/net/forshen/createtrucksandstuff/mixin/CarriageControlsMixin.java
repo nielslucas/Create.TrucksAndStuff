@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(value = CarriageContraption.class, remap = false)
 public abstract class CarriageControlsMixin {
-    @WrapOperation(method = {"inControl", "capture"}, at = @At(value = "INVOKE",
+    @WrapOperation(method = {"inControl", "capture"}, require = 2, allow = 2, at = @At(value = "INVOKE",
         target = "Lcom/tterrag/registrate/util/entry/BlockEntry;has(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
     private boolean createTrucksAndStuff$steeringWheelIsControls(BlockEntry<?> controls, BlockState state,
         Operation<Boolean> original) {

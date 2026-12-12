@@ -10,6 +10,10 @@ import org.joml.Vector3fc;
  * The moving parts of the truck steering wheel, each modelled in its rest pose where it sits in the full model, so
  * drawn unrotated they match it. The model faces north: the driver sits at z = 0, the dashboard box is at the south
  * side. Pivots are in block pixels (0..16).
+ *
+ * <p>The partial JSONs are copies of the matching elements in block.json: keep them in sync. WHEEL_TILT_DEGREES must
+ * match the 22.5 degree x rotation of the wheel and column elements in those JSONs: the renderer derives the column
+ * tilt from it.
  */
 public final class TruckSteeringWheelPartials {
     /** The wheel standing straight: rim, three spokes (left, right, down) and the brass hub. */
