@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "plate": "create_trucksandstuff:block/truck_depot_opening",
+    "particle": "create_trucksandstuff:block/truck_depot_opening"
+  },
+  "elements": [
+    {"name": "opening", "from": [2, 3, 16.03125], "to": [14, 14, 16.03125], "faces": {"south": {"uv": [2, 3, 14, 14], "texture": "#plate"}}}
+  ]
+}

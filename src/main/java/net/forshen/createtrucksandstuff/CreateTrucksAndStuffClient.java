@@ -12,6 +12,7 @@ import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
@@ -42,6 +43,7 @@ public final class CreateTrucksAndStuffClient {
             .register(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "dirt_wheel_ruts"), TrackModel::new);
         TruckBogeyPartials.init();
         TruckFramePartials.init();
+        TruckDepotPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
