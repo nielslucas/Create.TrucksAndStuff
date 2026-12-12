@@ -34,9 +34,12 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
     private static final int FORWARD_KEY = 0;
     private static final int BACK_KEY = 1;
 
-    /** Client-side positions of the moving parts of one steering wheel on one contraption, like Create's LeverAngles. */
+    /**
+     * Client-side positions of the lever and needle of one steering wheel on one contraption, like Create's
+     * LeverAngles.
+     * The wheel needs none: it is drawn at the front wheels' own partial-tick angle, so both always agree.
+     */
     private static final class DashboardAngles {
-        final LerpedFloat wheel = LerpedFloat.linear();
         final LerpedFloat lever = LerpedFloat.linear();
         final LerpedFloat needle = LerpedFloat.linear();
     }
@@ -66,7 +69,6 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
 
         DashboardAngles angles = (DashboardAngles) context.temporaryData;
 
-        angles.wheel.tickChaser();
         angles.lever.tickChaser();
         angles.needle.tickChaser();
     }
@@ -100,12 +102,12 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
             && ControlsHandler.getControlsPos().equals(context.localPos);
         Collection<Integer> pressed = ControlsHandler.currentlyPressed;
 
-        angles.wheel.chase(wheelDegrees(entity, carriage, front, partialTicks), CHASE_SPEED, Chaser.EXP);
         angles.lever.chase(SteeringWheelPose.leverTarget(driving, pressed.contains(FORWARD_KEY),
             pressed.contains(BACK_KEY)), CHASE_SPEED, Chaser.EXP);
         angles.needle.chase(SteeringWheelPose.needleFraction(context.motion.length(), carriage.train.maxSpeed()),
             CHASE_SPEED, Chaser.EXP);
-        TruckSteeringWheelRenderer.render(context, renderWorld, matrices, buffer, angles.wheel.getValue(partialTicks),
+        TruckSteeringWheelRenderer.render(context, renderWorld, matrices, buffer,
+            wheelDegrees(entity, carriage, front, partialTicks),
             angles.lever.getValue(partialTicks), angles.needle.getValue(partialTicks));
     }
 
