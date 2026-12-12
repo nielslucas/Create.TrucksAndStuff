@@ -1,3 +1,9 @@
 # Changelog
 
 Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<version>`.
+
+## 0.1.0+mc1.21.1
+
+- Truck Depot: a station for trucks, with a garage door. It works like the Train Station.
+- Truck Casing: put it on road track at a station in assembly mode to place a truck axle.
+- Right-click a truck axle with a wrench to set its axles, tyres and driven.
