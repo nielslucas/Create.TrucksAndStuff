@@ -26,6 +26,6 @@ public abstract class TruckBogeyPoseMixin {
 
         TruckSteering.offer(TruckSteering.steeringAngle(bogeyYaw, viewYRot));
 
-        return TruckSteering.bodyYaw(viewYRot);
+        return TruckSteering.poseYaw(bogeyYaw, viewYRot);
     }
 }

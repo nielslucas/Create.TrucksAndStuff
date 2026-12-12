@@ -92,18 +92,11 @@ public final class TruckBogeyVisual implements BogeyVisual {
                 .translate(-0.5f, 0, axleOffsets[axleIndex] - 0.5f)
                 .setChanged();
 
-            for (boolean left : new boolean[] {true, false}) {
+            for (boolean left : TruckBogeyRenderer.SIDES) {
                 TransformedInstance wheel = left ? leftWheels[axleIndex] : rightWheels[axleIndex];
-                float pivotX = left ? TruckBogeyRenderer.LEFT_PIVOT_X : TruckBogeyRenderer.RIGHT_PIVOT_X;
 
-                wheel.setTransform(poseStack)
-                    .translate(-0.5f, TruckBogeyRenderer.WHEEL_CENTRE_Y - 0.5f, axleOffsets[axleIndex] - 0.5f)
-                    .translate(pivotX, 0, TruckBogeyRenderer.PIVOT_Z)
-                    .rotateYDegrees(steeringAngle)
-                    .translate(-pivotX, 0, -TruckBogeyRenderer.PIVOT_Z)
-                    .center()
-                    .rotateXDegrees(wheelAngle)
-                    .uncenter()
+                TruckBogeyRenderer.placeWheel(wheel.setTransform(poseStack), axleOffsets[axleIndex], left,
+                    steeringAngle, wheelAngle)
                     .setChanged();
             }
         }

@@ -26,7 +26,7 @@ public final class TruckAxleScreen extends Screen {
     private static final int ROW_HEIGHT = 16;
     private static final int ROW_SPACING = 24;
     private static final int FIRST_ROW_Y = 28;
-    private static final int LABEL_X = 22;
+    private static final int LABEL_X = 18;
     private static final int LEFT_ARROW_X = 62;
     private static final int VALUE_WIDTH = 52;
     private static final int ARROW_WIDTH = 14;

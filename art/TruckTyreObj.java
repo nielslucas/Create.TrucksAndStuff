@@ -11,7 +11,8 @@ import java.util.Locale;
  *
  *   java art/TruckTyreObj.java
  *
- * One mesh per wheel side: the block models front_wheel_left/right.json and rear_wheel_left/right.json load them next to their hub and rim elements.
+ * One mesh per wheel side: the block models front_wheel_left/right.json and rear_wheel_left/right.json load them
+ * next to their hub and rim elements.
  */
 public final class TruckTyreObj {
     private static final Path OUTPUT = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/truck_bogey");
@@ -117,7 +118,10 @@ public final class TruckTyreObj {
         return new Corner(x, y, z, u, v);
     }
 
-    /** A corner of the polygon, as {y, z}; corners sit half a segment off the flat faces at 0, 90, 180 and 270 degrees. */
+    /**
+     * A corner of the polygon, as {y, z}; corners sit half a segment off the flat faces at 0, 90, 180 and 270
+     * degrees.
+     */
     private static double[] rimPoint(double corner) {
         double angle = angleOf(corner) - Math.PI / SEGMENTS;
         double circumradius = APOTHEM / Math.cos(Math.PI / SEGMENTS);

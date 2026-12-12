@@ -6,8 +6,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The truck bogey's models, drawn by {@link TruckBogeyRenderer} and {@link TruckBogeyVisual}: per axle a frame
- * piece with the axle housing that stands still, a left and a right wheel that spin, a differential on a driven axle, and a drive
- * shaft between each two axles.
+ * piece with the axle housing that stands still, a left and a right wheel that spin, a differential on a driven
+ * axle, and a drive shaft between each two axles.
  */
 public final class TruckBogeyPartials {
     public static final PartialModel FRONT_FRAME = partial("front_frame");
@@ -41,6 +41,7 @@ public final class TruckBogeyPartials {
     }
 
     private static PartialModel partial(String name) {
-        return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "block/truck_bogey/" + name));
+        return PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "block/truck_bogey/" + name));
     }
 }

@@ -17,8 +17,24 @@ public final class TruckSteering {
         return viewYRot + 90;
     }
 
-    /** How far the bogey is turned away from the body, folded to -90..90 and limited to {@link #MAX_ANGLE}. */
+    /**
+     * How far the bogey is turned away from the body, folded to -90..90 and limited to {@link #MAX_ANGLE}. The fold is
+     * defensive: Create keeps a bogey's points in train order, so a bogey is never 180 degrees off its body, but if
+     * one ever were, it would keep its own frame and steer by the small angle.
+     */
     public static float steeringAngle(float bogeyYaw, float viewYRot) {
+        return Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, foldedDifference(bogeyYaw, viewYRot)));
+    }
+
+    /**
+     * The yaw to draw the bogey with: the body-facing yaw nearest to the bogey's own yaw. Always the body yaw (mod
+     * 360), except for a bogey 180 degrees off its body, which keeps its own frame.
+     */
+    public static float poseYaw(float bogeyYaw, float viewYRot) {
+        return bogeyYaw - foldedDifference(bogeyYaw, viewYRot);
+    }
+
+    private static float foldedDifference(float bogeyYaw, float viewYRot) {
         float difference = wrapDegrees(bogeyYaw - bodyYaw(viewYRot));
 
         if (difference > 90) {
@@ -29,7 +45,7 @@ public final class TruckSteering {
             difference += 180;
         }
 
-        return Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, difference));
+        return difference;
     }
 
     /** Records the angle for the next truck bogey drawn on this thread. */
@@ -42,6 +58,7 @@ public final class TruckSteering {
         float angle = OFFERED_ANGLE.get();
 
         OFFERED_ANGLE.set(0f);
+
         return angle;
     }
 

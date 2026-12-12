@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.trains.bogey.BogeyRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import dev.engine_room.flywheel.lib.transform.Affine;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -11,14 +12,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Draws a truck bogey without Flywheel, as its {@link AxleAttributes} in the bogey data say: per axle a frame piece, a wheel set and (when driven) a differential, and a
- * drive shaft between each two axles. Create hands over a pose whose origin is the bottom centre of the track block; the models are block models
- * centred on x = 8, z = 8. On a truck that pose faces the body (see TruckBogeyPoseMixin), so the frames stay straight
+ * Draws a truck bogey without Flywheel, as its {@link AxleAttributes} in the bogey data say: per axle a frame piece,
+ * a left and a right wheel and (when driven) a differential, and a drive shaft between each two axles. Create hands
+ * over a pose whose origin is the bottom centre of the track block; the models are block models centred on
+ * x = 8, z = 8. On a truck that pose faces the body (see TruckBogeyPoseMixin), so the frames stay straight
  * under the truck; the wheels of a steering axle turn around their pivots by the steering angle from
  * {@link TruckSteering}.
  */
 public final class TruckBogeyRenderer implements BogeyRenderer {
-    /** Wheel centre above the origin: tyre radius 10 px standing on the rut (0.2 px), plus the 1/128 Create subtracts. */
+    /**
+     * Wheel centre above the origin: tyre radius 10 px standing on the rut (0.2 px), plus the 1/128 Create
+     * subtracts.
+     */
     public static final float WHEEL_CENTRE_Y = 10.2f / 16f + 1f / 128f;
     /** Centre of the drive shaft in its model (y 21-23 px: just under the truck frame), the point it spins around. */
     public static final float DRIVE_SHAFT_CENTRE_Y = 22f / 16f;
@@ -30,6 +35,8 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     public static final float RIGHT_PIVOT_X = 23.45f / 16f;
     /** Model z of the wheel centre. */
     public static final float PIVOT_Z = 0.5f;
+    /** The two sides of an axle, left first. */
+    static final boolean[] SIDES = {true, false};
 
     /** Where the drive shafts go: halfway between each two neighbouring axles. */
     static float[] shaftOffsets(float[] axleOffsets) {
@@ -40,6 +47,24 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
         }
 
         return shaftOffsets;
+    }
+
+    /**
+     * Moves a wheel into place: to its axle, turned by the steering angle around the pivot of its side, and spun
+     * around its centre. Shared by both draw paths, so they cannot drift apart.
+     */
+    static <T extends Affine<T>> T placeWheel(T transform, float axleOffset, boolean left, float steeringAngle,
+        float wheelAngle) {
+        float pivotX = left ? LEFT_PIVOT_X : RIGHT_PIVOT_X;
+
+        return transform
+            .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
+            .translate(pivotX, 0, PIVOT_Z)
+            .rotateYDegrees(steeringAngle)
+            .translate(-pivotX, 0, -PIVOT_Z)
+            .center()
+            .rotateXDegrees(wheelAngle)
+            .uncenter();
     }
 
     @Override
@@ -72,18 +97,11 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
                 .overlay(overlay)
                 .renderInto(poseStack, buffer);
 
-            for (boolean left : new boolean[] {true, false}) {
+            for (boolean left : SIDES) {
                 PartialModel wheel = left ? leftWheel : rightWheel;
-                float pivotX = left ? LEFT_PIVOT_X : RIGHT_PIVOT_X;
 
-                CachedBuffers.partial(wheel, Blocks.AIR.defaultBlockState())
-                    .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
-                    .translate(pivotX, 0, PIVOT_Z)
-                    .rotateYDegrees(steeringAngle)
-                    .translate(-pivotX, 0, -PIVOT_Z)
-                    .center()
-                    .rotateXDegrees(wheelAngle)
-                    .uncenter()
+                placeWheel(CachedBuffers.partial(wheel, Blocks.AIR.defaultBlockState()),
+                    axleOffset, left, steeringAngle, wheelAngle)
                     .light(light)
                     .overlay(overlay)
                     .renderInto(poseStack, buffer);
