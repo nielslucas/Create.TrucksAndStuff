@@ -40,6 +40,35 @@ class TruckSteeringTest {
     }
 
     @Test
+    void anglesAtTheEdges() {
+        assertEquals(0, TruckSteering.steeringAngle(90 + 180, 0), TOLERANCE);
+        assertEquals(0, TruckSteering.steeringAngle(90 + 720, 0), TOLERANCE);
+        assertEquals(40, TruckSteering.steeringAngle(90 + 90, 0), TOLERANCE);
+        assertEquals(-40, TruckSteering.steeringAngle(90 - 90, 0), TOLERANCE);
+    }
+
+    @Test
+    void poseYawFacesTheBody() {
+        for (float viewYRot : new float[] {0, 90, -90, 180}) {
+            for (float difference : new float[] {0, 15, -15, 70}) {
+                float poseYaw = TruckSteering.poseYaw(viewYRot + 90 + difference, viewYRot);
+                float wrapped = ((poseYaw - TruckSteering.bodyYaw(viewYRot)) % 360 + 540) % 360 - 180;
+
+                assertEquals(0, wrapped, TOLERANCE,
+                    "viewYRot " + viewYRot + " difference " + difference);
+            }
+        }
+    }
+
+    @Test
+    void poseYawKeepsABackwardsBogeyBackwards() {
+        float poseYaw = TruckSteering.poseYaw(90 + 180 + 15, 0);
+        float wrapped = ((poseYaw - 270) % 360 + 540) % 360 - 180;
+
+        assertEquals(0, wrapped, TOLERANCE);
+    }
+
+    @Test
     void takeWithoutOfferIsZero() {
         assertEquals(0, TruckSteering.take(), TOLERANCE);
     }

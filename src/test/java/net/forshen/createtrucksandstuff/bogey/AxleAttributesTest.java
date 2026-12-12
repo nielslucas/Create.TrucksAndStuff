@@ -2,13 +2,13 @@ package net.forshen.createtrucksandstuff.bogey;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/** The settings of one truck axle: how many axles, single or twin tyres, driven or not. */
+/** The settings of one truck axle: how many axles, single or twin tyres, driven or not, steering or fixed. */
 class AxleAttributesTest {
     @Test
     void defaultSteers() {
@@ -47,26 +47,37 @@ class AxleAttributesTest {
 
     @Test
     void withersChangeOnlyTheirOwnField() {
-        assertEquals(new AxleAttributes(2, true, false, true), new AxleAttributes(2, false, false, true).withTwinTyres(true));
-        assertEquals(new AxleAttributes(2, false, true, true), new AxleAttributes(2, false, false, true).withDriven(true));
+        AxleAttributes plain = new AxleAttributes(2, false, false, true);
+        AxleAttributes fixed = new AxleAttributes(2, false, false, false);
+
+        assertEquals(new AxleAttributes(2, true, false, true), plain.withTwinTyres(true));
+        assertEquals(new AxleAttributes(2, false, true, true), plain.withDriven(true));
+        assertEquals(new AxleAttributes(2, true, false, false), fixed.withTwinTyres(true));
+        assertEquals(new AxleAttributes(2, false, true, false), fixed.withDriven(true));
+        assertFalse(fixed.withTwinTyres(true).steering());
+        assertFalse(fixed.withDriven(true).steering());
     }
 
     @Test
     void rejectsOutOfRangeValues() {
         assertEquals(Optional.empty(), AxleAttributes.fromRequest(0, false, false, true));
         assertEquals(Optional.empty(), AxleAttributes.fromRequest(5, true, true, true));
-        assertEquals(Optional.of(new AxleAttributes(4, true, false, true)), AxleAttributes.fromRequest(4, true, false, true));
+        assertEquals(Optional.of(new AxleAttributes(4, true, false, true)),
+            AxleAttributes.fromRequest(4, true, false, true));
     }
 
     @Test
     void withSteeringChangesOnlySteering() {
-        assertEquals(new AxleAttributes(2, true, true, false), new AxleAttributes(2, true, true, true).withSteering(false));
-        assertEquals(new AxleAttributes(3, true, true, false), new AxleAttributes(2, true, true, false).stepAxles(1));
+        assertEquals(new AxleAttributes(2, true, true, false),
+            new AxleAttributes(2, true, true, true).withSteering(false));
+        assertEquals(new AxleAttributes(3, true, true, false),
+            new AxleAttributes(2, true, true, false).stepAxles(1));
     }
 
     @Test
     void storedAndRequestedSteeringIsKept() {
-        assertEquals(false, AxleAttributes.fromStored(5, true, false, false).steering());
-        assertEquals(Optional.of(new AxleAttributes(2, false, false, false)), AxleAttributes.fromRequest(2, false, false, false));
+        assertFalse(AxleAttributes.fromStored(5, true, false, false).steering());
+        assertEquals(Optional.of(new AxleAttributes(2, false, false, false)),
+            AxleAttributes.fromRequest(2, false, false, false));
     }
 }
