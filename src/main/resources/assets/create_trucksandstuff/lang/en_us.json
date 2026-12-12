@@ -23,6 +23,9 @@
   "create_trucksandstuff.gui.truck_axle.driven": "Driven",
   "create_trucksandstuff.gui.truck_axle.yes": "Yes",
   "create_trucksandstuff.gui.truck_axle.no": "No",
+  "create_trucksandstuff.gui.truck_axle.steering": "Steering",
+  "create_trucksandstuff.gui.truck_axle.steers": "Steering",
+  "create_trucksandstuff.gui.truck_axle.fixed": "Fixed",
   "itemGroup.create_trucksandstuff": "Create: Trucks and Stuff",
   "subtitles.create_trucksandstuff.truck_rumble": "Truck rumbles"
 }

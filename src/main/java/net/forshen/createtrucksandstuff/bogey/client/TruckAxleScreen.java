@@ -15,14 +15,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven), changed with the arrows or the
- * scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
+ * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven, steering), changed with the arrows
+ * or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
  */
 public final class TruckAxleScreen extends Screen {
     private static final int WIDTH = 220;
-    private static final int HEIGHT = 124;
+    private static final int HEIGHT = 148;
     private static final int FOOTER_HEIGHT = 24;
-    private static final int ROW_COUNT = 3;
+    private static final int ROW_COUNT = 4;
     private static final int ROW_HEIGHT = 16;
     private static final int ROW_SPACING = 24;
     private static final int FIRST_ROW_Y = 28;
@@ -72,12 +72,13 @@ public final class TruckAxleScreen extends Screen {
         return panel.y() + FIRST_ROW_Y + rowIndex * ROW_SPACING;
     }
 
-    /** Row 0 is the axle count, 1 the tyres, 2 driven; direction is -1 (left arrow, scroll down) or 1. */
+    /** Row 0 is the axle count, 1 the tyres, 2 driven, 3 steering; direction is -1 (left arrow, scroll down) or 1. */
     private void change(int rowIndex, int direction) {
         AxleAttributes changed = switch (rowIndex) {
             case 0 -> attributes.stepAxles(direction);
             case 1 -> attributes.withTwinTyres(direction > 0);
-            default -> attributes.withDriven(direction > 0);
+            case 2 -> attributes.withDriven(direction > 0);
+            default -> attributes.withSteering(direction > 0);
         };
 
         if (changed.equals(attributes)) {
@@ -86,7 +87,8 @@ public final class TruckAxleScreen extends Screen {
 
         attributes = changed;
         PacketDistributor.sendToServer(
-            new SetAxleAttributesPayload(position, attributes.axles(), attributes.twinTyres(), attributes.driven()));
+            new SetAxleAttributesPayload(position, attributes.axles(), attributes.twinTyres(), attributes.driven(),
+                attributes.steering()));
     }
 
     @Override
@@ -135,6 +137,7 @@ public final class TruckAxleScreen extends Screen {
         renderRow(graphics, 0, "axles", Integer.toString(attributes.axles()));
         renderRow(graphics, 1, "tyres", label(attributes.twinTyres() ? "twin" : "single"));
         renderRow(graphics, 2, "driven", label(attributes.driven() ? "yes" : "no"));
+        renderRow(graphics, 3, "steering", label(attributes.steering() ? "steers" : "fixed"));
         renderTopView(graphics);
     }
 
