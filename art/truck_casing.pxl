@@ -1,29 +1,49 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
+jar create create-1.21.1-*.jar
 
+# Create's andesite casing frame around a dark steel plate (the train casing's steel), with four rivets.
+# Andesite frame = truck tier; Create's own Train Casing keeps the brass frame.
 palette
-  g 9a9a94
-  d d0d0c8
-  l d9a441
-  s a6762a
-  b 5e5e58
+  a 303639
+  d 353b3e
+  j 3a4043
+  n 444b4c
+  l 272b30
+  i 23262b
+  h 1e2126
+  k 17191c
+  o 2c3135
+  p 2a2e33
+  v b7b7b1
 end
 
 image block/truck_casing.png
-grid
-llllllllllllllll
-lbggggggggggggbs
-lgddggggddgggggs
-lggggggggggggggs
-lggggggggggggggs
-lggggdggggggdggs
-lggggdggggggdggs
-lggggggggggggggs
-lgddggggddgggggs
-lggggggggggggggs
-lggggggggggggggs
-lggggdggggggdggs
-lggggdggggggdggs
-lggggggggggggggs
-lbggggggggggggbs
-ssssssssssssssss
+base create:block/andesite_casing
+# dark lip inside the frame
+stamp 2 2
+hhhhhhhhhhhh
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+kkkkkkkkkkkk
+end
+# steel plate with the train casing's diagonal sheen
+stamp 3 3
+lnnjnjjjah
+nvaaaaaava
+naaaaaadda
+jaaaaaddda
+naaaaddddo
+jaaaddddao
+jaaddddaap
+jaddddaada
+avdddaadvo
+haaaoopaoh
 end
