@@ -17,6 +17,16 @@ public final class TruckBogeyPartials {
     public static final PartialModel DRIVE_SHAFT = partial("drive_shaft");
     public static final PartialModel DIFFERENTIAL = partial("differential");
 
+    /** The frame piece of a single-tyre (front) or twin-tyre (rear) axle. */
+    static PartialModel frame(boolean twinTyres) {
+        return twinTyres ? REAR_FRAME : FRONT_FRAME;
+    }
+
+    /** The wheel set of a single-tyre (front) or twin-tyre (rear) axle. */
+    static PartialModel wheels(boolean twinTyres) {
+        return twinTyres ? REAR_WHEELS : FRONT_WHEELS;
+    }
+
     private TruckBogeyPartials() {
     }
 

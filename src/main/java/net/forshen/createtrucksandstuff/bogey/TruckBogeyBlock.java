@@ -18,7 +18,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The truck bogey: one axle under a truck, front or rear by its style. It drives only on road track.
+ * The truck bogey: an axle set under a truck, drawn from the attributes in its bogey data. It drives only on road track.
  * It is left out of Create's rail-bogey rotate cycle on purpose, so the wrench never turns it into a rail bogey.
  */
 public final class TruckBogeyBlock extends AbstractBogeyBlock<TruckBogeyBlockEntity> {
@@ -47,21 +47,9 @@ public final class TruckBogeyBlock extends AbstractBogeyBlock<TruckBogeyBlockEnt
         return new Vec3(0, 7 / 32f, 1);
     }
 
-    // the wrench steps through the styles in a fixed order: front, rear, tandem, tridem, quad
-    @Override
-    public BogeyStyle getNextStyle(BogeyStyle style) {
-        int index = TruckBogeyStyles.CYCLE.indexOf(style);
-
-        if (index < 0) {
-            return super.getNextStyle(style);
-        }
-
-        return TruckBogeyStyles.CYCLE.get((index + 1) % TruckBogeyStyles.CYCLE.size());
-    }
-
     @Override
     public BogeyStyle getDefaultStyle() {
-        return TruckBogeyStyles.FRONT;
+        return TruckBogeyStyles.TRUCK;
     }
 
     @Override

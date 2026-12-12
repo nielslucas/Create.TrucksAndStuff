@@ -14,26 +14,45 @@ import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 
-/** Draws a truck bogey with Flywheel; the same placement as {@link TruckBogeyRenderer}. */
+/**
+ * Draws a truck bogey with Flywheel; the same placement as {@link TruckBogeyRenderer}. The axle's attributes can
+ * change while it stands in the world, so the instances are rebuilt when the bogey data no longer matches the
+ * attributes they were made for.
+ */
 public final class TruckBogeyVisual implements BogeyVisual {
-    private final float[] axleOffsets;
-    private final float[] shaftOffsets;
-    private final TransformedInstance[] frames;
-    private final TransformedInstance[] wheels;
-    private final TransformedInstance[] shafts;
-    private final TransformedInstance[] differentials;
+    private final VisualizationContext context;
+    private AxleAttributes builtFor;
+    private float[] axleOffsets;
+    private float[] shaftOffsets;
+    private TransformedInstance[] frames;
+    private TransformedInstance[] wheels;
+    private TransformedInstance[] shafts;
+    private TransformedInstance[] differentials;
+    /** The last light handed to {@link #updateLight}; -1 while none has come yet. */
+    private int lastLight = -1;
 
-    public TruckBogeyVisual(VisualizationContext context, PartialModel frameModel, PartialModel wheelsModel,
-                            boolean driven, float... axleOffsets) {
-        this.axleOffsets = axleOffsets;
-        shaftOffsets = TruckBogeyRenderer.shaftOffsets(axleOffsets);
-        frames = createInstances(context, frameModel, axleOffsets.length);
-        wheels = createInstances(context, wheelsModel, axleOffsets.length);
-        shafts = createInstances(context, TruckBogeyPartials.DRIVE_SHAFT, shaftOffsets.length);
-        differentials = createInstances(context, TruckBogeyPartials.DIFFERENTIAL, driven ? axleOffsets.length : 0);
+    public TruckBogeyVisual(VisualizationContext context) {
+        this.context = context;
+        build(AxleAttributes.DEFAULT);
     }
 
-    private static TransformedInstance[] createInstances(VisualizationContext context, PartialModel model, int count) {
+    private void build(AxleAttributes attributes) {
+        builtFor = attributes;
+        axleOffsets = attributes.axleOffsets();
+        shaftOffsets = TruckBogeyRenderer.shaftOffsets(axleOffsets);
+        frames = createInstances(TruckBogeyPartials.frame(attributes.twinTyres()), axleOffsets.length);
+        wheels = createInstances(TruckBogeyPartials.wheels(attributes.twinTyres()), axleOffsets.length);
+        shafts = createInstances(TruckBogeyPartials.DRIVE_SHAFT, shaftOffsets.length);
+        differentials = createInstances(TruckBogeyPartials.DIFFERENTIAL, attributes.driven() ? axleOffsets.length : 0);
+
+        if (lastLight == -1) {
+            return;
+        }
+
+        allInstances().forEach(instance -> instance.light(lastLight).setChanged());
+    }
+
+    private TransformedInstance[] createInstances(PartialModel model, int count) {
         TransformedInstance[] instances = new TransformedInstance[count];
 
         for (int index = 0; index < count; index++) {
@@ -47,6 +66,13 @@ public final class TruckBogeyVisual implements BogeyVisual {
 
     @Override
     public void update(CompoundTag bogeyData, float wheelAngle, PoseStack poseStack) {
+        AxleAttributes attributes = AxleAttributesData.read(bogeyData);
+
+        if (!attributes.equals(builtFor)) {
+            allInstances().forEach(TransformedInstance::delete);
+            build(attributes);
+        }
+
         for (int shaftIndex = 0; shaftIndex < shafts.length; shaftIndex++) {
             shafts[shaftIndex].setTransform(poseStack)
                 .translate(0, TruckBogeyRenderer.DRIVE_SHAFT_CENTRE_Y, shaftOffsets[shaftIndex])
@@ -81,6 +107,7 @@ public final class TruckBogeyVisual implements BogeyVisual {
 
     @Override
     public void updateLight(int packedLight) {
+        lastLight = packedLight;
         allInstances().forEach(instance -> instance.light(packedLight).setChanged());
     }
 

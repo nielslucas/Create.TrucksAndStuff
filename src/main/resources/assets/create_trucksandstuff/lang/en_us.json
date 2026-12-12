@@ -14,12 +14,7 @@
   "block.create_trucksandstuff.truck_frame.tooltip.behaviour1": "Adds or removes a _drive shaft_ under the frame, for a truck that drives more than one axle. It spins while the truck drives.",
   "block.create_trucksandstuff.truck_fender": "Truck Fender",
   "block.create_trucksandstuff.truck_fender.tooltip.summary": "Covers the _tyres_ of a truck. Place it beside the _Truck Frame_, above the wheels. Like a fence, fenders in a row join into one long fender: only the open ends curve down.",
-  "create_trucksandstuff.bogey.style.truck_front": "Truck Front Axle",
-  "create_trucksandstuff.bogey.style.truck_front_driven": "Truck Front Axle (Driven)",
-  "create_trucksandstuff.bogey.style.truck_rear": "Truck Rear Axle",
-  "create_trucksandstuff.bogey.style.truck_tandem": "Truck Tandem Axle",
-  "create_trucksandstuff.bogey.style.truck_tridem": "Truck Tridem Axle",
-  "create_trucksandstuff.bogey.style.truck_quad": "Truck Quad Axle",
+  "create_trucksandstuff.bogey.style.truck": "Truck Axle",
   "itemGroup.create_trucksandstuff": "Create: Trucks and Stuff",
   "subtitles.create_trucksandstuff.truck_rumble": "Truck rumbles"
 }
