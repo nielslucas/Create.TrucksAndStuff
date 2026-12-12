@@ -9,7 +9,7 @@ import org.joml.Vector3fc;
 /**
  * The moving parts of the truck steering wheel, each modelled in its rest pose where it sits in the full model, so
  * drawn unrotated they match it. The model faces north: the driver sits at z = 0, the dashboard box is at the south
- * side. Pivots are in block pixels (0..16).
+ * side. Pivots are in block pixels (0..16); the wheel rises above the block, to about 20.
  *
  * <p>The partial JSONs are copies of the matching elements in block.json: keep them in sync. WHEEL_TILT_DEGREES must
  * match the 22.5 degree x rotation of the wheel and column elements in those JSONs: the renderer derives the column
@@ -29,7 +29,7 @@ public final class TruckSteeringWheelPartials {
     public static final PartialModel NEEDLE = partial("needle");
 
     /** The centre of the hub. The wheel turns around the column axis through this point. */
-    public static final Vector3fc WHEEL_PIVOT = new Vector3f(8, 9, 4);
+    public static final Vector3fc WHEEL_PIVOT = new Vector3f(8, 15, 4);
 
     /**
      * The plane of the wheel from horizontal; its top leans away from the driver. The column axis is perpendicular to
@@ -38,10 +38,10 @@ public final class TruckSteeringWheelPartials {
     public static final float WHEEL_TILT_DEGREES = 67.5f;
 
     /** The foot of the lever. The lever tilts around the x axis through this point; forward is towards +z. */
-    public static final Vector3fc LEVER_PIVOT = new Vector3f(2, 8.5f, 11.5f);
+    public static final Vector3fc LEVER_PIVOT = new Vector3f(2, 14.5f, 11.5f);
 
     /** The centre of the speedometer dial. The needle turns around the z axis through this point. */
-    public static final Vector3fc NEEDLE_PIVOT = new Vector3f(11.5f, 4.5f, 6.5f);
+    public static final Vector3fc NEEDLE_PIVOT = new Vector3f(11.5f, 10.5f, 6.5f);
 
     private TruckSteeringWheelPartials() {
     }

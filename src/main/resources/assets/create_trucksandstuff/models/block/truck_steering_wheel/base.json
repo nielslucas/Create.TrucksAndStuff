@@ -7,24 +7,24 @@
     {
       "name": "box",
       "from": [1, 0, 7],
-      "to": [15, 8, 16],
+      "to": [15, 14, 16],
       "faces": {
-        "north": {"uv": [0, 0, 7, 4], "texture": "#sheet"},
-        "east": {"uv": [11.5, 0, 7, 4], "texture": "#sheet"},
-        "south": {"uv": [0, 8.5, 7, 12.5], "texture": "#sheet", "cullface": "south"},
-        "west": {"uv": [7, 0, 11.5, 4], "texture": "#sheet"},
-        "up": {"uv": [0, 4, 7, 8.5], "texture": "#sheet"},
-        "down": {"uv": [0, 8.5, 7, 12.5], "texture": "#sheet", "cullface": "down"}
+        "north": {"uv": [0, 0, 7, 7], "texture": "#sheet"},
+        "east": {"uv": [11.5, 0, 7, 7], "texture": "#sheet"},
+        "south": {"uv": [7, 8, 14, 15], "texture": "#sheet", "cullface": "south"},
+        "west": {"uv": [7, 0, 11.5, 7], "texture": "#sheet"},
+        "up": {"uv": [0, 7, 7, 11.5], "texture": "#sheet"},
+        "down": {"uv": [7, 8, 14, 12.5], "texture": "#sheet", "cullface": "down"}
       }
     },
-    {"name": "column", "from": [7, 8, 4.5], "to": [9, 10, 9.5], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 9, 4]}, "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
-    {"name": "lever foot", "from": [1, 8, 10], "to": [3, 9, 13], "faces": {"north": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "south": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "down": {"uv": [12, 0, 13, 1], "texture": "#sheet"}}},
+    {"name": "column", "from": [7, 14, 4.5], "to": [9, 16, 9.5], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 15, 4]}, "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "lever foot", "from": [1, 14, 10], "to": [3, 15, 13], "faces": {"north": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "south": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "down": {"uv": [12, 0, 13, 1], "texture": "#sheet"}}},
     {
       "name": "speedometer dial",
-      "from": [9, 2, 6.5],
-      "to": [14, 7, 7],
+      "from": [9, 8, 6.5],
+      "to": [14, 13, 7],
       "faces": {
-        "north": {"uv": [7, 4, 9.5, 6.5], "texture": "#sheet"},
+        "north": {"uv": [0, 11.5, 2.5, 14], "texture": "#sheet"},
         "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
         "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
         "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
@@ -33,16 +33,16 @@
     },
     {
       "name": "gauge dial",
-      "from": [2, 2, 6.5],
-      "to": [7, 7, 7],
+      "from": [2, 8, 6.5],
+      "to": [7, 13, 7],
       "faces": {
-        "north": {"uv": [9.5, 4, 12, 6.5], "texture": "#sheet"},
+        "north": {"uv": [2.5, 11.5, 5, 14], "texture": "#sheet"},
         "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
         "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
         "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
         "down": {"uv": [12, 0, 13, 1], "texture": "#sheet"}
       }
     },
-    {"name": "gauge needle", "from": [4.25, 4.25, 6.25], "to": [4.75, 6, 6.5], "rotation": {"angle": -22.5, "axis": "z", "origin": [4.5, 4.5, 6.5]}, "faces": {"north": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "east": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "west": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "up": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "down": {"uv": [12, 2, 13, 3], "texture": "#sheet"}}}
+    {"name": "gauge needle", "from": [4.25, 10.25, 6.25], "to": [4.75, 12, 6.5], "rotation": {"angle": -22.5, "axis": "z", "origin": [4.5, 10.5, 6.5]}, "faces": {"north": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "east": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "west": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "up": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "down": {"uv": [12, 2, 13, 3], "texture": "#sheet"}}}
   ]
 }
