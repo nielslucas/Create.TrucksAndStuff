@@ -1,0 +1,29 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+palette
+  g 9a9a94
+  d d0d0c8
+  l d9a441
+  s a6762a
+  b 5e5e58
+end
+
+image block/truck_casing.png
+grid
+llllllllllllllll
+lbggggggggggggbs
+lgddggggddgggggs
+lggggggggggggggs
+lggggggggggggggs
+lggggdggggggdggs
+lggggdggggggdggs
+lggggggggggggggs
+lgddggggddgggggs
+lggggggggggggggs
+lggggggggggggggs
+lggggdggggggdggs
+lggggdggggggdggs
+lggggggggggggggs
+lbggggggggggggbs
+ssssssssssssssss
+end

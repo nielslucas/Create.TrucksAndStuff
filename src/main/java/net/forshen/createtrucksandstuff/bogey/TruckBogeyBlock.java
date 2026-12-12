@@ -1,10 +1,12 @@
 package net.forshen.createtrucksandstuff.bogey;
 
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.bogey.BogeySizes;
 import com.simibubi.create.content.trains.bogey.BogeyStyle;
 import com.simibubi.create.content.trains.track.TrackMaterial;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import net.forshen.createtrucksandstuff.depot.TruckDepots;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -64,7 +66,12 @@ public final class TruckBogeyBlock extends AbstractBogeyBlock<TruckBogeyBlockEnt
 
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-        return AllBlocks.RAILWAY_CASING.asStack();
+        return TruckDepots.TRUCK_CASING_ITEM.toStack();
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state, BlockEntity blockEntity) {
+        return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, TruckDepots.TRUCK_CASING_ITEM.toStack());
     }
 
     @Override

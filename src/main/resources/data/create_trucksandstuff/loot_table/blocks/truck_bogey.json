@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "create:railway_casing"
+          "name": "create_trucksandstuff:truck_casing"
         }
       ],
       "conditions": [

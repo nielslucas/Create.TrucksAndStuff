@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff;
 import net.forshen.createtrucksandstuff.bogey.RailBogeyWrench;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
@@ -17,6 +18,7 @@ public final class CreateTrucksAndStuff {
         RoadTracks.register(modEventBus);
         TruckBogeys.register(modEventBus);
         TruckFrames.register(modEventBus);
+        TruckDepots.register(modEventBus);
         TruckBogeyStyles.init();
         RailBogeyWrench.register();
         RoadGround.register(modEventBus);

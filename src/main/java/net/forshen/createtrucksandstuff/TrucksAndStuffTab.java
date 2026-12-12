@@ -1,5 +1,6 @@
 package net.forshen.createtrucksandstuff;
 
+import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
@@ -24,6 +25,7 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.GRAVEL_LAYERS_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
+                output.accept(TruckDepots.TRUCK_CASING_ITEM.get());
             })
             .build());
     }

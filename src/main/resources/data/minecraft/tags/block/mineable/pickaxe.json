@@ -2,6 +2,7 @@
   "values": [
     "create_trucksandstuff:truck_bogey",
     "create_trucksandstuff:truck_frame",
-    "create_trucksandstuff:truck_fender"
+    "create_trucksandstuff:truck_fender",
+    "create_trucksandstuff:truck_casing"
   ]
 }
