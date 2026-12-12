@@ -18,7 +18,7 @@ import org.joml.Vector3fc;
 
 /**
  * Draws the moving parts of a Truck Steering Wheel on an assembled truck, where the block itself shows only its base
- * model: the wheel turned around its column and the speedometer needle swept. Modelled on
+ * model: the wheel turned around its column and the speedometer needle swept on the sloped panel. Modelled on
  * Create's ControlsRenderer. The partials face north (driver at z = 0, looking towards +z); the whole block is turned
  * to its facing around the block centre first, like Create turns its Train Controls.
  */
@@ -37,6 +37,7 @@ public final class TruckSteeringWheelRenderer {
 
     private static final Vector3fc WHEEL_PIVOT = inBlocks(TruckSteeringWheelPartials.WHEEL_PIVOT);
     private static final Vector3fc NEEDLE_PIVOT = inBlocks(TruckSteeringWheelPartials.NEEDLE_PIVOT);
+    private static final Vector3fc PANEL_TILT_ORIGIN = inBlocks(TruckSteeringWheelPartials.PANEL_TILT_ORIGIN);
 
     private TruckSteeringWheelRenderer() {
     }
@@ -63,6 +64,9 @@ public final class TruckSteeringWheelRenderer {
         draw(wheelModel, context, renderWorld, matrices, buffer);
 
         SuperByteBuffer needleModel = facing(TruckSteeringWheelPartials.NEEDLE, context, matrices, horizontalAngle)
+            .translate(PANEL_TILT_ORIGIN)
+            .rotateXDegrees(TruckSteeringWheelPartials.PANEL_TILT_DEGREES)
+            .translateBack(PANEL_TILT_ORIGIN)
             .translate(NEEDLE_PIVOT)
             .rotateZDegrees(needle * SteeringWheelPose.NEEDLE_FULL_SCALE_DEGREES)
             .translateBack(NEEDLE_PIVOT);

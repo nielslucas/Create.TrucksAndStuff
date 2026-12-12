@@ -20,8 +20,9 @@ public final class TruckSteeringWheelPartials {
     public static final PartialModel WHEEL = partial("wheel");
 
     /**
-     * The speedometer needle at rest (zero speed): pointing down-left as seen by the driver (towards +x, 45 degrees
-     * from straight down), at half past seven on the dial. It sweeps clockwise as seen by the driver.
+     * The speedometer needle at rest (zero speed) on the untilted dial: pointing down-left as seen by the driver
+     * (towards +x, 45 degrees from straight down), at half past seven on the dial. It sweeps clockwise as seen by the
+     * driver.
      */
     public static final PartialModel NEEDLE = partial("needle");
 
@@ -34,8 +35,18 @@ public final class TruckSteeringWheelPartials {
      */
     public static final float WHEEL_TILT_DEGREES = 67.5f;
 
-    /** The centre of the speedometer dial. The needle turns around the z axis through this point. */
+    /** The centre of the speedometer dial. The needle turns around the z axis through this point, before the panel tilt. */
     public static final Vector3fc NEEDLE_PIVOT = new Vector3f(11.5f, 10.5f, 6.5f);
+
+    /**
+     * The dashboard panel slopes down towards the driver: the dials and the needle are tilted this far around the x
+     * axis through PANEL_TILT_ORIGIN, the front edge of the slope. Must match the 45 degree x rotation of the panel and
+     * dial elements in the JSONs; needle.json itself is untilted, as one element can turn around one axis only.
+     */
+    public static final float PANEL_TILT_DEGREES = 45f;
+
+    /** The front edge of the sloped panel, where it meets the box front 5 px above the floor. */
+    public static final Vector3fc PANEL_TILT_ORIGIN = new Vector3f(8, 5, 7);
 
     private TruckSteeringWheelPartials() {
     }
