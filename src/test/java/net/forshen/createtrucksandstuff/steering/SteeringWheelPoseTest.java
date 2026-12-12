@@ -34,19 +34,6 @@ class SteeringWheelPoseTest {
     }
 
     @Test
-    void leverForwardOnWBackOnS() {
-        assertEquals(1f, SteeringWheelPose.leverTarget(true, true, false));
-        assertEquals(-1f, SteeringWheelPose.leverTarget(true, false, true));
-        assertEquals(0f, SteeringWheelPose.leverTarget(true, true, true));
-        assertEquals(0f, SteeringWheelPose.leverTarget(true, false, false));
-    }
-
-    @Test
-    void leverCentredWithoutDriver() {
-        assertEquals(0f, SteeringWheelPose.leverTarget(false, true, false));
-    }
-
-    @Test
     void needleShowsSpeedAsAFractionOfTopSpeed() {
         assertEquals(0.5f, SteeringWheelPose.needleFraction(0.6, 1.2), 1e-4);
         assertEquals(0f, SteeringWheelPose.needleFraction(0, 1.2), 1e-4);

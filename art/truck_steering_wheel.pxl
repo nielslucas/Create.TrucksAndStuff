@@ -6,7 +6,7 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 #   x  0-13, y 14-22  box top (top row = the front edge, brass)
 #   x 14-27, y 16-29  box back; its top 9 rows are also the bottom
 #   x  0- 4, y 23-27  speedometer dial; x 5-9 the right gauge (red zone at the top)
-#   x 24-31: brass (y 0-3), rubber (y 4-7), column steel (y 8-11), red knob (x 24-27, y 12-15), brass hub (x 28-30, y 12-14)
+#   x 24-31: brass (y 0-3), rubber (y 4-7), column steel (y 8-11), red needle (x 24-27, y 12-15), brass hub (x 28-30, y 12-14)
 palette
   # Truck Casing steel and andesite frame
   a 303639

@@ -2,7 +2,6 @@ package net.forshen.createtrucksandstuff.steering;
 
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsBlock;
-import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
 import com.simibubi.create.content.trains.entity.Carriage;
@@ -10,7 +9,6 @@ import com.simibubi.create.content.trains.entity.CarriageBogey;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 import com.simibubi.create.infrastructure.config.AllConfigs;
-import java.util.Collection;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
@@ -27,13 +25,10 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Moves with the truck like Create's Train Controls: letting go of the block when the contraption stops. On a truck
- * it also moves the dashboard: the wheel follows the front steering axle, the lever follows W / S of the driver at
- * this block and the needle follows the speed.
+ * it also moves the dashboard: the wheel follows the front steering axle and the needle follows the speed.
  */
 public final class TruckSteeringWheelMovement implements MovementBehaviour {
     private static final float CHASE_SPEED = 0.2f;
-    private static final int FORWARD_KEY = 0;
-    private static final int BACK_KEY = 1;
 
     /**
      * The speed of a full needle, in blocks per tick: Create's powered top speed. Not the train's own maxSpeed, which
@@ -44,12 +39,11 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
     }
 
     /**
-     * Client-side positions of the lever and needle of one steering wheel on one contraption, like Create's
+     * Client-side position of the needle of one steering wheel on one contraption, like Create's
      * LeverAngles. The wheel needs none: it is drawn at the front wheels' own partial-tick angle, so both always
      * agree.
      */
     private static final class DashboardAngles {
-        final LerpedFloat lever = LerpedFloat.linear();
         final LerpedFloat needle = LerpedFloat.linear();
     }
 
@@ -78,7 +72,6 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
 
         DashboardAngles angles = (DashboardAngles) context.temporaryData;
 
-        angles.lever.tickChaser();
         angles.needle.tickChaser();
     }
 
@@ -108,17 +101,11 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
         boolean facesAlongCarriage = facing.getAxis() == carriageDirection.getAxis();
         boolean inverted = facing != carriageDirection;
         SteeringWheelPose.Front front = SteeringWheelPose.front(facesAlongCarriage, inverted, carriage.isOnTwoBogeys());
-        boolean driving = ControlsHandler.getContraption() == entity && ControlsHandler.getControlsPos() != null
-            && ControlsHandler.getControlsPos().equals(context.localPos);
-        Collection<Integer> pressed = ControlsHandler.currentlyPressed;
-
-        angles.lever.chase(SteeringWheelPose.leverTarget(driving, pressed.contains(FORWARD_KEY),
-            pressed.contains(BACK_KEY)), CHASE_SPEED, Chaser.EXP);
         angles.needle.chase(SteeringWheelPose.needleFraction(context.motion.length(), fullScaleSpeed()),
             CHASE_SPEED, Chaser.EXP);
         TruckSteeringWheelRenderer.render(context, renderWorld, matrices, buffer,
             wheelDegrees(entity, carriage, front, partialTicks),
-            angles.lever.getValue(partialTicks), angles.needle.getValue(partialTicks));
+            angles.needle.getValue(partialTicks));
     }
 
     /** The wheel angle for the front bogey's steering, as the truck bogey renderer draws its front wheels. */

@@ -19,9 +19,6 @@ public final class TruckSteeringWheelPartials {
     /** The wheel standing straight: rim, three spokes (left, right, down) and the brass hub. */
     public static final PartialModel WHEEL = partial("wheel");
 
-    /** The throttle lever standing upright (centre position): stick and red knob, without its brass foot. */
-    public static final PartialModel LEVER = partial("lever");
-
     /**
      * The speedometer needle at rest (zero speed): pointing down-left as seen by the driver (towards +x, 45 degrees
      * from straight down), at half past seven on the dial. It sweeps clockwise as seen by the driver.
@@ -36,9 +33,6 @@ public final class TruckSteeringWheelPartials {
      * it: it rises 90 - 67.5 = 22.5 degrees towards the driver. Block models allow 22.5 degree steps only, so not 60.
      */
     public static final float WHEEL_TILT_DEGREES = 67.5f;
-
-    /** The foot of the lever. The lever tilts around the x axis through this point; forward is towards +z. */
-    public static final Vector3fc LEVER_PIVOT = new Vector3f(2, 14.5f, 11.5f);
 
     /** The centre of the speedometer dial. The needle turns around the z axis through this point. */
     public static final Vector3fc NEEDLE_PIVOT = new Vector3f(11.5f, 10.5f, 6.5f);

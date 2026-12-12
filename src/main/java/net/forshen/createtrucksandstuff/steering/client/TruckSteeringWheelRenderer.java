@@ -18,7 +18,7 @@ import org.joml.Vector3fc;
 
 /**
  * Draws the moving parts of a Truck Steering Wheel on an assembled truck, where the block itself shows only its base
- * model: the wheel turned around its column, the throttle lever tilted and the speedometer needle swept. Modelled on
+ * model: the wheel turned around its column and the speedometer needle swept. Modelled on
  * Create's ControlsRenderer. The partials face north (driver at z = 0, looking towards +z); the whole block is turned
  * to its facing around the block centre first, like Create turns its Train Controls.
  */
@@ -36,7 +36,6 @@ public final class TruckSteeringWheelRenderer {
     private static final float COLUMN_TILT_DEGREES = 90 - TruckSteeringWheelPartials.WHEEL_TILT_DEGREES;
 
     private static final Vector3fc WHEEL_PIVOT = inBlocks(TruckSteeringWheelPartials.WHEEL_PIVOT);
-    private static final Vector3fc LEVER_PIVOT = inBlocks(TruckSteeringWheelPartials.LEVER_PIVOT);
     private static final Vector3fc NEEDLE_PIVOT = inBlocks(TruckSteeringWheelPartials.NEEDLE_PIVOT);
 
     private TruckSteeringWheelRenderer() {
@@ -47,11 +46,11 @@ public final class TruckSteeringWheelRenderer {
     }
 
     /**
-     * Draws the wheel turned by {@code wheelDegrees} ({@link SteeringWheelPose#wheelDegrees}), the lever at
-     * {@code lever} (-1 back .. 1 forward) and the needle at {@code needle} (0 rest .. 1 full scale).
+     * Draws the wheel turned by {@code wheelDegrees} ({@link SteeringWheelPose#wheelDegrees}) and the needle at
+     * {@code needle} (0 rest .. 1 full scale).
      */
     public static void render(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices,
-        MultiBufferSource buffer, float wheelDegrees, float lever, float needle) {
+        MultiBufferSource buffer, float wheelDegrees, float needle) {
         float horizontalAngle = 180 + AngleHelper.horizontalAngle(context.state.getValue(ControlsBlock.FACING));
 
         SuperByteBuffer wheelModel = facing(TruckSteeringWheelPartials.WHEEL, context, matrices, horizontalAngle)
@@ -62,13 +61,6 @@ public final class TruckSteeringWheelRenderer {
             .translateBack(WHEEL_PIVOT);
 
         draw(wheelModel, context, renderWorld, matrices, buffer);
-
-        SuperByteBuffer leverModel = facing(TruckSteeringWheelPartials.LEVER, context, matrices, horizontalAngle)
-            .translate(LEVER_PIVOT)
-            .rotateXDegrees(lever * SteeringWheelPose.LEVER_TRAVEL_DEGREES)
-            .translateBack(LEVER_PIVOT);
-
-        draw(leverModel, context, renderWorld, matrices, buffer);
 
         SuperByteBuffer needleModel = facing(TruckSteeringWheelPartials.NEEDLE, context, matrices, horizontalAngle)
             .translate(NEEDLE_PIVOT)

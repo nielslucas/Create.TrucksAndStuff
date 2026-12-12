@@ -1,7 +1,7 @@
 package net.forshen.createtrucksandstuff.steering;
 
 /**
- * Pure numbers for the dashboard steering wheel, throttle lever and speedometer needle of a truck.
+ * Pure numbers for the dashboard steering wheel and speedometer needle of a truck.
  * No Minecraft types, so the renderer can use these directly and they can be unit tested.
  */
 public final class SteeringWheelPose {
@@ -10,9 +10,6 @@ public final class SteeringWheelPose {
 
     /** Needle angle at full scale, measured from the needle's rest position. */
     public static final float NEEDLE_FULL_SCALE_DEGREES = 270f;
-
-    /** How far the throttle lever swings from its centre position. */
-    public static final float LEVER_TRAVEL_DEGREES = 30f;
 
     /** Which bogey of the carriage the steering wheel follows. */
     public enum Front {
@@ -47,18 +44,6 @@ public final class SteeringWheelPose {
         }
 
         return steeringAngle * STEERING_RATIO;
-    }
-
-    /**
-     * Where the throttle lever should go: 1 while forward is held, -1 while back is held, 0 when
-     * neither or both are held, and centred when nobody drives.
-     */
-    public static float leverTarget(boolean driving, boolean forwardHeld, boolean backHeld) {
-        if (!driving || forwardHeld == backHeld) {
-            return 0f;
-        }
-
-        return forwardHeld ? 1f : -1f;
     }
 
     /**
