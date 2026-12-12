@@ -18,7 +18,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Road track: Create train track of its own track type, so rail bogeys never drive on it and
- * Trucks and Stuff' road bogeys never drive on rails.
+ * Trucks and Stuff's road bogeys never drive on rails.
  */
 public final class RoadTracks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
