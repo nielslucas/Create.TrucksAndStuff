@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.trains.bogey.BogeyRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import java.util.List;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -14,7 +13,9 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Draws a truck bogey without Flywheel, as its {@link AxleAttributes} in the bogey data say: per axle a frame piece, a wheel set and (when driven) a differential, and a
  * drive shaft between each two axles. Create hands over a pose whose origin is the bottom centre of the track block; the models are block models
- * centred on x = 8, z = 8.
+ * centred on x = 8, z = 8. On a truck that pose faces the body (see TruckBogeyPoseMixin), so the frames stay straight
+ * under the truck; the wheels of a steering axle turn around their pivots by the steering angle from
+ * {@link TruckSteering}.
  */
 public final class TruckBogeyRenderer implements BogeyRenderer {
     /** Wheel centre above the origin: tyre radius 10 px standing on the rut (0.2 px), plus the 1/128 Create subtracts. */
@@ -23,7 +24,7 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     public static final float DRIVE_SHAFT_CENTRE_Y = 22f / 16f;
     /** A drive shaft turns this many times for each turn of the wheels, as through a differential. */
     public static final float DIFFERENTIAL_RATIO = 4f;
-    /** Model x of the middle of the left side's tyre or tyre pair: the point a steering wheel will turn around. */
+    /** Model x of the middle of the left side's tyre or tyre pair: the point a steering wheel turns around. */
     public static final float LEFT_PIVOT_X = -7.45f / 16f;
     /** Model x of the middle of the right side's tyre or tyre pair. */
     public static final float RIGHT_PIVOT_X = 23.45f / 16f;
@@ -44,7 +45,10 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     @Override
     public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int light, int overlay, boolean inContraption) {
+        // always taken, so an angle offered for this bogey never reaches another one
+        float offeredAngle = TruckSteering.take();
         AxleAttributes attributes = AxleAttributesData.read(bogeyData);
+        float steeringAngle = attributes.steering() ? offeredAngle : 0;
         PartialModel frame = TruckBogeyPartials.frame(attributes.twinTyres());
         PartialModel leftWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), true);
         PartialModel rightWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), false);
@@ -68,9 +72,15 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
                 .overlay(overlay)
                 .renderInto(poseStack, buffer);
 
-            for (PartialModel wheel : List.of(leftWheel, rightWheel)) {
+            for (boolean left : new boolean[] {true, false}) {
+                PartialModel wheel = left ? leftWheel : rightWheel;
+                float pivotX = left ? LEFT_PIVOT_X : RIGHT_PIVOT_X;
+
                 CachedBuffers.partial(wheel, Blocks.AIR.defaultBlockState())
                     .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
+                    .translate(pivotX, 0, PIVOT_Z)
+                    .rotateYDegrees(steeringAngle)
+                    .translate(-pivotX, 0, -PIVOT_Z)
                     .center()
                     .rotateXDegrees(wheelAngle)
                     .uncenter()

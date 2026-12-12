@@ -10,7 +10,8 @@
   "client": [
     "SegmentAnglesMixin",
     "TrackRendererMixin",
-    "TrackVisualMixin"
+    "TrackVisualMixin",
+    "TruckBogeyPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

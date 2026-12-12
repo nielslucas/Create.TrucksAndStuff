@@ -15,7 +15,8 @@ import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Draws a truck bogey with Flywheel; the same placement as {@link TruckBogeyRenderer}. The axle's attributes can
+ * Draws a truck bogey with Flywheel; the same placement as {@link TruckBogeyRenderer}: the frames face the body, and
+ * the wheels of a steering axle turn around their pivots by the steering angle. The axle's attributes can
  * change while it stands in the world, so the instances are rebuilt when the bogey data no longer matches the
  * attributes they were made for.
  */
@@ -68,7 +69,10 @@ public final class TruckBogeyVisual implements BogeyVisual {
 
     @Override
     public void update(CompoundTag bogeyData, float wheelAngle, PoseStack poseStack) {
+        // always taken, so an angle offered for this bogey never reaches another one
+        float offeredAngle = TruckSteering.take();
         AxleAttributes attributes = AxleAttributesData.read(bogeyData);
+        float steeringAngle = attributes.steering() ? offeredAngle : 0;
 
         if (!attributes.equals(builtFor)) {
             allInstances().forEach(TransformedInstance::delete);
@@ -88,9 +92,15 @@ public final class TruckBogeyVisual implements BogeyVisual {
                 .translate(-0.5f, 0, axleOffsets[axleIndex] - 0.5f)
                 .setChanged();
 
-            for (TransformedInstance wheel : List.of(leftWheels[axleIndex], rightWheels[axleIndex])) {
+            for (boolean left : new boolean[] {true, false}) {
+                TransformedInstance wheel = left ? leftWheels[axleIndex] : rightWheels[axleIndex];
+                float pivotX = left ? TruckBogeyRenderer.LEFT_PIVOT_X : TruckBogeyRenderer.RIGHT_PIVOT_X;
+
                 wheel.setTransform(poseStack)
                     .translate(-0.5f, TruckBogeyRenderer.WHEEL_CENTRE_Y - 0.5f, axleOffsets[axleIndex] - 0.5f)
+                    .translate(pivotX, 0, TruckBogeyRenderer.PIVOT_Z)
+                    .rotateYDegrees(steeringAngle)
+                    .translate(-pivotX, 0, -TruckBogeyRenderer.PIVOT_Z)
                     .center()
                     .rotateXDegrees(wheelAngle)
                     .uncenter()
