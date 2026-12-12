@@ -13,6 +13,7 @@ import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
+import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
@@ -60,7 +61,7 @@ public final class CreateTrucksAndStuffClient {
     // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys
     private static void registerTooltips() {
         for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(),
-            TruckDepots.TRUCK_CASING_ITEM.get())) {
+            TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.TRUCK_DEPOT_ITEM.get())) {
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
         }
     }
@@ -68,6 +69,7 @@ public final class CreateTrucksAndStuffClient {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), BogeyBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
+        event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
     }
 
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {

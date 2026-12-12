@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": {"model": "create_trucksandstuff:block/truck_depot/block"}
+  }
+}

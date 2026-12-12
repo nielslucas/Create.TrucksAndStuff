@@ -26,6 +26,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_ITEM.get());
+                output.accept(TruckDepots.TRUCK_DEPOT_ITEM.get());
             })
             .build());
     }

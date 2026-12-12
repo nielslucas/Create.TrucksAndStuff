@@ -29,4 +29,15 @@ public class TruckCasingDataTest {
         assertTrue(recipe.contains("\"c:plates/iron\""));
         assertTrue(recipe.contains("\"create_trucksandstuff:truck_casing\""));
     }
+
+    @Test
+    void truckDepotRecipeIsTruckCasingPlusCompassGivesTwo() throws IOException {
+        String recipe = Files.readString(DATA.resolve("recipe/truck_depot.json"));
+
+        assertTrue(recipe.contains("\"minecraft:crafting_shapeless\""));
+        assertTrue(recipe.contains("\"create_trucksandstuff:truck_casing\""));
+        assertTrue(recipe.contains("\"minecraft:compass\""));
+        assertTrue(recipe.contains("\"count\": 2"));
+        assertTrue(recipe.contains("\"create_trucksandstuff:truck_depot\""));
+    }
 }

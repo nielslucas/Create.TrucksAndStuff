@@ -6,6 +6,8 @@
   "block.create_trucksandstuff.truck_bogey": "Truck Bogey",
   "block.create_trucksandstuff.truck_casing": "Truck Casing",
   "block.create_trucksandstuff.truck_casing.tooltip.summary": "Place it on _road track_ at a station in assembly mode to put down a _truck axle_.",
+  "block.create_trucksandstuff.truck_depot": "Truck Depot",
+  "block.create_trucksandstuff.truck_depot.tooltip.summary": "A _station_ for trucks, placed beside a _road_. It works like a _Train Station_, with the same assembly mode, schedules and name. Its garage door rolls up when a truck is there or while you assemble.",
   "block.create_trucksandstuff.truck_frame": "Truck Frame",
   "block.create_trucksandstuff.truck_frame.tooltip.summary": "The _chassis_ of a truck. Place it between the _truck bogeys_, with the rails along the direction of travel.",
   "block.create_trucksandstuff.truck_frame.tooltip.condition1": "When Wrenched",

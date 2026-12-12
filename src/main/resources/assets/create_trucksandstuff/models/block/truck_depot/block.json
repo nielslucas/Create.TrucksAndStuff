@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "create_trucksandstuff:block/truck_depot_side",
+    "up": "create_trucksandstuff:block/truck_depot_top",
+    "down": "create_trucksandstuff:block/truck_depot_top",
+    "north": "create_trucksandstuff:block/truck_depot_side",
+    "south": "create_trucksandstuff:block/truck_depot_side",
+    "east": "create_trucksandstuff:block/truck_depot_side",
+    "west": "create_trucksandstuff:block/truck_depot_side"
+  }
+}

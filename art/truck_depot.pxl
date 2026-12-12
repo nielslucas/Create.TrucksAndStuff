@@ -1,0 +1,55 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+palette
+  g 8f8f86
+  h 9a9a92
+  k 84847c
+  d 7a7a72
+  l d9a441
+  s a6762a
+  y e8c42a
+  b 2a2a2a
+  t a3a39a
+end
+
+# side: andesite with a brass rim on top and a hazard stripe along the bottom
+image block/truck_depot_side.png
+grid
+llllllllllllllll
+ssssssssssssssss
+hggggggggggkgggd
+hgggkggggggggggd
+hggggggggggggkgd
+hggggggkggggggkd
+hgggggggggggggkd
+hggkggggggggggkd
+hggggggggkgggggd
+hgggggggggggkgkd
+hgkgggggggggggkd
+hggggggggggggggd
+hggggkggggkggggd
+hgggggggggggggkd
+yyyybbbbyyyybbbb
+byyyybbbbyyyybbb
+end
+
+# top and bottom: andesite plate with a lighter lip
+image block/truck_depot_top.png
+grid
+tttttttttttttttd
+thhhhhhhhhhhhhdd
+thggggggggggggkd
+thgggkgggggggggd
+thggggggggggggkd
+thggggggkgggggkd
+thgggggggggggggd
+thgkgggggggggggd
+thggggggggkggggd
+thgggggggggggkgd
+thgkgggggggggggd
+thggggggggggggkd
+thggggkggggkgggd
+thhhhhhhhhhhhhdd
+tddddddddddddddd
+dddddddddddddddd
+end
