@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.trains.bogey.BogeyRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import java.util.List;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -22,6 +23,12 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     public static final float DRIVE_SHAFT_CENTRE_Y = 22f / 16f;
     /** A drive shaft turns this many times for each turn of the wheels, as through a differential. */
     public static final float DIFFERENTIAL_RATIO = 4f;
+    /** Model x of the middle of the left side's tyre or tyre pair: the point a steering wheel will turn around. */
+    public static final float LEFT_PIVOT_X = -7.45f / 16f;
+    /** Model x of the middle of the right side's tyre or tyre pair. */
+    public static final float RIGHT_PIVOT_X = 23.45f / 16f;
+    /** Model z of the wheel centre. */
+    public static final float PIVOT_Z = 0.5f;
 
     /** Where the drive shafts go: halfway between each two neighbouring axles. */
     static float[] shaftOffsets(float[] axleOffsets) {
@@ -39,7 +46,8 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
                        MultiBufferSource bufferSource, int light, int overlay, boolean inContraption) {
         AxleAttributes attributes = AxleAttributesData.read(bogeyData);
         PartialModel frame = TruckBogeyPartials.frame(attributes.twinTyres());
-        PartialModel wheels = TruckBogeyPartials.wheels(attributes.twinTyres());
+        PartialModel leftWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), true);
+        PartialModel rightWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), false);
         float[] axleOffsets = attributes.axleOffsets();
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
 
@@ -59,14 +67,17 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
                 .light(light)
                 .overlay(overlay)
                 .renderInto(poseStack, buffer);
-            CachedBuffers.partial(wheels, Blocks.AIR.defaultBlockState())
-                .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
-                .center()
-                .rotateXDegrees(wheelAngle)
-                .uncenter()
-                .light(light)
-                .overlay(overlay)
-                .renderInto(poseStack, buffer);
+
+            for (PartialModel wheel : List.of(leftWheel, rightWheel)) {
+                CachedBuffers.partial(wheel, Blocks.AIR.defaultBlockState())
+                    .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
+                    .center()
+                    .rotateXDegrees(wheelAngle)
+                    .uncenter()
+                    .light(light)
+                    .overlay(overlay)
+                    .renderInto(poseStack, buffer);
+            }
 
             if (!attributes.driven()) {
                 continue;

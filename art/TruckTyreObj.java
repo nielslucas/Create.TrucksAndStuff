@@ -11,7 +11,7 @@ import java.util.Locale;
  *
  *   java art/TruckTyreObj.java
  *
- * The block models front_wheels.json and rear_wheels.json load these meshes next to their axle and hub elements.
+ * One mesh per wheel side: the block models front_wheel_left/right.json and rear_wheel_left/right.json load them next to their hub and rim elements.
  */
 public final class TruckTyreObj {
     private static final Path OUTPUT = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/truck_bogey");
@@ -30,12 +30,12 @@ public final class TruckTyreObj {
 
     public static void main(String[] arguments) throws IOException {
         writeMaterials();
-        writeTyres("front_tyres", List.of(
-            new Tyre("tyre_left", -10.95, -3.95),
-            new Tyre("tyre_right", 19.95, 26.95)));
-        writeTyres("rear_tyres", List.of(
+        writeTyres("front_tyre_left", List.of(new Tyre("tyre_left", -10.95, -3.95)));
+        writeTyres("front_tyre_right", List.of(new Tyre("tyre_right", 19.95, 26.95)));
+        writeTyres("rear_tyres_left", List.of(
             new Tyre("tyre_left_outer", -12.95, -7.95),
-            new Tyre("tyre_left_inner", -6.95, -1.95),
+            new Tyre("tyre_left_inner", -6.95, -1.95)));
+        writeTyres("rear_tyres_right", List.of(
             new Tyre("tyre_right_inner", 17.95, 22.95),
             new Tyre("tyre_right_outer", 23.95, 28.95)));
     }

@@ -25,7 +25,8 @@ public final class TruckBogeyVisual implements BogeyVisual {
     private float[] axleOffsets;
     private float[] shaftOffsets;
     private TransformedInstance[] frames;
-    private TransformedInstance[] wheels;
+    private TransformedInstance[] leftWheels;
+    private TransformedInstance[] rightWheels;
     private TransformedInstance[] shafts;
     private TransformedInstance[] differentials;
     /** The last light handed to {@link #updateLight}; -1 while none has come yet. */
@@ -41,7 +42,8 @@ public final class TruckBogeyVisual implements BogeyVisual {
         axleOffsets = attributes.axleOffsets();
         shaftOffsets = TruckBogeyRenderer.shaftOffsets(axleOffsets);
         frames = createInstances(TruckBogeyPartials.frame(attributes.twinTyres()), axleOffsets.length);
-        wheels = createInstances(TruckBogeyPartials.wheels(attributes.twinTyres()), axleOffsets.length);
+        leftWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), true), axleOffsets.length);
+        rightWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), false), axleOffsets.length);
         shafts = createInstances(TruckBogeyPartials.DRIVE_SHAFT, shaftOffsets.length);
         differentials = createInstances(TruckBogeyPartials.DIFFERENTIAL, attributes.driven() ? axleOffsets.length : 0);
 
@@ -85,12 +87,15 @@ public final class TruckBogeyVisual implements BogeyVisual {
             frames[axleIndex].setTransform(poseStack)
                 .translate(-0.5f, 0, axleOffsets[axleIndex] - 0.5f)
                 .setChanged();
-            wheels[axleIndex].setTransform(poseStack)
-                .translate(-0.5f, TruckBogeyRenderer.WHEEL_CENTRE_Y - 0.5f, axleOffsets[axleIndex] - 0.5f)
-                .center()
-                .rotateXDegrees(wheelAngle)
-                .uncenter()
-                .setChanged();
+
+            for (TransformedInstance wheel : List.of(leftWheels[axleIndex], rightWheels[axleIndex])) {
+                wheel.setTransform(poseStack)
+                    .translate(-0.5f, TruckBogeyRenderer.WHEEL_CENTRE_Y - 0.5f, axleOffsets[axleIndex] - 0.5f)
+                    .center()
+                    .rotateXDegrees(wheelAngle)
+                    .uncenter()
+                    .setChanged();
+            }
         }
 
         for (int axleIndex = 0; axleIndex < differentials.length; axleIndex++) {
@@ -125,7 +130,8 @@ public final class TruckBogeyVisual implements BogeyVisual {
         List<TransformedInstance> instances = new ArrayList<>();
 
         instances.addAll(List.of(frames));
-        instances.addAll(List.of(wheels));
+        instances.addAll(List.of(leftWheels));
+        instances.addAll(List.of(rightWheels));
         instances.addAll(List.of(shafts));
         instances.addAll(List.of(differentials));
 

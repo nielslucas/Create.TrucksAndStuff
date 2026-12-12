@@ -23,8 +23,10 @@ import org.junit.jupiter.api.Test;
 class TruckWheelModelTest {
     private static final Path MODELS = Path.of("src/main/resources/assets/create_trucksandstuff/models/block");
     private static final Path RUTS_MODEL = MODELS.resolve("track/dirt_wheel_ruts/z_ortho.json");
-    private static final Path FRONT_TYRES_MESH = MODELS.resolve("truck_bogey/front_tyres.obj");
-    private static final Path REAR_TYRES_MESH = MODELS.resolve("truck_bogey/rear_tyres.obj");
+    private static final Path FRONT_LEFT_MESH = MODELS.resolve("truck_bogey/front_tyre_left.obj");
+    private static final Path FRONT_RIGHT_MESH = MODELS.resolve("truck_bogey/front_tyre_right.obj");
+    private static final Path REAR_LEFT_MESH = MODELS.resolve("truck_bogey/rear_tyres_left.obj");
+    private static final Path REAR_RIGHT_MESH = MODELS.resolve("truck_bogey/rear_tyres_right.obj");
     private static final Path FRONT_FRAME_MODEL = MODELS.resolve("truck_bogey/front_frame.json");
     private static final Path REAR_FRAME_MODEL = MODELS.resolve("truck_bogey/rear_frame.json");
     private static final Path DRIVE_SHAFT_MODEL = MODELS.resolve("truck_bogey/drive_shaft.json");
@@ -57,26 +59,29 @@ class TruckWheelModelTest {
 
     @Test
     void frontTyresAreCentredOnTheRuts() throws IOException {
-        Map<String, Box> tyres = readTyres(FRONT_TYRES_MESH);
+        Map<String, Box> left = readTyres(FRONT_LEFT_MESH);
+        Map<String, Box> right = readTyres(FRONT_RIGHT_MESH);
 
-        assertEquals(List.of("tyre_left", "tyre_right"), List.copyOf(tyres.keySet()));
-        assertSpanX("tyre_left", tyres.get("tyre_left"), -10.95, -3.95);
-        assertSpanX("tyre_right", tyres.get("tyre_right"), 19.95, 26.95);
+        assertEquals(List.of("tyre_left"), List.copyOf(left.keySet()));
+        assertEquals(List.of("tyre_right"), List.copyOf(right.keySet()));
+        assertSpanX("tyre_left", left.get("tyre_left"), -10.95, -3.95);
+        assertSpanX("tyre_right", right.get("tyre_right"), 19.95, 26.95);
     }
 
     @Test
     void rearTyrePairsAreCentredOnTheRuts() throws IOException {
-        Map<String, Box> tyres = readTyres(REAR_TYRES_MESH);
+        Map<String, Box> left = readTyres(REAR_LEFT_MESH);
+        Map<String, Box> right = readTyres(REAR_RIGHT_MESH);
 
-        assertSpanX("tyre_left_outer", tyres.get("tyre_left_outer"), -12.95, -7.95);
-        assertSpanX("tyre_left_inner", tyres.get("tyre_left_inner"), -6.95, -1.95);
-        assertSpanX("tyre_right_inner", tyres.get("tyre_right_inner"), 17.95, 22.95);
-        assertSpanX("tyre_right_outer", tyres.get("tyre_right_outer"), 23.95, 28.95);
+        assertSpanX("tyre_left_outer", left.get("tyre_left_outer"), -12.95, -7.95);
+        assertSpanX("tyre_left_inner", left.get("tyre_left_inner"), -6.95, -1.95);
+        assertSpanX("tyre_right_inner", right.get("tyre_right_inner"), 17.95, 22.95);
+        assertSpanX("tyre_right_outer", right.get("tyre_right_outer"), 23.95, 28.95);
     }
 
     @Test
     void tyresAreRoundAndTwentyPixelsAcross() throws IOException {
-        for (Path mesh : List.of(FRONT_TYRES_MESH, REAR_TYRES_MESH)) {
+        for (Path mesh : List.of(FRONT_LEFT_MESH, FRONT_RIGHT_MESH, REAR_LEFT_MESH, REAR_RIGHT_MESH)) {
             for (Map.Entry<String, Box> tyre : readTyres(mesh).entrySet()) {
                 Box box = tyre.getValue();
 
@@ -87,6 +92,21 @@ class TruckWheelModelTest {
             }
 
             assertVerticesOnAxleOrRim(mesh);
+        }
+    }
+
+    @Test
+    void pivotsSitInTheMiddleOfEachSide() throws IOException {
+        for (Path mesh : List.of(FRONT_LEFT_MESH, REAR_LEFT_MESH)) {
+            Box side = boundsOf(readTyres(mesh));
+
+            assertEquals(TruckBogeyRenderer.LEFT_PIVOT_X * 16, (side.fromX + side.toX) / 2, TOLERANCE, mesh.getFileName().toString());
+        }
+
+        for (Path mesh : List.of(FRONT_RIGHT_MESH, REAR_RIGHT_MESH)) {
+            Box side = boundsOf(readTyres(mesh));
+
+            assertEquals(TruckBogeyRenderer.RIGHT_PIVOT_X * 16, (side.fromX + side.toX) / 2, TOLERANCE, mesh.getFileName().toString());
         }
     }
 
@@ -203,6 +223,16 @@ class TruckWheelModelTest {
         pointsPerObject.forEach((name, points) -> boxes.put(name, boundsOf(points)));
 
         return boxes;
+    }
+
+    private static Box boundsOf(Map<String, Box> tyres) {
+        return new Box(
+            tyres.values().stream().mapToDouble(box -> box.fromX).min().orElseThrow(),
+            tyres.values().stream().mapToDouble(box -> box.fromY).min().orElseThrow(),
+            tyres.values().stream().mapToDouble(box -> box.fromZ).min().orElseThrow(),
+            tyres.values().stream().mapToDouble(box -> box.toX).max().orElseThrow(),
+            tyres.values().stream().mapToDouble(box -> box.toY).max().orElseThrow(),
+            tyres.values().stream().mapToDouble(box -> box.toZ).max().orElseThrow());
     }
 
     private static Box boundsOf(List<double[]> points) {

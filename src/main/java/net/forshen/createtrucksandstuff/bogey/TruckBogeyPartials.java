@@ -6,14 +6,16 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The truck bogey's models, drawn by {@link TruckBogeyRenderer} and {@link TruckBogeyVisual}: per axle a frame
- * piece with the axle housing that stands still, a wheel set that spins, a differential on a driven axle, and a drive
+ * piece with the axle housing that stands still, a left and a right wheel that spin, a differential on a driven axle, and a drive
  * shaft between each two axles.
  */
 public final class TruckBogeyPartials {
     public static final PartialModel FRONT_FRAME = partial("front_frame");
-    public static final PartialModel FRONT_WHEELS = partial("front_wheels");
+    public static final PartialModel FRONT_WHEEL_LEFT = partial("front_wheel_left");
+    public static final PartialModel FRONT_WHEEL_RIGHT = partial("front_wheel_right");
     public static final PartialModel REAR_FRAME = partial("rear_frame");
-    public static final PartialModel REAR_WHEELS = partial("rear_wheels");
+    public static final PartialModel REAR_WHEEL_LEFT = partial("rear_wheel_left");
+    public static final PartialModel REAR_WHEEL_RIGHT = partial("rear_wheel_right");
     public static final PartialModel DRIVE_SHAFT = partial("drive_shaft");
     public static final PartialModel DIFFERENTIAL = partial("differential");
 
@@ -22,9 +24,13 @@ public final class TruckBogeyPartials {
         return twinTyres ? REAR_FRAME : FRONT_FRAME;
     }
 
-    /** The wheel set of a single-tyre (front) or twin-tyre (rear) axle. */
-    static PartialModel wheels(boolean twinTyres) {
-        return twinTyres ? REAR_WHEELS : FRONT_WHEELS;
+    /** The left or right wheel of a single-tyre (front) or twin-tyre (rear) axle. */
+    static PartialModel wheel(boolean twinTyres, boolean left) {
+        if (twinTyres) {
+            return left ? REAR_WHEEL_LEFT : REAR_WHEEL_RIGHT;
+        }
+
+        return left ? FRONT_WHEEL_LEFT : FRONT_WHEEL_RIGHT;
     }
 
     private TruckBogeyPartials() {

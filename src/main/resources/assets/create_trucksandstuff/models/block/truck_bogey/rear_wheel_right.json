@@ -6,7 +6,7 @@
   "children": {
     "tyres": {
       "loader": "neoforge:obj",
-      "model": "create_trucksandstuff:models/block/truck_bogey/rear_tyres.obj",
+      "model": "create_trucksandstuff:models/block/truck_bogey/rear_tyres_right.obj",
       "flip_v": true,
       "ambientocclusion": false,
       "textures": {
@@ -22,9 +22,7 @@
         "particle": "create:block/andesite_casing"
       },
       "elements": [
-        {"name": "rim_left", "from": [-7.95, 2, 2], "to": [-6.95, 14, 14], "faces": {"north": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "east": {"uv": [0, 0, 12, 12], "texture": "#rim"}, "south": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "west": {"uv": [0, 0, 12, 12], "texture": "#rim"}, "up": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "down": {"uv": [0, 0, 1, 12], "texture": "#rim"}}},
         {"name": "rim_right", "from": [22.95, 2, 2], "to": [23.95, 14, 14], "faces": {"north": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "east": {"uv": [0, 0, 12, 12], "texture": "#rim"}, "south": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "west": {"uv": [0, 0, 12, 12], "texture": "#rim"}, "up": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "down": {"uv": [0, 0, 1, 12], "texture": "#rim"}}},
-        {"name": "hub_left", "from": [-13.95, 5, 5], "to": [-12.95, 11, 11], "faces": {"north": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "east": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "west": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 6], "texture": "#hub"}}},
         {"name": "hub_right", "from": [28.95, 5, 5], "to": [29.95, 11, 11], "faces": {"north": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "east": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "west": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 6], "texture": "#hub"}}}
       ]
     }
