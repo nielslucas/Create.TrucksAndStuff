@@ -1,0 +1,52 @@
+package net.forshen.createtrucksandstuff.steering;
+
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+
+/**
+ * The moving parts of the truck steering wheel, each modelled in its rest pose where it sits in the full model, so
+ * drawn unrotated they match it. The model faces north: the driver sits at z = 0, the dashboard box is at the south
+ * side. Pivots are in block pixels (0..16).
+ */
+public final class TruckSteeringWheelPartials {
+    /** The wheel standing straight: rim, three spokes (left, right, down) and the brass hub. */
+    public static final PartialModel WHEEL = partial("wheel");
+
+    /** The throttle lever standing upright (centre position): stick and red knob, without its brass foot. */
+    public static final PartialModel LEVER = partial("lever");
+
+    /**
+     * The speedometer needle at rest (zero speed): pointing down-left as seen by the driver (towards +x, 45 degrees
+     * from straight down), at half past seven on the dial. It sweeps clockwise as seen by the driver.
+     */
+    public static final PartialModel NEEDLE = partial("needle");
+
+    /** The centre of the hub. The wheel turns around the column axis through this point. */
+    public static final Vector3fc WHEEL_PIVOT = new Vector3f(8, 9, 4);
+
+    /**
+     * The plane of the wheel from horizontal; its top leans away from the driver. The column axis is perpendicular to
+     * it: it rises 90 - 67.5 = 22.5 degrees towards the driver. Block models allow 22.5 degree steps only, so not 60.
+     */
+    public static final float WHEEL_TILT_DEGREES = 67.5f;
+
+    /** The foot of the lever. The lever tilts around the x axis through this point; forward is towards +z. */
+    public static final Vector3fc LEVER_PIVOT = new Vector3f(2, 8.5f, 11.5f);
+
+    /** The centre of the speedometer dial. The needle turns around the z axis through this point. */
+    public static final Vector3fc NEEDLE_PIVOT = new Vector3f(11.5f, 4.5f, 6.5f);
+
+    private TruckSteeringWheelPartials() {
+    }
+
+    private static PartialModel partial(String name) {
+        return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "block/truck_steering_wheel/" + name));
+    }
+
+    /** Loads this class, so Flywheel knows the models before Minecraft bakes them. */
+    public static void init() {
+    }
+}

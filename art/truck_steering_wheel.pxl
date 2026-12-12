@@ -1,0 +1,73 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# One 32x32 sheet for the Truck Steering Wheel, 1 texel per model pixel (model UVs are in 16ths: 1 uv = 2 texels).
+#   x  0-13, y  0- 7  dashboard panel (box north face): brass top strip, Truck Casing frame, rivets at the bottom
+#   x 14-22, y  0- 7  box side (left column = the front, z 7)
+#   x  0-13, y  8-16  box top (top row = the front edge, brass)
+#   x  0-13, y 17-24  box back and bottom
+#   x 14-18, y  8-12  speedometer dial; x 19-23 the right gauge (red zone at the top)
+#   x 24-31: brass (y 0-3), rubber (y 4-7), column steel (y 8-11), red knob (x 24-27, y 12-15), brass hub (x 28-30, y 12-14)
+palette
+  # Truck Casing steel and andesite frame
+  a 303639
+  b 353b3e
+  c 505351
+  d 1e2126
+  e 17191c
+  f 60635f
+  g 828784
+  h 9aa49d
+  i 8f9691
+  j 707570
+  l 686c68
+  p b7b7b1
+  # brass (Create's controls_frame)
+  Z ffeb8c
+  Y f7cb6c
+  y cea05a
+  w af794f
+  # rubber rim, steel column and spokes
+  R 2e2a27
+  S 55504a
+  # red knob, cream dials, black pin
+  E c0392b
+  C f1e6c8
+  N 1e1c1a
+end
+
+image block/truck_steering_wheel.png
+size 32 32
+grid
+wYYYYYYYYYYYYwYhgghgghc.yyyyyyyy
+hddddddddddddjhdddddddj.yyyyyyyy
+idaaaaaaabbaejidpaaapej.yyyyyyyy
+hdaaaaaabbaaejhdaaabaej.yyyyyyyy
+idaaaaabbaaaejidaabbaej.RRRRRRRR
+hdaaaabbaaaaejhdabbaaej.RRRRRRRR
+idpaabbaaaapejidpaaapej.RRRRRRRR
+fgggjggggjgggcfgggjgggc.RRRRRRRR
+YZYYYYYYYYYYZYaYYYaaYYYaSSSSSSSS
+hddddddddddddjYCCCyYCCEySSSSSSSS
+idpaaaaaaaapejyCNCyyCNCySSSSSSSS
+hdaaaaaaabbaejyCCCwyCCCwSSSSSSSS
+idaaaaaabbaaejawwwaawwwaEEEEwyw.
+hdaaaaabbaaaej..........EEEEyZy.
+idaaaabbaaaaej..........EEEEwyw.
+hdpaabbaaaapej..........EEEE....
+fgggjggggjgggc..................
+cffflflfffllfc..................
+hddddddddddddj..................
+idpaaaaaaaapej..................
+hdaaaaaaabbaej..................
+idaaaaaabbaaej..................
+hdaaaaabbaaaej..................
+idpaabbaaaapej..................
+fgggjggggjgggc..................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+end

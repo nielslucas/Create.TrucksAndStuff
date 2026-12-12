@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "sheet": "create_trucksandstuff:block/truck_steering_wheel",
+    "particle": "create_trucksandstuff:block/truck_casing"
+  },
+  "elements": [
+    {"name": "speedometer needle", "from": [11.25, 3, 6.25], "to": [11.75, 4.75, 6.5], "rotation": {"angle": 45, "axis": "z", "origin": [11.5, 4.5, 6.5]}, "faces": {"north": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "east": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "west": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "up": {"uv": [12, 6, 13, 7], "texture": "#sheet"}, "down": {"uv": [12, 6, 13, 7], "texture": "#sheet"}}}
+  ]
+}
