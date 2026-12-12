@@ -17,9 +17,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class TruckSteeringWheelBlock extends ControlsBlock {
     public static final MapCodec<TruckSteeringWheelBlock> CODEC = simpleCodec(TruckSteeringWheelBlock::new);
 
-    /** The dashboard box and the wheel with its column, as the model draws them facing north; the wheel stops at the block top. */
+    /**
+     * The dashboard box, the column cover and the wheel, as the model draws them facing north; the cover and the wheel
+     * stop at the block top.
+     */
     private static final VoxelShaper SHAPE = VoxelShaper.forHorizontal(
-        Shapes.or(Block.box(1, 0, 7, 15, 14, 16), Block.box(2, 9, 1, 14, 16, 7)), Direction.NORTH);
+        Shapes.or(Block.box(1, 0, 7, 15, 14, 16), Block.box(6, 13, 5.5, 10, 16, 9.5),
+            Block.box(2, 9, 1, 14, 16, 7)), Direction.NORTH);
 
     public TruckSteeringWheelBlock(Properties properties) {
         super(properties);

@@ -26,7 +26,7 @@ public final class TruckSteeringWheelPartials {
     public static final PartialModel NEEDLE = partial("needle");
 
     /** The centre of the hub. The wheel turns around the column axis through this point. */
-    public static final Vector3fc WHEEL_PIVOT = new Vector3f(8, 15, 4);
+    public static final Vector3fc WHEEL_PIVOT = new Vector3f(8, 15, 3.5f);
 
     /**
      * The plane of the wheel from horizontal; its top leans away from the driver. The column axis is perpendicular to

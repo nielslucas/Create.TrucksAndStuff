@@ -17,7 +17,8 @@
         "down": {"uv": [7, 8, 14, 12.5], "texture": "#sheet", "cullface": "down"}
       }
     },
-    {"name": "column", "from": [7, 14, 4.5], "to": [9, 16, 9.5], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 15, 4]}, "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "column", "from": [7, 14, 4], "to": [9, 16, 6.25], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 15, 3.5]}, "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "column cover", "from": [6, 13, 5.5], "to": [10, 17, 9.5], "faces": {"north": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "east": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "south": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "west": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "up": {"uv": [2, 14, 4, 16], "texture": "#sheet"}, "down": {"uv": [0, 14, 2, 16], "texture": "#sheet"}}},
     {
       "name": "speedometer dial",
       "from": [9, 8, 6.5],
