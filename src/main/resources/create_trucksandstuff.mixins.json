@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.forshen.createtrucksandstuff.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BezierConnectionMixin"
+  ],
+  "client": [
+    "SegmentAnglesMixin",
+    "TrackRendererMixin",
+    "TrackVisualMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:composite",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "create_trucksandstuff:block/dirt_wheel_ruts"
+  },
+  "children": {
+    "fill": {
+      "parent": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending_fill"
+    },
+    "ruts": {
+      "ambientocclusion": false,
+      "textures": {
+        "ruts": "create_trucksandstuff:block/dirt_wheel_ruts"
+      },
+      "elements": [
+        {"from": [-15.45, 8.2, -3.31], "to": [0.55, 8.2, 19.31], "rotation": {"angle": -45, "axis": "x", "origin": [8, 8.2, 8]}, "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}},
+        {"from": [15.45, 8.2, -3.31], "to": [31.45, 8.2, 19.31], "rotation": {"angle": -45, "axis": "x", "origin": [8, 8.2, 8]}, "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}}
+      ]
+    }
+  }
+}

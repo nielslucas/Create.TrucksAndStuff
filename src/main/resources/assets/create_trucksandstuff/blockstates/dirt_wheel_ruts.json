@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "shape=none": {"model": "minecraft:block/air"},
+    "shape=zo": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/z_ortho"},
+    "shape=xo": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/x_ortho"},
+    "shape=pd": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/diag"},
+    "shape=nd": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/diag_2"},
+    "shape=an": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending", "y": 180},
+    "shape=as": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending"},
+    "shape=ae": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending", "y": 270},
+    "shape=aw": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending", "y": 90},
+    "shape=tn": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/z_ortho", "y": 180},
+    "shape=ts": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/z_ortho"},
+    "shape=te": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/z_ortho", "y": 270},
+    "shape=tw": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/z_ortho", "y": 90},
+    "shape=cr_o": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/cross_ortho"},
+    "shape=cr_d": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/cross_diag"},
+    "shape=cr_pdx": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/cross_d1_xo"},
+    "shape=cr_pdz": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/cross_d1_zo"},
+    "shape=cr_ndx": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/cross_d2_xo"},
+    "shape=cr_ndz": {"model": "create_trucksandstuff:block/track/dirt_wheel_ruts/cross_d2_zo"}
+  }
+}

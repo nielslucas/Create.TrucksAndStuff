@@ -1,0 +1,81 @@
+# Wheel Dirt Ruts: rut strip (block) and item icon.
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# Block: trodden dirt, darker than vanilla dirt. Models use the full width: columns 2-13 are the solid
+# rut (2 and 13 the lighter walls), columns 0-1 and 14-15 loose dirt spots with see-through gaps (x).
+# Break particles now come from the whole strip; a few land on a see-through gap and stay invisible.
+image block/dirt_wheel_ruts.png
+base vanilla:block/dirt
+gradient 3a281b 5e4330 7a573b
+palette
+  l a07656
+end
+blend 0.6
+grid
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+..l..........l..
+end
+# see-through gaps between the loose spots: a stamp, so the blend above does not darken them
+palette
+  x transparent
+end
+stamp 0 0
+xx.............x
+x..............x
+x.............xx
+xx............xx
+.x.............x
+................
+x.............x.
+xx............xx
+xx.............x
+x...............
+.x............x.
+xx............xx
+x.............xx
+..............x.
+xx.............x
+xx............xx
+end
+
+# Item: a strip of grass running bottom-left to top-right with two dirt ruts in it.
+image item/dirt_wheel_ruts.png
+palette
+  G 3f6b22
+  g 5d9134
+  h 6fa442
+  d 6f4f36
+  D 4a3424
+end
+grid
+.........GhgdDgh
+........GggdDggg
+.......GggdDhggd
+......GghdDgghdD
+.....GggdDgggdDg
+....GhgdDghgdDgh
+...GggdDgggdDggG
+..GggdDhggdDhgG.
+.GghdDgghdDggG..
+GggdDgggdDggG...
+hgdDghgdDghG....
+gdDgggdDggG.....
+dDhggdDhgG......
+DgghdDggG.......
+gggdDggG........
+hgdDghG.........
+end

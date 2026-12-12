@@ -1,0 +1,78 @@
+# Truck tyre: sidewall (round, andesite rim, brass hub, four bolts) and tread.
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# Rubber plus Create's andesite and brass shades (andesite_casing, brass_casing).
+palette
+  k 141414
+  t 232323
+  u 363636
+  a 505351
+  e 60635f
+  f 828784
+  j 9aa49d
+  b 9e6947
+  y d9a94f
+  w ffeb8c
+  o 2a1a0c
+end
+
+# Sidewall, 32 x 32: the round tyre side (20 px across, in the middle) with an andesite rim, four bolts
+# and a brass hub. The tyre mesh (art/TruckTyreObj.java) maps its disc 1:1 onto this middle part; the
+# rubber around it only shows at the corners of the 24-sided mesh.
+image block/truck_tyre.png
+size 32 32
+grid
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+ttttttttttttuuuuuuuutttttttttttt
+ttttttttttuutttttttttttttttttttt
+tttttttttuuttttttttttttttttttttt
+ttttttttutttttkkkktttttttttttttt
+tttttttuutttkkjfffkktttttttttttt
+tttttttutttkjjeeeeeekttttttttttt
+ttttttutttkjoeeeeeeoektttktttttt
+ttttttutttkjeewwyyeeektttktttttt
+ttttttuttkjeewwyyyyeeakttktttttt
+ttttttuttkfeewyyyybaeakttktttttt
+ttttttuttkfeeyyyybbaeakttktttttt
+ttttttuttkfeeyyybbbeeakttktttttt
+ttttttutttkeeeybbbaeaktttktttttt
+ttttttutttkeoeeaaeeoaktttktttttt
+tttttttttttkeeeeeeaaktttkttttttt
+ttttttttttttkkaaaakktttkkttttttt
+ttttttttttttttkkkktttttktttttttt
+tttttttttttttttttttttkkttttttttt
+ttttttttttttttttttttkktttttttttt
+ttttttttttttkkkkkkkktttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttt
+end
+
+# Tread: the rolling surface, grooves across the tyre.
+image block/truck_tyre_tread.png
+grid
+tttttttttttttttt
+ttkkttttttkktttt
+uuuuuuuuuuuuuuuu
+kkttttkkkkttttkk
+tttttttttttttttt
+ttkkttttttkktttt
+uuuuuuuuuuuuuuuu
+kkttttkkkkttttkk
+tttttttttttttttt
+ttkkttttttkktttt
+uuuuuuuuuuuuuuuu
+kkttttkkkkttttkk
+tttttttttttttttt
+ttkkttttttkktttt
+uuuuuuuuuuuuuuuu
+kkttttkkkkttttkk
+end

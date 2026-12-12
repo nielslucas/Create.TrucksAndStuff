@@ -1,0 +1,10 @@
+{
+  "textures": {
+    "shaft": "create:block/axis",
+    "shaft_end": "create:block/axis_top",
+    "particle": "create:block/axis"
+  },
+  "elements": [
+    {"name": "drive_shaft", "from": [7, 21, 4], "to": [9, 23, 12], "faces": {"north": {"uv": [7, 7, 9, 9], "texture": "#shaft_end"}, "east": {"uv": [7, 4, 9, 12], "rotation": 90, "texture": "#shaft"}, "south": {"uv": [7, 7, 9, 9], "texture": "#shaft_end"}, "west": {"uv": [7, 4, 9, 12], "rotation": 90, "texture": "#shaft"}, "up": {"uv": [7, 4, 9, 12], "texture": "#shaft"}, "down": {"uv": [7, 4, 9, 12], "texture": "#shaft"}}}
+  ]
+}

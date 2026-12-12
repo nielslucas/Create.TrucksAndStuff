@@ -1,0 +1,93 @@
+package net.forshen.createtrucksandstuff;
+
+import com.simibubi.create.CreateClient;
+import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
+import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
+import com.simibubi.create.content.trains.track.TrackBlock;
+import com.simibubi.create.content.trains.track.TrackModel;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.TooltipModifier;
+import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import java.util.List;
+import net.createmod.catnip.lang.FontHelper;
+import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
+import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
+import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
+import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GrassColor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+
+@Mod(value = CreateTrucksAndStuff.MOD_ID, dist = Dist.CLIENT)
+public final class CreateTrucksAndStuffClient {
+    // tint index 0 is grass: the grass of Grass Layers and of the earth wedge under a steep road slope
+    private static final int GRASS_TINT = 0;
+
+    public CreateTrucksAndStuffClient(IEventBus modEventBus) {
+        // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "dirt_wheel_ruts"), TrackModel::new);
+        TruckBogeyPartials.init();
+        TruckFramePartials.init();
+        modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
+        modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
+        modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
+        modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
+        modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
+    }
+
+    // Flywheel draws the truck bogey when it can; Create registers its own bogey the same way
+    private static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(TruckBogeys.TRUCK_BOGEY_ENTITY.get())
+            .factory(BogeyBlockEntityVisual::new)
+            .skipVanillaRender(blockEntity -> true)
+            .apply());
+        event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);
+    }
+
+    // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys
+    private static void registerTooltips() {
+        for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get())) {
+            TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
+        }
+    }
+
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), BogeyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
+    }
+
+    private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerBlock(new TrackBlock.RenderProperties(), RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get());
+    }
+
+    private static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, position, tintIndex) -> {
+            if (tintIndex != GRASS_TINT) {
+                return -1;
+            }
+
+            if (level == null || position == null) {
+                return GrassColor.getDefaultColor();
+            }
+
+            return BiomeColors.getAverageGrassColor(level, position);
+        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_LAYERS.get());
+    }
+
+    private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> tintIndex == GRASS_TINT ? GrassColor.getDefaultColor() : -1,
+            RoadGround.GRASS_LAYERS_ITEM.get());
+    }
+}

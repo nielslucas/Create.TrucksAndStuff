@@ -1,0 +1,7 @@
+# grass on the slope (biome tinted, tint index 0), dirt on the sides and back
+newmtl grass
+map_Kd #grass
+neoforge_TintIndex 0
+
+newmtl dirt
+map_Kd #dirt

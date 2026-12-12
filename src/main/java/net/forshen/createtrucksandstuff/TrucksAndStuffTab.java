@@ -1,0 +1,37 @@
+package net.forshen.createtrucksandstuff;
+
+import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class TrucksAndStuffTab {
+    private static final DeferredRegister<CreativeModeTab> TABS =
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateTrucksAndStuff.MOD_ID);
+
+    static {
+        TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup." + CreateTrucksAndStuff.MOD_ID))
+            .icon(() -> RoadTracks.DIRT_WHEEL_RUTS_ITEM.get().getDefaultInstance())
+            .displayItems((parameters, output) -> {
+                output.accept(RoadTracks.DIRT_WHEEL_RUTS_ITEM.get());
+                output.accept(RoadGround.GRASS_LAYERS_ITEM.get());
+                output.accept(RoadGround.DIRT_LAYERS_ITEM.get());
+                output.accept(RoadGround.GRAVEL_LAYERS_ITEM.get());
+                output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
+                output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
+            })
+            .build());
+    }
+
+    private TrucksAndStuffTab() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        TABS.register(modEventBus);
+    }
+}

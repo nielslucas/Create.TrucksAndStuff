@@ -1,0 +1,214 @@
+# CurseForge project logo: a Create-style truck (andesite cargo box with a cog, brass cab,
+# truck tyres) driving on a road. Drawn at 40x40 into art/logo.png, then scaled 10x
+# (nearest neighbour) to art/logo_400.png for CurseForge and src/main/resources/logo.png
+# for the mod list (logoFile in neoforge.mods.toml).
+root .
+
+palette
+  O 1d1a17
+  K 5aa6e0
+  k 7cbbe9
+  l a3d1f1
+  m c8e5f6
+  W f7fafc
+  w d6e8f3
+  M dde3e6
+  N b3bcc2
+  G 6aa843
+  g 4d8530
+  C a8a59b
+  c 6b6960
+  A 3f3f42
+  a 2c2c2f
+  Y e8c547
+  b 141414
+  t 232323
+  d 363636
+  r 505351
+  e 828784
+  f 60635f
+  h d9a94f
+  n 9e6947
+  j ffeb8c
+  S a8a59b
+  s 8e8b80
+  u b1855a
+  v 6e4a30
+  B d9a94f
+  P f2d27f
+  q a87334
+  p 6e4a22
+  L 9fd3e6
+  i eaf7fc
+  I 6fb0cc
+  X fff3b0
+end
+
+define @wheel
+..bbbbb..
+.bddtttb.
+bdtrerttb
+bdrjhhrtb
+btehhnetb
+btrnnnrtb
+bttrfrttb
+.bttttbb.
+..bbbbb..
+end
+
+image logo.png
+size 40 40
+grid
+..OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..
+.OKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKO.
+OKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKO
+OKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKO
+OKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKO
+OKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKO
+OKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKO
+OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO
+OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO
+OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO
+OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO
+OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO
+OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO
+OllllllllllllllllllllllllllllllllllllllO
+OllllllllllllllllllllllllllllllllllllllO
+OllllllllllllllllllllllllllllllllllllllO
+OllllllllllllllllllllllllllllllllllllllO
+OllllllllllllllllllllllllllllllllllllllO
+OllllllllllllllllllllllllllllllllllllllO
+OmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmO
+OmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmO
+OmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmO
+OmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmO
+OGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGO
+OGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGO
+OggggggggggggggggggggggggggggggggggggggO
+OCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCO
+OccccccccccccccccccccccccccccccccccccccO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+OYYYYYYAAAAYYYYYYAAAAYYYYYYAAAAYYYYYYAAO
+OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO
+.OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO.
+..OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..
+end
+
+# clouds
+stamp 27 3
+..WWW...
+.WWWWWW.
+wwwwwwww
+end
+stamp 3 8
+.WW..
+wwwww
+end
+
+# exhaust smoke, drifting back from the pipe
+stamp 12 1
+.MMM.....
+MMMMN....
+.NNN..MM.
+.....MMN.
+.......M.
+........M
+end
+
+# andesite cargo box
+stamp 4 11
+OOOOOOOOOOOOOOOOO
+OuuuuuuuuuuuuuuvO
+OuSsSSSSSSSSSSSvO
+OuSSSSSSSSSSSsSvO
+OuSSSSSSSSSSSSSvO
+OusSSSSSSSSSSSSvO
+OuSSSSSSSSSSSSsvO
+OuSSSSSSSSSSSSSvO
+OuSsSSSSSSSSSSSvO
+OuSSSSSSSSSSSSSvO
+OuSSSSSSSSSSSsSvO
+OusssssssssssssvO
+OvvvvvvvvvvvvvvvO
+OOOOOOOOOOOOOOOOO
+end
+
+# brass cog on the box
+stamp 8 13
+....B....
+.B.BBq.q.
+..BPBBq..
+.BPBpBqq.
+BBBpppqqq
+.BBBpqqq.
+..Bqqqq..
+.q.qqq.q.
+....q....
+end
+
+# exhaust pipe
+stamp 20 7
+OOO
+OfO
+OeO
+OeO
+OeO
+OeO
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+.e.
+end
+
+# brass cab
+stamp 22 13
+OOOOOOOOO.....
+OPPPPPPPPO....
+OBiLLLLLLLO...
+OBLiLLLLLLLO..
+OBLLiLLLLLLLO.
+OBLLLiLLLLLIBO
+OBqqqqqqqqqqBO
+OBBBBBqBBBBBBO
+OBBBBBqpBBBBXO
+OBBBBBqBBBBBXO
+OBBBBBqBBBBBBO
+OqqqqqqqqqqqqO
+end
+
+# bumper
+stamp 36 22
+OO
+ef
+ff
+OO
+end
+
+# chassis
+stamp 4 25
+OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+.ddddddddddddddddddddddddddddddd.
+end
+
+# shadow on the road
+stamp 6 33
+aaaaaaaaaaaaaaaaaaaaaaaaaaaa
+end
+
+stamp 7 24 @wheel
+stamp 25 24 @wheel

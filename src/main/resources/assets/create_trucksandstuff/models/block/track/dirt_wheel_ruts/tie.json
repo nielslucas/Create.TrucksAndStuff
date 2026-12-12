@@ -1,0 +1,12 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "ruts": "create_trucksandstuff:block/dirt_wheel_ruts",
+    "particle": "create_trucksandstuff:block/dirt_wheel_ruts"
+  },
+  "elements": [
+    {"from": [-8, -8, -0.1], "to": [8, 0, -0.1], "faces": {"north": {"uv": [0, 0, 16, 8], "texture": "#ruts"}}},
+    {"from": [-8, 0, -0.1], "to": [8, 0, 0], "faces": {"up": {"uv": [0, 0, 16, 1], "texture": "#ruts"}}}
+  ]
+}

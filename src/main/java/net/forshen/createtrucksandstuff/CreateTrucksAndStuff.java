@@ -1,0 +1,25 @@
+package net.forshen.createtrucksandstuff;
+
+import net.forshen.createtrucksandstuff.bogey.RailBogeyWrench;
+import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
+import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+
+@Mod(CreateTrucksAndStuff.MOD_ID)
+public final class CreateTrucksAndStuff {
+    public static final String MOD_ID = "create_trucksandstuff";
+
+    public CreateTrucksAndStuff(IEventBus modEventBus) {
+        RoadTracks.register(modEventBus);
+        TruckBogeys.register(modEventBus);
+        TruckFrames.register(modEventBus);
+        TruckBogeyStyles.init();
+        RailBogeyWrench.register();
+        RoadGround.register(modEventBus);
+        TrucksAndStuffTab.register(modEventBus);
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:gravel"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:gravel_layers",
+    "count": 6
+  }
+}

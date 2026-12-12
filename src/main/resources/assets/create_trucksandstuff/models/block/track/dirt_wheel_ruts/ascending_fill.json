@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "create_trucksandstuff:models/block/track/dirt_wheel_ruts/ascending_fill.obj",
+  "flip_v": true,
+  "ambientocclusion": false,
+  "textures": {
+    "grass": "minecraft:block/grass_block_top",
+    "dirt": "minecraft:block/dirt",
+    "particle": "minecraft:block/dirt"
+  }
+}

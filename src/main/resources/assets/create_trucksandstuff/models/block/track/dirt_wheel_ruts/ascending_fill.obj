@@ -1,0 +1,34 @@
+# Earth wedge under a straight slope: 3 blocks wide (x -1..2), rising from (z 0, y 0) to (z 1, y 1).
+# One quad per block column so every face keeps its uv inside one sprite. No bottom face: it lies on the ground.
+mtllib ascending_fill.mtl
+o fill
+v -1 0 0
+v -1 0 1
+v -1 1 1
+v 0 0 0
+v 0 0 1
+v 0 1 1
+v 1 0 0
+v 1 0 1
+v 1 1 1
+v 2 0 0
+v 2 0 1
+v 2 1 1
+vt 0 1
+vt 1 1
+vt 1 0
+vt 0 0
+vn 0 0.70710678 -0.70710678
+vn -1 0 0
+vn 1 0 0
+vn 0 0 1
+usemtl grass
+f 1/1/1 3/4/1 6/3/1 4/2/1
+f 4/1/1 6/4/1 9/3/1 7/2/1
+f 7/1/1 9/4/1 12/3/1 10/2/1
+usemtl dirt
+f 1/1/2 2/2/2 3/3/2
+f 10/1/3 12/3/3 11/2/3
+f 2/1/4 5/2/4 6/3/4 3/4/4
+f 5/1/4 8/2/4 9/3/4 6/4/4
+f 8/1/4 11/2/4 12/3/4 9/4/4

@@ -1,0 +1,61 @@
+package net.forshen.createtrucksandstuff.frame;
+
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Truck chassis blocks to build a truck on between its bogeys, and fenders over its tyres. */
+public final class TruckFrames {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+        DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateTrucksAndStuff.MOD_ID);
+
+    public static final DeferredBlock<TruckFrameBlock> TRUCK_FRAME = BLOCKS.register("truck_frame",
+        () -> new TruckFrameBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BlockItem> TRUCK_FRAME_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FRAME);
+
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER = BLOCKS.register("truck_fender",
+        () -> new TruckFenderBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BlockItem> TRUCK_FENDER_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckFrameBlockEntity>> TRUCK_FRAME_ENTITY =
+        BLOCK_ENTITY_TYPES.register("truck_frame",
+            () -> BlockEntityType.Builder.of(TruckFrameBlockEntity::new, TRUCK_FRAME.get()).build(null));
+
+    private TruckFrames() {
+    }
+
+    public static void register(IEventBus modEventBus) {
+        BLOCKS.register(modEventBus);
+        ITEMS.register(modEventBus);
+        BLOCK_ENTITY_TYPES.register(modEventBus);
+        modEventBus.addListener(TruckFrames::onCommonSetup);
+    }
+
+    private static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> MovementBehaviour.REGISTRY.register(TRUCK_FRAME.get(), new TruckFrameMovement()));
+    }
+}

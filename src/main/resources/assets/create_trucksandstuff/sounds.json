@@ -1,0 +1,11 @@
+{
+  "truck_rumble": {
+    "subtitle": "subtitles.create_trucksandstuff.truck_rumble",
+    "sounds": [
+      {"name": "minecraft:step/gravel1", "pitch": 0.6},
+      {"name": "minecraft:step/gravel2", "pitch": 0.6},
+      {"name": "minecraft:step/gravel3", "pitch": 0.6},
+      {"name": "minecraft:step/gravel4", "pitch": 0.6}
+    ]
+  }
+}
