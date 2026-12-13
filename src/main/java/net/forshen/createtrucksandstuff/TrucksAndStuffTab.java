@@ -26,6 +26,7 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.GRAVEL_LAYERS_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
+                output.accept(TruckFrames.TRUCK_FLATBED_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_ITEM.get());
                 output.accept(TruckDepots.TRUCK_DEPOT_ITEM.get());
                 output.accept(TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get());

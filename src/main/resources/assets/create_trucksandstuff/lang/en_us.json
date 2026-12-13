@@ -16,6 +16,8 @@
   "block.create_trucksandstuff.truck_frame.tooltip.behaviour1": "Adds or removes a _drive shaft_ under the frame, for a truck that drives more than one axle. It spins while the truck drives.",
   "block.create_trucksandstuff.truck_fender": "Truck Fender",
   "block.create_trucksandstuff.truck_fender.tooltip.summary": "Covers the _tyres_ of a truck. Place it beside the _Truck Frame_, above the wheels. Like a fence, fenders in a row join into one long fender: only the open ends curve down.",
+  "block.create_trucksandstuff.truck_flatbed": "Truck Flatbed",
+  "block.create_trucksandstuff.truck_flatbed.tooltip.summary": "The _load floor_ of a truck, half a slab thick. Place it on the _Truck Frame_, in the bottom or top half of a block like a slab. Flatbeds side by side make one floor: only the open sides get a _side beam_.",
   "create_trucksandstuff.bogey.style.truck": "Truck Axle",
   "create_trucksandstuff.gui.truck_axle.title": "Truck Axle",
   "create_trucksandstuff.gui.truck_axle.axles": "Axles",

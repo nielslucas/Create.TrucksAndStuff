@@ -1,0 +1,12 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "top": "create_trucksandstuff:block/truck_flatbed_top",
+    "side": "create_trucksandstuff:block/truck_flatbed_side",
+    "bottom": "create_trucksandstuff:block/truck_flatbed_bottom",
+    "particle": "create_trucksandstuff:block/truck_flatbed_top"
+  },
+  "elements": [
+    {"from": [1, 0, 1], "to": [15, 4, 15], "faces": {"up": {"uv": [1, 1, 15, 15], "texture": "#top"}, "down": {"uv": [1, 1, 15, 15], "texture": "#bottom", "cullface": "down"}}}
+  ]
+}

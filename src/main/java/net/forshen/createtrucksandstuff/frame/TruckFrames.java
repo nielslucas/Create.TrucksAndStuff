@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Truck chassis blocks to build a truck on between its bogeys, and fenders over its tyres. */
+/** Truck chassis blocks to build a truck on between its bogeys, fenders over its tyres and a flatbed floor. */
 public final class TruckFrames {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
@@ -40,6 +40,14 @@ public final class TruckFrames {
             .requiresCorrectToolForDrops()));
 
     public static final DeferredItem<BlockItem> TRUCK_FENDER_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER);
+
+    public static final DeferredBlock<TruckFlatbedBlock> TRUCK_FLATBED = BLOCKS.register("truck_flatbed",
+        () -> new TruckFlatbedBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD)
+            .strength(2.0F, 3.0F)
+            .sound(SoundType.WOOD)));
+
+    public static final DeferredItem<BlockItem> TRUCK_FLATBED_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FLATBED);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckFrameBlockEntity>> TRUCK_FRAME_ENTITY =
         BLOCK_ENTITY_TYPES.register("truck_frame",
