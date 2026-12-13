@@ -5,6 +5,10 @@ import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackModel;
+import com.simibubi.create.foundation.block.connected.AllCTTypes;
+import com.simibubi.create.foundation.block.connected.CTModel;
+import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
@@ -12,6 +16,7 @@ import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
 import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
@@ -39,11 +44,22 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public final class CreateTrucksAndStuffClient {
     // tint index 0 is grass: the grass of Grass Layers and of the earth wedge under a steep road slope
     private static final int GRASS_TINT = 0;
+    // truck casings next to each other join into one steel panel, like Create's Train Casing; the sheet is made by
+    // art/TruckCasingConnected.java
+    private static final CTSpriteShiftEntry TRUCK_CASING_CONNECTED = CTSpriteShifter.getCT(AllCTTypes.OMNIDIRECTIONAL,
+        modResource("block/truck_casing"), modResource("block/truck_casing_connected"));
 
     public CreateTrucksAndStuffClient(IEventBus modEventBus) {
         // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-            .register(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "dirt_wheel_ruts"), TrackModel::new);
+            .register(modResource("dirt_wheel_ruts"), TrackModel::new);
+
+        // the Truck Grille Block has Truck Casing on every side but its front, and joins the casing there
+        for (String casingBlock : List.of("truck_casing", "truck_grille_block")) {
+            CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+                .register(modResource(casingBlock), model -> new CTModel(model, new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED)));
+        }
+
         TruckBogeyPartials.init();
         TruckFramePartials.init();
         TruckDepotPartials.init();
@@ -78,6 +94,10 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), BogeyBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
+    }
+
+    private static ResourceLocation modResource(String path) {
+        return ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, path);
     }
 
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
