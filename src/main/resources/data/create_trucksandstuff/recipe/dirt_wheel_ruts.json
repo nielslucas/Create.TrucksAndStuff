@@ -2,18 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "CGC"
+    "D D",
+    "D D"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:coarse_dirt"
-    },
-    "G": {
-      "item": "minecraft:gravel"
+    "D": {
+      "item": "minecraft:dirt"
     }
   },
   "result": {
     "id": "create_trucksandstuff:dirt_wheel_ruts",
-    "count": 8
+    "count": 64
   }
 }
