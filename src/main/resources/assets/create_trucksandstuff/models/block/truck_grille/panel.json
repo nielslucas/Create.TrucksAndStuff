@@ -1,0 +1,15 @@
+{
+  "parent": "block/block",
+  "textures": {"rim": "create_trucksandstuff:block/truck_grille", "slat": "create_trucksandstuff:block/truck_grille_slat", "back": "create_trucksandstuff:block/truck_grille_back", "particle": "create_trucksandstuff:block/truck_grille"},
+  "elements": [
+    {"name": "back_plate", "from": [0,0,15], "to": [16,16,16], "faces": {"north": {"texture": "#back"}, "south": {"texture": "#back"}}},
+    {"name": "slat", "from": [1,0,13], "to": [2,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [3,0,13], "to": [4,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [5,0,13], "to": [6,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [7,0,13], "to": [8,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [9,0,13], "to": [10,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [11,0,13], "to": [12,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [13,0,13], "to": [14,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},
+    {"name": "slat", "from": [15,0,13], "to": [16,16,15], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}}
+  ]
+}

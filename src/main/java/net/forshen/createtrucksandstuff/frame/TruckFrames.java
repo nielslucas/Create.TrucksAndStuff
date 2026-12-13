@@ -15,7 +15,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Truck chassis blocks to build a truck on between its bogeys, fenders over its tyres and a flatbed floor. */
+/**
+ * Truck chassis blocks to build a truck on between its bogeys, fenders over its tyres, a flatbed floor and a grille on
+ * its front.
+ */
 public final class TruckFrames {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
@@ -40,6 +43,26 @@ public final class TruckFrames {
             .requiresCorrectToolForDrops()));
 
     public static final DeferredItem<BlockItem> TRUCK_FENDER_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER);
+
+    public static final DeferredBlock<TruckGrilleBlock> TRUCK_GRILLE = BLOCKS.register("truck_grille",
+        () -> new TruckGrilleBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BlockItem> TRUCK_GRILLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE);
+
+    public static final DeferredBlock<TruckGrilleFullBlock> TRUCK_GRILLE_BLOCK = BLOCKS.register("truck_grille_block",
+        () -> new TruckGrilleFullBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BlockItem> TRUCK_GRILLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE_BLOCK);
 
     public static final DeferredBlock<TruckFlatbedBlock> TRUCK_FLATBED = BLOCKS.register("truck_flatbed",
         () -> new TruckFlatbedBlock(BlockBehaviour.Properties.of()
