@@ -1,7 +1,7 @@
 {
   "parent": "block/block",
-  "textures": {"grille": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
+  "textures": {"rim": "create_trucksandstuff:block/truck_grille", "slat": "create_trucksandstuff:block/truck_grille_slat", "back": "create_trucksandstuff:block/truck_grille_back", "particle": "create_trucksandstuff:block/truck_grille"},
   "elements": [
-    {"name": "rim_left", "from": [14,0,12], "to": [16,16,16], "faces": {"north": {"uv": [8,0,9,8], "texture": "#grille"}, "east": {"uv": [0,8,2,16], "texture": "#grille"}, "west": {"uv": [0,8,2,16], "texture": "#grille"}, "up": {"uv": [0,8,1,10], "texture": "#grille"}, "down": {"uv": [0,8,1,10], "texture": "#grille"}}}
+    {"name": "rim_left", "from": [14,0,11], "to": [16,16,16], "faces": {"north": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"}}}
   ]
 }

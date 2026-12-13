@@ -33,10 +33,10 @@ public class TruckGrilleBlock extends Block {
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
 
     // the panel with its rim, at the back of the block
-    private static final VoxelShape SHAPE_NORTH = box(0, 0, 12, 16, 16, 16);
-    private static final VoxelShape SHAPE_EAST = box(0, 0, 0, 4, 16, 16);
-    private static final VoxelShape SHAPE_SOUTH = box(0, 0, 0, 16, 16, 4);
-    private static final VoxelShape SHAPE_WEST = box(12, 0, 0, 16, 16, 16);
+    private static final VoxelShape SHAPE_NORTH = box(0, 0, 11, 16, 16, 16);
+    private static final VoxelShape SHAPE_EAST = box(0, 0, 0, 5, 16, 16);
+    private static final VoxelShape SHAPE_SOUTH = box(0, 0, 0, 16, 16, 5);
+    private static final VoxelShape SHAPE_WEST = box(11, 0, 0, 16, 16, 16);
 
     public TruckGrilleBlock(Properties properties) {
         super(properties);

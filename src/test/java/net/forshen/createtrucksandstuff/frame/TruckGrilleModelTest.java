@@ -12,10 +12,11 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+
 /**
- * A truck grille is drawn facing north: a slat panel against the block behind it (south) and, on every side that does
- * not join another grille, a chrome rim strip that stands 1 px out of the slats. Seen from the front, the model's left
- * is east and its right is west.
+ * A truck grille is drawn facing north: against the block behind it (south) a dark back plate with eight chrome slats
+ * of 1 px standing in front of it, and, on every side that does not join another grille, a chrome rim strip that stands
+ * 2 px out of the slats. Seen from the front, the model's left is east and its right is west.
  */
 class TruckGrilleModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
@@ -23,35 +24,60 @@ class TruckGrilleModelTest {
     private static final double TOLERANCE = 0.01;
     private static final Map<String, Integer> FACING_ROTATIONS = Map.of("north", 0, "east", 90, "south", 180, "west", 270);
     private static final List<String> SIDES = List.of("up", "down", "left", "right");
+    private static final List<String> RIMS = List.of("rim_up", "rim_down", "rim_left", "rim_right");
 
     @Test
-    void panelFillsTheBackOfTheBlock() throws IOException {
-        assertOneBox("panel", new double[] {0, 0, 13}, new double[] {16, 16, 16});
+    void slatsStandInFrontOfABackPlate() throws IOException {
+        List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve("panel.json"));
+
+        assertEquals(9, boxes.size());
+        assertArrayEquals(new double[] {0, 0, 15}, boxes.getFirst()[0], TOLERANCE, "back plate from");
+        assertArrayEquals(new double[] {16, 16, 16}, boxes.getFirst()[1], TOLERANCE, "back plate to");
+
+        for (int slat = 0; slat < 8; slat++) {
+            double[][] box = boxes.get(slat + 1);
+
+            assertArrayEquals(new double[] {2 * slat + 1, 0, 13}, box[0], TOLERANCE, "slat " + slat + " from");
+            assertArrayEquals(new double[] {2 * slat + 2, 16, 15}, box[1], TOLERANCE, "slat " + slat + " to");
+        }
     }
 
     @Test
     void eachRimIsAStripOnItsSide() throws IOException {
-        assertOneBox("rim_up", new double[] {0, 14, 12}, new double[] {16, 16, 16});
-        assertOneBox("rim_down", new double[] {0, 0, 12}, new double[] {16, 2, 16});
-        assertOneBox("rim_left", new double[] {14, 0, 12}, new double[] {16, 16, 16});
-        assertOneBox("rim_right", new double[] {0, 0, 12}, new double[] {2, 16, 16});
+        assertOneBox("rim_up", new double[] {0, 14, 11}, new double[] {16, 16, 16});
+        assertOneBox("rim_down", new double[] {0, 0, 11}, new double[] {16, 2, 16});
+        assertOneBox("rim_left", new double[] {14, 0, 11}, new double[] {16, 16, 16});
+        assertOneBox("rim_right", new double[] {0, 0, 11}, new double[] {2, 16, 16});
     }
 
     /**
-     * The panel's sides lie in the same planes as the rims' outer faces, and its back in the same plane as theirs: with
-     * two faces in one plane they flicker. The panel's sides are always hidden (under a rim or against the next grille),
-     * and its back covers the rims' backs, so each plane has one face.
+     * Faces in one plane flicker unless they show the same texels. The rims overlap in the corners and the outer slat's
+     * side lies in the plane of the left rim's side, so every face takes its UV from its position (no "uv"): faces in
+     * one plane with the same texture then show the same texels. Chrome faces that can share a plane use #rim; the back
+     * plate's sides and the slats' ends are always hidden and left out, and so are the rims' backs, behind the plate.
      */
     @Test
-    void noTwoFacesShareAPlane() throws IOException {
-        String panel = Files.readString(MODELS.resolve("panel.json"));
+    void facesInOnePlaneShowTheSameTexels() throws IOException {
+        List<String> panel = elementLines("panel");
 
-        for (String side : List.of("east", "west", "up", "down")) {
-            assertFalse(panel.contains("\"" + side + "\":"), "panel " + side);
+        for (String model : List.of("panel", "rim_up", "rim_down", "rim_left", "rim_right", "single")) {
+            assertFalse(Files.readString(MODELS.resolve(model + ".json")).contains("\"uv\""), model + " has a fixed uv");
         }
 
-        for (String rim : List.of("rim_up", "rim_down", "rim_left", "rim_right")) {
-            assertFalse(Files.readString(MODELS.resolve(rim + ".json")).contains("\"south\":"), rim + " back");
+        for (String side : List.of("east", "west", "up", "down")) {
+            assertFalse(panel.getFirst().contains("\"" + side + "\":"), "back plate " + side);
+        }
+
+        for (String slat : panel.subList(1, panel.size())) {
+            assertFalse(slat.contains("\"up\":") || slat.contains("\"down\":"), "slat end");
+            assertTrue(slat.contains("\"east\": {\"texture\": \"#rim\"}"), "slat side");
+        }
+
+        for (String rim : RIMS) {
+            String line = elementLines(rim).getFirst();
+
+            assertFalse(line.contains("\"south\":"), rim + " back");
+            assertFalse(line.contains("#slat") || line.contains("#back"), rim + " not all #rim");
         }
     }
 
@@ -76,6 +102,12 @@ class TruckGrilleModelTest {
                     "rim " + side + " " + facing.getKey());
             }
         }
+    }
+
+    private static List<String> elementLines(String model) throws IOException {
+        return Files.readAllLines(MODELS.resolve(model + ".json")).stream()
+            .filter(line -> line.contains("\"from\""))
+            .toList();
     }
 
     private static void assertOneBox(String model, double[] from, double[] to) throws IOException {
