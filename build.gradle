@@ -38,7 +38,10 @@ repositories {
     }
     maven {                                                  // JEI
         url = 'https://maven.blamejared.com/'
-        content { includeGroup 'mezz.jei' }
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'                // JEI's config library
+        }
     }
 }
 
@@ -57,6 +60,7 @@ dependencies {
     runtimeOnly("dev.emi:emi-neoforge:${emi_version}") { transitive = false }
     // JEI only so EMI can load Create's JEI plugin: without it EMI shows no mixing, pressing or item application
     runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
+    runtimeOnly("net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezz_config_version}") { transitive = false }
 
     // pure-logic unit tests (no Minecraft types)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
