@@ -55,7 +55,9 @@ public class SteelDataTest {
 
     @Test
     void truckPartsUseSteelPlates() throws IOException {
-        for (String part : new String[] {"truck_casing", "truck_frame", "truck_fender", "truck_flatbed", "truck_exhaust_pipe"}) {
+        for (String part : new String[] {
+            "truck_casing", "truck_frame", "truck_fender", "truck_flatbed", "truck_exhaust_pipe", "truck_grille"
+        }) {
             String recipe = Files.readString(RECIPES.resolve(part + ".json"));
 
             assertTrue(recipe.contains("\"tag\": \"c:plates/steel\""), part);
