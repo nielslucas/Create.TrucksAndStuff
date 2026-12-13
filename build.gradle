@@ -36,6 +36,10 @@ repositories {
         url = 'https://maven.terraformersmc.com/'
         content { includeGroup 'dev.emi' }
     }
+    maven {                                                  // JEI
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
 }
 
 dependencies {
@@ -51,6 +55,8 @@ dependencies {
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}") { transitive = false }
     // only in the dev game, to look up items and recipes while testing
     runtimeOnly("dev.emi:emi-neoforge:${emi_version}") { transitive = false }
+    // JEI only so EMI can load Create's JEI plugin: without it EMI shows no mixing, pressing or item application
+    runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
 
     // pure-logic unit tests (no Minecraft types)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
