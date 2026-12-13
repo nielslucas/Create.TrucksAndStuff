@@ -1,0 +1,57 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Grille: one 32x32 sheet. Model UVs are in 0-16, so 1 UV unit = 2 texels and the slats show 1 texel per
+# model pixel, like the other truck parts.
+#   x  0-15, y  0-15  slats (uv 0-8, 0-8): chrome slats 1 px wide with a dark gap, a crossbar behind them every 8 rows;
+#                     tiles seamlessly across grilles left-right and top-bottom
+#   x 16-31, y  0-15  rim front (uv 8-16, 0-8): one flat chrome tone, so the rim strips overlapping in the corners
+#                     cannot flicker
+#   x  0-15, y 16-31  rim sides (uv 0-8, 8-16): a slightly darker chrome
+#   x 16-31, y 16-31  panel edges (uv 8-16, 8-16)
+palette
+  # chrome, as on the Truck Exhaust Pipe
+  A b4bcc0
+  B eef2f4
+  C c4cbcf
+  D 8f989c
+  # the dark gap between the slats, and the crossbar behind them
+  o 2b3033
+  m 5b646e
+end
+
+image block/truck_grille.png
+size 32 32
+grid
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CmCmCmCmCmCmCmCmBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CoCoCoCoCoCoCoCoBBBBBBBBBBBBBBBB
+CmCmCmCmCmCmCmCmBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAADDDDDDDDDDDDDDDD
+end

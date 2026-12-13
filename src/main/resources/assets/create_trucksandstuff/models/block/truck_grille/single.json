@@ -1,0 +1,11 @@
+{
+  "parent": "block/block",
+  "textures": {"grille": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
+  "elements": [
+    {"name": "panel", "from": [0,0,13], "to": [16,16,16], "faces": {"north": {"uv": [0,0,8,8], "texture": "#grille"}, "east": {"uv": [8,8,9.5,16], "texture": "#grille"}, "south": {"uv": [8,8,16,16], "texture": "#grille"}, "west": {"uv": [8,8,9.5,16], "texture": "#grille"}, "up": {"uv": [8,8,16,9.5], "texture": "#grille"}, "down": {"uv": [8,8,16,9.5], "texture": "#grille"}}},
+    {"name": "rim_up", "from": [0,14,12], "to": [16,16,16], "faces": {"north": {"uv": [8,0,16,1], "texture": "#grille"}, "east": {"uv": [0,8,2,9], "texture": "#grille"}, "south": {"uv": [0,8,8,9], "texture": "#grille"}, "west": {"uv": [0,8,2,9], "texture": "#grille"}, "up": {"uv": [0,8,8,10], "texture": "#grille"}, "down": {"uv": [0,8,8,10], "texture": "#grille"}}},
+    {"name": "rim_down", "from": [0,0,12], "to": [16,2,16], "faces": {"north": {"uv": [8,0,16,1], "texture": "#grille"}, "east": {"uv": [0,8,2,9], "texture": "#grille"}, "south": {"uv": [0,8,8,9], "texture": "#grille"}, "west": {"uv": [0,8,2,9], "texture": "#grille"}, "up": {"uv": [0,8,8,10], "texture": "#grille"}, "down": {"uv": [0,8,8,10], "texture": "#grille"}}},
+    {"name": "rim_left", "from": [14,0,12], "to": [16,16,16], "faces": {"north": {"uv": [8,0,9,8], "texture": "#grille"}, "east": {"uv": [0,8,2,16], "texture": "#grille"}, "south": {"uv": [0,8,1,16], "texture": "#grille"}, "west": {"uv": [0,8,2,16], "texture": "#grille"}, "up": {"uv": [0,8,1,10], "texture": "#grille"}, "down": {"uv": [0,8,1,10], "texture": "#grille"}}},
+    {"name": "rim_right", "from": [0,0,12], "to": [2,16,16], "faces": {"north": {"uv": [8,0,9,8], "texture": "#grille"}, "east": {"uv": [0,8,2,16], "texture": "#grille"}, "south": {"uv": [0,8,1,16], "texture": "#grille"}, "west": {"uv": [0,8,2,16], "texture": "#grille"}, "up": {"uv": [0,8,1,10], "texture": "#grille"}, "down": {"uv": [0,8,1,10], "texture": "#grille"}}}
+  ]
+}
