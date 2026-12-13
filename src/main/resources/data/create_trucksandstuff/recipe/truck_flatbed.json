@@ -10,7 +10,7 @@
       "tag": "minecraft:planks"
     },
     "I": {
-      "item": "create:iron_sheet"
+      "tag": "c:plates/steel"
     }
   },
   "result": {

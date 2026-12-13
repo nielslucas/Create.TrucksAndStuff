@@ -1,0 +1,13 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+jar create create-1.21.1-*.jar
+
+# Steel Ingot and Steel Sheet: Create's brass ingot and iron sheet shapes, recoloured by brightness
+# onto a steel ramp: darker than iron, slightly blue-grey.
+
+image item/steel_ingot.png
+base create:item/brass_ingot
+gradient 262c34 4a535d 7a858f a9b3bb d4dbe0
+
+image item/steel_sheet.png
+base create:item/iron_sheet
+gradient 2c323a 56606a 8a949d b4bdc4 d4dbe0

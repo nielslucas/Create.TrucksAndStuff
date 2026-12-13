@@ -21,12 +21,12 @@ public class TruckCasingDataTest {
     }
 
     @Test
-    void truckCasingRecipeIsAndesiteCasingPlusIronSheet() throws IOException {
+    void truckCasingRecipeIsAndesiteCasingPlusSteelSheet() throws IOException {
         String recipe = Files.readString(DATA.resolve("recipe/truck_casing.json"));
 
         assertTrue(recipe.contains("\"create:item_application\""));
         assertTrue(recipe.contains("\"create:andesite_casing\""));
-        assertTrue(recipe.contains("\"c:plates/iron\""));
+        assertTrue(recipe.contains("\"c:plates/steel\""));
         assertTrue(recipe.contains("\"create_trucksandstuff:truck_casing\""));
     }
 
