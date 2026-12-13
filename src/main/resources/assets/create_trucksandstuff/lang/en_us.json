@@ -54,6 +54,8 @@
   "create_trucksandstuff.depot.station.train_not_aligned_1": "the truck is not aligned",
   "create_trucksandstuff.truck.unnamed": "Unnamed Truck",
   "create_trucksandstuff.truck_assembly.axle_created": "Truck axle created",
+  "item.create_trucksandstuff.steel_ingot": "Steel Ingot",
+  "item.create_trucksandstuff.steel_sheet": "Steel Sheet",
   "itemGroup.create_trucksandstuff":"Create: Trucks and Stuff",
   "subtitles.create_trucksandstuff.truck_rumble": "Truck rumbles"
 }

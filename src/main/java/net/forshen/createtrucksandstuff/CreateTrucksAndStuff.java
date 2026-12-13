@@ -8,6 +8,7 @@ import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.material.TruckMaterials;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,7 @@ public final class CreateTrucksAndStuff {
     public static final String MOD_ID = "create_trucksandstuff";
 
     public CreateTrucksAndStuff(IEventBus modEventBus) {
+        TruckMaterials.register(modEventBus);
         RoadTracks.register(modEventBus);
         TruckBogeys.register(modEventBus);
         TruckFrames.register(modEventBus);

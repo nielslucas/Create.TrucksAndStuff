@@ -4,6 +4,7 @@ import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.material.TruckMaterials;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,8 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.GRASS_LAYERS_ITEM.get());
                 output.accept(RoadGround.DIRT_LAYERS_ITEM.get());
                 output.accept(RoadGround.GRAVEL_LAYERS_ITEM.get());
+                output.accept(TruckMaterials.STEEL_INGOT.get());
+                output.accept(TruckMaterials.STEEL_SHEET.get());
                 output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FLATBED_ITEM.get());
