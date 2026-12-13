@@ -1,11 +1,13 @@
 package net.forshen.createtrucksandstuff.exhaust;
 
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -31,5 +33,10 @@ public final class TruckExhausts {
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
+        modEventBus.addListener(TruckExhausts::onCommonSetup);
+    }
+
+    private static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> MovementBehaviour.REGISTRY.register(TRUCK_EXHAUST_PIPE.get(), new TruckExhaustPipeMovement()));
     }
 }
