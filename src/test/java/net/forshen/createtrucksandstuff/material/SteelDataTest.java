@@ -54,6 +54,18 @@ public class SteelDataTest {
     }
 
     @Test
+    void truckPartsUseSteelPlates() throws IOException {
+        for (String part : new String[] {"truck_casing", "truck_frame", "truck_fender", "truck_flatbed", "truck_exhaust_pipe"}) {
+            String recipe = Files.readString(RECIPES.resolve(part + ".json"));
+
+            assertTrue(recipe.contains("\"tag\": \"c:plates/steel\""), part);
+            assertFalse(recipe.contains("create:iron_sheet"), part);
+            assertFalse(recipe.contains("c:plates/iron"), part);
+            assertFalse(recipe.contains("create_trucksandstuff:steel_sheet"), part);
+        }
+    }
+
+    @Test
     void steelIsInCommonTags() throws IOException {
         String ingots = Files.readString(COMMON_ITEM_TAGS.resolve("ingots/steel.json"));
         String plates = Files.readString(COMMON_ITEM_TAGS.resolve("plates/steel.json"));
