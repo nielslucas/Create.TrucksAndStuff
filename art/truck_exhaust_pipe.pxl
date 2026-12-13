@@ -1,0 +1,45 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Exhaust Pipe: one 16x16 sheet, 1 texel per model pixel.
+#   x  0- 3, y  0-15  pipe side: chrome, a bright stripe left of the middle (light from the top left)
+#   x  4- 8, y  0-10  heat shield side: chrome with a staggered grid of holes, a plain rim at top and bottom
+#   x  4- 8, y 11-15  heat shield top
+#   x  9-15, y  0- 3  inside of the pipe (the up faces of the cut end), sooty dark
+#   x  9-15, y  4- 7  clamp steel (y 5 is the 1 px band)
+#   x  9-15, y  8-15  plain chrome (pipe bottom, clamp arms' ends)
+palette
+  # chrome
+  A b4bcc0
+  B eef2f4
+  C c4cbcf
+  D 8f989c
+  # holes in the heat shield
+  o 2b3033
+  # inside of the pipe
+  k 1d2023
+  K 2a2e31
+  # clamp steel (the depot's dark steel)
+  l 6b7374
+  m 545b5c
+  n 444b4c
+end
+
+image block/truck_exhaust_pipe.png
+grid
+ABCDABBCDkKKkkkk
+ABCDAoCoDKkkKkkk
+ABCDABCCDkKkkkKk
+ABCDABoCDkkKkkkk
+ABCDABCCDlllllll
+ABCDAoCoDmmmmmmm
+ABCDABCCDmnnnnnm
+ABCDABoCDnnnnnnn
+ABCDABCCDCCCCCCC
+ABCDAoCoDCCCCCCC
+ABCDABCCDCCCCCCC
+ABCDCBBCCCCCCCCC
+ABCDCCCCCCCCCCCC
+ABCDCCCCCCCCCCCC
+ABCDCCCCCCCCCCCC
+ABCDCCCCCCCCCCCC
+end
