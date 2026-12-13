@@ -2,6 +2,6 @@
   "parent": "block/block",
   "textures": {"grille": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
   "elements": [
-    {"name": "panel", "from": [0,0,13], "to": [16,16,16], "faces": {"north": {"uv": [0,0,8,8], "texture": "#grille"}, "east": {"uv": [8,8,9.5,16], "texture": "#grille"}, "south": {"uv": [8,8,16,16], "texture": "#grille"}, "west": {"uv": [8,8,9.5,16], "texture": "#grille"}, "up": {"uv": [8,8,16,9.5], "texture": "#grille"}, "down": {"uv": [8,8,16,9.5], "texture": "#grille"}}}
+    {"name": "panel", "from": [0,0,13], "to": [16,16,16], "faces": {"north": {"uv": [0,0,8,8], "texture": "#grille"}, "south": {"uv": [8,8,16,16], "texture": "#grille"}}}
   ]
 }

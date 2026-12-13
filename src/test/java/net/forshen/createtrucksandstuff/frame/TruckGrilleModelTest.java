@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.frame;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -34,6 +35,24 @@ class TruckGrilleModelTest {
         assertOneBox("rim_down", new double[] {0, 0, 12}, new double[] {16, 2, 16});
         assertOneBox("rim_left", new double[] {14, 0, 12}, new double[] {16, 16, 16});
         assertOneBox("rim_right", new double[] {0, 0, 12}, new double[] {2, 16, 16});
+    }
+
+    /**
+     * The panel's sides lie in the same planes as the rims' outer faces, and its back in the same plane as theirs: with
+     * two faces in one plane they flicker. The panel's sides are always hidden (under a rim or against the next grille),
+     * and its back covers the rims' backs, so each plane has one face.
+     */
+    @Test
+    void noTwoFacesShareAPlane() throws IOException {
+        String panel = Files.readString(MODELS.resolve("panel.json"));
+
+        for (String side : List.of("east", "west", "up", "down")) {
+            assertFalse(panel.contains("\"" + side + "\":"), "panel " + side);
+        }
+
+        for (String rim : List.of("rim_up", "rim_down", "rim_left", "rim_right")) {
+            assertFalse(Files.readString(MODELS.resolve(rim + ".json")).contains("\"south\":"), rim + " back");
+        }
     }
 
     @Test
