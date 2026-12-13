@@ -8,10 +8,10 @@ import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageBogey;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
+import net.forshen.createtrucksandstuff.TruckTopSpeed;
 import net.forshen.createtrucksandstuff.bogey.AxleAttributesData;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
 import net.forshen.createtrucksandstuff.bogey.TruckSteering;
@@ -29,14 +29,6 @@ import net.neoforged.api.distmarker.OnlyIn;
  */
 public final class TruckSteeringWheelMovement implements MovementBehaviour {
     private static final float CHASE_SPEED = 0.2f;
-
-    /**
-     * The speed of a full needle, in blocks per tick: Create's powered top speed. Not the train's own maxSpeed, which
-     * depends on fuel that Create only syncs to the driver, so every player sees the same needle.
-     */
-    private static float fullScaleSpeed() {
-        return AllConfigs.server().trains.poweredTrainTopSpeed.getF() / 20;
-    }
 
     /**
      * Client-side position of the needle of one steering wheel on one contraption, like Create's
@@ -101,7 +93,8 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
         boolean facesAlongCarriage = facing.getAxis() == carriageDirection.getAxis();
         boolean inverted = facing != carriageDirection;
         SteeringWheelPose.Front front = SteeringWheelPose.front(facesAlongCarriage, inverted, carriage.isOnTwoBogeys());
-        angles.needle.chase(SteeringWheelPose.needleFraction(context.motion.length(), fullScaleSpeed()),
+
+        angles.needle.chase(SteeringWheelPose.needleFraction(context.motion.length(), TruckTopSpeed.blocksPerTick()),
             CHASE_SPEED, Chaser.EXP);
         TruckSteeringWheelRenderer.render(context, renderWorld, matrices, buffer,
             wheelDegrees(entity, carriage, front, partialTicks),

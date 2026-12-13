@@ -2,7 +2,10 @@ package net.forshen.createtrucksandstuff.exhaust;
 
 /** How much smoke the top of an exhaust pipe puffs on a moving contraption. */
 public final class ExhaustSmoke {
-    /** Slower than this, in blocks per tick, the contraption stands: Create's own threshold for a standing actor. */
+    /**
+     * Slower than this, in blocks per tick, the contraption counts as standing. Our own choice: slow enough that a
+     * crawling truck still smokes.
+     */
     public static final double STOPPED_SPEED = 1 / 64d;
     private static final double CRAWLING_CHANCE = 0.2;
 

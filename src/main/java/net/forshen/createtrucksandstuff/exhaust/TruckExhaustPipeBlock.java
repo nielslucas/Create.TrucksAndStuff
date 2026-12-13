@@ -5,6 +5,8 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -23,8 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A truck's exhaust stack: a chrome pipe held by clamps against the cab. Pipes stacked on top of each other make one
- * tall pipe: the bottom one gets the heat shield, the top one the cut end. That join happens only when a pipe is placed
- * or broken right above or below, so a piece picked with the wrench stays until the stack itself changes.
+ * tall pipe: the bottom one gets the heat shield, the top one the cut end. That join happens only when a player places
+ * or breaks a pipe right above or below, so a piece picked with the wrench stays until the stack itself changes.
  */
 public class TruckExhaustPipeBlock extends Block implements IWrenchable {
     public static final MapCodec<TruckExhaustPipeBlock> CODEC = simpleCodec(TruckExhaustPipeBlock::new);
@@ -101,11 +103,11 @@ public class TruckExhaustPipeBlock extends Block implements IWrenchable {
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos position, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, position, oldState, movedByPiston);
+    public void setPlacedBy(Level level, BlockPos position, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, position, state, placer, stack);
 
-        // a wrenched pipe is a pipe already; a truck that is put back down keeps its pieces
-        if (level.isClientSide || movedByPiston || isPipe(oldState)) {
+        // only a pipe placed from an item: a schematicannon print, a clone or a truck put back down keeps its pieces
+        if (level.isClientSide) {
             return;
         }
 
@@ -143,7 +145,7 @@ public class TruckExhaustPipeBlock extends Block implements IWrenchable {
         level.setBlock(position, joined, UPDATE_ALL);
     }
 
-    /** Switches to the next piece. Not Create's default, which would join the pipe with its neighbours again. */
+    /** Switches to the next piece. Create's default would turn the clamps on a top or bottom click instead. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();

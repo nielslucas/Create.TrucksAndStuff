@@ -2,7 +2,7 @@ package net.forshen.createtrucksandstuff.exhaust;
 
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import net.forshen.createtrucksandstuff.TruckTopSpeed;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +30,7 @@ public final class TruckExhaustPipeMovement implements MovementBehaviour {
             return;
         }
 
-        float chance = ExhaustSmoke.puffChance(context.motion.length(), fullSpeed());
+        float chance = ExhaustSmoke.puffChance(context.motion.length(), TruckTopSpeed.blocksPerTick());
 
         if (context.world.random.nextFloat() >= chance) {
             return;
@@ -38,13 +38,9 @@ public final class TruckExhaustPipeMovement implements MovementBehaviour {
 
         Direction facing = context.state.getValue(TruckExhaustPipeBlock.FACING);
         Vec3 offset = Vec3.atLowerCornerOf(facing.getNormal()).scale(PIPE_OFFSET).add(0, TIP_HEIGHT, 0);
-        Vec3 tip = context.position.add(context.rotation.apply(offset));
+        // Create ticks the actors before it moves a train on, so the truck is drawn one tick's motion further
+        Vec3 tip = context.position.add(context.motion).add(context.rotation.apply(offset));
 
         context.world.addParticle(ParticleTypes.LARGE_SMOKE, tip.x, tip.y, tip.z, 0, RISING_SPEED, 0);
-    }
-
-    /** Create's powered top speed in blocks per tick, as the steering wheel's speedometer uses it. */
-    private static double fullSpeed() {
-        return AllConfigs.server().trains.poweredTrainTopSpeed.getF() / 20;
     }
 }
