@@ -18,10 +18,10 @@ palette
   # inside of the pipe
   k 1d2023
   K 2a2e31
-  # clamp steel (the depot's dark steel)
-  l 6b7374
-  m 545b5c
-  n 444b4c
+  # clamp steel (the Truck Casing's dark steel)
+  l 6f7982
+  m 5b646e
+  n 48505a
 end
 
 image block/truck_exhaust_pipe.png
