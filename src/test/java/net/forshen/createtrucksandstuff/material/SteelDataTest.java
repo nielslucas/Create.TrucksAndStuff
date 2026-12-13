@@ -1,5 +1,6 @@
 package net.forshen.createtrucksandstuff.material;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -7,9 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
-/** Steel Ingot and Steel Sheet: names, models, textures and common tags. */
+/** Steel Ingot and Steel Sheet: names, models, textures, recipes and common tags. */
 public class SteelDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
+    private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
     private static final Path COMMON_ITEM_TAGS = Path.of("src/main/resources/data/c/tags/item");
 
     @Test
@@ -28,6 +30,27 @@ public class SteelDataTest {
             assertTrue(model.contains("\"create_trucksandstuff:item/" + item + "\""), item);
             assertTrue(Files.exists(ASSETS.resolve("textures/item/" + item + ".png")), item);
         }
+    }
+
+    @Test
+    void steelIngotIsHeatedMixingOfIronAndCoal() throws IOException {
+        String recipe = Files.readString(RECIPES.resolve("steel_ingot.json"));
+
+        assertTrue(recipe.contains("\"create:mixing\""));
+        assertTrue(recipe.contains("\"heat_requirement\": \"heated\""));
+        assertTrue(recipe.contains("\"tag\": \"c:ingots/iron\""));
+        assertTrue(recipe.contains("\"tag\": \"minecraft:coals\""));
+        assertTrue(recipe.contains("\"create_trucksandstuff:steel_ingot\""));
+    }
+
+    @Test
+    void steelSheetIsPressedFromAnySteelIngot() throws IOException {
+        String recipe = Files.readString(RECIPES.resolve("steel_sheet.json"));
+
+        assertTrue(recipe.contains("\"create:pressing\""));
+        assertTrue(recipe.contains("\"tag\": \"c:ingots/steel\""));
+        assertTrue(recipe.contains("\"create_trucksandstuff:steel_sheet\""));
+        assertFalse(recipe.contains("\"item\": \"create_trucksandstuff:steel_ingot\""));
     }
 
     @Test
