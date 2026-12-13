@@ -31,6 +31,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
                 output.accept(TruckFrames.TRUCK_GRILLE_ITEM.get());
+                output.accept(TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FLATBED_ITEM.get());
                 output.accept(TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_ITEM.get());

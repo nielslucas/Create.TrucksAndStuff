@@ -54,6 +54,16 @@ public final class TruckFrames {
 
     public static final DeferredItem<BlockItem> TRUCK_GRILLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE);
 
+    public static final DeferredBlock<TruckGrilleFullBlock> TRUCK_GRILLE_BLOCK = BLOCKS.register("truck_grille_block",
+        () -> new TruckGrilleFullBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BlockItem> TRUCK_GRILLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE_BLOCK);
+
     public static final DeferredBlock<TruckFlatbedBlock> TRUCK_FLATBED = BLOCKS.register("truck_flatbed",
         () -> new TruckFlatbedBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD)
