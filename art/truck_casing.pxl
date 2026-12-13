@@ -1,19 +1,17 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 jar create create-1.21.1-*.jar
 
-# A steel frame (Create's andesite casing recoloured onto the Steel Ingot's ramp) around a dark blue-grey steel
+# A steel frame (Create's andesite casing recoloured onto the Steel Ingot's ramp) around a recessed dark blue-grey steel
 # plate with four rivets, so the casing reads as the same steel as the Steel Ingot.
 palette
   a 373e48
-  d 3a424b
-  j 3d454f
+  b 333a43
+  c 3d454f
+  d 434b55
   n 48505a
-  l 313841
   i 2b313a
   h 262c34
   k 22272e
-  o 343b45
-  p 333a43
   v d4dbe0
 end
 
@@ -35,16 +33,17 @@ h..........k
 h..........k
 kkkkkkkkkkkk
 end
-# steel plate with the train casing's diagonal sheen
+# recessed steel plate: shadow along the top and left, a lighter edge along the bottom and right, the train casing's
+# diagonal sheen, per-pixel noise, and four rivets with a shadow pixel below
 stamp 3 3
-lnnjnjjjah
-nvaaaaaava
-naaaaaadda
-jaaaaaddda
-naaaaddddo
-jaaaddddao
-jaaddddaap
-jaddddaada
-avdddaadvo
-haaaoopaoh
+iiiiiiiiii
+ivaabaadvn
+ikabaaadkn
+iaacaadddn
+iabaadddan
+iaaadddbcn
+iacdddaaan
+iadddaaban
+ivddaabcvn
+iknnnnnnkn
 end

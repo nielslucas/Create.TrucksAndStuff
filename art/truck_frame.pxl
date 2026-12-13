@@ -2,7 +2,7 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 
 # The Truck Frame: two steel C-channel rails and a cross member, in the Truck Casing's steel.
 # One 32x32 sheet, 1 texel per model pixel (model UVs are in 16ths: 1 uv = 2 texels).
-#   x  0-15, y 0-7   rail side: light top flange, recessed web with bolts every 8 px, dark bottom flange
+#   x  0-15, y 0-7   rail side: light top flange, shadow under it, web with 2x2 bolts every 8 px, bottom flange
 #   x 16-18, y 0-15  rail top: the top flange
 #   x 19-21, y 0-7   rail end: the channel's cross-section
 #   x  0- 7, y 8-13  cross member side
@@ -17,6 +17,8 @@ palette
   P 3d454f
   Q 313841
   R 262c34
+  K 9aa4ac
+  k 22272e
 end
 
 image block/truck_frame.png
@@ -57,54 +59,54 @@ OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 end
 stamp 0 0
-LLLLLLLLLLLLLLLL
-MMMMMMMMMMMMMMMM
-PPPPPPPPPPPPPPPP
-OOOWOOOOOOOWOOOO
-OOORQOOOOOORQOOO
-OOOOOOOOOOOOOOOO
-NNNNNNNNNNNNNNNN
-QQQQQQQQQQQQQQQQ
+LLKLLLWLLLKLLLLL
+MMMNMMMMMMMNMMMM
+kkkkkkkkkkkkkkkk
+OOOWLOOOPOOWLOOO
+OPONROOOOOONROPO
+OOOQQOPOOOOQQOOO
+NNMNNNNNNMNNNNNN
+RRRRRRRRRRRRRRRR
 end
 stamp 16 0
 LMN
 LMN
+KMN
+LMN
+LNN
 LMN
 LMN
 LMN
 LMN
+KMN
 LMN
 LMN
+LNN
 LMN
-LMN
-LMN
-LMN
-LMN
-LMN
-LMN
+KMN
 LMN
 end
 stamp 19 0
 WLM
 MMN
-PPR
+kkR
 OOR
-OOR
+OPR
 OOR
 NNR
-QQR
+RRR
 end
 stamp 0 8
-WLLLLLLM
-MMMMMMMN
-OWOOOOWO
-ORQOOORQ
-NNNNNNNO
-QQQQQQQR
+WLLKLLLM
+kkkkkkkk
+OWLOPWLO
+ONROONRO
+NNMNNNNO
+RRRRRRRR
 end
 stamp 8 8
-WLLLLLLM
-LMMMMMMN
-LMMMMMMN
+WLLKLLLM
+LMKMMMMN
+LMMMNMMN
 MNNNNNNO
 end
