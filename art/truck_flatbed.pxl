@@ -3,16 +3,16 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 # The truck flatbed: a deck of light, worn planks running along the truck, a dark steel side beam with a red and white
 # reflector stripe, and a steel underside with cross members. Steel and stripe colours are the depot's.
 palette
-  # dark steel (Create's train casing)
-  a 303639
-  d 353b3e
-  j 3a4043
-  n 444b4c
-  m 545b5c
-  l 272b30
-  i 23262b
-  h 1e2126
-  k 17191c
+  # dark steel (Truck Casing)
+  a 373e48
+  d 3a424b
+  j 3d454f
+  n 48505a
+  m 5b646e
+  l 313841
+  i 2b313a
+  h 262c34
+  k 22272e
   # reflector stripe (the depot boom)
   r c4473a
   w eeeadc
