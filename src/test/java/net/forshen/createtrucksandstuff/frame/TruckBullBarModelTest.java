@@ -19,8 +19,9 @@ import org.junit.jupiter.api.Test;
  * it (z 12..14). Tall, a crossbar and an upright with a tube on every side that does not join another bull bar; low,
  * the same over only the lower half with a tube always on top. Along the bottom row either a bottom tube or the thick
  * bumper bar, which runs back to the block behind. Short struts hold the frame to what is behind it, 2 px to a block,
- * through to a Truck Grille panel at the back of the block behind: on every block at the bottom of each side tube, and
- * at its top where the frame ends. Seen from the front, the model's left is east and its right is west.
+ * through to a Truck Grille panel at the back of the block behind: on both edges of every block, joined or not, where
+ * a tube runs along that edge at its top or its bottom. Seen from the front, the model's left is east and its right
+ * is west.
  */
 class TruckBullBarModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
@@ -55,36 +56,34 @@ class TruckBullBarModelTest {
         part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 14});
         part("bumper", List.of("\"down\": \"false\", \"bumper\": \"true\""), new double[] {0, 0, 9, 16, 4, 16});
 
+        // the user: struts on both edges of every block with something behind it, also where it joins another bull bar,
+        // wherever a tube runs along that edge: the top tube, a side tube, or the bottom tube
         for (String mount : List.of("block", "panel")) {
             String suffix = mount.equals("panel") ? "_panel" : "";
             String mountCondition = ", \"mount\": \"" + mount + "\"";
             double back = mount.equals("panel") ? PANEL_BACK : 16;
 
-            part("strut_top_left" + suffix, List.of("\"low\": \"false\", \"up\": \"false\", \"left\": \"false\"" + mountCondition),
+            part("strut_top_left" + suffix, List.of("\"low\": \"false\", \"up\": \"false\"" + mountCondition),
                 new double[] {14, 14, 14, 16, 16, back});
-            part("strut_top_right" + suffix,
-                List.of("\"low\": \"false\", \"up\": \"false\", \"right\": \"false\"" + mountCondition),
+            part("strut_top_right" + suffix, List.of("\"low\": \"false\", \"up\": \"false\"" + mountCondition),
                 new double[] {0, 14, 14, 2, 16, back});
-            part("strut_low_top_left" + suffix, List.of("\"low\": \"true\", \"left\": \"false\"" + mountCondition),
+            part("strut_low_top_left" + suffix, List.of("\"low\": \"true\"" + mountCondition),
                 new double[] {14, 6, 14, 16, 8, back});
-            part("strut_low_top_right" + suffix, List.of("\"low\": \"true\", \"right\": \"false\"" + mountCondition),
+            part("strut_low_top_right" + suffix, List.of("\"low\": \"true\"" + mountCondition),
                 new double[] {0, 6, 14, 2, 8, back});
-            // the user: a strut at the bottom of every block's side tube, also where a bull bar stands below it
             part("strut_bottom_left" + suffix,
                 List.of("\"left\": \"false\", " + NO_BUMPER_HERE_DOWN + mountCondition,
-                    "\"left\": \"false\", " + NO_BUMPER_HERE_OFF + mountCondition),
+                    "\"down\": \"false\", " + NO_BUMPER_HERE_OFF + mountCondition),
                 new double[] {14, 0, 14, 16, 2, back});
             part("strut_bottom_right" + suffix,
                 List.of("\"right\": \"false\", " + NO_BUMPER_HERE_DOWN + mountCondition,
-                    "\"right\": \"false\", " + NO_BUMPER_HERE_OFF + mountCondition),
+                    "\"down\": \"false\", " + NO_BUMPER_HERE_OFF + mountCondition),
                 new double[] {0, 0, 14, 2, 2, back});
         }
 
-        part("strut_bumper_left_panel",
-            List.of("\"down\": \"false\", \"bumper\": \"true\", \"left\": \"false\", \"mount\": \"panel\""),
+        part("strut_bumper_left_panel", List.of("\"down\": \"false\", \"bumper\": \"true\", \"mount\": \"panel\""),
             new double[] {14, 0, 16, 16, 2, PANEL_BACK});
-        part("strut_bumper_right_panel",
-            List.of("\"down\": \"false\", \"bumper\": \"true\", \"right\": \"false\", \"mount\": \"panel\""),
+        part("strut_bumper_right_panel", List.of("\"down\": \"false\", \"bumper\": \"true\", \"mount\": \"panel\""),
             new double[] {0, 0, 16, 2, 2, PANEL_BACK});
     }
 
@@ -119,7 +118,7 @@ class TruckBullBarModelTest {
         }
     }
 
-    /** The user wants the frame to stand off the block behind it, held by struts on its corners only. */
+    /** The user wants the frame to stand off the block behind it, held by struts only. */
     @Test
     void tubesStandOffAndOnlyTheStrutsAndBumperReachBack() {
         for (Map.Entry<String, double[][]> part : PART_BOXES.entrySet()) {
@@ -140,17 +139,16 @@ class TruckBullBarModelTest {
         }
     }
 
-    /** A strut is a 2 by 2 tube behind a side tube, at the top or the bottom of the block. */
+    /** A strut is a 2 by 2 tube on the left or right edge of the block, at its top or its bottom. */
     @Test
-    void eachStrutSitsBehindASideTube() {
+    void eachStrutSitsOnAnEdgeOfTheBlock() {
         for (Map.Entry<String, double[][]> part : PART_BOXES.entrySet()) {
             if (!part.getKey().startsWith("strut_")) {
                 continue;
             }
 
             double[] box = part.getValue()[0];
-            String conditions = PART_CONDITIONS.get(part.getKey()).getFirst();
-            double side = conditions.contains("\"left\": \"false\"") ? 14 : 0;
+            double side = part.getKey().contains("_left") ? 14 : 0;
             double height = 0;
 
             if (part.getKey().contains("_top_")) {
