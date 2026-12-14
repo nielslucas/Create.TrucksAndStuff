@@ -66,16 +66,9 @@ public class TruckGrilleBlock extends Block {
             .setValue(RIGHT, sides.right());
     }
 
-    /**
-     * Looks away from the block clicked on, so the panel sits flat against it. Placed on a top or bottom face, it looks
-     * at the player.
-     */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction clickedFace = context.getClickedFace();
-        Direction facing = clickedFace.getAxis().isHorizontal()
-            ? clickedFace
-            : context.getHorizontalDirection().getOpposite();
+        Direction facing = placementFacing(context);
         BlockState state = defaultBlockState().setValue(FACING, facing);
         BlockPos position = context.getClickedPos();
         LevelAccessor level = context.getLevel();
@@ -86,6 +79,27 @@ public class TruckGrilleBlock extends Block {
             joins(state, level.getBlockState(position.below())),
             joins(state, level.getBlockState(position.relative(left))),
             joins(state, level.getBlockState(position.relative(left.getOpposite())))));
+    }
+
+    /**
+     * Placed against another block of its own kind, it looks the same way, so clicking the side or top of a grille makes
+     * it wider or higher. Else it looks away from the block clicked on, so the panel sits flat against it; placed on a
+     * top or bottom face, it looks at the player.
+     */
+    private Direction placementFacing(BlockPlaceContext context) {
+        Direction clickedFace = context.getClickedFace();
+        BlockPos clickedPosition = context.getClickedPos().relative(clickedFace.getOpposite());
+        BlockState clickedState = context.getLevel().getBlockState(clickedPosition);
+
+        if (clickedState.is(this)) {
+            return clickedState.getValue(FACING);
+        }
+
+        if (clickedFace.getAxis().isHorizontal()) {
+            return clickedFace;
+        }
+
+        return context.getHorizontalDirection().getOpposite();
     }
 
     @Override
