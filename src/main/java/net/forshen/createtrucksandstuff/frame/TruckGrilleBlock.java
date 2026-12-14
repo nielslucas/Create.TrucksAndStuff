@@ -114,7 +114,7 @@ public class TruckGrilleBlock extends Block {
     }
 
     /** Seen from the front, looking at the grille, its left side. */
-    private static Direction leftOf(Direction facing) {
+    static Direction leftOf(Direction facing) {
         return facing.getClockWise();
     }
 

@@ -20,6 +20,8 @@
   "block.create_trucksandstuff.truck_grille.tooltip.summary": "The _radiator grille_ on the front of a truck. Place it against the cab: grilles next to each other join into one big grille with one _chrome frame_ around it.",
   "block.create_trucksandstuff.truck_grille_block": "Truck Grille Block",
   "block.create_trucksandstuff.truck_grille_block.tooltip.summary": "A _radiator grille_ as a full block, with _Truck Casing_ sides: the front of a hood without a block behind it. Grille blocks next to each other join into one grille. Turns into a Truck Grille and back in the crafting table.",
+  "block.create_trucksandstuff.truck_bull_bar": "Truck Bull Bar",
+  "block.create_trucksandstuff.truck_bull_bar.tooltip.summary": "A _bull bar_ for in front of the grille. Bull bars next to each other join into one frame. Right-click with a _Wrench_ to switch the whole bar between tall and low, with or without a _bumper_.",
   "block.create_trucksandstuff.truck_flatbed": "Truck Flatbed",
   "block.create_trucksandstuff.truck_flatbed.tooltip.summary": "The _load floor_ of a truck, half a slab thick. Place it on the _Truck Frame_, in the bottom or top half of a block like a slab. Flatbeds side by side make one floor: only the open sides get a _side beam_.",
   "block.create_trucksandstuff.truck_exhaust_pipe": "Truck Exhaust Pipe",
