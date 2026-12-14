@@ -3,7 +3,6 @@ package net.forshen.createtrucksandstuff.frame;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -25,8 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A bull bar: a chrome tube frame in front of the grille. It places, joins, turns and mirrors like the grille, so bull
- * bars next to each other make one frame with tubes only around the outside. The wrench switches the whole bar between
- * tall and low, with or without the thick bumper bar along its bottom.
+ * bars next to each other make one frame with tubes only around the outside. The wrench switches one block at a time
+ * between tall and low, with or without the thick bumper bar along its bottom.
  */
 public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     public static final MapCodec<TruckBullBarBlock> CODEC = simpleCodec(TruckBullBarBlock::new);
@@ -34,8 +33,6 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     public static final BooleanProperty LOW = BooleanProperty.create("low");
     /** The thick bumper bar along the bottom of the bottom row. */
     public static final BooleanProperty BUMPER = BooleanProperty.create("bumper");
-    /** How many bull bars one wrench click switches at most. */
-    private static final int GROUP_LIMIT = 256;
 
     // the tubes at the back of the block, right in front of the grille, and the deeper bumper bar
     private static final Map<Direction, VoxelShape> TALL_SHAPES = turnedShapes(0, 0, 12, 16, 16, 14);
@@ -84,38 +81,16 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
         return state;
     }
 
-    /** Switches the whole bar to the next style. Sneak-wrench picks it up, Create's default. */
+    /** Switches this block, and only this one, to the next style. Sneak-wrench picks it up, Create's default. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos position = context.getClickedPos();
 
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
-        BullBarStyle next = style(state).next();
-
-        for (BlockPos member : BullBarGroup.connected(position, bullBar -> joinedBullBars(level, bullBar), GROUP_LIMIT)) {
-            level.setBlock(member, withStyle(level.getBlockState(member), next), UPDATE_ALL);
-        }
-
+        level.setBlock(position, withStyle(state, style(state).next()), UPDATE_ALL);
         IWrenchable.playRotateSound(level, position);
 
         return InteractionResult.SUCCESS;
-    }
-
-    /** The bull bars this one joins, by its own sides. */
-    private static Collection<BlockPos> joinedBullBars(BlockGetter level, BlockPos position) {
-        BlockState state = level.getBlockState(position);
-
-        if (!(state.getBlock() instanceof TruckBullBarBlock)) {
-            return List.of();
-        }
-
-        return joinedNeighbours(state, position).stream()
-            .filter(neighbour -> level.getBlockState(neighbour).getBlock() instanceof TruckBullBarBlock)
-            .toList();
     }
 
     /** The positions on the sides this block joins: below, left, right and above, in that order. */
