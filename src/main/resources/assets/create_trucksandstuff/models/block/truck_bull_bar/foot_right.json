@@ -2,6 +2,6 @@
   "parent": "block/block",
   "textures": {"tube": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
   "elements": [
-    {"name": "foot_right", "from": [0,0,12], "to": [2,4,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}
+    {"name": "foot_right", "from": [0,0,12], "to": [2,4,16], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}
   ]
 }

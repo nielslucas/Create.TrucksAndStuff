@@ -34,10 +34,10 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     /** The thick bumper bar along the bottom of the bottom row. */
     public static final BooleanProperty BUMPER = BooleanProperty.create("bumper");
 
-    // the tubes at the back of the block, right in front of the grille, and the deeper bumper bar
-    private static final Map<Direction, VoxelShape> TALL_SHAPES = turnedShapes(0, 0, 12, 16, 16, 14);
-    private static final Map<Direction, VoxelShape> LOW_SHAPES = turnedShapes(0, 0, 12, 16, 8, 14);
-    private static final Map<Direction, VoxelShape> BUMPER_SHAPES = turnedShapes(0, 0, 9, 16, 4, 15);
+    // the tubes at the back of the block, the outer ones against the grille behind it, and the deeper bumper bar
+    private static final Map<Direction, VoxelShape> TALL_SHAPES = turnedShapes(0, 0, 12, 16, 16, 16);
+    private static final Map<Direction, VoxelShape> LOW_SHAPES = turnedShapes(0, 0, 12, 16, 8, 16);
+    private static final Map<Direction, VoxelShape> BUMPER_SHAPES = turnedShapes(0, 0, 9, 16, 4, 16);
 
     public TruckBullBarBlock(Properties properties) {
         super(properties);

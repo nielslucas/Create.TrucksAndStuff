@@ -15,8 +15,10 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * A truck bull bar is drawn facing north: 2 px chrome tubes at the back of the block (z 12..14), right in front of the
- * grille behind it. Tall, a crossbar and an upright with a tube on every side that does not join another bull bar; low,
+ * A truck bull bar is drawn facing north: 2 px chrome tubes at the back of the block, in front of the grille behind it.
+ * The outer tubes and the bumper run back to the block behind (z 16), so the bar is fixed to it; the crossbar and the
+ * upright stand 2 px off it (z 12..14). Tall, a crossbar and an upright with a tube on every side that does not join
+ * another bull bar; low,
  * the same over only the lower half with a tube always on top. Along the bottom row either a bottom tube or the thick
  * bumper bar. Seen from the front, the model's left is east and its right is west.
  */
@@ -35,21 +37,21 @@ class TruckBullBarModelTest {
     static {
         part("frame", List.of("\"low\": \"false\""),
             new double[] {0, 7, 12, 16, 9, 14}, new double[] {7, 4, 12, 9, 16, 14});
-        part("tube_up", List.of("\"low\": \"false\", \"up\": \"false\""), new double[] {0, 14, 12, 16, 16, 14});
-        part("tube_left", List.of("\"low\": \"false\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 16, 14});
-        part("tube_right", List.of("\"low\": \"false\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 16, 14});
+        part("tube_up", List.of("\"low\": \"false\", \"up\": \"false\""), new double[] {0, 14, 12, 16, 16, 16});
+        part("tube_left", List.of("\"low\": \"false\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 16, 16});
+        part("tube_right", List.of("\"low\": \"false\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 16, 16});
         part("low_frame", List.of("\"low\": \"true\""), new double[] {7, 4, 12, 9, 8, 14});
-        part("low_tube_up", List.of("\"low\": \"true\""), new double[] {0, 6, 12, 16, 8, 14});
-        part("low_tube_left", List.of("\"low\": \"true\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 8, 14});
-        part("low_tube_right", List.of("\"low\": \"true\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 8, 14});
+        part("low_tube_up", List.of("\"low\": \"true\""), new double[] {0, 6, 12, 16, 8, 16});
+        part("low_tube_left", List.of("\"low\": \"true\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 8, 16});
+        part("low_tube_right", List.of("\"low\": \"true\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 8, 16});
         part("foot_upright", List.of(NO_BUMPER_HERE_DOWN, NO_BUMPER_HERE_OFF), new double[] {7, 0, 12, 9, 4, 14});
         part("foot_left", List.of("\"left\": \"false\", " + NO_BUMPER_HERE_DOWN, "\"left\": \"false\", " + NO_BUMPER_HERE_OFF),
-            new double[] {14, 0, 12, 16, 4, 14});
+            new double[] {14, 0, 12, 16, 4, 16});
         part("foot_right",
             List.of("\"right\": \"false\", " + NO_BUMPER_HERE_DOWN, "\"right\": \"false\", " + NO_BUMPER_HERE_OFF),
-            new double[] {0, 0, 12, 2, 4, 14});
-        part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 14});
-        part("bumper", List.of("\"down\": \"false\", \"bumper\": \"true\""), new double[] {0, 0, 9, 16, 4, 15});
+            new double[] {0, 0, 12, 2, 4, 16});
+        part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 16});
+        part("bumper", List.of("\"down\": \"false\", \"bumper\": \"true\""), new double[] {0, 0, 9, 16, 4, 16});
     }
 
     private static void part(String name, List<String> conditions, double[]... boxes) {
@@ -80,6 +82,23 @@ class TruckBullBarModelTest {
     void eachPartHasItsBoxes() throws IOException {
         for (Map.Entry<String, double[][]> part : PART_BOXES.entrySet()) {
             assertBoxes(part.getKey(), part.getValue());
+        }
+    }
+
+    /** The user saw an air gap between the bar and the grille: the outer tubes and the bumper close it. */
+    @Test
+    void outerTubesAndBumperReachTheBlockBehind() {
+        for (String part : List.of("tube_up", "tube_left", "tube_right", "low_tube_up", "low_tube_left", "low_tube_right",
+            "foot_left", "foot_right", "tube_down", "bumper")) {
+            for (double[] box : PART_BOXES.get(part)) {
+                assertEquals(16, box[5], TOLERANCE, part + " back");
+            }
+        }
+
+        for (String part : List.of("frame", "low_frame", "foot_upright")) {
+            for (double[] box : PART_BOXES.get(part)) {
+                assertEquals(14, box[5], TOLERANCE, part + " back");
+            }
         }
     }
 
