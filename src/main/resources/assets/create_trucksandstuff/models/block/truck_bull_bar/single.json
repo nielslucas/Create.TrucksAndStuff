@@ -3,10 +3,13 @@
   "textures": {"tube": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
   "elements": [
     {"name": "crossbar", "from": [0,7,12], "to": [16,9,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
-    {"name": "upright", "from": [7,0,12], "to": [9,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
+    {"name": "upright", "from": [7,4,12], "to": [9,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
     {"name": "tube_up", "from": [0,14,12], "to": [16,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
     {"name": "tube_down", "from": [0,0,12], "to": [16,2,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
-    {"name": "tube_left", "from": [14,0,12], "to": [16,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
-    {"name": "tube_right", "from": [0,0,12], "to": [2,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}
+    {"name": "tube_left", "from": [14,4,12], "to": [16,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
+    {"name": "tube_right", "from": [0,4,12], "to": [2,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
+    {"name": "foot_upright", "from": [7,0,12], "to": [9,4,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
+    {"name": "foot_left", "from": [14,0,12], "to": [16,4,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
+    {"name": "foot_right", "from": [0,0,12], "to": [2,4,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}
   ]
 }

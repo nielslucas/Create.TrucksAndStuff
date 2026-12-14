@@ -27,25 +27,53 @@ class TruckBullBarModelTest {
     private static final Map<String, Integer> FACING_ROTATIONS = Map.of("north", 0, "east", 90, "south", 180, "west", 270);
     /** Each part's boxes as {from x, y, z, to x, y, z}. */
     private static final Map<String, double[][]> PART_BOXES = new LinkedHashMap<>();
-    /** When each part shows, besides its facing. */
-    private static final Map<String, String> PART_CONDITIONS = new LinkedHashMap<>();
+    /** When each part shows, besides its facing: one condition, or several of which one must hold. */
+    private static final Map<String, List<String>> PART_CONDITIONS = new LinkedHashMap<>();
+    private static final String NO_BUMPER_HERE_DOWN = "\"down\": \"true\"";
+    private static final String NO_BUMPER_HERE_OFF = "\"bumper\": \"false\"";
 
     static {
-        part("frame", "\"low\": \"false\"", new double[] {0, 7, 12, 16, 9, 14}, new double[] {7, 0, 12, 9, 16, 14});
-        part("tube_up", "\"low\": \"false\", \"up\": \"false\"", new double[] {0, 14, 12, 16, 16, 14});
-        part("tube_left", "\"low\": \"false\", \"left\": \"false\"", new double[] {14, 0, 12, 16, 16, 14});
-        part("tube_right", "\"low\": \"false\", \"right\": \"false\"", new double[] {0, 0, 12, 2, 16, 14});
-        part("low_frame", "\"low\": \"true\"", new double[] {7, 0, 12, 9, 8, 14});
-        part("low_tube_up", "\"low\": \"true\"", new double[] {0, 6, 12, 16, 8, 14});
-        part("low_tube_left", "\"low\": \"true\", \"left\": \"false\"", new double[] {14, 0, 12, 16, 8, 14});
-        part("low_tube_right", "\"low\": \"true\", \"right\": \"false\"", new double[] {0, 0, 12, 2, 8, 14});
-        part("tube_down", "\"down\": \"false\", \"bumper\": \"false\"", new double[] {0, 0, 12, 16, 2, 14});
-        part("bumper", "\"down\": \"false\", \"bumper\": \"true\"", new double[] {0, 0, 9, 16, 4, 15});
+        part("frame", List.of("\"low\": \"false\""),
+            new double[] {0, 7, 12, 16, 9, 14}, new double[] {7, 4, 12, 9, 16, 14});
+        part("tube_up", List.of("\"low\": \"false\", \"up\": \"false\""), new double[] {0, 14, 12, 16, 16, 14});
+        part("tube_left", List.of("\"low\": \"false\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 16, 14});
+        part("tube_right", List.of("\"low\": \"false\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 16, 14});
+        part("low_frame", List.of("\"low\": \"true\""), new double[] {7, 4, 12, 9, 8, 14});
+        part("low_tube_up", List.of("\"low\": \"true\""), new double[] {0, 6, 12, 16, 8, 14});
+        part("low_tube_left", List.of("\"low\": \"true\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 8, 14});
+        part("low_tube_right", List.of("\"low\": \"true\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 8, 14});
+        part("foot_upright", List.of(NO_BUMPER_HERE_DOWN, NO_BUMPER_HERE_OFF), new double[] {7, 0, 12, 9, 4, 14});
+        part("foot_left", List.of("\"left\": \"false\", " + NO_BUMPER_HERE_DOWN, "\"left\": \"false\", " + NO_BUMPER_HERE_OFF),
+            new double[] {14, 0, 12, 16, 4, 14});
+        part("foot_right",
+            List.of("\"right\": \"false\", " + NO_BUMPER_HERE_DOWN, "\"right\": \"false\", " + NO_BUMPER_HERE_OFF),
+            new double[] {0, 0, 12, 2, 4, 14});
+        part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 14});
+        part("bumper", List.of("\"down\": \"false\", \"bumper\": \"true\""), new double[] {0, 0, 9, 16, 4, 15});
     }
 
-    private static void part(String name, String conditions, double[]... boxes) {
+    private static void part(String name, List<String> conditions, double[]... boxes) {
         PART_BOXES.put(name, boxes);
         PART_CONDITIONS.put(name, conditions);
+    }
+
+    /** The blockstate's "when" for a part: its facing plus its condition, or an OR over its conditions. */
+    private static String when(String facing, List<String> conditions) {
+        if (conditions.size() == 1) {
+            return "{\"when\": {\"facing\": \"" + facing + "\", " + conditions.getFirst() + "}";
+        }
+
+        List<String> alternatives = conditions.stream()
+            .map(condition -> "{\"facing\": \"" + facing + "\", " + condition + "}")
+            .toList();
+
+        return "{\"when\": {\"OR\": [" + String.join(", ", alternatives) + "]}";
+    }
+
+    /** Whether a part can show on a bottom-row block with the bumper on. */
+    private static boolean showsWithBumper(List<String> conditions) {
+        return conditions.stream()
+            .anyMatch(condition -> !condition.contains(NO_BUMPER_HERE_DOWN) && !condition.contains(NO_BUMPER_HERE_OFF));
     }
 
     @Test
@@ -59,7 +87,8 @@ class TruckBullBarModelTest {
     void singleIsTheTallFrameWithAllFourTubes() throws IOException {
         List<double[]> expected = new ArrayList<>();
 
-        for (String part : List.of("frame", "tube_up", "tube_down", "tube_left", "tube_right")) {
+        for (String part : List.of("frame", "tube_up", "tube_down", "tube_left", "tube_right", "foot_upright", "foot_left",
+            "foot_right")) {
             expected.addAll(List.of(PART_BOXES.get(part)));
         }
 
@@ -72,11 +101,11 @@ class TruckBullBarModelTest {
             .filter(line -> line.contains("\"apply\""))
             .toList();
 
-        assertEquals(40, parts.size());
+        assertEquals(52, parts.size());
 
         for (Map.Entry<String, Integer> facing : FACING_ROTATIONS.entrySet()) {
-            for (Map.Entry<String, String> part : PART_CONDITIONS.entrySet()) {
-                String when = "{\"when\": {\"facing\": \"" + facing.getKey() + "\", " + part.getValue() + "}";
+            for (Map.Entry<String, List<String>> part : PART_CONDITIONS.entrySet()) {
+                String when = when(facing.getKey(), part.getValue());
                 String apply = "\"apply\": {\"model\": \"create_trucksandstuff:block/truck_bull_bar/" + part.getKey()
                     + "\", \"y\": " + facing.getValue() + "}";
 
@@ -113,6 +142,24 @@ class TruckBullBarModelTest {
 
         assertTrue(bumper.contains("\"north\": {\"texture\": \"#stripes\"}"), "bumper front");
         assertFalse(bumper.contains("#tube"), "bumper has a tube face");
+    }
+
+    /**
+     * The bumper's ends and bottom are steel, the tubes chrome: a tube face in the plane of a bumper face would flicker.
+     * So on a bottom row with the bumper, no tube reaches into the bumper's 4 px; there the tubes start on top of it, and
+     * the 4 px feet below show only where there is no bumper.
+     */
+    @Test
+    void noTubeReachesIntoTheBumper() {
+        for (Map.Entry<String, List<String>> part : PART_CONDITIONS.entrySet()) {
+            if (part.getKey().equals("bumper") || !showsWithBumper(part.getValue())) {
+                continue;
+            }
+
+            for (double[] box : PART_BOXES.get(part.getKey())) {
+                assertTrue(box[1] >= 4, part.getKey() + " reaches into the bumper");
+            }
+        }
     }
 
     private static void assertBoxes(String model, double[][] expected) throws IOException {
