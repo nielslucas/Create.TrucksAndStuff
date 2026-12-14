@@ -15,12 +15,12 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * A truck bull bar is drawn facing north: 2 px chrome tubes at the back of the block, in front of the grille behind it.
- * The outer tubes and the bumper run back to the block behind (z 16), so the bar is fixed to it; the crossbar and the
- * upright stand 2 px off it (z 12..14). Tall, a crossbar and an upright with a tube on every side that does not join
- * another bull bar; low,
+ * A truck bull bar is drawn facing north: 2 px chrome tubes at the back of the block, 2 px in front of the block behind
+ * it (z 12..14). Tall, a crossbar and an upright with a tube on every side that does not join another bull bar; low,
  * the same over only the lower half with a tube always on top. Along the bottom row either a bottom tube or the thick
- * bumper bar. Seen from the front, the model's left is east and its right is west.
+ * bumper bar, which runs back to the block behind. Where two outer tubes meet, at a corner of the whole frame, a short
+ * strut holds the frame to what is behind it: 2 px to a block, through to a Truck Grille panel at the back of the block
+ * behind. Seen from the front, the model's left is east and its right is west.
  */
 class TruckBullBarModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
@@ -33,25 +33,56 @@ class TruckBullBarModelTest {
     private static final Map<String, List<String>> PART_CONDITIONS = new LinkedHashMap<>();
     private static final String NO_BUMPER_HERE_DOWN = "\"down\": \"true\"";
     private static final String NO_BUMPER_HERE_OFF = "\"bumper\": \"false\"";
+    /** A Truck Grille panel sits at the back of its own block: its front lies 11 px into the block behind. */
+    private static final double PANEL_BACK = 16 + 11;
 
     static {
         part("frame", List.of("\"low\": \"false\""),
             new double[] {0, 7, 12, 16, 9, 14}, new double[] {7, 4, 12, 9, 16, 14});
-        part("tube_up", List.of("\"low\": \"false\", \"up\": \"false\""), new double[] {0, 14, 12, 16, 16, 16});
-        part("tube_left", List.of("\"low\": \"false\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 16, 16});
-        part("tube_right", List.of("\"low\": \"false\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 16, 16});
+        part("tube_up", List.of("\"low\": \"false\", \"up\": \"false\""), new double[] {0, 14, 12, 16, 16, 14});
+        part("tube_left", List.of("\"low\": \"false\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 16, 14});
+        part("tube_right", List.of("\"low\": \"false\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 16, 14});
         part("low_frame", List.of("\"low\": \"true\""), new double[] {7, 4, 12, 9, 8, 14});
-        part("low_tube_up", List.of("\"low\": \"true\""), new double[] {0, 6, 12, 16, 8, 16});
-        part("low_tube_left", List.of("\"low\": \"true\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 8, 16});
-        part("low_tube_right", List.of("\"low\": \"true\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 8, 16});
+        part("low_tube_up", List.of("\"low\": \"true\""), new double[] {0, 6, 12, 16, 8, 14});
+        part("low_tube_left", List.of("\"low\": \"true\", \"left\": \"false\""), new double[] {14, 4, 12, 16, 8, 14});
+        part("low_tube_right", List.of("\"low\": \"true\", \"right\": \"false\""), new double[] {0, 4, 12, 2, 8, 14});
         part("foot_upright", List.of(NO_BUMPER_HERE_DOWN, NO_BUMPER_HERE_OFF), new double[] {7, 0, 12, 9, 4, 14});
         part("foot_left", List.of("\"left\": \"false\", " + NO_BUMPER_HERE_DOWN, "\"left\": \"false\", " + NO_BUMPER_HERE_OFF),
-            new double[] {14, 0, 12, 16, 4, 16});
+            new double[] {14, 0, 12, 16, 4, 14});
         part("foot_right",
             List.of("\"right\": \"false\", " + NO_BUMPER_HERE_DOWN, "\"right\": \"false\", " + NO_BUMPER_HERE_OFF),
-            new double[] {0, 0, 12, 2, 4, 16});
-        part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 16});
+            new double[] {0, 0, 12, 2, 4, 14});
+        part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 14});
         part("bumper", List.of("\"down\": \"false\", \"bumper\": \"true\""), new double[] {0, 0, 9, 16, 4, 16});
+
+        for (String mount : List.of("block", "panel")) {
+            String suffix = mount.equals("panel") ? "_panel" : "";
+            String mountCondition = ", \"mount\": \"" + mount + "\"";
+            double back = mount.equals("panel") ? PANEL_BACK : 16;
+
+            part("strut_top_left" + suffix, List.of("\"low\": \"false\", \"up\": \"false\", \"left\": \"false\"" + mountCondition),
+                new double[] {14, 14, 14, 16, 16, back});
+            part("strut_top_right" + suffix,
+                List.of("\"low\": \"false\", \"up\": \"false\", \"right\": \"false\"" + mountCondition),
+                new double[] {0, 14, 14, 2, 16, back});
+            part("strut_low_top_left" + suffix, List.of("\"low\": \"true\", \"left\": \"false\"" + mountCondition),
+                new double[] {14, 6, 14, 16, 8, back});
+            part("strut_low_top_right" + suffix, List.of("\"low\": \"true\", \"right\": \"false\"" + mountCondition),
+                new double[] {0, 6, 14, 2, 8, back});
+            part("strut_bottom_left" + suffix,
+                List.of("\"down\": \"false\", \"bumper\": \"false\", \"left\": \"false\"" + mountCondition),
+                new double[] {14, 0, 14, 16, 2, back});
+            part("strut_bottom_right" + suffix,
+                List.of("\"down\": \"false\", \"bumper\": \"false\", \"right\": \"false\"" + mountCondition),
+                new double[] {0, 0, 14, 2, 2, back});
+        }
+
+        part("strut_bumper_left_panel",
+            List.of("\"down\": \"false\", \"bumper\": \"true\", \"left\": \"false\", \"mount\": \"panel\""),
+            new double[] {14, 0, 16, 16, 2, PANEL_BACK});
+        part("strut_bumper_right_panel",
+            List.of("\"down\": \"false\", \"bumper\": \"true\", \"right\": \"false\", \"mount\": \"panel\""),
+            new double[] {0, 0, 16, 2, 2, PANEL_BACK});
     }
 
     private static void part(String name, List<String> conditions, double[]... boxes) {
@@ -85,20 +116,52 @@ class TruckBullBarModelTest {
         }
     }
 
-    /** The user saw an air gap between the bar and the grille: the outer tubes and the bumper close it. */
+    /** The user wants the frame to stand off the block behind it, held by struts on its corners only. */
     @Test
-    void outerTubesAndBumperReachTheBlockBehind() {
-        for (String part : List.of("tube_up", "tube_left", "tube_right", "low_tube_up", "low_tube_left", "low_tube_right",
-            "foot_left", "foot_right", "tube_down", "bumper")) {
-            for (double[] box : PART_BOXES.get(part)) {
-                assertEquals(16, box[5], TOLERANCE, part + " back");
+    void tubesStandOffAndOnlyTheStrutsAndBumperReachBack() {
+        for (Map.Entry<String, double[][]> part : PART_BOXES.entrySet()) {
+            String name = part.getKey();
+            double expectedBack = 14;
+
+            if (name.equals("bumper") || name.startsWith("strut_") && !name.endsWith("_panel")) {
+                expectedBack = 16;
+            }
+
+            if (name.startsWith("strut_") && name.endsWith("_panel")) {
+                expectedBack = PANEL_BACK;
+            }
+
+            for (double[] box : part.getValue()) {
+                assertEquals(expectedBack, box[5], TOLERANCE, name + " back");
             }
         }
+    }
 
-        for (String part : List.of("frame", "low_frame", "foot_upright")) {
-            for (double[] box : PART_BOXES.get(part)) {
-                assertEquals(14, box[5], TOLERANCE, part + " back");
+    /** A strut is a 2 by 2 tube in the corner where two outer tubes meet, so it stands on both. */
+    @Test
+    void eachStrutSitsInTheCornerOfTwoTubes() {
+        for (Map.Entry<String, double[][]> part : PART_BOXES.entrySet()) {
+            if (!part.getKey().startsWith("strut_")) {
+                continue;
             }
+
+            double[] box = part.getValue()[0];
+            String conditions = PART_CONDITIONS.get(part.getKey()).getFirst();
+            double side = conditions.contains("\"left\": \"false\"") ? 14 : 0;
+            double height = 0;
+
+            if (part.getKey().contains("_top_")) {
+                height = 14;
+            }
+
+            if (part.getKey().contains("low_top")) {
+                height = 6;
+            }
+
+            assertEquals(side, box[0], TOLERANCE, part.getKey() + " x");
+            assertEquals(height, box[1], TOLERANCE, part.getKey() + " y");
+            assertEquals(2, box[3] - box[0], TOLERANCE, part.getKey() + " width");
+            assertEquals(2, box[4] - box[1], TOLERANCE, part.getKey() + " height");
         }
     }
 
@@ -120,7 +183,7 @@ class TruckBullBarModelTest {
             .filter(line -> line.contains("\"apply\""))
             .toList();
 
-        assertEquals(52, parts.size());
+        assertEquals(FACING_ROTATIONS.size() * PART_CONDITIONS.size(), parts.size());
 
         for (Map.Entry<String, Integer> facing : FACING_ROTATIONS.entrySet()) {
             for (Map.Entry<String, List<String>> part : PART_CONDITIONS.entrySet()) {
@@ -166,7 +229,7 @@ class TruckBullBarModelTest {
     /**
      * The bumper's ends and bottom are steel, the tubes chrome: a tube face in the plane of a bumper face would flicker.
      * So on a bottom row with the bumper, no tube reaches into the bumper's 4 px; there the tubes start on top of it, and
-     * the 4 px feet below show only where there is no bumper.
+     * the 4 px feet below show only where there is no bumper. The struts to a panel run on behind the bumper (z 16 on).
      */
     @Test
     void noTubeReachesIntoTheBumper() {
@@ -176,7 +239,7 @@ class TruckBullBarModelTest {
             }
 
             for (double[] box : PART_BOXES.get(part.getKey())) {
-                assertTrue(box[1] >= 4, part.getKey() + " reaches into the bumper");
+                assertTrue(box[1] >= 4 || box[2] >= 16, part.getKey() + " reaches into the bumper");
             }
         }
     }
