@@ -1,6 +1,6 @@
 {
   "parent": "block/block",
-  "textures": {"tube": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
+  "textures": {"tube": "create_trucksandstuff:block/truck_bull_bar_tube", "particle": "create_trucksandstuff:block/truck_bull_bar_tube"},
   "elements": [
     {"name": "crossbar", "from": [0,7,12], "to": [16,9,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}},
     {"name": "upright", "from": [7,4,12], "to": [9,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}

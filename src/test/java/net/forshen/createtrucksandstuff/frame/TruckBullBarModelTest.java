@@ -236,8 +236,23 @@ class TruckBullBarModelTest {
         assertFalse(bumper.contains("#tube"), "bumper has a tube face");
     }
 
+    /** The tubes have a texture of their own (the Blast Furnace's dark stone), not the grille's rim. */
+    @Test
+    void tubesUseTheBullBarsOwnTexture() throws IOException {
+        for (String model : PART_BOXES.keySet()) {
+            if (model.equals("bumper")) {
+                continue;
+            }
+
+            String json = Files.readString(MODELS.resolve(model + ".json"));
+
+            assertTrue(json.contains("\"tube\": \"create_trucksandstuff:block/truck_bull_bar_tube\""), model + " tube texture");
+            assertFalse(json.contains("block/truck_grille"), model + " uses a grille texture");
+        }
+    }
+
     /**
-     * The bumper's ends and bottom are steel, the tubes chrome: a tube face in the plane of a bumper face would flicker.
+     * The bumper's ends and bottom are steel, the tubes stone: a tube face in the plane of a bumper face would flicker.
      * So on a bottom row with the bumper, no tube reaches into the bumper's 4 px; there the tubes start on top of it, and
      * the 4 px feet below show only where there is no bumper. The struts to a panel run on behind the bumper (z 16 on).
      */
