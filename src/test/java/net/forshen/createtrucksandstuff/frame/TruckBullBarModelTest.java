@@ -55,6 +55,15 @@ class TruckBullBarModelTest {
             new double[] {0, 0, 12, 2, 4, 14});
         part("tube_down", List.of("\"down\": \"false\", \"bumper\": \"false\""), new double[] {0, 0, 12, 16, 2, 14});
         part("bumper", List.of("\"down\": \"false\", \"bumper\": \"true\""), new double[] {0, 0, 9, 16, 4, 16});
+        // the user: an inner corner, where a narrower part of the bar meets a wider one, missed its 2 by 2 corner
+        part("inner_up_left", List.of("\"low\": \"false\", \"inner_up_left\": \"true\""),
+            new double[] {14, 14, 12, 16, 16, 14});
+        part("inner_up_right", List.of("\"low\": \"false\", \"inner_up_right\": \"true\""),
+            new double[] {0, 14, 12, 2, 16, 14});
+        part("inner_down_left", List.of(NO_BUMPER_HERE_DOWN + ", \"inner_down_left\": \"true\""),
+            new double[] {14, 0, 12, 16, 2, 14});
+        part("inner_down_right", List.of(NO_BUMPER_HERE_DOWN + ", \"inner_down_right\": \"true\""),
+            new double[] {0, 0, 12, 2, 2, 14});
 
         // the user: struts on both edges of every block with something behind it, also where it joins another bull bar,
         // wherever a tube runs along that edge: the top tube, a side tube, or the bottom tube

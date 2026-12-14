@@ -1,0 +1,7 @@
+{
+  "parent": "block/block",
+  "textures": {"tube": "create_trucksandstuff:block/truck_grille", "particle": "create_trucksandstuff:block/truck_grille"},
+  "elements": [
+    {"name": "inner_up_left", "from": [14,14,12], "to": [16,16,14], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}
+  ]
+}

@@ -136,7 +136,7 @@ public class TruckGrilleBlock extends Block {
      * Grilles of the same block join when they look the same way. A panel never joins a Truck Grille Block: their fronts
      * lie 5 px apart.
      */
-    private static boolean joins(BlockState state, BlockState neighbourState) {
+    static boolean joins(BlockState state, BlockState neighbourState) {
         return neighbourState.is(state.getBlock())
             && neighbourState.getValue(FACING) == state.getValue(FACING);
     }

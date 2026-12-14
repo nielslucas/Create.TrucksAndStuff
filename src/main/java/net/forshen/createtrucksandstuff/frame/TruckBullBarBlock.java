@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -27,8 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * A bull bar: a chrome tube frame in front of the grille. It places, joins, turns and mirrors like the grille, so bull
  * bars next to each other make one frame with tubes only around the outside. The frame stands 2 px off the block behind
- * it, held by short struts on its corners when something stands there. The wrench switches one block at a time between
- * tall and low, with or without the thick bumper bar along its bottom.
+ * it, held by short struts when something stands there, and has a corner where a narrower part meets a wider one. The
+ * wrench switches one block at a time between tall and low, with or without the thick bumper bar along its bottom.
  */
 public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     public static final MapCodec<TruckBullBarBlock> CODEC = simpleCodec(TruckBullBarBlock::new);
@@ -38,6 +39,12 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     public static final BooleanProperty BUMPER = BooleanProperty.create("bumper");
     /** What stands behind the bar: the struts on the frame's corners reach it. */
     public static final EnumProperty<BullBarMount> MOUNT = EnumProperty.create("mount", BullBarMount.class);
+    // true at an inner corner: both sides join another bull bar, the one between them on the diagonal does not, so the
+    // tubes of the two need a 2 by 2 corner to meet; left and right are seen from the front
+    public static final BooleanProperty INNER_UP_LEFT = BooleanProperty.create("inner_up_left");
+    public static final BooleanProperty INNER_UP_RIGHT = BooleanProperty.create("inner_up_right");
+    public static final BooleanProperty INNER_DOWN_LEFT = BooleanProperty.create("inner_down_left");
+    public static final BooleanProperty INNER_DOWN_RIGHT = BooleanProperty.create("inner_down_right");
 
     // the tubes at the back of the block, 2 px off the block behind it, and the bumper bar that runs back to it
     private static final Map<Direction, VoxelShape> TALL_SHAPES = turnedShapes(0, 0, 12, 16, 16, 14);
@@ -46,7 +53,12 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
 
     public TruckBullBarBlock(Properties properties) {
         super(properties);
-        registerDefaultState(withStyle(defaultBlockState(), BullBarStyle.STANDARD).setValue(MOUNT, BullBarMount.NONE));
+        registerDefaultState(withStyle(defaultBlockState(), BullBarStyle.STANDARD)
+            .setValue(MOUNT, BullBarMount.NONE)
+            .setValue(INNER_UP_LEFT, false)
+            .setValue(INNER_UP_RIGHT, false)
+            .setValue(INNER_DOWN_LEFT, false)
+            .setValue(INNER_DOWN_RIGHT, false));
     }
 
     @Override
@@ -57,7 +69,7 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(LOW, BUMPER, MOUNT);
+        builder.add(LOW, BUMPER, MOUNT, INNER_UP_LEFT, INNER_UP_RIGHT, INNER_DOWN_LEFT, INNER_DOWN_RIGHT);
     }
 
     public static BullBarStyle style(BlockState state) {
@@ -69,15 +81,15 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     }
 
     /**
-     * Placed like the grille, with struts to what stands behind it, and in the style of the bar it joins, so a bar made
-     * wider keeps its look.
+     * Placed like the grille, with struts to what stands behind it and its inner corners, and in the style of the bar it
+     * joins, so a bar made wider keeps its look.
      */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState placed = super.getStateForPlacement(context);
         BlockPos position = context.getClickedPos();
         LevelReader level = context.getLevel();
-        BlockState state = placed.setValue(MOUNT, mount(placed, level, position));
+        BlockState state = withInnerCorners(placed.setValue(MOUNT, mount(placed, level, position)), level, position);
 
         for (BlockPos neighbour : joinedNeighbours(state, position)) {
             BlockState neighbourState = level.getBlockState(neighbour);
@@ -102,17 +114,59 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
         return InteractionResult.SUCCESS;
     }
 
-    /** Joins like the grille; a block placed or taken away behind the bar adds or removes its struts. */
+    /**
+     * Joins like the grille; a block placed or taken away behind the bar adds or removes its struts. A bull bar placed
+     * or taken away on the diagonal changes the side of a bar next to this one, and that change updates this one too, so
+     * the inner corners follow.
+     */
     @Override
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState,
         LevelAccessor level, BlockPos position, BlockPos neighbourPosition) {
-        BlockState updated = super.updateShape(state, direction, neighbourState, level, position, neighbourPosition);
+        BlockState updated = withInnerCorners(
+            super.updateShape(state, direction, neighbourState, level, position, neighbourPosition), level, position);
 
         if (direction != state.getValue(FACING).getOpposite()) {
             return updated;
         }
 
         return updated.setValue(MOUNT, mount(updated, level, position));
+    }
+
+    /** A mirror turns the bar around, so its left inner corners become its right ones. */
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        BlockState mirrored = super.mirror(state, mirror);
+
+        if (mirror == Mirror.NONE) {
+            return mirrored;
+        }
+
+        return mirrored
+            .setValue(INNER_UP_LEFT, state.getValue(INNER_UP_RIGHT))
+            .setValue(INNER_UP_RIGHT, state.getValue(INNER_UP_LEFT))
+            .setValue(INNER_DOWN_LEFT, state.getValue(INNER_DOWN_RIGHT))
+            .setValue(INNER_DOWN_RIGHT, state.getValue(INNER_DOWN_LEFT));
+    }
+
+    /** Where both sides join another bull bar and the one between them on the diagonal does not. */
+    private static BlockState withInnerCorners(BlockState state, BlockGetter level, BlockPos position) {
+        GrilleSides sides = sides(state);
+        Direction left = leftOf(state.getValue(FACING));
+        Direction right = left.getOpposite();
+
+        return state
+            .setValue(INNER_UP_LEFT,
+                sides.up() && sides.left() && !joinsAt(state, level, position.above().relative(left)))
+            .setValue(INNER_UP_RIGHT,
+                sides.up() && sides.right() && !joinsAt(state, level, position.above().relative(right)))
+            .setValue(INNER_DOWN_LEFT,
+                sides.down() && sides.left() && !joinsAt(state, level, position.below().relative(left)))
+            .setValue(INNER_DOWN_RIGHT,
+                sides.down() && sides.right() && !joinsAt(state, level, position.below().relative(right)));
+    }
+
+    private static boolean joinsAt(BlockState state, BlockGetter level, BlockPos position) {
+        return joins(state, level.getBlockState(position));
     }
 
     /**
