@@ -1,0 +1,7 @@
+{
+  "parent": "block/block",
+  "textures": {"stripes": "create_trucksandstuff:block/truck_bull_bar_bumper", "steel": "create_trucksandstuff:block/truck_bull_bar_steel", "particle": "create_trucksandstuff:block/truck_bull_bar_steel"},
+  "elements": [
+    {"name": "bumper", "from": [0,0,9], "to": [16,4,15], "faces": {"north": {"texture": "#stripes"}, "east": {"texture": "#steel"}, "south": {"texture": "#steel"}, "west": {"texture": "#steel"}, "up": {"texture": "#steel"}, "down": {"texture": "#steel"}}}
+  ]
+}

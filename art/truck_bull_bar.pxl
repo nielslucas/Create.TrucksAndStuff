@@ -1,0 +1,61 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Bull Bar. Its tubes use the grille rim's chrome (block/truck_grille), so a bull bar matches the grille behind
+# it. The bumper bar has two textures of its own, 16x16 with per-pixel noise; the models take every face's UV from its
+# position, so these tile across blocks:
+#   truck_bull_bar_bumper  black and white diagonal hazard stripes, 4 px each (period 8), on the bumper's front
+#   truck_bull_bar_steel   dark steel on the bumper's top, bottom, back and ends
+palette
+  # stripe white, mid / light / dark
+  W dcdcd4
+  X ebebe4
+  V c8c8c0
+  # stripe black, mid / light / dark
+  K 222528
+  L 2e3236
+  J 191b1d
+  # dark steel, mid / light / dark
+  s 3a4046
+  t 474e55
+  r 2f3439
+end
+
+image block/truck_bull_bar_bumper.png
+grid
+XWVWLKKKWWWWKKKK
+XWXKKKLVWVWKKKKW
+XWLKKKXXWWJKKKWV
+WJKKJWWWWKKKKWWW
+JJKKWWWXKKKKWWXW
+KKKWWWWLKJJWVWVL
+KKWWWWKKLLWWWWLK
+LVWWXKKKJVWWWKKK
+WWXWKKKLWWWWJKJK
+WWWLKJLWXWWKKKLV
+WWKKKKWWWWKJLJXW
+WKLKKXVWWKKKKWWX
+LLLJVXXWKKKKWWWW
+KKKVXVXLKKLWWWWK
+KJWWWXKJKKWWWXKK
+KWWVWJLKKWWXWKKK
+end
+
+image block/truck_bull_bar_steel.png
+grid
+ssttrssssrssrsst
+rssstttrrsssssss
+rrttrsssststssss
+sssssrsrssssssss
+ssttrssrrsrsssts
+tsssssrrstssrrrs
+sstsssrsssssssrs
+srtssssstststsrs
+sssrsssssstrssss
+ssrrsssrrsssssts
+trsssssssttstsss
+sstrrssssstsssss
+tsssssssrsstsssr
+sssrssssttsrstss
+ssssrssstrssstss
+strrsrssststssrs
+end
