@@ -18,9 +18,9 @@ import org.junit.jupiter.api.Test;
  * A truck bull bar is drawn facing north: 2 px chrome tubes at the back of the block, 2 px in front of the block behind
  * it (z 12..14). Tall, a crossbar and an upright with a tube on every side that does not join another bull bar; low,
  * the same over only the lower half with a tube always on top. Along the bottom row either a bottom tube or the thick
- * bumper bar, which runs back to the block behind. Where two outer tubes meet, at a corner of the whole frame, a short
- * strut holds the frame to what is behind it: 2 px to a block, through to a Truck Grille panel at the back of the block
- * behind. Seen from the front, the model's left is east and its right is west.
+ * bumper bar, which runs back to the block behind. Short struts hold the frame to what is behind it, 2 px to a block,
+ * through to a Truck Grille panel at the back of the block behind: on every block at the bottom of each side tube, and
+ * at its top where the frame ends. Seen from the front, the model's left is east and its right is west.
  */
 class TruckBullBarModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
@@ -69,11 +69,14 @@ class TruckBullBarModelTest {
                 new double[] {14, 6, 14, 16, 8, back});
             part("strut_low_top_right" + suffix, List.of("\"low\": \"true\", \"right\": \"false\"" + mountCondition),
                 new double[] {0, 6, 14, 2, 8, back});
+            // the user: a strut at the bottom of every block's side tube, also where a bull bar stands below it
             part("strut_bottom_left" + suffix,
-                List.of("\"down\": \"false\", \"bumper\": \"false\", \"left\": \"false\"" + mountCondition),
+                List.of("\"left\": \"false\", " + NO_BUMPER_HERE_DOWN + mountCondition,
+                    "\"left\": \"false\", " + NO_BUMPER_HERE_OFF + mountCondition),
                 new double[] {14, 0, 14, 16, 2, back});
             part("strut_bottom_right" + suffix,
-                List.of("\"down\": \"false\", \"bumper\": \"false\", \"right\": \"false\"" + mountCondition),
+                List.of("\"right\": \"false\", " + NO_BUMPER_HERE_DOWN + mountCondition,
+                    "\"right\": \"false\", " + NO_BUMPER_HERE_OFF + mountCondition),
                 new double[] {0, 0, 14, 2, 2, back});
         }
 
@@ -137,9 +140,9 @@ class TruckBullBarModelTest {
         }
     }
 
-    /** A strut is a 2 by 2 tube in the corner where two outer tubes meet, so it stands on both. */
+    /** A strut is a 2 by 2 tube behind a side tube, at the top or the bottom of the block. */
     @Test
-    void eachStrutSitsInTheCornerOfTwoTubes() {
+    void eachStrutSitsBehindASideTube() {
         for (Map.Entry<String, double[][]> part : PART_BOXES.entrySet()) {
             if (!part.getKey().startsWith("strut_")) {
                 continue;
