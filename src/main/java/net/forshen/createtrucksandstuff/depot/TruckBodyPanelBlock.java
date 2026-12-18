@@ -1,0 +1,124 @@
+package net.forshen.createtrucksandstuff.depot;
+
+import com.google.common.collect.ImmutableMap;
+import com.mojang.serialization.MapCodec;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.MultifaceSpreader;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * A 2 px sheet of truck casing on one side of its block, for thin cab walls. Like Glow Lichen one block holds a panel
+ * on every side (a cab corner holds both walls), but a panel needs nothing behind it: it holds on a truck frame or in
+ * the air and never falls off.
+ */
+public class TruckBodyPanelBlock extends MultifaceBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<TruckBodyPanelBlock> CODEC = simpleCodec(TruckBodyPanelBlock::new);
+    private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    private static final Map<Direction, VoxelShape> PANEL_SHAPES = Map.of(
+        Direction.NORTH, Block.box(0, 0, 0, 16, 16, 2),
+        Direction.SOUTH, Block.box(0, 0, 14, 16, 16, 16),
+        Direction.WEST, Block.box(0, 0, 0, 2, 16, 16),
+        Direction.EAST, Block.box(14, 0, 0, 16, 16, 16),
+        Direction.DOWN, Block.box(0, 0, 0, 16, 2, 16),
+        Direction.UP, Block.box(0, 14, 0, 16, 16, 16));
+
+    private final MultifaceSpreader spreader = new MultifaceSpreader(this);
+    private final ImmutableMap<BlockState, VoxelShape> shapes;
+
+    public TruckBodyPanelBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
+        shapes = getShapeForEachState(TruckBodyPanelBlock::panelsShape);
+    }
+
+    private static VoxelShape panelsShape(BlockState state) {
+        VoxelShape shape = Shapes.empty();
+
+        for (Direction direction : DIRECTIONS) {
+            if (!hasFace(state, direction)) {
+                continue;
+            }
+
+            shape = Shapes.or(shape, PANEL_SHAPES.get(direction));
+        }
+
+        return shape;
+    }
+
+    @Override
+    protected MapCodec<TruckBodyPanelBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public MultifaceSpreader getSpreader() {
+        return spreader;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(WATERLOGGED);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
+        return shapes.get(state);
+    }
+
+    // any free side takes a panel: nothing has to be behind it
+    @Override
+    public boolean isValidStateForPlacement(BlockGetter level, BlockState state, BlockPos position, Direction direction) {
+        return isFaceSupported(direction) && (!state.is(this) || !hasFace(state, direction));
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
+        return true;
+    }
+
+    // a neighbour going away never takes a panel with it, so a cab keeps its walls when the frame behind is broken
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
+        BlockPos position, BlockPos neighborPosition) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(position, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+
+        return state;
+    }
+
+    // only another panel goes into a panel block; any other block placed there keeps the panels
+    @Override
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return context.getItemInHand().is(asItem()) && super.canBeReplaced(state, context);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos position) {
+        return state.getFluidState().isEmpty();
+    }
+}

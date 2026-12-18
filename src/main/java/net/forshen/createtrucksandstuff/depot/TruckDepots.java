@@ -40,6 +40,16 @@ public final class TruckDepots {
 
     public static final DeferredItem<BlockItem> TRUCK_CASING_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING);
 
+    // the same steel as the truck casing, but thin: up to six panels in one block
+    public static final DeferredBlock<TruckBodyPanelBlock> TRUCK_BODY_PANEL = BLOCKS.register("truck_body_panel",
+        () -> new TruckBodyPanelBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(1.5F, 6.0F)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .noOcclusion()));
+
+    public static final DeferredItem<BlockItem> TRUCK_BODY_PANEL_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_BODY_PANEL);
+
     // soft metal like Create's station
     public static final DeferredBlock<TruckDepotBlock> TRUCK_DEPOT = BLOCKS.register("truck_depot",
         () -> new TruckDepotBlock(BlockBehaviour.Properties.of()
