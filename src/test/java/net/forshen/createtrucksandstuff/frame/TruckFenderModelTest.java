@@ -80,6 +80,47 @@ class TruckFenderModelTest {
         }
     }
 
+    // the half block is the fender with closed sides, all inside its block: an open half slopes down from the middle
+    // to the block edge, without a leg, and clears the tyre under the block next to it
+    @Test
+    void halfBlockSlopesInsideTheBlockAndClearsTheTyre() throws IOException {
+        Path blockModels = MODELS.resolveSibling("truck_fender_half_block");
+        List<double[]> corners = assertSlopeInsideTheBlock(blockModels.resolve("half_slope.json"), 16);
+
+        assertEquals(16, corners.stream().mapToDouble(corner -> corner[1]).max().orElseThrow(), TOLERANCE, "slope top");
+        assertEquals(1, TruckFrameModelTest.readBoxes(blockModels.resolve("half_flat.json")).size());
+    }
+
+    // the full block stays flat for 2 px at the fender beside it (south), then slopes over the rest of the block down
+    // to the bottom at the open end
+    @Test
+    void fullBlockSlopesOverTheWholeBlockAndClearsTheTyre() throws IOException {
+        List<double[]> corners = assertSlopeInsideTheBlock(MODELS.resolveSibling("truck_fender_full_block").resolve("slope.json"), 16);
+
+        assertTrue(corners.stream().mapToDouble(corner -> corner[1]).min().orElseThrow() < 2, "slope does not reach the bottom");
+    }
+
+    /** Every piece inside the block (south up to {@code maxZ}), reaching the north edge and clear of the tyre south. */
+    private static List<double[]> assertSlopeInsideTheBlock(Path model, double maxZ) throws IOException {
+        List<double[][]> sections = crossSections(model);
+        List<double[]> corners = sections.stream().flatMap(section -> List.of(section).stream()).toList();
+
+        assertFalse(sections.isEmpty());
+
+        for (double[] corner : corners) {
+            assertTrue(corner[0] >= -TOLERANCE && corner[0] <= maxZ + TOLERANCE, "corner z " + corner[0] + " is outside the block");
+            assertTrue(corner[1] >= -TOLERANCE && corner[1] <= 16 + TOLERANCE, "corner y " + corner[1] + " is outside the block");
+        }
+
+        assertEquals(0, corners.stream().mapToDouble(corner -> corner[0]).min().orElseThrow(), TOLERANCE, "slope reaches the edge");
+
+        for (double[][] section : sections) {
+            assertTrue(distanceToSection(section, 24, WHEEL_CENTRE_Y) > TYRE_CORNER_RADIUS, "a piece touches the tyre");
+        }
+
+        return corners;
+    }
+
     /**
      * The side view (z, y) of every element: its four corners, turned by its rotation about the x axis. One element
      * per line.

@@ -29,8 +29,8 @@ public class TruckFenderBlock extends Block {
     public static final BooleanProperty JOINED_SOUTH = BooleanProperty.create("joined_south");
 
     // only the plate: the curved ends hang outside the block
-    private static final VoxelShape PLATE_Z = box(1, 10, 0, 15, 12, 16);
-    private static final VoxelShape PLATE_X = box(0, 10, 1, 16, 12, 15);
+    private static final VoxelShape PLATE_Z = box(1, 14, 0, 15, 16, 16);
+    private static final VoxelShape PLATE_X = box(0, 14, 1, 16, 16, 15);
 
     public TruckFenderBlock(Properties properties) {
         super(properties);
