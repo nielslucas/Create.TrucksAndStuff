@@ -173,6 +173,23 @@ class TruckBodyPanelDataTest {
         }
     }
 
+    // in the hand and in a slot the sheet sits in the middle of the block, not on its north edge
+    @Test
+    void itemSheetSitsInTheMiddle() throws IOException {
+        Path model = ASSETS.resolve("models/item/truck_body_panel.json");
+        List<double[][]> boxes = TruckFrameModelTest.readBoxes(model);
+
+        assertEquals(1, boxes.size());
+        assertArrayEquals(new double[] {0, 0, 7}, boxes.getFirst()[0], TOLERANCE, "from");
+        assertArrayEquals(new double[] {16, 16, 9}, boxes.getFirst()[1], TOLERANCE, "to");
+        assertTrue(Files.readString(model).contains("\"north\": {\"texture\": \"#casing\"}"), "outside");
+
+        String smooth = Files.readString(ASSETS.resolve("models/item/smooth_truck_body_panel.json"));
+
+        assertTrue(smooth.contains("\"parent\": \"create_trucksandstuff:item/truck_body_panel\""));
+        assertTrue(smooth.contains("\"casing\": \"create_trucksandstuff:block/truck_body_panel_inside\""));
+    }
+
     // the smooth panel is the plain steel of a panel's inside on both faces
     @Test
     void smoothPanelIsPlainSteelOutsideToo() throws IOException {
