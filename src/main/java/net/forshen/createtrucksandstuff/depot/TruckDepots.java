@@ -72,6 +72,17 @@ public final class TruckDepots {
     private TruckDepots() {
     }
 
+    // a pane of glass that stands on a block edge, for the windshield and windows of a cab
+    public static final DeferredBlock<TruckGlassPanelBlock> TRUCK_GLASS_PANEL = BLOCKS.register("truck_glass_panel",
+        () -> new TruckGlassPanelBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.NONE)
+            .strength(0.3F)
+            .sound(SoundType.GLASS)
+            .noOcclusion()
+            .isViewBlocking((state, level, position) -> false)
+            .isSuffocating((state, level, position) -> false)));
+    public static final DeferredItem<BlockItem> TRUCK_GLASS_PANEL_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GLASS_PANEL);
+
     private static DeferredBlock<TruckBodyPanelBlock> registerBodyPanel(String id) {
         return BLOCKS.register(id, () -> new TruckBodyPanelBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE)

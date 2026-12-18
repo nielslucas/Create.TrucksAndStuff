@@ -38,6 +38,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckDepots.TRUCK_CASING_ITEM.get());
                 output.accept(TruckDepots.TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
+                output.accept(TruckDepots.TRUCK_GLASS_PANEL_ITEM.get());
                 output.accept(TruckDepots.TRUCK_DEPOT_ITEM.get());
                 output.accept(TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get());
             })

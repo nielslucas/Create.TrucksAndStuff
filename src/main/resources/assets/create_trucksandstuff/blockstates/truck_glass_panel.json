@@ -1,0 +1,30 @@
+{
+  "multipart": [
+    {"when": {"north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_panel"}},
+    {"when": {"east": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_panel", "y": 90}},
+    {"when": {"south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_panel", "y": 180}},
+    {"when": {"west": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_panel", "y": 270}},
+    {"when": {"up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_panel", "x": 270}},
+    {"when": {"down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_panel", "x": 90}},
+    {"when": {"OR": [{"north": "true", "rim_east": "true"}, {"east": "true", "rim_north": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_east"}},
+    {"when": {"OR": [{"north": "true", "rim_west": "true"}, {"west": "true", "rim_north": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_west"}},
+    {"when": {"OR": [{"north": "true", "rim_up": "true"}, {"up": "true", "rim_north": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_up"}},
+    {"when": {"OR": [{"north": "true", "rim_down": "true"}, {"down": "true", "rim_north": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_down"}},
+    {"when": {"OR": [{"east": "true", "rim_south": "true"}, {"south": "true", "rim_east": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_east_south"}},
+    {"when": {"OR": [{"east": "true", "rim_up": "true"}, {"up": "true", "rim_east": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_east_up"}},
+    {"when": {"OR": [{"east": "true", "rim_down": "true"}, {"down": "true", "rim_east": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_east_down"}},
+    {"when": {"OR": [{"south": "true", "rim_west": "true"}, {"west": "true", "rim_south": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_west"}},
+    {"when": {"OR": [{"south": "true", "rim_up": "true"}, {"up": "true", "rim_south": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_up"}},
+    {"when": {"OR": [{"south": "true", "rim_down": "true"}, {"down": "true", "rim_south": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_down"}},
+    {"when": {"OR": [{"west": "true", "rim_up": "true"}, {"up": "true", "rim_west": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_west_up"}},
+    {"when": {"OR": [{"west": "true", "rim_down": "true"}, {"down": "true", "rim_west": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_west_down"}},
+    {"when": {"OR": [{"east": "true", "rim_up": "true"}, {"up": "true", "rim_east": "true"}, {"east": "true", "rim_north": "true"}, {"north": "true", "rim_east": "true"}, {"up": "true", "rim_north": "true"}, {"north": "true", "rim_up": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_east_up"}},
+    {"when": {"OR": [{"east": "true", "rim_up": "true"}, {"up": "true", "rim_east": "true"}, {"east": "true", "rim_south": "true"}, {"south": "true", "rim_east": "true"}, {"up": "true", "rim_south": "true"}, {"south": "true", "rim_up": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_east_up"}},
+    {"when": {"OR": [{"east": "true", "rim_down": "true"}, {"down": "true", "rim_east": "true"}, {"east": "true", "rim_north": "true"}, {"north": "true", "rim_east": "true"}, {"down": "true", "rim_north": "true"}, {"north": "true", "rim_down": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_east_down"}},
+    {"when": {"OR": [{"east": "true", "rim_down": "true"}, {"down": "true", "rim_east": "true"}, {"east": "true", "rim_south": "true"}, {"south": "true", "rim_east": "true"}, {"down": "true", "rim_south": "true"}, {"south": "true", "rim_down": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_east_down"}},
+    {"when": {"OR": [{"west": "true", "rim_up": "true"}, {"up": "true", "rim_west": "true"}, {"west": "true", "rim_north": "true"}, {"north": "true", "rim_west": "true"}, {"up": "true", "rim_north": "true"}, {"north": "true", "rim_up": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_west_up"}},
+    {"when": {"OR": [{"west": "true", "rim_up": "true"}, {"up": "true", "rim_west": "true"}, {"west": "true", "rim_south": "true"}, {"south": "true", "rim_west": "true"}, {"up": "true", "rim_south": "true"}, {"south": "true", "rim_up": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_west_up"}},
+    {"when": {"OR": [{"west": "true", "rim_down": "true"}, {"down": "true", "rim_west": "true"}, {"west": "true", "rim_north": "true"}, {"north": "true", "rim_west": "true"}, {"down": "true", "rim_north": "true"}, {"north": "true", "rim_down": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_north_west_down"}},
+    {"when": {"OR": [{"west": "true", "rim_down": "true"}, {"down": "true", "rim_west": "true"}, {"west": "true", "rim_south": "true"}, {"south": "true", "rim_west": "true"}, {"down": "true", "rim_south": "true"}, {"south": "true", "rim_down": "true"}]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_rim_south_west_down"}}
+  ]
+}

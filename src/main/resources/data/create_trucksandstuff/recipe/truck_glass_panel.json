@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:glass"
+  },
+  "result": {
+    "id": "create_trucksandstuff:truck_glass_panel",
+    "count": 8
+  }
+}

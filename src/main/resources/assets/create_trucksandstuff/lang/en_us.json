@@ -20,6 +20,8 @@
   "block.create_trucksandstuff.truck_frame.tooltip.behaviour1": "Adds or removes a _drive shaft_ under the frame, for a truck that drives more than one axle. It spins while the truck drives.",
   "block.create_trucksandstuff.truck_fender": "Truck Fender",
   "block.create_trucksandstuff.truck_fender.tooltip.summary": "Covers the _tyres_ of a truck. Place it beside the _Truck Frame_, above the wheels. Like a fence, fenders in a row join into one long fender: only the open ends curve down.",
+  "block.create_trucksandstuff.truck_glass_panel": "Truck Glass Panel",
+  "block.create_trucksandstuff.truck_glass_panel.tooltip.summary": "A thin pane of _glass_. Click near the _edge_ of a block to stand it up there, for the windshield and windows of a cab.",
   "block.create_trucksandstuff.truck_grille": "Truck Grille",
   "block.create_trucksandstuff.truck_grille.tooltip.summary": "The _radiator grille_ on the front of a truck. Place it against the cab: grilles next to each other join into one big grille with one _chrome frame_ around it.",
   "block.create_trucksandstuff.truck_grille_block": "Truck Grille Block",

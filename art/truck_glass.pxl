@@ -1,0 +1,30 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+palette
+  f 50c4e4ec
+  h b0ffffff
+  d 80a8cad4
+  s d0a4c4cc
+end
+
+# no frame: neighbouring panes run into each other without a seam
+image block/truck_glass_pane.png
+grid
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffhf
+fffffffffffffhff
+ffffffffffffhfff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+ffffffffffffffff
+ffhfffffffffffff
+fffhffffffffffff
+ffffhfffffffffff
+ffffffffffffffff
+ffffffffffffffff
+end
+
