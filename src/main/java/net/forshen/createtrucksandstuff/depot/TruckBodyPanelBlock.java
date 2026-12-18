@@ -3,12 +3,15 @@ package net.forshen.createtrucksandstuff.depot;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.MultifaceSpreader;
@@ -20,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -82,6 +86,45 @@ public class TruckBodyPanelBlock extends MultifaceBlock implements SimpleWaterlo
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
         return shapes.get(state);
+    }
+
+    // a click near an edge of a face stands the panel up on that edge; in the middle it lies against the clicked face
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Level level = context.getLevel();
+        BlockPos position = context.getClickedPos();
+        BlockState current = level.getBlockState(position);
+        Direction clickedFace = context.getClickedFace();
+        Direction edgeSide = edgeSide(clickedFace, context.getClickLocation().subtract(Vec3.atLowerCornerOf(position)));
+
+        for (Direction side : new Direction[] {edgeSide, clickedFace.getOpposite()}) {
+            BlockState placed = side == null ? null : getStateForPlacement(current, level, position, side);
+
+            if (placed != null) {
+                return placed;
+            }
+        }
+
+        return super.getStateForPlacement(context);
+    }
+
+    @Nullable
+    private static Direction edgeSide(Direction clickedFace, Vec3 spot) {
+        Direction.Axis[] along = switch (clickedFace.getAxis()) {
+            case X -> new Direction.Axis[] {Direction.Axis.Y, Direction.Axis.Z};
+            case Y -> new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z};
+            case Z -> new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Y};
+        };
+        PanelEdge edge = PanelEdge.of(Mth.clamp(spot.get(along[0]), 0, 1), Mth.clamp(spot.get(along[1]), 0, 1));
+
+        return switch (edge) {
+            case MIDDLE -> null;
+            case FIRST_LOW -> Direction.fromAxisAndDirection(along[0], Direction.AxisDirection.NEGATIVE);
+            case FIRST_HIGH -> Direction.fromAxisAndDirection(along[0], Direction.AxisDirection.POSITIVE);
+            case SECOND_LOW -> Direction.fromAxisAndDirection(along[1], Direction.AxisDirection.NEGATIVE);
+            case SECOND_HIGH -> Direction.fromAxisAndDirection(along[1], Direction.AxisDirection.POSITIVE);
+        };
     }
 
     // any free side takes a panel: nothing has to be behind it
