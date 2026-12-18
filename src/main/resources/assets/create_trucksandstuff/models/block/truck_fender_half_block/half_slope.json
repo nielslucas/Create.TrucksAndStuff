@@ -1,4 +1,5 @@
 {
+  "ambientocclusion": false,
   "textures": {
     "frame": "create_trucksandstuff:block/truck_fender",
     "particle": "create_trucksandstuff:block/truck_fender"
