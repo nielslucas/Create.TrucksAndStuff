@@ -48,6 +48,10 @@ public final class CreateTrucksAndStuffClient {
     // art/TruckCasingConnected.java
     private static final CTSpriteShiftEntry TRUCK_CASING_CONNECTED = CTSpriteShifter.getCT(AllCTTypes.OMNIDIRECTIONAL,
         modResource("block/truck_casing"), modResource("block/truck_casing_connected"));
+    // the Industrial casings join each other the same way, and not the light ones
+    private static final CTSpriteShiftEntry INDUSTRIAL_TRUCK_CASING_CONNECTED = CTSpriteShifter.getCT(
+        AllCTTypes.OMNIDIRECTIONAL, modResource("block/industrial_truck_casing"),
+        modResource("block/industrial_truck_casing_connected"));
 
     public CreateTrucksAndStuffClient(IEventBus modEventBus) {
         // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes
@@ -56,9 +60,19 @@ public final class CreateTrucksAndStuffClient {
 
         // the Truck Grille Block has Truck Casing on every side but its front, and joins the casing there; a Truck Body
         // Panel joins on its outward face
+        TruckCasingCTBehaviour lightCasings = new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED,
+            TruckDepots.TRUCK_CASING::get, TruckDepots.TRUCK_BODY_PANEL::get, TruckFrames.TRUCK_GRILLE_BLOCK::get);
+        TruckCasingCTBehaviour industrialCasings = new TruckCasingCTBehaviour(INDUSTRIAL_TRUCK_CASING_CONNECTED,
+            TruckDepots.INDUSTRIAL_TRUCK_CASING::get, null, null);
+
         for (String casingBlock : List.of("truck_casing", "truck_grille_block", "truck_body_panel")) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-                .register(modResource(casingBlock), model -> new CTModel(model, new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED)));
+                .register(modResource(casingBlock), model -> new CTModel(model, lightCasings));
+        }
+
+        for (String casingBlock : List.of("industrial_truck_casing")) {
+            CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+                .register(modResource(casingBlock), model -> new CTModel(model, industrialCasings));
         }
 
         TruckBogeyPartials.init();
@@ -84,7 +98,7 @@ public final class CreateTrucksAndStuffClient {
     // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys
     private static void registerTooltips() {
         for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(),
-            TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(),
+            TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
             TruckDepots.TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get(),
             TruckDepots.TRUCK_GLASS_PANEL_ITEM.get(),
             TruckDepots.TRUCK_DEPOT_ITEM.get(),

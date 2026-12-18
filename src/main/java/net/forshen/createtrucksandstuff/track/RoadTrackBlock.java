@@ -24,11 +24,11 @@ public final class RoadTrackBlock extends TrackBlock {
         super(properties, material);
     }
 
-    // Truck Casing places a truck axle at a station; anything else is Create's own handling
+    // Truck Casing, light or Industrial, places a truck axle at a station; anything else is Create's own handling
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!stack.is(TruckDepots.TRUCK_CASING_ITEM.get())) {
+        if (!stack.is(TruckDepots.TRUCK_CASING_ITEM.get()) && !stack.is(TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get())) {
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         }
 

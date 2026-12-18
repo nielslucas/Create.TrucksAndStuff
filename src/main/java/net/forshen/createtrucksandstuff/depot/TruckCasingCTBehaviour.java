@@ -2,11 +2,13 @@ package net.forshen.createtrucksandstuff.depot;
 
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
-import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import java.util.function.Supplier;
 import net.forshen.createtrucksandstuff.frame.TruckGrilleBlock;
+import net.forshen.createtrucksandstuff.frame.TruckGrilleFullBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -14,11 +16,20 @@ import net.minecraft.world.level.block.state.BlockState;
  * Joins Truck Casing faces into one panel, also across the Truck Grille Block, whose sides, top, bottom and back are
  * Truck Casing too. Only the grille's front is no casing, so a face in that plane does not join it. A Truck Body Panel
  * joins on its outward face, the one on the block's edge: its inward face and edges use a plain steel sprite, which
- * Create leaves as it is.
+ * Create leaves as it is. Light and Industrial parts are two kinds: each joins only faces of its own kind.
  */
 public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
-    public TruckCasingCTBehaviour(CTSpriteShiftEntry shift) {
+    private final Supplier<? extends Block> casing;
+    private final Supplier<? extends Block> bodyPanel;
+    private final Supplier<? extends Block> grilleBlock;
+
+    /** The casing, body panel and grille block of this kind; a kind without a body panel or grille block yet gives null. */
+    public TruckCasingCTBehaviour(CTSpriteShiftEntry shift, Supplier<? extends Block> casing,
+                                  Supplier<? extends Block> bodyPanel, Supplier<? extends Block> grilleBlock) {
         super(shift);
+        this.casing = casing;
+        this.bodyPanel = bodyPanel;
+        this.grilleBlock = grilleBlock;
     }
 
     @Override
@@ -39,7 +50,7 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     }
 
     private static Direction turnedLikeGrille(BlockState state, Direction face, Direction direction) {
-        if (face.getAxis() != Direction.Axis.Y || !state.is(TruckFrames.TRUCK_GRILLE_BLOCK.get())) {
+        if (face.getAxis() != Direction.Axis.Y || !(state.getBlock() instanceof TruckGrilleFullBlock)) {
             return direction;
         }
 
@@ -55,15 +66,19 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
         return turned;
     }
 
-    private static boolean hasCasingFace(BlockState state, Direction face) {
-        if (state.is(TruckDepots.TRUCK_CASING.get())) {
+    private boolean hasCasingFace(BlockState state, Direction face) {
+        if (is(state, casing)) {
             return true;
         }
 
-        if (state.is(TruckDepots.TRUCK_BODY_PANEL.get())) {
+        if (is(state, bodyPanel)) {
             return MultifaceBlock.hasFace(state, face);
         }
 
-        return state.is(TruckFrames.TRUCK_GRILLE_BLOCK.get()) && state.getValue(TruckGrilleBlock.FACING) != face;
+        return is(state, grilleBlock) && state.getValue(TruckGrilleBlock.FACING) != face;
+    }
+
+    private static boolean is(BlockState state, Supplier<? extends Block> block) {
+        return block != null && state.is(block.get());
     }
 }

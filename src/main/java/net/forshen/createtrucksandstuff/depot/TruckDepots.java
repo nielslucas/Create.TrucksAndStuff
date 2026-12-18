@@ -40,6 +40,16 @@ public final class TruckDepots {
 
     public static final DeferredItem<BlockItem> TRUCK_CASING_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING);
 
+    // the same casing in the dark steel the truck parts had before the light look
+    public static final DeferredBlock<Block> INDUSTRIAL_TRUCK_CASING = BLOCKS.register("industrial_truck_casing",
+        () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(1.5F, 6.0F)
+            .sound(SoundType.NETHERITE_BLOCK)));
+
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING);
+
     // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
     // block, cut from a Truck Casing in the stonecutter; only the textures differ (see the models)
     public static final DeferredBlock<TruckBodyPanelBlock> TRUCK_BODY_PANEL = registerBodyPanel("truck_body_panel");
