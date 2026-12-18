@@ -63,14 +63,14 @@ public final class CreateTrucksAndStuffClient {
         TruckCasingCTBehaviour lightCasings = new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED,
             TruckDepots.TRUCK_CASING::get, TruckDepots.TRUCK_BODY_PANEL::get, TruckFrames.TRUCK_GRILLE_BLOCK::get);
         TruckCasingCTBehaviour industrialCasings = new TruckCasingCTBehaviour(INDUSTRIAL_TRUCK_CASING_CONNECTED,
-            TruckDepots.INDUSTRIAL_TRUCK_CASING::get, null, null);
+            TruckDepots.INDUSTRIAL_TRUCK_CASING::get, TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL::get, null);
 
         for (String casingBlock : List.of("truck_casing", "truck_grille_block", "truck_body_panel")) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(modResource(casingBlock), model -> new CTModel(model, lightCasings));
         }
 
-        for (String casingBlock : List.of("industrial_truck_casing")) {
+        for (String casingBlock : List.of("industrial_truck_casing", "industrial_truck_body_panel")) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(modResource(casingBlock), model -> new CTModel(model, industrialCasings));
         }
@@ -100,7 +100,8 @@ public final class CreateTrucksAndStuffClient {
         for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(),
             TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
             TruckDepots.TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get(),
-            TruckDepots.TRUCK_GLASS_PANEL_ITEM.get(),
+            TruckDepots.TRUCK_GLASS_PANEL_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get(),
+            TruckDepots.INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANEL_ITEM.get(),
             TruckDepots.TRUCK_DEPOT_ITEM.get(),
             TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get(), TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get(),
             TruckFrames.TRUCK_GRILLE_ITEM.get(), TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get(),

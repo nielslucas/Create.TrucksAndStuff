@@ -1,0 +1,4 @@
+{
+  "parent": "create_trucksandstuff:item/industrial_truck_body_panel",
+  "textures": {"casing": "create_trucksandstuff:block/industrial_truck_body_panel_inside", "particle": "create_trucksandstuff:block/industrial_truck_body_panel_inside"}
+}

@@ -10,6 +10,8 @@
     "create_trucksandstuff:industrial_truck_casing",
     "create_trucksandstuff:truck_body_panel",
     "create_trucksandstuff:smooth_truck_body_panel",
+    "create_trucksandstuff:industrial_truck_body_panel",
+    "create_trucksandstuff:industrial_smooth_truck_body_panel",
     "create_trucksandstuff:truck_depot",
     "create_trucksandstuff:truck_steering_wheel",
     "create_trucksandstuff:truck_exhaust_pipe"

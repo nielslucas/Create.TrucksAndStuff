@@ -59,6 +59,14 @@ public final class TruckDepots {
         registerBodyPanel("smooth_truck_body_panel");
     public static final DeferredItem<BlockItem> SMOOTH_TRUCK_BODY_PANEL_ITEM =
         ITEMS.registerSimpleBlockItem(SMOOTH_TRUCK_BODY_PANEL);
+    public static final DeferredBlock<TruckBodyPanelBlock> INDUSTRIAL_TRUCK_BODY_PANEL =
+        registerBodyPanel("industrial_truck_body_panel");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_BODY_PANEL_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_BODY_PANEL);
+    public static final DeferredBlock<TruckBodyPanelBlock> INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL =
+        registerBodyPanel("industrial_smooth_truck_body_panel");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL);
 
     // soft metal like Create's station
     public static final DeferredBlock<TruckDepotBlock> TRUCK_DEPOT = BLOCKS.register("truck_depot",
@@ -83,15 +91,22 @@ public final class TruckDepots {
     }
 
     // a pane of glass that stands on a block edge, for the windshield and windows of a cab
-    public static final DeferredBlock<TruckGlassPanelBlock> TRUCK_GLASS_PANEL = BLOCKS.register("truck_glass_panel",
-        () -> new TruckGlassPanelBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<TruckGlassPanelBlock> TRUCK_GLASS_PANEL = registerGlassPanel("truck_glass_panel");
+    public static final DeferredItem<BlockItem> TRUCK_GLASS_PANEL_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GLASS_PANEL);
+    public static final DeferredBlock<TruckGlassPanelBlock> INDUSTRIAL_TRUCK_GLASS_PANEL =
+        registerGlassPanel("industrial_truck_glass_panel");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_GLASS_PANEL_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_GLASS_PANEL);
+
+    private static DeferredBlock<TruckGlassPanelBlock> registerGlassPanel(String id) {
+        return BLOCKS.register(id, () -> new TruckGlassPanelBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.NONE)
             .strength(0.3F)
             .sound(SoundType.GLASS)
             .noOcclusion()
             .isViewBlocking((state, level, position) -> false)
             .isSuffocating((state, level, position) -> false)));
-    public static final DeferredItem<BlockItem> TRUCK_GLASS_PANEL_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GLASS_PANEL);
+    }
 
     private static DeferredBlock<TruckBodyPanelBlock> registerBodyPanel(String id) {
         return BLOCKS.register(id, () -> new TruckBodyPanelBlock(BlockBehaviour.Properties.of()
