@@ -38,11 +38,11 @@ class TruckWheelModelTest {
     // a rut face reaches this far past its solid strip on each side, for the loose dirt spots of the texture
     private static final double SPOT_MARGIN = 2;
     private static final double WHEEL_CENTRE = 8;
-    private static final double TYRE_RADIUS = 10;
+    private static final double TYRE_RADIUS = 13;
     // the tyres are 24-sided: their corners stick out this far past the middle of their faces
     private static final double CORNER_RADIUS = TYRE_RADIUS / Math.cos(Math.PI / 24);
-    // TruckBogeyStyles.AXLE_SPACING in pixels: the axles of a tandem, tridem or quad set
-    private static final double AXLE_SPACING = 24;
+    // AxleAttributes.AXLE_SPACING in pixels: the axles of a tandem, tridem or quad set
+    private static final double AXLE_SPACING = 32;
 
     private static final Pattern FROM = Pattern.compile("\"from\"\\s*:\\s*\\[([^\\]]*)\\]");
     private static final Pattern TO = Pattern.compile("\"to\"\\s*:\\s*\\[([^\\]]*)\\]");
@@ -64,8 +64,8 @@ class TruckWheelModelTest {
 
         assertEquals(List.of("tyre_left"), List.copyOf(left.keySet()));
         assertEquals(List.of("tyre_right"), List.copyOf(right.keySet()));
-        assertSpanX("tyre_left", left.get("tyre_left"), -10.95, -3.95);
-        assertSpanX("tyre_right", right.get("tyre_right"), 19.95, 26.95);
+        assertSpanX("tyre_left", left.get("tyre_left"), -12.95, -1.95);
+        assertSpanX("tyre_right", right.get("tyre_right"), 17.95, 28.95);
     }
 
     @Test
@@ -73,14 +73,14 @@ class TruckWheelModelTest {
         Map<String, Box> left = readTyres(REAR_LEFT_MESH);
         Map<String, Box> right = readTyres(REAR_RIGHT_MESH);
 
-        assertSpanX("tyre_left_outer", left.get("tyre_left_outer"), -12.95, -7.95);
-        assertSpanX("tyre_left_inner", left.get("tyre_left_inner"), -6.95, -1.95);
-        assertSpanX("tyre_right_inner", right.get("tyre_right_inner"), 17.95, 22.95);
-        assertSpanX("tyre_right_outer", right.get("tyre_right_outer"), 23.95, 28.95);
+        assertSpanX("tyre_left_outer", left.get("tyre_left_outer"), -13.45, -7.95);
+        assertSpanX("tyre_left_inner", left.get("tyre_left_inner"), -6.95, -1.45);
+        assertSpanX("tyre_right_inner", right.get("tyre_right_inner"), 17.45, 22.95);
+        assertSpanX("tyre_right_outer", right.get("tyre_right_outer"), 23.95, 29.45);
     }
 
     @Test
-    void tyresAreRoundAndTwentyPixelsAcross() throws IOException {
+    void tyresAreRoundAndTwentySixPixelsAcross() throws IOException {
         for (Path mesh : List.of(FRONT_LEFT_MESH, FRONT_RIGHT_MESH, REAR_LEFT_MESH, REAR_RIGHT_MESH)) {
             for (Map.Entry<String, Box> tyre : readTyres(mesh).entrySet()) {
                 Box box = tyre.getValue();
@@ -134,9 +134,9 @@ class TruckWheelModelTest {
         assertEquals(noseCentreY, (bogeyShaft.fromY + bogeyShaft.toY) / 2, TOLERANCE, "bogey shaft");
         assertEquals(noseCentreY, (frameShaft.fromY + frameShaft.toY) / 2 + 16, TOLERANCE, "frame shaft");
         assertEquals(noseCentreY, TruckBogeyRenderer.DRIVE_SHAFT_CENTRE_Y * 16, TOLERANCE, "bogey shaft pivot");
-        // under the frame's rails, above the leaf springs (their top is the bottom of the frame's row)
+        // under the frame's rails, above the leaf springs (their top is 3 px into the frame's row)
         assertTrue(frameShaft.toY <= FRAME_BOTTOM_Y + TOLERANCE, "frame shaft runs into the frame");
-        assertTrue(frameShaft.fromY >= -TOLERANCE, "frame shaft runs below the springs' top");
+        assertTrue(frameShaft.fromY >= 3 - TOLERANCE, "frame shaft runs below the springs' top");
     }
 
     @Test
@@ -144,10 +144,10 @@ class TruckWheelModelTest {
         for (Path frameModel : List.of(FRONT_FRAME_MODEL, REAR_FRAME_MODEL)) {
             List<Box> springs = readBoxes(frameModel, "\"spring");
 
-            // the housing's top is at 12 px, the bottom of the frame block's row at 16 px
+            // the housing's top is at 15 px; the springs reach 3 px into the frame block's row
             assertFalse(springs.isEmpty(), frameModel.getFileName() + " has no springs");
-            assertEquals(12, springs.stream().mapToDouble(box -> box.fromY).min().orElseThrow(), TOLERANCE);
-            assertEquals(16, springs.stream().mapToDouble(box -> box.toY).max().orElseThrow(), TOLERANCE);
+            assertEquals(15, springs.stream().mapToDouble(box -> box.fromY).min().orElseThrow(), TOLERANCE);
+            assertEquals(19, springs.stream().mapToDouble(box -> box.toY).max().orElseThrow(), TOLERANCE);
             assertTrue(readBoxes(frameModel, "\"beam\"").isEmpty(), frameModel.getFileName() + " still has a beam");
             // fenders are no part of the bogey
             assertTrue(readBoxes(frameModel, "\"mudguard").isEmpty(), frameModel.getFileName() + " still has mudguards");

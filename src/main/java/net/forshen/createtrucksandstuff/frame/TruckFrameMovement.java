@@ -16,9 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * its rails turns the shaft; the block entity renderer stays off on the truck, so the still shaft does not show.
  */
 public class TruckFrameMovement implements MovementBehaviour {
-    /** Tyre radius 10 px and the same differential as the bogey's own drive shafts. */
+    /** Tyre radius 13 px and the same differential as the bogey's own drive shafts. */
     private static final float DEGREES_PER_BLOCK =
-        360f / (Mth.TWO_PI * 10f / 16f) * TruckBogeyRenderer.DIFFERENTIAL_RATIO;
+        360f / (Mth.TWO_PI * 13f / 16f) * TruckBogeyRenderer.DIFFERENTIAL_RATIO;
 
     @Override
     public void tick(MovementContext context) {

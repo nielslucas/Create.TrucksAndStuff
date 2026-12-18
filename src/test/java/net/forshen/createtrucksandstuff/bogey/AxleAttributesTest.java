@@ -41,7 +41,7 @@ class AxleAttributesTest {
 
     @Test
     void axleOffsetsAreCentred() {
-        assertArrayEquals(new float[] {-0.75f, 0.75f}, new AxleAttributes(2, true, true, true).axleOffsets());
+        assertArrayEquals(new float[] {-1f, 1f}, new AxleAttributes(2, true, true, true).axleOffsets());
         assertArrayEquals(new float[] {0f}, new AxleAttributes(1, false, false, true).axleOffsets());
     }
 

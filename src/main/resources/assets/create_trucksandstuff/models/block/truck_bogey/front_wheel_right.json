@@ -22,7 +22,7 @@
         "particle": "create:block/andesite_casing"
       },
       "elements": [
-        {"name": "hub_right", "from": [26.95, 5, 5], "to": [27.95, 11, 11], "faces": {"north": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "east": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "west": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 6], "texture": "#hub"}}}
+        {"name": "hub_right", "from": [28.95, 4, 4], "to": [29.95, 12, 12], "faces": {"north": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "east": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "west": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 8], "texture": "#hub"}}}
       ]
     }
   }

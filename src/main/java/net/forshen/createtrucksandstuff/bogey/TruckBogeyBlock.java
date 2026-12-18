@@ -45,7 +45,7 @@ public final class TruckBogeyBlock extends AbstractBogeyBlock<TruckBogeyBlockEnt
 
     @Override
     public double getWheelRadius() {
-        return 10 / 16d;
+        return 13 / 16d;
     }
 
     @Override

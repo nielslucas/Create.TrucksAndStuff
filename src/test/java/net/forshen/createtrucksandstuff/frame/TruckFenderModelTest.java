@@ -18,21 +18,21 @@ import org.junit.jupiter.api.Test;
 /**
  * A truck fender stands beside the truck frame, in the column of the tyres. Each half (north, z 0-8) is flat where a
  * fender joins it and, where none does, slopes down and then drops straight down past the tyre. The plate covers every tyre (single and twin, left
- * and right) and the slope stays clear of the tyre, for an axle under the middle of the block (single axle) and 4 px
- * further in (the outer axle of a tandem). Block model pixels; the wheel centre is below the block, in the track's row.
+ * and right) and the slope stays clear of the tyre, for an axle under the middle of the block (axles stand two blocks
+ * apart, so every axle is). Block model pixels; the wheel centre is below the block, in the track's row.
  */
 class TruckFenderModelTest {
     private static final Path MODELS = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/truck_fender");
     private static final double TOLERANCE = 0.01;
     // where the tyres run in the column beside the frame: rear twin tyres on the left reach furthest each way
-    private static final double TYRES_FROM_X = 1.95;
-    private static final double TYRES_TO_X = 14.05;
-    private static final double TYRE_TOP_Y = 2.2;
+    private static final double TYRES_FROM_X = 1.45;
+    private static final double TYRES_TO_X = 14.55;
+    private static final double TYRE_TOP_Y = 10.2;
     // the corners of the 24-sided tyres
-    private static final double TYRE_CORNER_RADIUS = 10 / Math.cos(Math.PI / 24);
+    private static final double TYRE_CORNER_RADIUS = 13 / Math.cos(Math.PI / 24);
     // the wheel centre in block pixels: below the frame row, and Create draws a bogey 1/128 block lower
     private static final double WHEEL_CENTRE_Y = TruckBogeyRenderer.WHEEL_CENTRE_Y * 16 - 16 - 16 / 128d;
-    private static final List<Double> WHEEL_CENTRES_Z = List.of(8d, 12d);
+    private static final List<Double> WHEEL_CENTRES_Z = List.of(8d);
     // the angles Minecraft allows for an element rotation
     private static final Set<Double> ALLOWED_ANGLES = Set.of(-45d, -22.5, 0d, 22.5, 45d);
 
@@ -67,8 +67,8 @@ class TruckFenderModelTest {
         assertEquals(8, corners.stream().mapToDouble(corner -> corner[0]).max().orElseThrow(), TOLERANCE, "slope middle");
         assertEquals(plateTop, corners.stream().mapToDouble(corner -> corner[1]).max().orElseThrow(), TOLERANCE, "slope top");
         assertTrue(corners.stream().anyMatch(corner -> corner[0] < 0 && corner[1] < 0), "slope does not come down");
-        // the last piece hangs straight down, not further out than the old fender ends
-        assertTrue(corners.stream().allMatch(corner -> corner[0] >= -4 - TOLERANCE), "slope reaches past z -4");
+        // the last piece hangs straight down, clear of the 26 px tyre (which reaches z -5)
+        assertTrue(corners.stream().allMatch(corner -> corner[0] >= -9 - TOLERANCE), "slope reaches past z -9");
 
         for (double wheelCentreZ : WHEEL_CENTRES_Z) {
             for (double[][] section : sections) {

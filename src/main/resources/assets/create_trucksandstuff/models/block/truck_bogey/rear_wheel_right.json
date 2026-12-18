@@ -22,8 +22,8 @@
         "particle": "create:block/andesite_casing"
       },
       "elements": [
-        {"name": "rim_right", "from": [22.95, 2, 2], "to": [23.95, 14, 14], "faces": {"north": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "east": {"uv": [0, 0, 12, 12], "texture": "#rim"}, "south": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "west": {"uv": [0, 0, 12, 12], "texture": "#rim"}, "up": {"uv": [0, 0, 1, 12], "texture": "#rim"}, "down": {"uv": [0, 0, 1, 12], "texture": "#rim"}}},
-        {"name": "hub_right", "from": [28.95, 5, 5], "to": [29.95, 11, 11], "faces": {"north": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "east": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "west": {"uv": [0, 0, 6, 6], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 6], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 6], "texture": "#hub"}}}
+        {"name": "rim_right", "from": [22.95, 0, 0], "to": [23.95, 16, 16], "faces": {"north": {"uv": [0, 0, 1, 16], "texture": "#rim"}, "east": {"uv": [0, 0, 16, 16], "texture": "#rim"}, "south": {"uv": [0, 0, 1, 16], "texture": "#rim"}, "west": {"uv": [0, 0, 16, 16], "texture": "#rim"}, "up": {"uv": [0, 0, 1, 16], "texture": "#rim"}, "down": {"uv": [0, 0, 1, 16], "texture": "#rim"}}},
+        {"name": "hub_right", "from": [29.45, 4, 4], "to": [30.45, 12, 12], "faces": {"north": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "east": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "west": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 8], "texture": "#hub"}}}
       ]
     }
   }

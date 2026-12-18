@@ -17,13 +17,13 @@ import java.util.Locale;
 public final class TruckTyreObj {
     private static final Path OUTPUT = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/truck_bogey");
     private static final int SEGMENTS = 24;
-    // distance from the centre to the middle of a tread face, so a flat face rests exactly 10 px below the centre
-    private static final double APOTHEM = 10;
+    // distance from the centre to the middle of a tread face, so a flat face rests exactly 13 px below the centre
+    private static final double APOTHEM = 13;
     private static final double CENTRE_Y = 8;
     private static final double CENTRE_Z = 8;
-    // the tread texture repeats every this many segments (24 segments of 2.6 px make about four 16 px repeats)
+    // the tread texture repeats every this many segments (24 segments of 3.4 px make four repeats of about 21 px)
     private static final int SEGMENTS_PER_TREAD_REPEAT = 6;
-    // the sidewall texture is 32 x 32 with the 20 px disc in its middle
+    // the sidewall texture is 32 x 32 with the 26 px disc in its middle
     private static final double SIDE_TEXTURE_SIZE = 32;
 
     private TruckTyreObj() {
@@ -31,14 +31,14 @@ public final class TruckTyreObj {
 
     public static void main(String[] arguments) throws IOException {
         writeMaterials();
-        writeTyres("front_tyre_left", List.of(new Tyre("tyre_left", -10.95, -3.95)));
-        writeTyres("front_tyre_right", List.of(new Tyre("tyre_right", 19.95, 26.95)));
+        writeTyres("front_tyre_left", List.of(new Tyre("tyre_left", -12.95, -1.95)));
+        writeTyres("front_tyre_right", List.of(new Tyre("tyre_right", 17.95, 28.95)));
         writeTyres("rear_tyres_left", List.of(
-            new Tyre("tyre_left_outer", -12.95, -7.95),
-            new Tyre("tyre_left_inner", -6.95, -1.95)));
+            new Tyre("tyre_left_outer", -13.45, -7.95),
+            new Tyre("tyre_left_inner", -6.95, -1.45)));
         writeTyres("rear_tyres_right", List.of(
-            new Tyre("tyre_right_inner", 17.95, 22.95),
-            new Tyre("tyre_right_outer", 23.95, 28.95)));
+            new Tyre("tyre_right_inner", 17.45, 22.95),
+            new Tyre("tyre_right_outer", 23.95, 29.45)));
     }
 
     private static void writeMaterials() throws IOException {

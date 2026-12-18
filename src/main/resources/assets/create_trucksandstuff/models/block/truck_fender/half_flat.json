@@ -5,6 +5,6 @@
     "particle": "create_trucksandstuff:block/truck_fender"
   },
   "elements": [
-    {"name": "fender_plate", "from": [1,10,0], "to": [15,12,8], "faces": {"north": {"uv": [1,14,15,16], "texture": "#frame"}, "east": {"uv": [0,14,8,16], "texture": "#frame"}, "south": {"uv": [1,14,15,16], "texture": "#frame"}, "west": {"uv": [0,14,8,16], "texture": "#frame"}, "up": {"uv": [1,0,15,8], "texture": "#frame"}, "down": {"uv": [1,0,15,8], "texture": "#frame"}}}
+    {"name": "fender_plate", "from": [1,14,0], "to": [15,16,8], "faces": {"north": {"uv": [1,14,15,16], "texture": "#frame"}, "east": {"uv": [0,14,8,16], "texture": "#frame"}, "south": {"uv": [1,14,15,16], "texture": "#frame"}, "west": {"uv": [0,14,8,16], "texture": "#frame"}, "up": {"uv": [1,0,15,8], "texture": "#frame"}, "down": {"uv": [1,0,15,8], "texture": "#frame"}}}
   ]
 }

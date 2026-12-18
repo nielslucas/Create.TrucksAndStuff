@@ -21,10 +21,10 @@ import net.minecraft.world.level.block.Blocks;
  */
 public final class TruckBogeyRenderer implements BogeyRenderer {
     /**
-     * Wheel centre above the origin: tyre radius 10 px standing on the rut (0.2 px), plus the 1/128 Create
+     * Wheel centre above the origin: tyre radius 13 px standing on the rut (0.2 px), plus the 1/128 Create
      * subtracts.
      */
-    public static final float WHEEL_CENTRE_Y = 10.2f / 16f + 1f / 128f;
+    public static final float WHEEL_CENTRE_Y = 13.2f / 16f + 1f / 128f;
     /** Centre of the drive shaft in its model (y 21-23 px: just under the truck frame), the point it spins around. */
     public static final float DRIVE_SHAFT_CENTRE_Y = 22f / 16f;
     /** A drive shaft turns this many times for each turn of the wheels, as through a differential. */

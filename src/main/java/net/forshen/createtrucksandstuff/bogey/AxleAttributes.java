@@ -9,8 +9,8 @@ import java.util.Optional;
 public record AxleAttributes(int axles, boolean twinTyres, boolean driven, boolean steering) {
     public static final int MIN_AXLES = 1;
     public static final int MAX_AXLES = 4;
-    /** Twin-tyre axles in a set stand this far apart (in blocks): 4 px between the tyres, and the frame pieces meet. */
-    public static final float AXLE_SPACING = 24 / 16f;
+    /** Axles in a set stand this far apart (in blocks): 6 px between the 26 px tyres. */
+    public static final float AXLE_SPACING = 2f;
     /** A fresh axle: one single-tyre axle, not driven, steering. */
     public static final AxleAttributes DEFAULT = new AxleAttributes(1, false, false, true);
 
