@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,open=false,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block"},
+    "facing=north,open=false,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block"},
+    "facing=north,open=true,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/base"},
+    "facing=north,open=true,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block"},
+    "facing=east,open=false,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 90},
+    "facing=east,open=false,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 90},
+    "facing=east,open=true,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/base", "y": 90},
+    "facing=east,open=true,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 90},
+    "facing=south,open=false,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 180},
+    "facing=south,open=false,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 180},
+    "facing=south,open=true,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/base", "y": 180},
+    "facing=south,open=true,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 180},
+    "facing=west,open=false,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 270},
+    "facing=west,open=false,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 270},
+    "facing=west,open=true,virtual=false": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/base", "y": 270},
+    "facing=west,open=true,virtual=true": {"model": "create_trucksandstuff:block/industrial_truck_steering_wheel/block", "y": 270}
+  }
+}

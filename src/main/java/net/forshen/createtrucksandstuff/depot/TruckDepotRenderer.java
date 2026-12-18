@@ -42,8 +42,8 @@ public final class TruckDepotRenderer extends StationRenderer {
         float armAngle = DoorFacing.armAngleDegrees(blockEntity.flag.getValue(partialTicks));
         VertexConsumer consumer = buffer.getBuffer(RenderType.cutoutMipped());
 
-        place(TruckDepotPartials.DOOR, state, facing).light(light).renderInto(poseStack, consumer);
-        place(TruckDepotPartials.BOOM, state, facing)
+        place(TruckDepotPartials.door(state), state, facing).light(light).renderInto(poseStack, consumer);
+        place(TruckDepotPartials.boom(state), state, facing)
             .translate(HINGE_X, HINGE_Y, HINGE_Z)
             .rotateZDegrees(armAngle)
             .translate(-HINGE_X, -HINGE_Y, -HINGE_Z)
@@ -54,7 +54,7 @@ public final class TruckDepotRenderer extends StationRenderer {
             return;
         }
 
-        place(TruckDepotPartials.LAMP, state, facing).light(LightTexture.FULL_BRIGHT).renderInto(poseStack, consumer);
+        place(TruckDepotPartials.lamp(state), state, facing).light(LightTexture.FULL_BRIGHT).renderInto(poseStack, consumer);
     }
 
     /** The partial (modelled facing south) turned around the block's centre to the track side. */

@@ -52,6 +52,8 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_BULL_BAR_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FLATBED_ITEM.get());
                 output.accept(TruckExhausts.INDUSTRIAL_TRUCK_EXHAUST_PIPE_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_DEPOT_ITEM.get());
+                output.accept(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL_ITEM.get());
             })
             .build());
     }

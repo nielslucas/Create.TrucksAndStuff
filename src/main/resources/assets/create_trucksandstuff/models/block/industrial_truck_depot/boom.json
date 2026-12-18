@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "boom": "create_trucksandstuff:block/industrial_truck_depot_boom",
+    "particle": "create_trucksandstuff:block/industrial_truck_depot_boom"
+  },
+  "elements": [
+    {
+      "name": "arm",
+      "from": [0, 8, 16],
+      "to": [16, 10, 17],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 2], "texture": "#boom"},
+        "east": {"uv": [15, 0, 16, 2], "texture": "#boom"},
+        "south": {"uv": [0, 0, 16, 2], "texture": "#boom"},
+        "west": {"uv": [0, 0, 1, 2], "texture": "#boom"},
+        "up": {"uv": [0, 2, 16, 3], "texture": "#boom"},
+        "down": {"uv": [0, 3, 16, 4], "texture": "#boom"}
+      }
+    }
+  ]
+}

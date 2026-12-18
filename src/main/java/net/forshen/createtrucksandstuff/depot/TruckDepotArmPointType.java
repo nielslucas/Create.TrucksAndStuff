@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class TruckDepotArmPointType extends ArmInteractionPointType {
     @Override
     public boolean canCreatePoint(Level level, BlockPos position, BlockState state) {
-        return state.is(TruckDepots.TRUCK_DEPOT.get());
+        return state.is(TruckDepots.TRUCK_DEPOT.get()) || state.is(TruckDepots.INDUSTRIAL_TRUCK_DEPOT.get());
     }
 
     @Override

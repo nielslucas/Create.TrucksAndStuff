@@ -22,7 +22,7 @@ class IndustrialPartsDataTest {
     // the light parts that have an Industrial twin so far; each task adds its parts here
     private static final List<String> DONE = List.of("truck_casing", "truck_body_panel", "smooth_truck_body_panel",
         "truck_glass_panel", "truck_frame", "truck_fender", "truck_flatbed", "truck_grille", "truck_grille_block",
-        "truck_bull_bar", "truck_exhaust_pipe");
+        "truck_bull_bar", "truck_exhaust_pipe", "truck_depot", "truck_steering_wheel");
     // models and textures that have no Industrial twin
     private static final Pattern LIGHT_REFERENCE =
         Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:smooth_)?truck_(?!tyre|bogey|glass_pane(?!l))");
@@ -52,6 +52,18 @@ class IndustrialPartsDataTest {
                     assertNoLightReference(model);
                 }
             }
+        }
+    }
+
+    // the models the renderers draw by code, one per Industrial twin
+    @Test
+    void partialModelsExist() {
+        List<String> partials = List.of("industrial_truck_frame/drive_shaft", "industrial_truck_depot/door",
+            "industrial_truck_depot/boom", "industrial_truck_depot/lamp", "industrial_truck_steering_wheel/wheel",
+            "industrial_truck_steering_wheel/needle");
+
+        for (String partial : partials) {
+            assertTrue(Files.exists(ASSETS.resolve("models/block/" + partial + ".json")), partial);
         }
     }
 

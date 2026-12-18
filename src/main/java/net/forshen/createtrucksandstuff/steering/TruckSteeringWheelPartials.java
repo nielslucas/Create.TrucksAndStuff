@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.steering;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -37,11 +38,28 @@ public final class TruckSteeringWheelPartials {
     /** The centre of the speedometer dial. The needle turns around the z axis through this point. */
     public static final Vector3fc NEEDLE_PIVOT = new Vector3f(11.5f, 10.5f, 6.5f);
 
+    public static final PartialModel INDUSTRIAL_WHEEL = partial("industrial_", "wheel");
+    public static final PartialModel INDUSTRIAL_NEEDLE = partial("industrial_", "needle");
+
     private TruckSteeringWheelPartials() {
     }
 
+    /** The wheel that belongs to this steering wheel block: dark in an Industrial one. */
+    public static PartialModel wheel(BlockState state) {
+        return state.is(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL.get()) ? INDUSTRIAL_WHEEL : WHEEL;
+    }
+
+    public static PartialModel needle(BlockState state) {
+        return state.is(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL.get()) ? INDUSTRIAL_NEEDLE : NEEDLE;
+    }
+
     private static PartialModel partial(String name) {
-        return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "block/truck_steering_wheel/" + name));
+        return partial("", name);
+    }
+
+    private static PartialModel partial(String prefix, String name) {
+        return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID,
+            "block/" + prefix + "truck_steering_wheel/" + name));
     }
 
     /** Loads this class, so Flywheel knows the models before Minecraft bakes them. */

@@ -6,6 +6,7 @@ import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
 import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.track.TrackTargetingBlockItem;
+import java.util.List;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
@@ -69,20 +70,18 @@ public final class TruckDepots {
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL);
 
     // soft metal like Create's station
-    public static final DeferredBlock<TruckDepotBlock> TRUCK_DEPOT = BLOCKS.register("truck_depot",
-        () -> new TruckDepotBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.PODZOL)
-            .strength(5.0F, 6.0F)
-            .sound(SoundType.NETHERITE_BLOCK)
-            .requiresCorrectToolForDrops()));
+    public static final DeferredBlock<TruckDepotBlock> TRUCK_DEPOT = registerDepot("truck_depot");
+    public static final DeferredBlock<TruckDepotBlock> INDUSTRIAL_TRUCK_DEPOT = registerDepot("industrial_truck_depot");
 
     // like Create's station item: click the track first, then place the block
-    public static final DeferredItem<TrackTargetingBlockItem> TRUCK_DEPOT_ITEM = ITEMS.register("truck_depot",
-        () -> new TrackTargetingBlockItem(TRUCK_DEPOT.get(), new Item.Properties(), EdgePointType.STATION));
+    public static final DeferredItem<TrackTargetingBlockItem> TRUCK_DEPOT_ITEM = registerDepotItem("truck_depot", TRUCK_DEPOT);
+    public static final DeferredItem<TrackTargetingBlockItem> INDUSTRIAL_TRUCK_DEPOT_ITEM =
+        registerDepotItem("industrial_truck_depot", INDUSTRIAL_TRUCK_DEPOT);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckDepotBlockEntity>> TRUCK_DEPOT_ENTITY =
         BLOCK_ENTITY_TYPES.register("truck_depot",
-            () -> BlockEntityType.Builder.of(TruckDepotBlockEntity::new, TRUCK_DEPOT.get()).build(null));
+            () -> BlockEntityType.Builder.of(TruckDepotBlockEntity::new, TRUCK_DEPOT.get(), INDUSTRIAL_TRUCK_DEPOT.get())
+                .build(null));
 
     public static final DeferredHolder<ArmInteractionPointType, TruckDepotArmPointType> TRUCK_DEPOT_ARM_POINT =
         ARM_POINT_TYPES.register("truck_depot", TruckDepotArmPointType::new);
@@ -108,6 +107,19 @@ public final class TruckDepots {
             .isSuffocating((state, level, position) -> false)));
     }
 
+    private static DeferredBlock<TruckDepotBlock> registerDepot(String id) {
+        return BLOCKS.register(id, () -> new TruckDepotBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.PODZOL)
+            .strength(5.0F, 6.0F)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .requiresCorrectToolForDrops()));
+    }
+
+    private static DeferredItem<TrackTargetingBlockItem> registerDepotItem(String id, DeferredBlock<TruckDepotBlock> depot) {
+        return ITEMS.register(id,
+            () -> new TrackTargetingBlockItem(depot.get(), new Item.Properties(), EdgePointType.STATION));
+    }
+
     private static DeferredBlock<TruckBodyPanelBlock> registerBodyPanel(String id) {
         return BLOCKS.register(id, () -> new TruckBodyPanelBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE)
@@ -128,8 +140,10 @@ public final class TruckDepots {
     // Create attaches its Display Link sources to its own station block only
     private static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            DisplaySource.BY_BLOCK.add(TRUCK_DEPOT.get(), AllDisplaySources.STATION_SUMMARY.get());
-            DisplaySource.BY_BLOCK.add(TRUCK_DEPOT.get(), AllDisplaySources.TRAIN_STATUS.get());
+            for (DeferredBlock<TruckDepotBlock> depot : List.of(TRUCK_DEPOT, INDUSTRIAL_TRUCK_DEPOT)) {
+                DisplaySource.BY_BLOCK.add(depot.get(), AllDisplaySources.STATION_SUMMARY.get());
+                DisplaySource.BY_BLOCK.add(depot.get(), AllDisplaySources.TRAIN_STATUS.get());
+            }
         });
     }
 }

@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "plate": "create_trucksandstuff:block/industrial_truck_depot_lamp",
+    "particle": "create_trucksandstuff:block/industrial_truck_depot_lamp"
+  },
+  "elements": [
+    {"name": "lamp", "from": [6, 10, 15.04], "to": [10, 12, 15.04], "faces": {"south": {"uv": [6, 4, 10, 6], "texture": "#plate"}}}
+  ]
+}
