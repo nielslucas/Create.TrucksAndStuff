@@ -40,15 +40,15 @@ public final class TruckDepots {
 
     public static final DeferredItem<BlockItem> TRUCK_CASING_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING);
 
-    // the same steel as the truck casing, but thin: up to six panels in one block
-    public static final DeferredBlock<TruckBodyPanelBlock> TRUCK_BODY_PANEL = BLOCKS.register("truck_body_panel",
-        () -> new TruckBodyPanelBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE)
-            .strength(1.5F, 6.0F)
-            .sound(SoundType.NETHERITE_BLOCK)
-            .noOcclusion()));
-
+    // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
+    // block, cut from a Truck Casing in the stonecutter; only the textures differ (see the models)
+    public static final DeferredBlock<TruckBodyPanelBlock> TRUCK_BODY_PANEL = registerBodyPanel("truck_body_panel");
     public static final DeferredItem<BlockItem> TRUCK_BODY_PANEL_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_BODY_PANEL);
+    // plain steel on both sides
+    public static final DeferredBlock<TruckBodyPanelBlock> SMOOTH_TRUCK_BODY_PANEL =
+        registerBodyPanel("smooth_truck_body_panel");
+    public static final DeferredItem<BlockItem> SMOOTH_TRUCK_BODY_PANEL_ITEM =
+        ITEMS.registerSimpleBlockItem(SMOOTH_TRUCK_BODY_PANEL);
 
     // soft metal like Create's station
     public static final DeferredBlock<TruckDepotBlock> TRUCK_DEPOT = BLOCKS.register("truck_depot",
@@ -70,6 +70,14 @@ public final class TruckDepots {
         ARM_POINT_TYPES.register("truck_depot", TruckDepotArmPointType::new);
 
     private TruckDepots() {
+    }
+
+    private static DeferredBlock<TruckBodyPanelBlock> registerBodyPanel(String id) {
+        return BLOCKS.register(id, () -> new TruckBodyPanelBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(1.5F, 6.0F)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .noOcclusion()));
     }
 
     public static void register(IEventBus modEventBus) {

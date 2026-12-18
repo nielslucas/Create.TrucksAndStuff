@@ -25,6 +25,9 @@ class TruckBodyPanelDataTest {
     private static final List<String> SIDES = List.of("north", "east", "south", "west", "up", "down");
     private static final Map<String, String> ROTATIONS = Map.of("north", "", "east", "\"y\": 90", "south", "\"y\": 180",
         "west", "\"y\": 270", "up", "\"x\": 270", "down", "\"x\": 90");
+    // every kind of panel (id and English name); they share the edge models
+    private static final Map<String, String> PANELS = Map.of("truck_body_panel", "Truck Body Panel",
+        "smooth_truck_body_panel", "Smooth Truck Body Panel");
     // the model's edges, drawn on a north panel
     private static final List<String> EDGES = List.of("east", "west", "up", "down");
     // where those edges end up once the panel is turned to each side
@@ -75,7 +78,13 @@ class TruckBodyPanelDataTest {
 
     @Test
     void blockstateTurnsThePanelToEachSide() throws IOException {
-        List<String> parts = Files.readAllLines(ASSETS.resolve("blockstates/truck_body_panel.json")).stream()
+        for (String panel : PANELS.keySet()) {
+            assertBlockstateTurnsToEachSide(panel);
+        }
+    }
+
+    private static void assertBlockstateTurnsToEachSide(String panel) throws IOException {
+        List<String> parts = Files.readAllLines(ASSETS.resolve("blockstates/" + panel + ".json")).stream()
             .filter(line -> line.contains("\"apply\""))
             .toList();
 
@@ -85,8 +94,8 @@ class TruckBodyPanelDataTest {
             String rotation = ROTATIONS.get(side);
 
             assertTrue(parts.stream().anyMatch(part -> part.contains("{\"when\": {\"" + side + "\": \"true\"}")
-                && part.contains("\"create_trucksandstuff:block/truck_body_panel\"") && part.contains("\"uvlock\": true")
-                && part.contains(rotation)), side);
+                && part.contains("\"create_trucksandstuff:block/" + panel + "\"") && part.contains("\"uvlock\": true")
+                && part.contains(rotation)), panel + " " + side);
 
             for (int edgeIndex = 0; edgeIndex < EDGES.size(); edgeIndex++) {
                 String edge = EDGES.get(edgeIndex);
@@ -94,7 +103,7 @@ class TruckBodyPanelDataTest {
 
                 assertTrue(parts.stream().anyMatch(part -> part.contains(when)
                     && part.contains("\"create_trucksandstuff:block/truck_body_panel_edge_" + edge + "\"")
-                    && part.contains(rotation)), side + " " + edge);
+                    && part.contains(rotation)), panel + " " + side + " " + edge);
             }
         }
 
@@ -103,42 +112,79 @@ class TruckBodyPanelDataTest {
 
     @Test
     void dropsOnePanelPerSide() throws IOException {
-        String lootTable = Files.readString(DATA.resolve("create_trucksandstuff/loot_table/blocks/truck_body_panel.json"));
+        for (String panel : PANELS.keySet()) {
+            String lootTable = Files.readString(DATA.resolve("create_trucksandstuff/loot_table/blocks/" + panel + ".json"));
 
-        for (String side : SIDES) {
-            assertTrue(lootTable.contains("\"properties\": {\"" + side + "\": \"true\"}"), side);
+            for (String side : SIDES) {
+                assertTrue(lootTable.contains("\"properties\": {\"" + side + "\": \"true\"}"), panel + " " + side);
+            }
+
+            assertEquals(6, lootTable.split("minecraft:block_state_property", -1).length - 1, panel);
+            assertEquals(7, lootTable.split("\"add\": true", -1).length - 1, panel);
+            assertTrue(lootTable.contains("\"count\": -1"), panel);
+            assertEquals(7, lootTable.split("\"create_trucksandstuff:" + panel + "\"", -1).length - 1, panel);
+            assertFalse(lootTable.contains("shears"), panel);
         }
-
-        assertEquals(6, lootTable.split("minecraft:block_state_property", -1).length - 1);
-        assertEquals(7, lootTable.split("\"add\": true", -1).length - 1);
-        assertTrue(lootTable.contains("\"count\": -1"));
-        assertTrue(lootTable.contains("\"block\": \"create_trucksandstuff:truck_body_panel\""));
-        assertFalse(lootTable.contains("shears"));
     }
 
     @Test
-    void stonecutterMakesFourFromOneCasing() throws IOException {
-        String recipe = Files.readString(DATA.resolve("create_trucksandstuff/recipe/truck_body_panel.json"));
+    void stonecutterMakesEightOfEveryKindFromOneCasing() throws IOException {
+        for (String panel : PANELS.keySet()) {
+            String recipe = Files.readString(DATA.resolve("create_trucksandstuff/recipe/" + panel + ".json"));
 
-        assertTrue(recipe.contains("\"minecraft:stonecutting\""));
-        assertTrue(recipe.contains("\"item\": \"create_trucksandstuff:truck_casing\""));
-        assertTrue(recipe.contains("\"id\": \"create_trucksandstuff:truck_body_panel\""));
-        assertTrue(recipe.contains("\"count\": 4"));
+            assertTrue(recipe.contains("\"minecraft:stonecutting\""), panel);
+            assertTrue(recipe.contains("\"item\": \"create_trucksandstuff:truck_casing\""), panel);
+            assertTrue(recipe.contains("\"id\": \"create_trucksandstuff:" + panel + "\""), panel);
+            assertTrue(recipe.contains("\"count\": 8"), panel);
+        }
+    }
+
+    // a panel of the wrong kind is cut into the other kind, one for one
+    @Test
+    void stonecutterTurnsOneKindIntoAnother() throws IOException {
+        for (String panel : PANELS.keySet()) {
+            for (String other : PANELS.keySet()) {
+                if (other.equals(panel)) {
+                    continue;
+                }
+
+                String recipe = Files.readString(DATA.resolve("create_trucksandstuff/recipe/" + panel + "_from_" + other + ".json"));
+
+                assertTrue(recipe.contains("\"minecraft:stonecutting\""), panel + " from " + other);
+                assertTrue(recipe.contains("\"item\": \"create_trucksandstuff:" + other + "\""), panel + " from " + other);
+                assertTrue(recipe.contains("\"id\": \"create_trucksandstuff:" + panel + "\""), panel + " from " + other);
+                assertTrue(recipe.contains("\"count\": 1"), panel + " from " + other);
+            }
+        }
     }
 
     @Test
     void hasNameTooltipAndPickaxeTag() throws IOException {
         String lang = Files.readString(ASSETS.resolve("lang/en_us.json"));
+        String pickaxe = Files.readString(DATA.resolve("minecraft/tags/block/mineable/pickaxe.json"));
 
-        assertTrue(lang.contains("\"block.create_trucksandstuff.truck_body_panel\": \"Truck Body Panel\""));
-        assertTrue(lang.contains("\"block.create_trucksandstuff.truck_body_panel.tooltip.summary\""));
-        assertTrue(Files.readString(DATA.resolve("minecraft/tags/block/mineable/pickaxe.json"))
-            .contains("\"create_trucksandstuff:truck_body_panel\""));
+        for (Map.Entry<String, String> panel : PANELS.entrySet()) {
+            String key = "\"block.create_trucksandstuff." + panel.getKey();
+
+            assertTrue(lang.contains(key + "\": \"" + panel.getValue() + "\""), panel.getKey());
+            assertTrue(lang.contains(key + ".tooltip.summary\""), panel.getKey());
+            assertTrue(pickaxe.contains("\"create_trucksandstuff:" + panel.getKey() + "\""), panel.getKey());
+            assertTrue(Files.isRegularFile(ASSETS.resolve("models/item/" + panel.getKey() + ".json")), panel.getKey());
+        }
+    }
+
+    // the smooth panel is the plain steel of a panel's inside on both faces
+    @Test
+    void smoothPanelIsPlainSteelOutsideToo() throws IOException {
+        String model = Files.readString(ASSETS.resolve("models/block/smooth_truck_body_panel.json"));
+
+        assertTrue(model.contains("\"parent\": \"create_trucksandstuff:block/truck_body_panel\""));
+        assertTrue(model.contains("\"casing\": \"create_trucksandstuff:block/truck_body_panel_inside\""));
+        assertTrue(model.contains("\"particle\": \"create_trucksandstuff:block/truck_body_panel_inside\""));
     }
 
     @Test
     void insideTextureExists() {
         assertTrue(Files.isRegularFile(ASSETS.resolve("textures/block/truck_body_panel_inside.png")));
-        assertTrue(Files.isRegularFile(ASSETS.resolve("models/item/truck_body_panel.json")));
     }
 }
