@@ -15,6 +15,11 @@ neoForge {
     runs {
         client {
             client()
+
+            // ./gradlew runClient -PquickPlayWorld="New World" opens that world straight away
+            if (project.hasProperty('quickPlayWorld')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlayWorld').toString())
+            }
         }
 
         server {
