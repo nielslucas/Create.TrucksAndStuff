@@ -25,6 +25,16 @@ class TruckBodyPanelDataTest {
     private static final List<String> SIDES = List.of("north", "east", "south", "west", "up", "down");
     private static final Map<String, String> ROTATIONS = Map.of("north", "", "east", "\"y\": 90", "south", "\"y\": 180",
         "west", "\"y\": 270", "up", "\"x\": 270", "down", "\"x\": 90");
+    // the model's edges, drawn on a north panel
+    private static final List<String> EDGES = List.of("east", "west", "up", "down");
+    // where those edges end up once the panel is turned to each side
+    private static final Map<String, List<String>> EDGE_SIDES = Map.of(
+        "north", List.of("east", "west", "up", "down"),
+        "east", List.of("south", "north", "up", "down"),
+        "south", List.of("west", "east", "up", "down"),
+        "west", List.of("north", "south", "up", "down"),
+        "up", List.of("east", "west", "south", "north"),
+        "down", List.of("east", "west", "north", "south"));
 
     @Test
     void panelIsOneSheetOnTheNorthEdge() throws IOException {
@@ -38,14 +48,29 @@ class TruckBodyPanelDataTest {
         String text = Files.readString(model);
 
         assertTrue(text.contains("\"north\": {\"texture\": \"#casing\", \"cullface\": \"north\"}"), "outside");
+        assertTrue(text.contains("\"south\": {\"texture\": \"#inside\"}"), "inside");
 
-        for (String side : List.of("east", "south", "west", "up", "down")) {
-            assertTrue(text.contains("\"" + side + "\": {\"texture\": \"#inside\""), side);
+        for (String edge : EDGES) {
+            assertFalse(text.contains("\"" + edge + "\":"), "the sheet has no " + edge + " edge of its own");
         }
 
-        assertEquals(1, text.split("cullface", -1).length - 1, "only the outside is culled");
         assertTrue(text.contains("\"casing\": \"create_trucksandstuff:block/truck_casing\""));
         assertTrue(text.contains("\"inside\": \"create_trucksandstuff:block/truck_body_panel_inside\""));
+    }
+
+    // an edge lies in the plane of the outward face of a panel on that side, so it is left out when that panel is there
+    @Test
+    void edgesAreSeparateModelsOfOneFaceEach() throws IOException {
+        for (String edge : EDGES) {
+            Path model = ASSETS.resolve("models/block/truck_body_panel_edge_" + edge + ".json");
+            List<double[][]> boxes = TruckFrameModelTest.readBoxes(model);
+            String text = Files.readString(model);
+
+            assertEquals(1, boxes.size(), edge);
+            assertArrayEquals(new double[] {16, 16, 2}, boxes.getFirst()[1], TOLERANCE, edge + " to");
+            assertEquals(1, text.split("\"texture\"", -1).length - 1, edge + " has one face");
+            assertTrue(text.contains("\"" + edge + "\": {\"texture\": \"#inside\""), edge);
+        }
     }
 
     @Test
@@ -54,7 +79,7 @@ class TruckBodyPanelDataTest {
             .filter(line -> line.contains("\"apply\""))
             .toList();
 
-        assertEquals(6, parts.size());
+        assertEquals(30, parts.size());
 
         for (String side : SIDES) {
             String rotation = ROTATIONS.get(side);
@@ -62,6 +87,15 @@ class TruckBodyPanelDataTest {
             assertTrue(parts.stream().anyMatch(part -> part.contains("{\"when\": {\"" + side + "\": \"true\"}")
                 && part.contains("\"create_trucksandstuff:block/truck_body_panel\"") && part.contains("\"uvlock\": true")
                 && part.contains(rotation)), side);
+
+            for (int edgeIndex = 0; edgeIndex < EDGES.size(); edgeIndex++) {
+                String edge = EDGES.get(edgeIndex);
+                String when = "{\"when\": {\"" + side + "\": \"true\", \"" + EDGE_SIDES.get(side).get(edgeIndex) + "\": \"false\"}";
+
+                assertTrue(parts.stream().anyMatch(part -> part.contains(when)
+                    && part.contains("\"create_trucksandstuff:block/truck_body_panel_edge_" + edge + "\"")
+                    && part.contains(rotation)), side + " " + edge);
+            }
         }
 
         assertFalse(parts.getFirst().contains("\"x\"") || parts.getFirst().contains("\"y\""), "north is not turned");

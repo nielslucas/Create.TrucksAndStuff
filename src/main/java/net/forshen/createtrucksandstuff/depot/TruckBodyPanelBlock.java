@@ -88,7 +88,8 @@ public class TruckBodyPanelBlock extends MultifaceBlock implements SimpleWaterlo
         return shapes.get(state);
     }
 
-    // a click near an edge of a face stands the panel up on that edge; in the middle it lies against the clicked face
+    // a click near an edge of a face stands the panel up on that edge; in the middle it lies against the clicked face.
+    // Adding to a panel block only takes the side clicked: when that is full, nothing is placed
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -106,7 +107,7 @@ public class TruckBodyPanelBlock extends MultifaceBlock implements SimpleWaterlo
             }
         }
 
-        return super.getStateForPlacement(context);
+        return current.is(this) ? null : super.getStateForPlacement(context);
     }
 
     @Nullable
@@ -149,10 +150,22 @@ public class TruckBodyPanelBlock extends MultifaceBlock implements SimpleWaterlo
         return state;
     }
 
-    // only another panel goes into a panel block; any other block placed there keeps the panels
+    // only another panel goes into a panel block, and only from a click inside it: a click on the block's boundary (a
+    // panel's outside or its thin edge) places in the next block, so a wall can be built on from its edge
     @Override
     protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
-        return context.getItemInHand().is(asItem()) && super.canBeReplaced(state, context);
+        if (!context.getItemInHand().is(asItem()) || !super.canBeReplaced(state, context)) {
+            return false;
+        }
+
+        if (!context.replacingClickedOnBlock()) {
+            return true;
+        }
+
+        Direction.Axis across = context.getClickedFace().getAxis();
+        BlockPos position = context.getClickedPos();
+
+        return PanelEdge.insideBlock(context.getClickLocation().get(across) - position.get(across));
     }
 
     @Override

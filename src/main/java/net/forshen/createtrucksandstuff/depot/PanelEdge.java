@@ -8,6 +8,13 @@ public enum PanelEdge {
     MIDDLE, FIRST_LOW, FIRST_HIGH, SECOND_LOW, SECOND_HIGH;
 
     private static final double EDGE_WIDTH = 4 / 16.0;
+    // a click this close to the block boundary is on the boundary
+    private static final double BOUNDARY = 1.0E-4;
+
+    // whether a click, given as its coordinate across the clicked face (0 to 1), is inside the block, not on its boundary
+    public static boolean insideBlock(double along) {
+        return along > BOUNDARY && along < 1 - BOUNDARY;
+    }
 
     public static PanelEdge of(double first, double second) {
         double firstDistance = Math.min(first, 1 - first);
