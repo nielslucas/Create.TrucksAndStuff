@@ -1,0 +1,139 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+jar create create-1.21.1-*.jar
+
+# The truck depot is shaped like Create's train station: a 16x2 plinth with a 14x11 body on it.
+# Body faces read u 1..15, v 3..14; plinth faces v 14..16. Wood and steel like Create's station,
+# with the truck casing's steel frame and dark steel.
+palette
+  # dark steel (Truck Casing)
+  a 373e48
+  d 434b55
+  j 464e59
+  n 48505a
+  m 5b646e
+  l 313841
+  i 2b313a
+  h 262c34
+  k 22272e
+  v d4dbe0
+  # steel frame (Truck Casing)
+  e a9b3bb
+  f 8a949d
+  q 636d77
+  p 525b65
+  # wood (Create's station)
+  A 70522e
+  B 7a5a34
+  C 553a1f
+  D 82613a
+  F 886539
+  L 3f2913
+  # brass
+  r 724731
+  g 4a3420
+  y cea05a
+  Y f7cb6c
+  Z ffeb8c
+  # barrier arm
+  R c4473a
+  S 8a2c25
+  W eeeadc
+  X bdb8a8
+end
+
+# body sides: steel frame around three planks with nails; dark steel plinth below
+image block/industrial_truck_depot_side.png
+grid
+CBABBABBABBABBAC
+LLLLLLLLLLLLLLLL
+CvDFDDFDDDFDDDvC
+eeeeeeeeeeeeeeeq
+efCCCCCCCCCCCCpq
+efCvDFDDFDDDvCpq
+efCBABBABBABACpq
+efLLLLLLLLLLLLpq
+efCvDDFDDFDDvCpq
+efCABBABBABBACpq
+efLLLLLLLLLLLLpq
+efCvFDDFDDFDvCpq
+efCBBABBAABBACpq
+fqqqqqqqqqqqqqqp
+njnnjnnnjnnjnnnj
+ihaaiaaahaaiaaah
+end
+
+# the track side: a closed steel roller door and the housing of the assembly lamp above it
+image block/industrial_truck_depot_front.png
+base block/industrial_truck_depot_side.png
+stamp 2 4
+CCCCrggrCCCC
+CvDFrggrDDvC
+CB.........C
+CA.........C
+CB.........C
+CA.........C
+CB.........C
+CA.........C
+end
+stamp 3 6
+hhhhhhhhhh
+lmnmnmmnml
+lajadaajal
+lhhhhhhhhl
+lmnmmnmnml
+laajaadjal
+lhhhhhhhhl
+lvjjjjjjvl
+end
+
+# the body's top: the truck casing
+image block/industrial_truck_depot_top.png
+base block/industrial_truck_casing.png
+
+# plinth top and bottom: dark steel plate
+image block/industrial_truck_depot_base.png
+grid
+lnnnjnnnjnnnjnnh
+nvaaaaaaaaaaaavi
+naaaaaaaaaaadddi
+jaaaaaaaaaadddai
+naaaaaaaaadddaai
+naaaaaaaadddaaai
+naaaaaaadddaaaai
+jaaaaaadddaaaaai
+naaaaadddaaaaaai
+naaaadddaaaaaaai
+naaadddaaaaaaaai
+jaadddaaaaaaaaai
+naddaaaaaaaaaaai
+nadaaaaaaaaaaaai
+nvaaaaaaaaaaaavi
+hiiiiiiiiiiiiiik
+end
+
+# the lit lamp, drawn over the housing in assembly mode (u 6..10, v 4..6)
+image block/industrial_truck_depot_lamp.png
+stamp 6 4
+yZZy
+rYYr
+end
+
+# barrier arm: sides (v 0..2), top (v 2..3), bottom (v 3..4), steel counterweight at u 15;
+# post (u 0..2, v 4..12) with a brass cap
+image block/industrial_truck_depot_boom.png
+stamp 0 0
+RRRWWWRRRWWWRRRn
+SSSXXXSSSXXXSSSa
+RRRWWWRRRWWWRRRn
+SSSXXXSSSXXXSSSa
+end
+stamp 0 4
+Yy
+na
+na
+ja
+na
+na
+ja
+ni
+end

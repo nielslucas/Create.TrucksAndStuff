@@ -10,7 +10,10 @@ import javax.imageio.ImageIO;
  * Writes truck_casing_connected.png, the 128 x 128 sheet Create's OMNIDIRECTIONAL connected textures read (8 x 8 tiles,
  * the same kind of sheet as the Train Casing). Run from the repository root after rendering art/truck_casing.pxl:
  *
- *   java art/TruckCasingConnected.java
+ *   java art/TruckCasingConnected.java [texture prefix, default truck]
+ *
+ * The prefix names the casing texture to read and the sheet to write: "industrial_truck" reads
+ * industrial_truck_casing.png and writes industrial_truck_casing_connected.png.
  *
  * Every tile is built from truck_casing.png itself: the 4 px steel frame (rim, lip and the plate's shaded edge) stays
  * only on the sides without a neighbour, the plate fills the rest and runs on into the next block, with the diagonal
@@ -50,10 +53,11 @@ public final class TruckCasingConnected {
     }
 
     public static void main(String[] arguments) throws IOException {
-        BufferedImage single = ImageIO.read(FOLDER.resolve("truck_casing.png").toFile());
+        String prefix = arguments.length > 0 ? arguments[0] : "truck";
+        BufferedImage single = ImageIO.read(FOLDER.resolve(prefix + "_casing.png").toFile());
         BufferedImage sheet = new TruckCasingConnected(single).buildSheet();
 
-        ImageIO.write(sheet, "png", FOLDER.resolve("truck_casing_connected.png").toFile());
+        ImageIO.write(sheet, "png", FOLDER.resolve(prefix + "_casing_connected.png").toFile());
     }
 
     private BufferedImage buildSheet() {
