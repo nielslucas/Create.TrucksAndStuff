@@ -54,8 +54,9 @@ public final class CreateTrucksAndStuffClient {
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
             .register(modResource("dirt_wheel_ruts"), TrackModel::new);
 
-        // the Truck Grille Block has Truck Casing on every side but its front, and joins the casing there
-        for (String casingBlock : List.of("truck_casing", "truck_grille_block")) {
+        // the Truck Grille Block has Truck Casing on every side but its front, and joins the casing there; a Truck Body
+        // Panel joins on its outward face
+        for (String casingBlock : List.of("truck_casing", "truck_grille_block", "truck_body_panel")) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(modResource(casingBlock), model -> new CTModel(model, new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED)));
         }

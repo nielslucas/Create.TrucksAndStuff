@@ -7,11 +7,14 @@ import net.forshen.createtrucksandstuff.frame.TruckGrilleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Joins Truck Casing faces into one panel, also across the Truck Grille Block, whose sides, top, bottom and back are
- * Truck Casing too. Only the grille's front is no casing, so a face in that plane does not join it.
+ * Truck Casing too. Only the grille's front is no casing, so a face in that plane does not join it. A Truck Body Panel
+ * joins on its outward face, the one on the block's edge: its inward face and edges use a plain steel sprite, which
+ * Create leaves as it is.
  */
 public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     public TruckCasingCTBehaviour(CTSpriteShiftEntry shift) {
@@ -55,6 +58,10 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     private static boolean hasCasingFace(BlockState state, Direction face) {
         if (state.is(TruckDepots.TRUCK_CASING.get())) {
             return true;
+        }
+
+        if (state.is(TruckDepots.TRUCK_BODY_PANEL.get())) {
+            return MultifaceBlock.hasFace(state, face);
         }
 
         return state.is(TruckFrames.TRUCK_GRILLE_BLOCK.get()) && state.getValue(TruckGrilleBlock.FACING) != face;
