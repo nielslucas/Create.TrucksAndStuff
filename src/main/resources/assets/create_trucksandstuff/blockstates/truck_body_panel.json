@@ -1,0 +1,10 @@
+{
+  "multipart": [
+    {"when": {"north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_body_panel", "uvlock": true}},
+    {"when": {"east": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_body_panel", "y": 90, "uvlock": true}},
+    {"when": {"south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_body_panel", "y": 180, "uvlock": true}},
+    {"when": {"west": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_body_panel", "y": 270, "uvlock": true}},
+    {"when": {"up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_body_panel", "x": 270, "uvlock": true}},
+    {"when": {"down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_body_panel", "x": 90, "uvlock": true}}
+  ]
+}
