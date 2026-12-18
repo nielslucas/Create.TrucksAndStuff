@@ -98,7 +98,9 @@ public final class CreateTrucksAndStuffClient {
 
     // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys
     private static void registerTooltips() {
-        for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(),
+        for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(), TruckFrames.TRUCK_FENDER_HALF_BLOCK_ITEM.get(),
+            TruckFrames.INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM.get(), TruckFrames.TRUCK_FENDER_FULL_BLOCK_ITEM.get(),
+            TruckFrames.INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM.get(),
             TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
             TruckDepots.TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get(),
             TruckDepots.TRUCK_GLASS_PANEL_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get(),

@@ -37,6 +37,19 @@ public final class TruckFrames {
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER);
 
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER_HALF_BLOCK = registerFender("truck_fender_half_block");
+    public static final DeferredItem<BlockItem> TRUCK_FENDER_HALF_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER_HALF_BLOCK);
+    public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK =
+        registerFender("industrial_truck_fender_half_block");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK);
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER_FULL_BLOCK = registerFender("truck_fender_full_block");
+    public static final DeferredItem<BlockItem> TRUCK_FENDER_FULL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER_FULL_BLOCK);
+    public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK =
+        registerFender("industrial_truck_fender_full_block");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK);
+
     public static final DeferredBlock<TruckGrilleBlock> TRUCK_GRILLE = registerGrille("truck_grille");
     public static final DeferredItem<BlockItem> TRUCK_GRILLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE);
     public static final DeferredBlock<TruckGrilleBlock> INDUSTRIAL_TRUCK_GRILLE = registerGrille("industrial_truck_grille");
