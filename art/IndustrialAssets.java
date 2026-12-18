@@ -95,6 +95,11 @@ public final class IndustrialAssets {
 
         try (Stream<Path> files = Files.list(source)) {
             for (Path file : files.toList()) {
+                if (Files.isDirectory(file)) {
+                    copyFolder(file, target.resolve(file.getFileName().toString()));
+                    continue;
+                }
+
                 copy(file, target.resolve(file.getFileName().toString()));
             }
         }

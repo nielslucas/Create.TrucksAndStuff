@@ -1,0 +1,7 @@
+{
+  "parent": "block/block",
+  "textures": {"rim": "create_trucksandstuff:block/industrial_truck_grille", "slat": "create_trucksandstuff:block/industrial_truck_grille_slat", "back": "create_trucksandstuff:block/industrial_truck_grille_back", "casing": "create_trucksandstuff:block/industrial_truck_casing", "particle": "create_trucksandstuff:block/industrial_truck_casing"},
+  "elements": [
+    {"name": "rim_right", "from": [0,0,0], "to": [2,16,4], "faces": {"north": {"texture": "#rim"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim"}}}
+  ]
+}

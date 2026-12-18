@@ -1,0 +1,12 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "top": "create_trucksandstuff:block/industrial_truck_flatbed_top",
+    "side": "create_trucksandstuff:block/industrial_truck_flatbed_side",
+    "bottom": "create_trucksandstuff:block/industrial_truck_flatbed_bottom",
+    "particle": "create_trucksandstuff:block/industrial_truck_flatbed_top"
+  },
+  "elements": [
+    {"from": [0, 0, 1], "to": [1, 4, 15], "faces": {"up": {"uv": [1, 0, 15, 4], "texture": "#side", "rotation": 90}, "down": {"uv": [0, 1, 1, 15], "texture": "#bottom", "cullface": "down"}, "west": {"uv": [1, 0, 15, 16], "texture": "#side", "cullface": "west"}}}
+  ]
+}

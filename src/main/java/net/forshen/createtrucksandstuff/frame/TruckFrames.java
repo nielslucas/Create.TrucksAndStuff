@@ -25,66 +25,47 @@ public final class TruckFrames {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateTrucksAndStuff.MOD_ID);
 
-    public static final DeferredBlock<TruckFrameBlock> TRUCK_FRAME = BLOCKS.register("truck_frame",
-        () -> new TruckFrameBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE)
-            .strength(2.0F, 6.0F)
-            .sound(SoundType.METAL)
-            .requiresCorrectToolForDrops()));
-
+    public static final DeferredBlock<TruckFrameBlock> TRUCK_FRAME = registerFrame("truck_frame");
     public static final DeferredItem<BlockItem> TRUCK_FRAME_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FRAME);
+    public static final DeferredBlock<TruckFrameBlock> INDUSTRIAL_TRUCK_FRAME = registerFrame("industrial_truck_frame");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FRAME_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FRAME);
 
-    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER = BLOCKS.register("truck_fender",
-        () -> new TruckFenderBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE)
-            .strength(2.0F, 6.0F)
-            .sound(SoundType.METAL)
-            .noOcclusion()
-            .requiresCorrectToolForDrops()));
-
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER = registerFender("truck_fender");
     public static final DeferredItem<BlockItem> TRUCK_FENDER_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER);
+    public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER = registerFender("industrial_truck_fender");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER);
 
-    public static final DeferredBlock<TruckGrilleBlock> TRUCK_GRILLE = BLOCKS.register("truck_grille",
-        () -> new TruckGrilleBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.METAL)
-            .strength(2.0F, 6.0F)
-            .sound(SoundType.METAL)
-            .noOcclusion()
-            .requiresCorrectToolForDrops()));
-
+    public static final DeferredBlock<TruckGrilleBlock> TRUCK_GRILLE = registerGrille("truck_grille");
     public static final DeferredItem<BlockItem> TRUCK_GRILLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE);
+    public static final DeferredBlock<TruckGrilleBlock> INDUSTRIAL_TRUCK_GRILLE = registerGrille("industrial_truck_grille");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_GRILLE_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_GRILLE);
 
-    public static final DeferredBlock<TruckGrilleFullBlock> TRUCK_GRILLE_BLOCK = BLOCKS.register("truck_grille_block",
-        () -> new TruckGrilleFullBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.METAL)
-            .strength(2.0F, 6.0F)
-            .sound(SoundType.METAL)
-            .noOcclusion()
-            .requiresCorrectToolForDrops()));
-
+    public static final DeferredBlock<TruckGrilleFullBlock> TRUCK_GRILLE_BLOCK = registerGrilleBlock("truck_grille_block");
     public static final DeferredItem<BlockItem> TRUCK_GRILLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE_BLOCK);
+    public static final DeferredBlock<TruckGrilleFullBlock> INDUSTRIAL_TRUCK_GRILLE_BLOCK =
+        registerGrilleBlock("industrial_truck_grille_block");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_GRILLE_BLOCK_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_GRILLE_BLOCK);
 
-    public static final DeferredBlock<TruckBullBarBlock> TRUCK_BULL_BAR = BLOCKS.register("truck_bull_bar",
-        () -> new TruckBullBarBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.METAL)
-            .strength(2.0F, 6.0F)
-            .sound(SoundType.METAL)
-            .noOcclusion()
-            .requiresCorrectToolForDrops()));
-
+    public static final DeferredBlock<TruckBullBarBlock> TRUCK_BULL_BAR = registerBullBar("truck_bull_bar");
     public static final DeferredItem<BlockItem> TRUCK_BULL_BAR_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_BULL_BAR);
+    public static final DeferredBlock<TruckBullBarBlock> INDUSTRIAL_TRUCK_BULL_BAR = registerBullBar("industrial_truck_bull_bar");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_BULL_BAR_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_BULL_BAR);
 
-    public static final DeferredBlock<TruckFlatbedBlock> TRUCK_FLATBED = BLOCKS.register("truck_flatbed",
-        () -> new TruckFlatbedBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.WOOD)
-            .strength(2.0F, 3.0F)
-            .sound(SoundType.WOOD)));
-
+    public static final DeferredBlock<TruckFlatbedBlock> TRUCK_FLATBED = registerFlatbed("truck_flatbed");
     public static final DeferredItem<BlockItem> TRUCK_FLATBED_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FLATBED);
+    public static final DeferredBlock<TruckFlatbedBlock> INDUSTRIAL_TRUCK_FLATBED = registerFlatbed("industrial_truck_flatbed");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FLATBED_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FLATBED);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckFrameBlockEntity>> TRUCK_FRAME_ENTITY =
         BLOCK_ENTITY_TYPES.register("truck_frame",
-            () -> BlockEntityType.Builder.of(TruckFrameBlockEntity::new, TRUCK_FRAME.get()).build(null));
+            () -> BlockEntityType.Builder.of(TruckFrameBlockEntity::new, TRUCK_FRAME.get(), INDUSTRIAL_TRUCK_FRAME.get())
+                .build(null));
 
     private TruckFrames() {
     }
@@ -96,7 +77,55 @@ public final class TruckFrames {
         modEventBus.addListener(TruckFrames::onCommonSetup);
     }
 
+private static DeferredBlock<TruckFrameBlock> registerFrame(String id) {
+        return BLOCKS.register(id, () -> new TruckFrameBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()));
+    }
+
+    private static DeferredBlock<TruckFenderBlock> registerFender(String id) {
+        return BLOCKS.register(id, () -> new TruckFenderBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops()));
+    }
+
+    private static DeferredBlock<TruckGrilleBlock> registerGrille(String id) {
+        return BLOCKS.register(id, () -> new TruckGrilleBlock(metalProperties()));
+    }
+
+    private static DeferredBlock<TruckGrilleFullBlock> registerGrilleBlock(String id) {
+        return BLOCKS.register(id, () -> new TruckGrilleFullBlock(metalProperties()));
+    }
+
+    private static DeferredBlock<TruckBullBarBlock> registerBullBar(String id) {
+        return BLOCKS.register(id, () -> new TruckBullBarBlock(metalProperties()));
+    }
+
+    private static BlockBehaviour.Properties metalProperties() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .strength(2.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .requiresCorrectToolForDrops();
+    }
+
+    private static DeferredBlock<TruckFlatbedBlock> registerFlatbed(String id) {
+        return BLOCKS.register(id, () -> new TruckFlatbedBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD)
+            .strength(2.0F, 3.0F)
+            .sound(SoundType.WOOD)));
+    }
+
     private static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> MovementBehaviour.REGISTRY.register(TRUCK_FRAME.get(), new TruckFrameMovement()));
+        event.enqueueWork(() -> {
+            MovementBehaviour.REGISTRY.register(TRUCK_FRAME.get(), new TruckFrameMovement());
+            MovementBehaviour.REGISTRY.register(INDUSTRIAL_TRUCK_FRAME.get(), new TruckFrameMovement());
+        });
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "block/block",
+  "textures": {"tube": "create_trucksandstuff:block/industrial_truck_bull_bar_tube", "particle": "create_trucksandstuff:block/industrial_truck_bull_bar_tube"},
+  "elements": [
+    {"name": "strut_bottom_right", "from": [0,0,14], "to": [2,2,16], "faces": {"north": {"texture": "#tube"}, "east": {"texture": "#tube"}, "south": {"texture": "#tube"}, "west": {"texture": "#tube"}, "up": {"texture": "#tube"}, "down": {"texture": "#tube"}}}
+  ]
+}

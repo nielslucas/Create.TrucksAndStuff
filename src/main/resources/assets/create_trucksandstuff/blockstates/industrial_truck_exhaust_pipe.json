@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,shield=true,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/single"},
+    "facing=north,shield=true,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/bottom"},
+    "facing=north,shield=false,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/middle"},
+    "facing=north,shield=false,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/top"},
+    "facing=east,shield=true,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/single", "y": 90},
+    "facing=east,shield=true,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/bottom", "y": 90},
+    "facing=east,shield=false,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/middle", "y": 90},
+    "facing=east,shield=false,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/top", "y": 90},
+    "facing=south,shield=true,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/single", "y": 180},
+    "facing=south,shield=true,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/bottom", "y": 180},
+    "facing=south,shield=false,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/middle", "y": 180},
+    "facing=south,shield=false,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/top", "y": 180},
+    "facing=west,shield=true,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/single", "y": 270},
+    "facing=west,shield=true,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/bottom", "y": 270},
+    "facing=west,shield=false,tip=false": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/middle", "y": 270},
+    "facing=west,shield=false,tip=true": {"model": "create_trucksandstuff:block/industrial_truck_exhaust_pipe/top", "y": 270}
+  }
+}
