@@ -8,23 +8,24 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 #   truck_grille_back  the dark plate behind the slats, with a green-grey crossbar on rows 7 and 15
 # Colours from the grate on the lower half of the vanilla Blast Furnace front.
 palette
+  # steel of the rim (bluish, so it matches the Truck Casing steel and takes a dye)
   # iron of the rim, lighter to darker (the Blast Furnace front's grate)
-  C abacab
-  B c5c5c5
-  A 9c9c9c
-  D 8f8f8f
+  C b0b8bf
+  B cdd3d8
+  A a2abb2
+  D 969fa7
   # slat iron, a step darker
-  s 9c9c9c
-  t abacab
-  u 8f8f8f
-  v 888788
+  s a2abb2
+  t b0b8bf
+  u 969fa7
+  v 8f98a0
   # dark back (the grate's slots)
   k 151515
   o 111111
   q 1c1c1c
   # crossbar, the grate's green-grey
-  m 72796e
-  n 646a60
+  m 7a858f
+  n 6a747e
 end
 
 image block/truck_grille.png

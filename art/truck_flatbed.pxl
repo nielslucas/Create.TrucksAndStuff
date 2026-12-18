@@ -4,15 +4,15 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 # reflector stripe, and a steel underside with cross members. Steel and stripe colours are the depot's.
 palette
   # dark steel (Truck Casing)
-  a 373e48
-  d 434b55
-  j 464e59
-  n 48505a
-  m 5b646e
-  l 313841
-  i 2b313a
-  h 262c34
-  k 22272e
+  a 656f79
+  d 727d87
+  j 75808a
+  n 77828c
+  m 8a959e
+  l 5f6973
+  i 58626c
+  h 535d67
+  k 4e5862
   # reflector stripe (the depot boom)
   r c4473a
   w eeeadc

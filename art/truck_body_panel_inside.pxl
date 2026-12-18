@@ -4,10 +4,10 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 # the thin edges of a Truck Body Panel: the inside of a cab wall reads as one sheet instead of a tiled casing.
 # Colours from truck_casing.png's middle plate: base a, a diagonal sheen d/c like the casing's, a few darker b flecks.
 palette
-  a 373e48
-  b 333a43
-  c 3d454f
-  d 434b55
+  a 656f79
+  b 616b75
+  c 6c7680
+  d 727d87
 end
 
 image block/truck_body_panel_inside.png
