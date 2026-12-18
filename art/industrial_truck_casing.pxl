@@ -1,0 +1,51 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+jar create create-1.21.1-*.jar
+
+# A steel frame (Create's andesite casing recoloured onto the Steel Ingot's ramp) around a recessed dark blue-grey steel
+# plate with four rivets, so the casing reads as the same steel as the Steel Ingot.
+# After rendering, run java art/TruckCasingConnected.java: it builds truck_casing_connected.png (casings next to each
+# other join into one panel) from this texture.
+palette
+  a 373e48
+  b 333a43
+  c 3d454f
+  d 434b55
+  n 48505a
+  i 2b313a
+  h 262c34
+  k 22272e
+  v d4dbe0
+end
+
+image block/industrial_truck_casing.png
+base create:block/andesite_casing
+gradient 262c34 3e4650 6a747e a9b3bb d4dbe0
+# dark lip inside the frame
+stamp 2 2
+hhhhhhhhhhhh
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+h..........k
+kkkkkkkkkkkk
+end
+# recessed steel plate: shadow along the top and left, a lighter edge along the bottom and right, the train casing's
+# diagonal sheen, per-pixel noise, and four rivets with a shadow pixel below
+stamp 3 3
+iiiiiiiiii
+ivaabaadvn
+ikabaaadkn
+iaacaadddn
+iabaadddan
+iaaadddbcn
+iacdddaaan
+iadddaaban
+ivddaabcvn
+iknnnnnnkn
+end

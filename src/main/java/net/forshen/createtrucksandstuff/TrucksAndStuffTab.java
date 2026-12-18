@@ -41,6 +41,19 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckDepots.TRUCK_GLASS_PANEL_ITEM.get());
                 output.accept(TruckDepots.TRUCK_DEPOT_ITEM.get());
                 output.accept(TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANEL_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FRAME_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_BULL_BAR_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FLATBED_ITEM.get());
+                output.accept(TruckExhausts.INDUSTRIAL_TRUCK_EXHAUST_PIPE_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_DEPOT_ITEM.get());
+                output.accept(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL_ITEM.get());
             })
             .build());
     }

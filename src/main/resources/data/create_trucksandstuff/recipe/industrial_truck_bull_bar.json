@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {"item": "create_trucksandstuff:truck_bull_bar"}
+  ],
+  "result": {"id": "create_trucksandstuff:industrial_truck_bull_bar", "count": 1}
+}

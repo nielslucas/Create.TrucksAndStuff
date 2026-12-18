@@ -53,7 +53,7 @@ public final class TruckSteeringWheelRenderer {
         MultiBufferSource buffer, float wheelDegrees, float needle) {
         float horizontalAngle = 180 + AngleHelper.horizontalAngle(context.state.getValue(ControlsBlock.FACING));
 
-        SuperByteBuffer wheelModel = facing(TruckSteeringWheelPartials.WHEEL, context, matrices, horizontalAngle)
+        SuperByteBuffer wheelModel = facing(TruckSteeringWheelPartials.wheel(context.state), context, matrices, horizontalAngle)
             .translate(WHEEL_PIVOT)
             .rotateXDegrees(COLUMN_TILT_DEGREES)
             .rotateZDegrees(wheelDegrees * WHEEL_TURN_SIGN)
@@ -62,7 +62,7 @@ public final class TruckSteeringWheelRenderer {
 
         draw(wheelModel, context, renderWorld, matrices, buffer);
 
-        SuperByteBuffer needleModel = facing(TruckSteeringWheelPartials.NEEDLE, context, matrices, horizontalAngle)
+        SuperByteBuffer needleModel = facing(TruckSteeringWheelPartials.needle(context.state), context, matrices, horizontalAngle)
             .translate(NEEDLE_PIVOT)
             .rotateZDegrees(needle * SteeringWheelPose.NEEDLE_FULL_SCALE_DEGREES)
             .translateBack(NEEDLE_PIVOT);

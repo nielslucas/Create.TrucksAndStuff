@@ -1,0 +1,77 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# One 32x32 sheet for the Truck Steering Wheel, 1 texel per model pixel (model UVs are in 16ths: 1 uv = 2 texels).
+#   x  0-13, y  0-13  dashboard panel (box north face): brass top strip, Truck Casing frame, rivets, diagonal stripe
+#   x 14-22, y  0-13  box side (left column = the front, z 7)
+#   x  0-13, y 14-22  box top (top row = the front edge, brass)
+#   x 14-27, y 16-29  box back; its top 9 rows are also the bottom
+#   x  0- 4, y 23-27  speedometer dial; x 5-9 the right gauge (red zone at the top)
+#   x  0- 3, y 28-31  column cover front, sides, back and bottom (brass top row); x 4-7 the cover top (brass front row)
+#   x  8-10, y 28-29  column side (dark ring groove in the middle); x 11-12, y 28-30 the same along the top and bottom
+#   x 24-31: brass (y 0-3), rubber (y 4-7), column steel (y 8-11), red needle (x 24-27, y 12-15), brass hub (x 28-30, y 12-14)
+#   panel rows 7-13: brass rim around the footwell opening (x 3..13, y 0..6)
+#   x 28-31: footwell dark (y 16-19), ribbed pedal steel (y 20-23); x 14-23, y 30-31 footwell floor plate
+palette
+  # Truck Casing steel and steel frame
+  a 373e48
+  b 3a424b
+  c 525b65
+  d 262c34
+  e 22272e
+  f 636d77
+  g 8a949d
+  h a9b3bb
+  i 99a3ac
+  j 7c8690
+  l 6f7982
+  p d4dbe0
+  # brass (Create's controls_frame)
+  Z ffeb8c
+  Y f7cb6c
+  y cea05a
+  w af794f
+  # rubber rim, steel column and spokes
+  R 2e2a27
+  S 55504a
+  # red knob, cream dials, black pin
+  E c0392b
+  C f1e6c8
+  N 1e1c1a
+end
+
+image block/industrial_truck_steering_wheel.png
+size 32 32
+grid
+wYYYYYYYYYYYYwYhgghgghc.yyyyyyyy
+hddddddddddddjhdddddddj.yyyyyyyy
+idpaaaaaaaapejidpaaapej.yyyyyyyy
+hdaaaaaaaabbejhdaaaabej.yyyyyyyy
+idaaaaaaabbaejidaaabbej.RRRRRRRR
+hdaaaaaabbaaejhdaabbaej.RRRRRRRR
+idaaaaabbaaaejidabbaaej.RRRRRRRR
+hYYYYYYYYYYYYjhdbbaaaej.RRRRRRRR
+iyaaabbaaaaayjidbaaaaej.SSSSSSSS
+hyaabbaaaaaayjhdaaaaaej.SSSSSSSS
+iyabbaaaaaaayjidaaaabej.SSSSSSSS
+hybbaaaaaaaayjhdaaabbej.SSSSSSSS
+iypaaaaaaaapyjidpaaapej.EEEEwyw.
+fyggjggggjggycfgggjgggc.EEEEyZy.
+YZYYYYYYYYYYZY..........EEEEwyw.
+hddddddddddddj..........EEEE....
+idpaaaaaaaapejcffflflfffllfceeee
+hdaaaaaaabbaejhddddddddddddjeede
+idaaaaaabbaaejidpaaaaaaaapejeeee
+hdaaaaabbaaaejhdaaaaaaaabbejdeee
+idaaaabbaaaaejidaaaaaaabbaejiiii
+hdpaabbaaaapejhdaaaaaabbaaejllll
+fgggjggggjgggcidaaaaabbaaaejiiii
+aYYYaaYYYa....hdaaaabbaaaaejllll
+YCCCyYCCEy....idaaabbaaaaaej....
+yCNCyyCNCy....hdaabbaaaaaaej....
+yCCCwyCCCw....idabbaaaaaaaej....
+awwwaawwwa....hdbbaaaaaaaaej....
+wYYwYZYYlRlll.idpaaaaaaaapej....
+hdajhdajSRSRR.fgggjggggjgggc....
+idajidaj...ll.fhfffhfffh........
+fggcfggc......fffhfffhff........
+end

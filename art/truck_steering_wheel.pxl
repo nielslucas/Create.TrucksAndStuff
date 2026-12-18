@@ -13,18 +13,18 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 #   x 28-31: footwell dark (y 16-19), ribbed pedal steel (y 20-23); x 14-23, y 30-31 footwell floor plate
 palette
   # Truck Casing steel and steel frame
-  a 373e48
-  b 3a424b
-  c 525b65
-  d 262c34
-  e 22272e
-  f 636d77
-  g 8a949d
-  h a9b3bb
-  i 99a3ac
-  j 7c8690
-  l 6f7982
-  p d4dbe0
+  a 656f79
+  b 69737d
+  c 828c96
+  d 535d67
+  e 4e5862
+  f 939da6
+  g b8c1c8
+  h d4dbe0
+  i c5cdd3
+  j abb5bd
+  l 9fa9b1
+  p eaeef1
   # brass (Create's controls_frame)
   Z ffeb8c
   Y f7cb6c

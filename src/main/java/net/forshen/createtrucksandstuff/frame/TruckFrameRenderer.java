@@ -31,14 +31,14 @@ public class TruckFrameRenderer implements BlockEntityRenderer<TruckFrameBlockEn
             return;
         }
 
-        placeShaft(CachedBuffers.partial(TruckFramePartials.DRIVE_SHAFT, state), state, 0)
+        placeShaft(CachedBuffers.partial(TruckFramePartials.driveShaft(state), state), state, 0)
             .light(packedLight)
             .renderInto(poseStack, bufferSource.getBuffer(RenderType.solid()));
     }
 
     static void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
                                     ContraptionMatrices matrices, MultiBufferSource buffer, float angle) {
-        SuperByteBuffer shaft = CachedBuffers.partial(TruckFramePartials.DRIVE_SHAFT, context.state)
+        SuperByteBuffer shaft = CachedBuffers.partial(TruckFramePartials.driveShaft(context.state), context.state)
             .transform(matrices.getModel());
 
         placeShaft(shaft, context.state, angle)

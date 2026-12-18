@@ -1,0 +1,82 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The truck flatbed: a deck of light, worn planks running along the truck, a dark steel side beam with a red and white
+# reflector stripe, and a steel underside with cross members. Steel and stripe colours are the depot's.
+palette
+  # dark steel (Truck Casing)
+  a 373e48
+  d 434b55
+  j 464e59
+  n 48505a
+  m 5b646e
+  l 313841
+  i 2b313a
+  h 262c34
+  k 22272e
+  # reflector stripe (the depot boom)
+  r c4473a
+  w eeeadc
+  # worn planks
+  P c3a06c
+  Q b08b58
+  R 9c784a
+  S 87653c
+  T 7a5832
+  U 5e4226
+end
+
+# Boards run along v, the model's z: four boards of four pixels with a dark seam on their right edge, a highlight on
+# their left edge and their butt joints at different heights.
+image block/industrial_truck_flatbed_top.png
+grid
+PQRUPQRUPRQUPQRU
+PRQUPQRUPQRUQRRU
+PQRUQRSUPQRUPQRU
+QRRUPQRUPQSUPQRU
+PQRUPRQUTTTUPRQU
+PQSUPQRUPQRUPQRU
+TTTUPQRUPQRUQRRU
+PQRUQRRUPRQUPQRU
+PQRUPQRUQRRUPQSU
+PRQUPQSUPQRUPQRU
+PQRUPQRUPQRUTTTU
+QRRUPQRUPQSUPRQU
+PQRUTTTUPQRUPQRU
+PQSUPRQUPRQUPQRU
+PQRUPQRUQRRUPQRU
+PRQUPQRUPQRUQRSU
+end
+
+# Only rows 0 to 3 are drawn on the model: the beam's top edge, the stripe, the beam's shadowed foot. The beam is
+# repeated four times so the image fills its square.
+define @beam
+mmnmmnmmmnmmnmmm
+jaajaajajaajaaja
+rrwwrrwwrrwwrrww
+hkhhhkhhkhhhkhhk
+end
+
+image block/industrial_truck_flatbed_side.png
+size 16 4
+grid @beam
+
+# Steel plate seen from below, with two cross members along u.
+image block/industrial_truck_flatbed_bottom.png
+grid
+adaadajaadaaadaa
+aaadaaaadaajaada
+nnnnnnnnnnnnnnnn
+hhhhhhhhhhhhhhhh
+adaaajaadaaadaja
+aadaaadaajaadaaa
+daaadaaadaaaadaa
+aajaadaaadadaaad
+adaaadjaaadaajaa
+aaadaaaadaaadaaa
+nnnnnnnnnnnnnnnn
+hhhhhhhhhhhhhhhh
+adaajaadaaadaaja
+aaadaaadaadaaaaa
+daadaajaaadaadaa
+aaaadaaadaaajada
+end

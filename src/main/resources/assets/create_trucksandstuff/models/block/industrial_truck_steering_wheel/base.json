@@ -1,0 +1,45 @@
+{
+  "textures": {
+    "sheet": "create_trucksandstuff:block/industrial_truck_steering_wheel",
+    "particle": "create_trucksandstuff:block/industrial_truck_casing"
+  },
+  "elements": [
+    {"name": "box top", "from": [1, 6, 7], "to": [15, 14, 16], "faces": {"north": {"uv": [0, 0, 7, 4], "texture": "#sheet"}, "east": {"uv": [11.5, 0, 7, 4], "texture": "#sheet"}, "south": {"uv": [7, 8, 14, 12], "texture": "#sheet", "cullface": "south"}, "west": {"uv": [7, 0, 11.5, 4], "texture": "#sheet"}, "up": {"uv": [0, 7, 7, 11.5], "texture": "#sheet"}, "down": {"uv": [14, 8, 16, 10], "texture": "#sheet"}}},
+    {"name": "box lower west", "from": [1, 0, 7], "to": [3, 6, 16], "faces": {"north": {"uv": [6, 4, 7, 7], "texture": "#sheet"}, "east": {"uv": [14, 8, 16, 10], "texture": "#sheet"}, "south": {"uv": [7, 12, 8, 15], "texture": "#sheet", "cullface": "south"}, "west": {"uv": [7, 4, 11.5, 7], "texture": "#sheet"}, "down": {"uv": [7, 8, 8, 12.5], "texture": "#sheet", "cullface": "down"}}},
+    {"name": "box lower east", "from": [13, 0, 7], "to": [15, 6, 16], "faces": {"north": {"uv": [0, 4, 1, 7], "texture": "#sheet"}, "east": {"uv": [11.5, 4, 7, 7], "texture": "#sheet"}, "south": {"uv": [13, 12, 14, 15], "texture": "#sheet", "cullface": "south"}, "west": {"uv": [14, 8, 16, 10], "texture": "#sheet"}, "down": {"uv": [13, 8, 14, 12.5], "texture": "#sheet", "cullface": "down"}}},
+    {"name": "box lower back", "from": [3, 0, 10], "to": [13, 6, 16], "faces": {"north": {"uv": [14, 8, 16, 10], "texture": "#sheet"}, "south": {"uv": [8, 12, 13, 15], "texture": "#sheet", "cullface": "south"}, "down": {"uv": [8, 8, 13, 11], "texture": "#sheet", "cullface": "down"}}},
+    {"name": "footwell floor", "from": [3, 0, 7], "to": [13, 0.5, 10], "faces": {"north": {"uv": [7, 15, 12, 15.5], "texture": "#sheet"}, "up": {"uv": [7, 15, 12, 16], "texture": "#sheet"}, "down": {"uv": [7, 15, 12, 16], "texture": "#sheet", "cullface": "down"}}},
+    {"name": "gas pedal", "from": [4, 1, 7.75], "to": [6, 5, 8.25], "rotation": {"angle": 22.5, "axis": "x", "origin": [5, 1, 8]}, "faces": {"north": {"uv": [14, 10, 15, 12], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "south": {"uv": [14, 10, 15, 12], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "gas pedal arm", "from": [4.75, 4.5, 9.25], "to": [5.25, 6, 9.75], "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "south": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "brake pedal", "from": [8, 2, 7.75], "to": [11, 4.5, 8.25], "rotation": {"angle": 22.5, "axis": "x", "origin": [9.5, 2, 8]}, "faces": {"north": {"uv": [14, 10, 15.5, 11.25], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "south": {"uv": [14, 10, 15.5, 11.25], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "up": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "down": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "brake pedal arm", "from": [9.25, 4.1, 8.7], "to": [9.75, 6, 9.2], "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "south": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "west": {"uv": [12, 4, 13, 5], "texture": "#sheet"}}},
+    {"name": "column", "from": [7, 15, 4], "to": [9, 17, 6.25], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 16, 3.5]}, "faces": {"north": {"uv": [12, 4, 13, 5], "texture": "#sheet"}, "east": {"uv": [4, 14, 5.5, 15], "texture": "#sheet"}, "west": {"uv": [4, 14, 5.5, 15], "texture": "#sheet"}, "up": {"uv": [5.5, 14, 6.5, 15.5], "texture": "#sheet"}, "down": {"uv": [5.5, 14, 6.5, 15.5], "texture": "#sheet"}}},
+    {"name": "column collar", "from": [6.5, 14.5, 5.15], "to": [9.5, 17.5, 5.65], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 16, 3.5]}, "faces": {"north": {"uv": [14, 6, 15.5, 7.5], "texture": "#sheet"}, "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "south": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"}, "down": {"uv": [12, 0, 13, 1], "texture": "#sheet"}}},
+    {"name": "column cover", "from": [6, 13, 5.5], "to": [10, 17, 9.5], "faces": {"north": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "east": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "south": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "west": {"uv": [0, 14, 2, 16], "texture": "#sheet"}, "up": {"uv": [2, 14, 4, 16], "texture": "#sheet"}, "down": {"uv": [0, 14, 2, 16], "texture": "#sheet"}}},
+    {
+      "name": "speedometer dial",
+      "from": [9, 8, 6.5],
+      "to": [14, 13, 7],
+      "faces": {
+        "north": {"uv": [0, 11.5, 2.5, 14], "texture": "#sheet"},
+        "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
+        "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
+        "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
+        "down": {"uv": [12, 0, 13, 1], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "gauge dial",
+      "from": [2, 8, 6.5],
+      "to": [7, 13, 7],
+      "faces": {
+        "north": {"uv": [2.5, 11.5, 5, 14], "texture": "#sheet"},
+        "east": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
+        "west": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
+        "up": {"uv": [12, 0, 13, 1], "texture": "#sheet"},
+        "down": {"uv": [12, 0, 13, 1], "texture": "#sheet"}
+      }
+    },
+    {"name": "gauge needle", "from": [4.25, 10.25, 6.25], "to": [4.75, 12, 6.5], "rotation": {"angle": -22.5, "axis": "z", "origin": [4.5, 10.5, 6.5]}, "faces": {"north": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "east": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "west": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "up": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "down": {"uv": [12, 2, 13, 3], "texture": "#sheet"}}}
+  ]
+}

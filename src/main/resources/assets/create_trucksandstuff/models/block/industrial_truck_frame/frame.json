@@ -1,0 +1,12 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "frame": "create_trucksandstuff:block/industrial_truck_frame",
+    "particle": "create_trucksandstuff:block/industrial_truck_frame"
+  },
+  "elements": [
+    {"name": "rail_left", "from": [1, 8, 0], "to": [4, 16, 16], "faces": {"north": {"uv": [9.5, 0, 11, 4], "texture": "#frame"}, "east": {"uv": [0, 0, 8, 4], "texture": "#frame"}, "south": {"uv": [9.5, 0, 11, 4], "texture": "#frame"}, "west": {"uv": [0, 0, 8, 4], "texture": "#frame"}, "up": {"uv": [8, 0, 9.5, 8], "texture": "#frame"}, "down": {"uv": [8, 0, 9.5, 8], "texture": "#frame"}}},
+    {"name": "rail_right", "from": [12, 8, 0], "to": [15, 16, 16], "faces": {"north": {"uv": [9.5, 0, 11, 4], "texture": "#frame"}, "east": {"uv": [0, 0, 8, 4], "texture": "#frame"}, "south": {"uv": [9.5, 0, 11, 4], "texture": "#frame"}, "west": {"uv": [0, 0, 8, 4], "texture": "#frame"}, "up": {"uv": [8, 0, 9.5, 8], "texture": "#frame"}, "down": {"uv": [8, 0, 9.5, 8], "texture": "#frame"}}},
+    {"name": "cross_member", "from": [4, 9, 6], "to": [12, 15, 10], "faces": {"north": {"uv": [0, 4, 4, 7], "texture": "#frame"}, "south": {"uv": [0, 4, 4, 7], "texture": "#frame"}, "up": {"uv": [4, 4, 8, 6], "texture": "#frame"}, "down": {"uv": [4, 4, 8, 6], "texture": "#frame"}}}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "textures": {
+    "side": "create_trucksandstuff:block/industrial_truck_depot_side",
+    "front": "create_trucksandstuff:block/industrial_truck_depot_front",
+    "top": "create_trucksandstuff:block/industrial_truck_depot_top",
+    "base": "create_trucksandstuff:block/industrial_truck_depot_base",
+    "boom": "create_trucksandstuff:block/industrial_truck_depot_boom",
+    "particle": "create_trucksandstuff:block/industrial_truck_depot_side"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [1, 2, 1],
+      "to": [15, 13, 15],
+      "faces": {
+        "north": {"uv": [1, 3, 15, 14], "texture": "#side"},
+        "east": {"uv": [1, 3, 15, 14], "texture": "#side"},
+        "south": {"uv": [1, 3, 15, 14], "texture": "#front"},
+        "west": {"uv": [1, 3, 15, 14], "texture": "#side"},
+        "up": {"uv": [1, 1, 15, 15], "texture": "#top"}
+      }
+    },
+    {
+      "name": "plinth",
+      "from": [0, 0, 0],
+      "to": [16, 2, 16],
+      "faces": {
+        "north": {"uv": [0, 14, 16, 16], "texture": "#side"},
+        "east": {"uv": [0, 14, 16, 16], "texture": "#side"},
+        "south": {"uv": [0, 14, 16, 16], "texture": "#side"},
+        "west": {"uv": [0, 14, 16, 16], "texture": "#side"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#base"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#base"}
+      }
+    },
+    {
+      "name": "boom post",
+      "from": [14, 2, 15],
+      "to": [16, 10, 16],
+      "faces": {
+        "north": {"uv": [0, 4, 2, 12], "texture": "#boom"},
+        "east": {"uv": [0, 4, 1, 12], "texture": "#boom"},
+        "south": {"uv": [0, 4, 2, 12], "texture": "#boom"},
+        "west": {"uv": [0, 4, 1, 12], "texture": "#boom"},
+        "up": {"uv": [0, 4, 2, 5], "texture": "#boom"}
+      }
+    },
+    {
+      "name": "arm",
+      "from": [0, 8, 16],
+      "to": [16, 10, 17],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 2], "texture": "#boom"},
+        "east": {"uv": [15, 0, 16, 2], "texture": "#boom"},
+        "south": {"uv": [0, 0, 16, 2], "texture": "#boom"},
+        "west": {"uv": [0, 0, 1, 2], "texture": "#boom"},
+        "up": {"uv": [0, 2, 16, 3], "texture": "#boom"},
+        "down": {"uv": [0, 3, 16, 4], "texture": "#boom"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},
+    "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "scale": [0.4, 0.4, 0.4]},
+    "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+    "gui": {"rotation": [30, 45, 0], "scale": [0.625, 0.625, 0.625]},
+    "fixed": {"scale": [0.5, 0.5, 0.5]}
+  }
+}

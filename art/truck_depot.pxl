@@ -6,21 +6,21 @@ jar create create-1.21.1-*.jar
 # with the truck casing's steel frame and dark steel.
 palette
   # dark steel (Truck Casing)
-  a 373e48
-  d 434b55
-  j 464e59
-  n 48505a
-  m 5b646e
-  l 313841
-  i 2b313a
-  h 262c34
-  k 22272e
-  v d4dbe0
+  a 656f79
+  d 727d87
+  j 75808a
+  n 77828c
+  m 8a959e
+  l 5f6973
+  i 58626c
+  h 535d67
+  k 4e5862
+  v eaeef1
   # steel frame (Truck Casing)
-  e a9b3bb
-  f 8a949d
-  q 636d77
-  p 525b65
+  e d4dbe0
+  f b8c1c8
+  q 939da6
+  p 828c96
   # wood (Create's station)
   A 70522e
   B 7a5a34

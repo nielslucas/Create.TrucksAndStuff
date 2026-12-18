@@ -6,15 +6,15 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 # join, so no rim there. Inside, a recessed dark blue-grey plate with per-pixel noise: shadow along the left of the rim,
 # a lighter edge along the bottom and right. No sheen: the mirrored halves turned a diagonal into a zigzag.
 palette
-  W d4dbe0
-  L a9b3bb
-  K 9aa4ac
-  M 8a949d
-  N 636d77
-  a 373e48
-  b 333a43
-  c 3d454f
-  k 22272e
+  W eaeef1
+  L d4dbe0
+  K c6ced4
+  M b8c1c8
+  N 939da6
+  a 656f79
+  b 616b75
+  c 6c7680
+  k 4e5862
 end
 
 image block/truck_fender.png

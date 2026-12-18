@@ -6,20 +6,20 @@ jar create create-1.21.1-*.jar
 # After rendering, run java art/TruckCasingConnected.java: it builds truck_casing_connected.png (casings next to each
 # other join into one panel) from this texture.
 palette
-  a 373e48
-  b 333a43
-  c 3d454f
-  d 434b55
-  n 48505a
-  i 2b313a
-  h 262c34
-  k 22272e
-  v d4dbe0
+  a 656f79
+  b 616b75
+  c 6c7680
+  d 727d87
+  n 77828c
+  i 58626c
+  h 535d67
+  k 4e5862
+  v eaeef1
 end
 
 image block/truck_casing.png
 base create:block/andesite_casing
-gradient 262c34 3e4650 6a747e a9b3bb d4dbe0
+gradient 4a535d 7a858f a9b3bb d4dbe0 eef2f4
 # dark lip inside the frame
 stamp 2 2
 hhhhhhhhhhhh

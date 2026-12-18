@@ -178,7 +178,8 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
         BlockPos behind = position.relative(facing.getOpposite());
         BlockState behindState = level.getBlockState(behind);
 
-        if (behindState.is(TruckFrames.TRUCK_GRILLE.get()) && behindState.getValue(FACING) == facing) {
+        if ((behindState.is(TruckFrames.TRUCK_GRILLE.get()) || behindState.is(TruckFrames.INDUSTRIAL_TRUCK_GRILLE.get()))
+            && behindState.getValue(FACING) == facing) {
             return BullBarMount.PANEL;
         }
 

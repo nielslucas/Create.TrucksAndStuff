@@ -1,0 +1,86 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Bull Bar, in the dark stone of the upper half of the vanilla Blast Furnace front. Three textures of its own,
+# 16x16 with per-pixel noise; the models take every face's UV from its position, so these tile across blocks:
+#   truck_bull_bar_tube    the tubes and struts: mostly the mid stone, lighter and darker specks
+#   truck_bull_bar_bumper  black and white diagonal hazard stripes, 4 px each (period 8), on the bumper's front
+#   truck_bull_bar_steel   a darker stone on the bumper's top, bottom, back and ends
+palette
+  # tube stone, mid / light / darker / darkest
+  C 595858
+  B 686868
+  A 4f4f4f
+  D 494848
+  # stripe white, mid / light / dark
+  W dcdcd4
+  X ebebe4
+  V c8c8c0
+  # stripe black, mid / light / dark
+  K 222528
+  L 2e3236
+  J 191b1d
+  # bumper stone, mid / light / dark
+  s 494848
+  t 4f4f4f
+  r 3f3e42
+end
+
+image block/industrial_truck_bull_bar_tube.png
+grid
+CACCCCCCACCBCCDC
+CCCCCCCCCADCCCCA
+CCCCCAADDCACDBCB
+ADBACCACCBBCCDBC
+CCCCCBACCACCBCCB
+CDDCBBCCCCCDCCCC
+BCCBCCCBDCDCCACC
+BCCCCCABCCCCCCCC
+ACACCCCDCCCCADCA
+BCCCCBACCCCCBCCA
+CCCDBBDCCCCACBDC
+CCCCCDCDCCCDCCCA
+CCCBBAACCDCCAADC
+CDCCCCCCCCCCCCCD
+CBCDCDBDCCACACCD
+CCCCCCCBCCCCDCCD
+end
+
+image block/industrial_truck_bull_bar_bumper.png
+grid
+XWVWLKKKWWWWKKKK
+XWXKKKLVWVWKKKKW
+XWLKKKXXWWJKKKWV
+WJKKJWWWWKKKKWWW
+JJKKWWWXKKKKWWXW
+KKKWWWWLKJJWVWVL
+KKWWWWKKLLWWWWLK
+LVWWXKKKJVWWWKKK
+WWXWKKKLWWWWJKJK
+WWWLKJLWXWWKKKLV
+WWKKKKWWWWKJLJXW
+WKLKKXVWWKKKKWWX
+LLLJVXXWKKKKWWWW
+KKKVXVXLKKLWWWWK
+KJWWWXKJKKWWWXKK
+KWWVWJLKKWWXWKKK
+end
+
+image block/industrial_truck_bull_bar_steel.png
+grid
+ssttrssssrssrsst
+rssstttrrsssssss
+rrttrsssststssss
+sssssrsrssssssss
+ssttrssrrsrsssts
+tsssssrrstssrrrs
+sstsssrsssssssrs
+srtssssstststsrs
+sssrsssssstrssss
+ssrrsssrrsssssts
+trsssssssttstsss
+sstrrssssstsssss
+tsssssssrsstsssr
+sssrssssttsrstss
+ssssrssstrssstss
+strrsrssststssrs
+end

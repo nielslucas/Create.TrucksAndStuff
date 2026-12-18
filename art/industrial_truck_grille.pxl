@@ -1,0 +1,88 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Grille, three 16x16 textures with per-pixel noise. The models take every face's UV from its position, so
+# faces that lie in one plane (the rims overlapping in the corners, the outer slat's side against the left rim) show
+# the same texels and cannot flicker.
+#   truck_grille       iron of the rim (and the slats' sides): mostly the mid tone, lighter and darker specks
+#   truck_grille_slat  the slats' fronts, a little darker than the rim so the rim stands out
+#   truck_grille_back  the dark plate behind the slats, with a green-grey crossbar on rows 7 and 15
+# Colours from the grate on the lower half of the vanilla Blast Furnace front.
+palette
+  # iron of the rim, lighter to darker (the Blast Furnace front's grate)
+  C abacab
+  B c5c5c5
+  A 9c9c9c
+  D 8f8f8f
+  # slat iron, a step darker
+  s 9c9c9c
+  t abacab
+  u 8f8f8f
+  v 888788
+  # dark back (the grate's slots)
+  k 151515
+  o 111111
+  q 1c1c1c
+  # crossbar, the grate's green-grey
+  m 72796e
+  n 646a60
+end
+
+image block/industrial_truck_grille.png
+grid
+CACCCCCCACCBCCDC
+CCCCCCCCCADCCCCA
+CCCCCAADDCACDBCB
+ADBACCACCBBCCDBC
+CCCCCBACCACCBCCB
+CDDCBBCCCCCDCCCC
+BCCBCCCBDCDCCACC
+BCCCCCABCCCCCCCC
+ACACCCCDCCCCADCA
+BCCCCBACCCCCBCCA
+CCCDBBDCCCCACBDC
+CCCCCDCDCCCDCCCA
+CCCBBAACCDCCAADC
+CDCCCCCCCCCCCCCD
+CBCDCDBDCCACACCD
+CCCCCCCBCCCCDCCD
+end
+
+image block/industrial_truck_grille_slat.png
+grid
+ssvsvsvtustusvvs
+vtssssvvsvvsusst
+stvstssuuvsussst
+sstsutstvssstssv
+vsuvssstsvssssss
+sssssssssssssuts
+ssvtuvssvsvsvsss
+ustssstssvssssus
+ststssssusvstvus
+vuvsssttssuususs
+sssstutsutvsvvss
+vsstsssvssutvstv
+ssssstsusssussst
+stsuuvvusutsssss
+vutssssvussvssss
+tssstssssvsssusv
+end
+
+image block/industrial_truck_grille_back.png
+grid
+kkkkkkkokqkkkqqk
+okqqooqkkkkkkkkk
+kkkkkkkkkkkkqkko
+kkokkqokkokqkokk
+qkkkokqokqkoqkkk
+okkkkokkkkkkkkkk
+kkkkkkkkkoqqkoko
+mmmmmmmmmmmmmnmn
+kkkkkoqqkqkkqkok
+kokkkkkkkokookoo
+qqkkkkoqokkkkokk
+okkokkokokkoookk
+kkkkkkkkoqoqkokk
+koqkkqkkokkkokkq
+kqkqokkoqkkkqokk
+mmmnnmmmmnnmmmnm
+end
