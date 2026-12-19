@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -16,8 +15,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The front of a trailer: a flat plate that rests on the tractor's Truck Saddle,. It runs along
- * the truck, so its axis comes from a neighbouring frame or fender.
+ * The front of a trailer: a flat plate that rests on the tractor's Truck Saddle. It runs along the truck, so its axis
+ * comes from the Truck Saddle below it or a neighbouring frame or fender, else from the player's view.
  */
 public class TruckKingpinBlock extends Block {
     public static final MapCodec<TruckKingpinBlock> CODEC = simpleCodec(TruckKingpinBlock::new);
@@ -46,10 +45,17 @@ public class TruckKingpinBlock extends Block {
     }
 
     /**
-     * Along the truck: the axis of a truck frame or fender next to it. With neither, across the player's view, like the
-     * fender, since a player places truck parts standing beside the truck.
+     * Along the truck: the axis of the Truck Saddle right below it (its facing), else of a truck frame or fender next to
+     * it. With none of them, across the player's view, like the fender, since a player places truck parts standing
+     * beside the truck.
      */
     private static Direction.Axis placementAxis(BlockPlaceContext context, BlockPos position) {
+        BlockState belowState = context.getLevel().getBlockState(position.below());
+
+        if (belowState.getBlock() instanceof TruckSaddleBlock) {
+            return belowState.getValue(TruckSaddleBlock.FACING).getAxis();
+        }
+
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
 

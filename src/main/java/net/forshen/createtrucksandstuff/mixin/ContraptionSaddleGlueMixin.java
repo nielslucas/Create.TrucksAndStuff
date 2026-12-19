@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(value = Contraption.class, remap = false)
 public abstract class ContraptionSaddleGlueMixin {
+    // locals of moveBlock: BlockState 0 is the moved block, 1 is stateBelow, 2 the neighbour on this face; Direction 0
+    // is forcedDirection, 1 the face being checked
     @ModifyExpressionValue(method = "moveBlock", at = @At(value = "INVOKE",
         target = "Lcom/simibubi/create/content/contraptions/glue/SuperGlueEntity;isGlued(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Ljava/util/Set;)Z"))
     private boolean createTrucksAndStuff$skipSaddleGlue(boolean faceHasGlue,
