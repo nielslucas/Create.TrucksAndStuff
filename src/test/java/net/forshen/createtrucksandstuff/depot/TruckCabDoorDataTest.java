@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The Truck Cab Door is a vanilla-style door, 2 px thick instead of 3 px so it lies flush with the Truck Body Panels.
- * Both kinds share eight door shapes (cab_door/...) and only bring their own textures. It is no wooden door: it must
- * stay out of the wooden door tags, which would let villagers open it and zombies break it.
+ * Both kinds share eight door shapes (cab_door/...) and only bring their own textures. It is no wooden door: it
+ * stays out of the wooden door tags (fuel, wooden recipes); keeping zombies from breaking it is done in code.
  */
 class TruckCabDoorDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");

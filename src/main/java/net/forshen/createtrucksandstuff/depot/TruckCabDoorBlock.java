@@ -4,6 +4,9 @@ import com.mojang.serialization.MapCodec;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Vindicator;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
@@ -49,6 +52,16 @@ public class TruckCabDoorBlock extends DoorBlock {
     @Override
     public MapCodec<? extends DoorBlock> codec() {
         return CODEC;
+    }
+
+    // vanilla counts every door that opens by hand as a wooden door, tag or not: zombies and vindicators would break it
+    @Override
+    public boolean canEntityDestroy(BlockState state, BlockGetter level, BlockPos position, Entity entity) {
+        if (entity instanceof Zombie || entity instanceof Vindicator) {
+            return false;
+        }
+
+        return super.canEntityDestroy(state, level, position, entity);
     }
 
     // the same choice as DoorBlock.getShape: vanilla's SOUTH_AABB (z 0-3) lies against the north side, and so on
