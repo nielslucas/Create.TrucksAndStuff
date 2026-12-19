@@ -57,7 +57,7 @@ public final class TruckDepots {
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING);
 
     // stairs and slabs of both casings, with the plain casing texture: they do not join like the full block, but the
-    // connected stairs do
+    // connected stairs and slabs do
     public static final DeferredBlock<StairBlock> TRUCK_CASING_STAIRS = registerStairs("truck_casing_stairs", TRUCK_CASING);
     public static final DeferredItem<BlockItem> TRUCK_CASING_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING_STAIRS);
     // the same stairs with the casing border of Truck Casing: stairs in a row join it, see TruckCasingCTBehaviour
@@ -67,6 +67,10 @@ public final class TruckDepots {
         ITEMS.registerSimpleBlockItem(TRUCK_CASING_STAIRS_CONNECTED);
     public static final DeferredBlock<SlabBlock> TRUCK_CASING_SLAB = registerSlab("truck_casing_slab");
     public static final DeferredItem<BlockItem> TRUCK_CASING_SLAB_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING_SLAB);
+    // the same slab with the casing border of Truck Casing: slabs side by side join it, see TruckCasingCTBehaviour
+    public static final DeferredBlock<SlabBlock> TRUCK_CASING_SLAB_CONNECTED = registerSlab("truck_casing_slab_connected");
+    public static final DeferredItem<BlockItem> TRUCK_CASING_SLAB_CONNECTED_ITEM =
+        ITEMS.registerSimpleBlockItem(TRUCK_CASING_SLAB_CONNECTED);
     public static final DeferredBlock<StairBlock> INDUSTRIAL_TRUCK_CASING_STAIRS =
         registerStairs("industrial_truck_casing_stairs", INDUSTRIAL_TRUCK_CASING);
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_STAIRS_ITEM =
@@ -78,6 +82,10 @@ public final class TruckDepots {
     public static final DeferredBlock<SlabBlock> INDUSTRIAL_TRUCK_CASING_SLAB = registerSlab("industrial_truck_casing_slab");
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_SLAB_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING_SLAB);
+    public static final DeferredBlock<SlabBlock> INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED =
+        registerSlab("industrial_truck_casing_slab_connected");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED);
 
     // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
     // block, cut from a Truck Casing in the stonecutter; only the textures differ (see the models)

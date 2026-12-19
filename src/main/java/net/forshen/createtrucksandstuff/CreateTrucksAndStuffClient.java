@@ -59,22 +59,24 @@ public final class CreateTrucksAndStuffClient {
             .register(modResource("dirt_wheel_ruts"), TrackModel::new);
 
         // the Truck Grille Block has Truck Casing on every side but its front, and joins the casing there; a Truck Body
-        // Panel joins on its outward face; connected stairs join the stairs in their row, and the casing on their full faces
+        // Panel joins on its outward face; connected stairs and slabs join the ones beside them, and the casing on their
+        // full faces
         TruckCasingCTBehaviour lightCasings = new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED,
             TruckDepots.TRUCK_CASING::get, TruckDepots.TRUCK_BODY_PANEL::get, TruckFrames.TRUCK_GRILLE_BLOCK::get,
-            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED::get);
+            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED::get, TruckDepots.TRUCK_CASING_SLAB_CONNECTED::get);
         TruckCasingCTBehaviour industrialCasings = new TruckCasingCTBehaviour(INDUSTRIAL_TRUCK_CASING_CONNECTED,
             TruckDepots.INDUSTRIAL_TRUCK_CASING::get, TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL::get, TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK::get,
-            TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED::get);
+            TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED::get, TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED::get);
 
         for (String casingBlock : List.of("truck_casing", "truck_grille_block", "truck_body_panel",
-            "truck_casing_stairs_connected")) {
+            "truck_casing_stairs_connected", "truck_casing_slab_connected")) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(modResource(casingBlock), model -> new CTModel(model, lightCasings));
         }
 
         for (String casingBlock : List.of("industrial_truck_casing", "industrial_truck_grille_block",
-            "industrial_truck_body_panel", "industrial_truck_casing_stairs_connected")) {
+            "industrial_truck_body_panel", "industrial_truck_casing_stairs_connected",
+            "industrial_truck_casing_slab_connected")) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                 .register(modResource(casingBlock), model -> new CTModel(model, industrialCasings));
         }
@@ -106,6 +108,7 @@ public final class CreateTrucksAndStuffClient {
             TruckFrames.INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM.get(),
             TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
             TruckDepots.TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(),
+            TruckDepots.TRUCK_CASING_SLAB_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM.get(),
             TruckDepots.TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get(),
             TruckDepots.TRUCK_GLASS_EDGE_PANE_ITEM.get(), TruckDepots.TRUCK_GLASS_PANE_ITEM.get(),
             TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get(),
