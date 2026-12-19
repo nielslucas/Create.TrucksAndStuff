@@ -15,12 +15,11 @@ import org.junit.jupiter.api.Test;
 /**
  * The Truck Grille Block is the grille as a full block, drawn facing north: the rim flush with the block's front, the
  * slats 2 px in, and behind them a body whose front is the dark back plate and whose other sides are Truck Casing. A
- * Truck Grille and a Truck Grille Block turn into each other one for one in the crafting table.
+ * Truck Grille and a Truck Grille Block turn into each other one for one in the stonecutter (see OneItemRecipesTest).
  */
 class TruckGrilleBlockDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
     private static final Path MODELS = ASSETS.resolve("models/block/truck_grille_block");
-    private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
     private static final double TOLERANCE = 0.01;
     private static final Map<String, Integer> FACING_ROTATIONS = Map.of("north", 0, "east", 90, "south", 180, "west", 270);
     private static final List<String> SIDES = List.of("up", "down", "left", "right");
@@ -82,22 +81,6 @@ class TruckGrilleBlockDataTest {
                     "rim " + side + " " + facing.getKey());
             }
         }
-    }
-
-    @Test
-    void grilleAndBlockTurnIntoEachOther() throws IOException {
-        assertOneForOne("truck_grille_block", "truck_grille", "truck_grille_block");
-        assertOneForOne("truck_grille_from_block", "truck_grille_block", "truck_grille");
-    }
-
-    private static void assertOneForOne(String recipeName, String from, String to) throws IOException {
-        String recipe = Files.readString(RECIPES.resolve(recipeName + ".json"));
-
-        assertTrue(recipe.contains("\"minecraft:crafting_shapeless\""), recipeName);
-        assertEquals(1, recipe.split("\"item\":", -1).length - 1, recipeName + " ingredients");
-        assertTrue(recipe.contains("\"item\": \"create_trucksandstuff:" + from + "\""), recipeName + " input");
-        assertTrue(recipe.contains("\"id\": \"create_trucksandstuff:" + to + "\""), recipeName + " output");
-        assertTrue(recipe.contains("\"count\": 1"), recipeName + " count");
     }
 
     private static List<String> elementLines(String model) throws IOException {

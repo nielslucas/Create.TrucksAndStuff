@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {"item": "create_trucksandstuff:truck_fender_half_block"},
+  "result": {"id": "create_trucksandstuff:truck_fender", "count": 1}
+}

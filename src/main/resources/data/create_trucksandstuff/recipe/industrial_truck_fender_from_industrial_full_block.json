@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    {"item": "create_trucksandstuff:industrial_truck_fender_full_block"}
-  ],
-  "result": {"id": "create_trucksandstuff:industrial_truck_fender", "count": 1}
-}

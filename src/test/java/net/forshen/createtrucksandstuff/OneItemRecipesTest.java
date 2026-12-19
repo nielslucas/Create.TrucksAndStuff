@@ -17,14 +17,11 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs into connected
- * stairs). The grid can only show one result for one item, so no two of them may start from the same item.
+ * stairs). The grid can only show one result for one item, so no two of them may start from the same item. Other
+ * shape changes (fender, grille) go through the stonecutter.
  */
 class OneItemRecipesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
-    // the items checked so far; the fender and grille chains still clash with their light <-> Industrial recipes
-    private static final List<String> CHECKED = List.of("create_trucksandstuff:truck_casing_stairs",
-        "create_trucksandstuff:truck_casing_stairs_connected", "create_trucksandstuff:industrial_truck_casing_stairs",
-        "create_trucksandstuff:industrial_truck_casing_stairs_connected");
     private static final Pattern ONE_ITEM =
         Pattern.compile("\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{\"item\":\"([^\"]+)\"}]");
     private static final Pattern RESULT = Pattern.compile("\"result\":\\{\"id\":\"([^\"]+)\"");
@@ -36,7 +33,7 @@ class OneItemRecipesTest {
         for (Path recipe : recipes()) {
             Matcher matcher = ONE_ITEM.matcher(read(recipe));
 
-            if (!matcher.find() || !CHECKED.contains(matcher.group(1))) {
+            if (!matcher.find()) {
                 continue;
             }
 
@@ -53,6 +50,35 @@ class OneItemRecipesTest {
 
             assertTurnsInto(RECIPES.resolve(connected + ".json"), stairs, connected);
             assertTurnsInto(RECIPES.resolve(stairs + "_from_connected.json"), connected, stairs);
+        }
+    }
+
+    // the fender and grille shapes are cut into each other in the stonecutter, so the one-item crafting recipe of each
+    // stays free for its light <-> Industrial twin
+    @Test
+    void stonecutterTurnsEveryShapeIntoTheOthers() throws IOException {
+        List<List<String>> chains = List.of(List.of("truck_fender", "truck_fender_half_block", "truck_fender_full_block"),
+            List.of("truck_grille", "truck_grille_block"));
+
+        for (String prefix : List.of("", "industrial_")) {
+            for (List<String> chain : chains) {
+                for (String result : chain) {
+                    for (String ingredient : chain) {
+                        if (result.equals(ingredient)) {
+                            continue;
+                        }
+
+                        Path recipe = RECIPES.resolve(prefix + result + "_from_" + prefix + ingredient + ".json");
+                        String text = read(recipe);
+
+                        assertTrue(text.contains("\"type\":\"minecraft:stonecutting\""), recipe.toString());
+                        assertTrue(text.contains("\"ingredient\":{\"item\":\"create_trucksandstuff:" + prefix + ingredient
+                            + "\"}"), recipe.toString());
+                        assertTrue(text.contains("\"result\":{\"id\":\"create_trucksandstuff:" + prefix + result
+                            + "\",\"count\":1}"), recipe.toString());
+                    }
+                }
+            }
         }
     }
 
