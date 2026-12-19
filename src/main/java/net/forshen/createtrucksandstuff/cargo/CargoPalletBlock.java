@@ -225,6 +225,11 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
             return InteractionResult.PASS;
         }
 
+        // the client knows only the count, not the packages
+        if (level.isClientSide) {
+            return pallet.clientCount() > 0 ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+
         for (int slot = pallet.slots.getSlots() - 1; slot >= 0; slot--) {
             ItemStack stack = pallet.slots.getStackInSlot(slot);
 
@@ -232,12 +237,10 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
                 continue;
             }
 
-            if (!level.isClientSide) {
-                pallet.slots.setStackInSlot(slot, ItemStack.EMPTY);
-                player.getInventory().placeItemBackInInventory(stack);
-            }
+            pallet.slots.setStackInSlot(slot, ItemStack.EMPTY);
+            player.getInventory().placeItemBackInInventory(stack);
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.CONSUME;
         }
 
         return InteractionResult.PASS;

@@ -84,8 +84,16 @@ public class CargoPalletMountedStorage extends WrapperMountedItemStorage<Package
         dirty = false;
     }
 
+    // the client builds its copy of the pallet lazily, and again after a block change, from the block data captured at
+    // assembly: the count goes into that data too, or a train loaded out of sight would come back showing its old load
     @Override
     public void afterSync(Contraption contraption, BlockPos localPosition) {
+        StructureBlockInfo info = contraption.getBlocks().get(localPosition);
+
+        if (info != null && info.nbt() != null) {
+            info.nbt().putInt(CargoPalletBlockEntity.COUNT, wrapped.count());
+        }
+
         if (contraption.getBlockEntityClientSide(localPosition) instanceof CargoPalletBlockEntity pallet) {
             pallet.setClientCount(wrapped.count());
         }

@@ -19,7 +19,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  */
 public class CargoPalletBlockEntity extends BlockEntity {
     private static final String ITEMS = "Items";
-    private static final String COUNT = "Count";
+    static final String COUNT = "Count";
 
     public final PackageSlots slots = new PackageSlots();
     // the package count the renderer shows: from the update tag in the world, from the synced storage on a contraption
