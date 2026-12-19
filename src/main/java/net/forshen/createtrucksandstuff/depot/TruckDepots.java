@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.depot;
 
 import com.simibubi.create.AllDisplaySources;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
 import com.simibubi.create.content.trains.graph.EdgePointType;
@@ -262,12 +263,17 @@ public final class TruckDepots {
         modEventBus.addListener(TruckDepots::onCommonSetup);
     }
 
-    // Create attaches its Display Link sources to its own station block only
+    // Create attaches its Display Link sources to its own station block only, and its door handling on a moving
+    // contraption to the wooden_doors tag only (which our steel door stays out of)
     private static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             for (DeferredBlock<TruckDepotBlock> depot : List.of(TRUCK_DEPOT, INDUSTRIAL_TRUCK_DEPOT)) {
                 DisplaySource.BY_BLOCK.add(depot.get(), AllDisplaySources.STATION_SUMMARY.get());
                 DisplaySource.BY_BLOCK.add(depot.get(), AllDisplaySources.TRAIN_STATUS.get());
+            }
+
+            for (DeferredBlock<TruckCabDoorBlock> door : List.of(TRUCK_CAB_DOOR, INDUSTRIAL_TRUCK_CAB_DOOR)) {
+                MovingInteractionBehaviour.REGISTRY.register(door.get(), new TruckCabDoorMovingInteraction());
             }
         });
     }
