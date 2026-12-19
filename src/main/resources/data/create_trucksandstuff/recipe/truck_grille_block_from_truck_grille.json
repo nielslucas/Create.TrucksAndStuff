@@ -1,5 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": {"item": "create_trucksandstuff:truck_grille"},
-  "result": {"id": "create_trucksandstuff:truck_grille_block", "count": 1}
-}

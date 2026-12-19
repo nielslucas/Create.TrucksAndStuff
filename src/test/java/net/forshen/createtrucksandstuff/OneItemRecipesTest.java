@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -53,33 +54,50 @@ class OneItemRecipesTest {
         }
     }
 
-    // the fender and grille shapes are cut into each other in the stonecutter, so the one-item crafting recipe of each
-    // stays free for its light <-> Industrial twin
+    // the fender shapes are cut into each other in the stonecutter, so the one-item crafting recipe of each stays free
+    // for its light <-> Industrial twin
     @Test
-    void stonecutterTurnsEveryShapeIntoTheOthers() throws IOException {
-        List<List<String>> chains = List.of(List.of("truck_fender", "truck_fender_half_block", "truck_fender_full_block"),
-            List.of("truck_grille", "truck_grille_block"));
+    void stonecutterTurnsEveryFenderShapeIntoTheOthers() throws IOException {
+        List<String> fenders = List.of("truck_fender", "truck_fender_half_block", "truck_fender_full_block");
 
         for (String prefix : List.of("", "industrial_")) {
-            for (List<String> chain : chains) {
-                for (String result : chain) {
-                    for (String ingredient : chain) {
-                        if (result.equals(ingredient)) {
-                            continue;
-                        }
-
-                        Path recipe = RECIPES.resolve(prefix + result + "_from_" + prefix + ingredient + ".json");
-                        String text = read(recipe);
-
-                        assertTrue(text.contains("\"type\":\"minecraft:stonecutting\""), recipe.toString());
-                        assertTrue(text.contains("\"ingredient\":{\"item\":\"create_trucksandstuff:" + prefix + ingredient
-                            + "\"}"), recipe.toString());
-                        assertTrue(text.contains("\"result\":{\"id\":\"create_trucksandstuff:" + prefix + result
-                            + "\",\"count\":1}"), recipe.toString());
+            for (String result : fenders) {
+                for (String ingredient : fenders) {
+                    if (result.equals(ingredient)) {
+                        continue;
                     }
+
+                    assertCut(prefix + ingredient, prefix + result);
                 }
             }
         }
+    }
+
+    // the Grille Block is crafted; the thin Truck Grille is only cut from it, never back
+    @Test
+    void stonecutterCutsTheGrilleFromTheBlock() throws IOException {
+        for (String prefix : List.of("", "industrial_")) {
+            assertCut(prefix + "truck_grille_block", prefix + "truck_grille");
+            assertFalse(Files.exists(RECIPES.resolve(prefix + "truck_grille_block_from_" + prefix + "truck_grille.json")),
+                prefix + "truck_grille_block from the grille");
+        }
+
+        String crafted = read(RECIPES.resolve("truck_grille_block.json"));
+
+        assertTrue(crafted.contains("\"type\":\"minecraft:crafting_shaped\""), "grille block crafted");
+        assertTrue(crafted.contains("\"result\":{\"id\":\"create_trucksandstuff:truck_grille_block\",\"count\":1}"),
+            "one grille block");
+        assertFalse(Files.exists(RECIPES.resolve("truck_grille.json")), "truck grille crafted");
+    }
+
+    private static void assertCut(String ingredient, String result) throws IOException {
+        Path recipe = RECIPES.resolve(result + "_from_" + ingredient + ".json");
+        String text = read(recipe);
+
+        assertTrue(text.contains("\"type\":\"minecraft:stonecutting\""), recipe.toString());
+        assertTrue(text.contains("\"ingredient\":{\"item\":\"create_trucksandstuff:" + ingredient + "\"}"), recipe.toString());
+        assertTrue(text.contains("\"result\":{\"id\":\"create_trucksandstuff:" + result + "\",\"count\":1}"),
+            recipe.toString());
     }
 
     private static void assertTurnsInto(Path recipe, String ingredient, String result) throws IOException {

@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The Truck Grille Block is the grille as a full block, drawn facing north: the rim flush with the block's front, the
- * slats 2 px in, and behind them a body whose front is the dark back plate and whose other sides are Truck Casing. A
- * Truck Grille and a Truck Grille Block turn into each other one for one in the stonecutter (see OneItemRecipesTest).
+ * slats 2 px in, and behind them a body whose front is the dark back plate and whose other sides are Truck Casing. The
+ * Grille Block is crafted; the stonecutter cuts it into a Truck Grille (see OneItemRecipesTest).
  */
 class TruckGrilleBlockDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
