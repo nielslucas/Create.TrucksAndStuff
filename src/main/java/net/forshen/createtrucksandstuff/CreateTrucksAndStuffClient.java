@@ -16,6 +16,7 @@ import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
 import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
@@ -130,7 +131,7 @@ public final class CreateTrucksAndStuffClient {
             TruckDepots.TRUCK_DEPOT_ITEM.get(),
             TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get(), TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get(),
             TruckFrames.TRUCK_GRILLE_ITEM.get(), TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get(),
-            TruckFrames.TRUCK_BULL_BAR_ITEM.get())) {
+            TruckFrames.TRUCK_BULL_BAR_ITEM.get(), CargoPallets.CARGO_PALLET_ITEM.get())) {
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
         }
     }

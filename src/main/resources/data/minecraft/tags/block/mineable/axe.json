@@ -1,5 +1,6 @@
 {
   "values": [
-    "create_trucksandstuff:truck_flatbed"
+    "create_trucksandstuff:truck_flatbed",
+    "create_trucksandstuff:cargo_pallet"
   ]
 }
