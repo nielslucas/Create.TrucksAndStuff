@@ -1,0 +1,13 @@
+{
+  "textures": {
+    "single": "create_trucksandstuff:block/cargo_crate_side",
+    "end": "create_trucksandstuff:block/cargo_crate_side",
+    "middle": "create_trucksandstuff:block/cargo_crate_middle",
+    "top": "create_trucksandstuff:block/cargo_crate_top",
+    "particle": "create_trucksandstuff:block/cargo_crate_top"
+  },
+  "elements": [
+    {"from": [-15, 0, 1], "to": [0, 8, 15], "faces": {"up": {"uv": [1, 1, 16, 15], "texture": "#top"}, "down": {"uv": [1, 1, 16, 15], "texture": "#top"}, "south": {"uv": [1, 8, 16, 16], "texture": "#end"}, "north": {"uv": [16, 8, 1, 16], "texture": "#end"}, "west": {"uv": [1, 0, 15, 8], "texture": "#single"}}},
+    {"from": [0, 0, 1], "to": [15, 8, 15], "faces": {"up": {"uv": [0, 1, 15, 15], "texture": "#top"}, "down": {"uv": [0, 1, 15, 15], "texture": "#top"}, "south": {"uv": [16, 8, 1, 16], "texture": "#end"}, "north": {"uv": [1, 8, 16, 16], "texture": "#end"}, "east": {"uv": [1, 0, 15, 8], "texture": "#single"}}}
+  ]
+}

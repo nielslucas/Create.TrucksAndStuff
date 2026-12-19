@@ -1,0 +1,100 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The wooden crates and orange straps a group of Cargo Pallets draws its load with. Plank colours are the Truck
+# Flatbed's; the renderer tints each crate to one of three wood tones.
+palette
+  P d2b07c
+  Q c3a06c
+  R b08b58
+  S 9c784a
+  T 7a5832
+  U 5e4226
+  V 4a331c
+end
+
+# rows 0-7: a crate one block long, posts at both ends (u 1-2 and 13-14); rows 8-15: the end block of a long crate,
+# its post on the left (u 1-2). Slats run along the crate with a dark gap between them.
+image block/cargo_crate_side.png
+grid
+.TUQQQQQQQQQQTU.
+.TUPPPPPPPPPPTU.
+.TURRRRRRRRRRTU.
+.TUVVVVVVVVVVTU.
+.TUQQQQQQQQQQTU.
+.TUPPPPPPPPPPTU.
+.TURRRRRRRRRRTU.
+.TUSSSSSSSSSSTU.
+.TUQQQQQQQQQQQQQ
+.TUPPPPPPPPPPPPP
+.TURRRRRRRRRRRRR
+.TUVVVVVVVVVVVVV
+.TUQQQQQQQQQQQQQ
+.TUPPPPPPPPPPPPP
+.TURRRRRRRRRRRRR
+.TUSSSSSSSSSSSSS
+end
+
+# the blocks between the ends of a long crate: slats only
+image block/cargo_crate_middle.png
+grid
+QQQQQQQQQQQQQQQQ
+PPPPPPPPPPPPPPPP
+RRRRRRRRRRRRRRRR
+VVVVVVVVVVVVVVVV
+QQQQQQQQQQQQQQQQ
+PPPPPPPPPPPPPPPP
+RRRRRRRRRRRRRRRR
+SSSSSSSSSSSSSSSS
+................
+................
+................
+................
+................
+................
+................
+................
+end
+
+# the lid, rows 1-14: boards along the crate with a dark rim
+image block/cargo_crate_top.png
+grid
+................
+TTTTTTTTTTTTTTTT
+PPPPPPPPPPPPPPPP
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+VVVVVVVVVVVVVVVV
+PPPPPPPPPPPPPPPP
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+VVVVVVVVVVVVVVVV
+PPPPPPPPPPPPPPPP
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+SSSSSSSSSSSSSSSS
+TTTTTTTTTTTTTTTT
+................
+end
+
+image block/cargo_strap.png
+palette
+  o e08a2a
+end
+grid
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+oooooooooooooooo
+end

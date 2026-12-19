@@ -17,6 +17,8 @@ import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
+import net.forshen.createtrucksandstuff.cargo.client.CargoPalletPartials;
+import net.forshen.createtrucksandstuff.cargo.client.CargoPalletRenderer;
 import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
 import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
@@ -86,6 +88,7 @@ public final class CreateTrucksAndStuffClient {
         TruckFramePartials.init();
         TruckDepotPartials.init();
         TruckSteeringWheelPartials.init();
+        CargoPalletPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
@@ -140,6 +143,7 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), BogeyBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
+        event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
     }
 
     private static ResourceLocation modResource(String path) {

@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "strap": "create_trucksandstuff:block/cargo_strap",
+    "particle": "create_trucksandstuff:block/cargo_strap"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [1, 1, 1], "faces": {"up": {"uv": [0, 0, 1, 1], "texture": "#strap"}, "down": {"uv": [0, 0, 1, 1], "texture": "#strap"}, "north": {"uv": [0, 0, 1, 1], "texture": "#strap"}, "south": {"uv": [0, 0, 1, 1], "texture": "#strap"}, "east": {"uv": [0, 0, 1, 1], "texture": "#strap"}, "west": {"uv": [0, 0, 1, 1], "texture": "#strap"}}}
+  ]
+}
