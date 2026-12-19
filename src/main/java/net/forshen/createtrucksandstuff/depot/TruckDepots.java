@@ -12,7 +12,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -33,23 +35,29 @@ public final class TruckDepots {
         DeferredRegister.create(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateTrucksAndStuff.MOD_ID);
 
     // like Create's casings: breakable by hand, no tool needed
-    public static final DeferredBlock<Block> TRUCK_CASING = BLOCKS.register("truck_casing",
-        () -> new Block(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE)
-            .strength(1.5F, 6.0F)
-            .sound(SoundType.NETHERITE_BLOCK)));
+    public static final DeferredBlock<Block> TRUCK_CASING = BLOCKS.register("truck_casing", () -> new Block(casingProperties()));
 
     public static final DeferredItem<BlockItem> TRUCK_CASING_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING);
 
     // the same casing in the dark steel the truck parts had before the light look
-    public static final DeferredBlock<Block> INDUSTRIAL_TRUCK_CASING = BLOCKS.register("industrial_truck_casing",
-        () -> new Block(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE)
-            .strength(1.5F, 6.0F)
-            .sound(SoundType.NETHERITE_BLOCK)));
+    public static final DeferredBlock<Block> INDUSTRIAL_TRUCK_CASING =
+        BLOCKS.register("industrial_truck_casing", () -> new Block(casingProperties()));
 
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING);
+
+    // stairs and slabs of both casings, with the plain casing texture: they do not join like the full block
+    public static final DeferredBlock<StairBlock> TRUCK_CASING_STAIRS = registerStairs("truck_casing_stairs", TRUCK_CASING);
+    public static final DeferredItem<BlockItem> TRUCK_CASING_STAIRS_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING_STAIRS);
+    public static final DeferredBlock<SlabBlock> TRUCK_CASING_SLAB = registerSlab("truck_casing_slab");
+    public static final DeferredItem<BlockItem> TRUCK_CASING_SLAB_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING_SLAB);
+    public static final DeferredBlock<StairBlock> INDUSTRIAL_TRUCK_CASING_STAIRS =
+        registerStairs("industrial_truck_casing_stairs", INDUSTRIAL_TRUCK_CASING);
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_STAIRS_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING_STAIRS);
+    public static final DeferredBlock<SlabBlock> INDUSTRIAL_TRUCK_CASING_SLAB = registerSlab("industrial_truck_casing_slab");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_SLAB_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING_SLAB);
 
     // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
     // block, cut from a Truck Casing in the stonecutter; only the textures differ (see the models)
@@ -118,6 +126,21 @@ public final class TruckDepots {
     private static DeferredItem<TrackTargetingBlockItem> registerDepotItem(String id, DeferredBlock<TruckDepotBlock> depot) {
         return ITEMS.register(id,
             () -> new TrackTargetingBlockItem(depot.get(), new Item.Properties(), EdgePointType.STATION));
+    }
+
+    private static DeferredBlock<StairBlock> registerStairs(String id, DeferredBlock<Block> casing) {
+        return BLOCKS.register(id, () -> new StairBlock(casing.get().defaultBlockState(), casingProperties()));
+    }
+
+    private static DeferredBlock<SlabBlock> registerSlab(String id) {
+        return BLOCKS.register(id, () -> new SlabBlock(casingProperties()));
+    }
+
+    private static BlockBehaviour.Properties casingProperties() {
+        return BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(1.5F, 6.0F)
+            .sound(SoundType.NETHERITE_BLOCK);
     }
 
     private static DeferredBlock<TruckBodyPanelBlock> registerBodyPanel(String id) {
