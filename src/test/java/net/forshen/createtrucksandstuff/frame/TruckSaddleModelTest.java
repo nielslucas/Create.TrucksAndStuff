@@ -8,25 +8,35 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The Truck Saddle and Truck Kingpin stay inside their block; the saddle's plate is on top, the kingpin's at the bottom. */
+/**
+ * The Truck Saddle sticks half a block out of its top, the Truck Kingpin half a block out of its bottom: with one empty
+ * block between them they meet in the middle of it. Every element stays where Minecraft loads it (-16 to 32).
+ */
 class TruckSaddleModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
     private static final Path MODELS = ASSETS.resolve("models/block");
 
     @Test
-    void saddleStaysInsideItsBlockAndReachesTheTop() throws IOException {
-        List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve("truck_saddle.json"));
+    void saddlePlateSticksHalfABlockOutOfTheTop() throws IOException {
+        for (String model : List.of("truck_saddle", "industrial_truck_saddle")) {
+            List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve(model + ".json"));
 
-        assertInsideBlock("truck_saddle", boxes);
-        assertTrue(boxes.stream().anyMatch(box -> box[1][1] == 16), "no plate reaching the top of the block");
+            assertLoadable(model, boxes);
+            assertTrue(boxes.stream().anyMatch(box -> box[1][1] == 24), model + ": no plate reaching y 24");
+            assertTrue(boxes.stream().allMatch(box -> box[1][1] <= 24), model + ": reaches above y 24");
+        }
     }
 
     @Test
-    void kingpinStaysInsideItsBlockAndStartsAtTheBottom() throws IOException {
-        List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve("truck_kingpin.json"));
+    void kingpinSticksHalfABlockOutOfTheBottom() throws IOException {
+        for (String model : List.of("truck_kingpin", "industrial_truck_kingpin")) {
+            List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve(model + ".json"));
 
-        assertInsideBlock("truck_kingpin", boxes);
-        assertTrue(boxes.stream().anyMatch(box -> box[0][1] == 0), "no plate starting at the bottom of the block");
+            assertLoadable(model, boxes);
+            // the plate meets the saddle's at y -8; only the pin goes lower, into the saddle's slot
+            assertTrue(boxes.stream().anyMatch(box -> box[0][1] == -8 && box[1][0] - box[0][0] == 16),
+                model + ": no full plate starting at y -8");
+        }
     }
 
     @Test
@@ -43,10 +53,10 @@ class TruckSaddleModelTest {
         }
     }
 
-    private static void assertInsideBlock(String model, List<double[][]> boxes) {
+    private static void assertLoadable(String model, List<double[][]> boxes) {
         for (double[][] box : boxes) {
             for (int index = 0; index < 3; index++) {
-                assertTrue(box[0][index] >= 0 && box[1][index] <= 16, model + " axis " + index + ": "
+                assertTrue(box[0][index] >= -16 && box[1][index] <= 32, model + " axis " + index + ": "
                     + box[0][index] + "-" + box[1][index]);
             }
         }

@@ -7,7 +7,6 @@
     "BezierConnectionMixin",
     "CarriageControlsMixin",
     "CarriageTrailerAnchorsMixin",
-    "ContraptionSaddleGlueMixin",
     "StationMarkerMixin"
   ],
   "client": [

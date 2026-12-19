@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff.frame;
 
 import com.mojang.serialization.MapCodec;
+import net.forshen.createtrucksandstuff.hitch.TrailerHitch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -12,17 +13,20 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The front of a trailer: a flat plate that rests on the tractor's Truck Saddle. It runs along the truck, so its axis
- * comes from the Truck Saddle below it or a neighbouring frame or fender, else from the player's view.
+ * The front of a trailer: a plate that sticks half a block out of its bottom and rests on the tractor's Truck Saddle,
+ * with one empty block between the two blocks. It runs along the truck, so its axis comes from the Truck Saddle below
+ * it or a neighbouring frame or fender, else from the player's view.
  */
 public class TruckKingpinBlock extends Block {
     public static final MapCodec<TruckKingpinBlock> CODEC = simpleCodec(TruckKingpinBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    private static final VoxelShape SHAPE = box(0, 0, 0, 16, 3, 16);
+    // the top plate and the rails under it, inside the block; the plate below the block has no outline
+    private static final VoxelShape SHAPE = Shapes.or(box(0, 12, 0, 16, 16, 16), box(1, 0, 1, 15, 12, 15));
 
     public TruckKingpinBlock(Properties properties) {
         super(properties);
@@ -45,15 +49,15 @@ public class TruckKingpinBlock extends Block {
     }
 
     /**
-     * Along the truck: the axis of the Truck Saddle right below it (its facing), else of a truck frame or fender next to
+     * Along the truck: the axis of the Truck Saddle two blocks below it (its facing), else of a truck frame or fender next to
      * it. With none of them, across the player's view, like the fender, since a player places truck parts standing
      * beside the truck.
      */
     private static Direction.Axis placementAxis(BlockPlaceContext context, BlockPos position) {
-        BlockState belowState = context.getLevel().getBlockState(position.below());
+        BlockState saddleState = context.getLevel().getBlockState(position.below(TrailerHitch.KINGPIN_HEIGHT_ABOVE_SADDLE));
 
-        if (belowState.getBlock() instanceof TruckSaddleBlock) {
-            return belowState.getValue(TruckSaddleBlock.FACING).getAxis();
+        if (saddleState.getBlock() instanceof TruckSaddleBlock) {
+            return saddleState.getValue(TruckSaddleBlock.FACING).getAxis();
         }
 
         for (Direction side : Direction.Plane.HORIZONTAL) {
