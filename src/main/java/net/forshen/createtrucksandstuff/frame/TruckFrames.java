@@ -50,6 +50,13 @@ public final class TruckFrames {
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK);
 
+    public static final DeferredBlock<TruckFuelTankBlock> TRUCK_FUEL_TANK = registerFuelTank("truck_fuel_tank");
+    public static final DeferredItem<BlockItem> TRUCK_FUEL_TANK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FUEL_TANK);
+    public static final DeferredBlock<TruckFuelTankBlock> INDUSTRIAL_TRUCK_FUEL_TANK =
+        registerFuelTank("industrial_truck_fuel_tank");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FUEL_TANK_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FUEL_TANK);
+
     public static final DeferredBlock<TruckGrilleBlock> TRUCK_GRILLE = registerGrille("truck_grille");
     public static final DeferredItem<BlockItem> TRUCK_GRILLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE);
     public static final DeferredBlock<TruckGrilleBlock> INDUSTRIAL_TRUCK_GRILLE = registerGrille("industrial_truck_grille");
@@ -105,6 +112,10 @@ private static DeferredBlock<TruckFrameBlock> registerFrame(String id) {
             .sound(SoundType.METAL)
             .noOcclusion()
             .requiresCorrectToolForDrops(), endPieces));
+    }
+
+    private static DeferredBlock<TruckFuelTankBlock> registerFuelTank(String id) {
+        return BLOCKS.register(id, () -> new TruckFuelTankBlock(metalProperties()));
     }
 
     private static DeferredBlock<TruckGrilleBlock> registerGrille(String id) {

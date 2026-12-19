@@ -1,0 +1,77 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Industrial Truck Fuel Tank in the Industrial Truck Fender's steel. The side is horizontal ribs, four rows each (light top edge, rib face,
+# shadow, plate) and seamless left to right, so a long tank reads as one. The cap is a plate with a light rim, four bolts
+# and a filler neck; the tank's top uses its plain middle.
+palette
+  W d4dbe0
+  L a9b3bb
+  K 9aa4ac
+  M 8a949d
+  N 636d77
+  a 373e48
+  b 333a43
+  c 3d454f
+  k 22272e
+end
+
+image block/industrial_truck_fuel_tank.png
+grid
+LLKLLLLKLLLLKLLL
+MMMMKMMMMMKMMMMM
+NNNNNNNNNNNNNNNN
+abaacaaabaacabaa
+LLLKLLLLLKLLLLKL
+MMKMMMMMKMMMMMMK
+NNNNNNNNNNNNNNNN
+aacaabaaacaaabaa
+LKLLLLKLLLLLKLLL
+MMMMMKMMMMMKMMMM
+NNNNNNNNNNNNNNNN
+abaaacaabaaacaab
+LLLLKLLLKLLLLLKL
+MKMMMMMKMMMMKMMM
+NNNNNNNNNNNNNNNN
+aaabaacaaabaacaa
+end
+
+image block/industrial_truck_fuel_tank_cap.png
+grid
+WLLLLLLLLLLLLLLM
+LkkkkkkkkkkkkkMN
+LkabaacaabaacaMN
+LkaWNaabaacWNaMN
+LkaNkacaabaNkaMN
+LkcaabakkaaacbMN
+LkaabakMMkaacaMN
+LkbaakMWLMkbacMN
+LkaackMLNMkaabMN
+LkabaakMMkacaaMN
+LkacaabkkaabacMN
+LkaWNaacaabWNaMN
+LkaNkaabaacNkaMN
+LkcaabaacaabacMN
+LMMMMMMMMMMMMMMN
+MNNNNNNNNNNNNNNN
+end
+
+# the top: plain plate with a light edge along both long sides, seamless along the tank
+image block/industrial_truck_fuel_tank_top.png
+grid
+LLKabaacaabaacLL
+LLkaacabaaacakLL
+LKkabaaacabaakKL
+LLkaacaabaacakLL
+LLkabaaacaabakKL
+LKkaacabaaacakLL
+LLkabaaacaabakLL
+LLkaabacaacaakKL
+LKkacaabaabaakLL
+LLkabaaacaabakLL
+LLkaacabaacaakKL
+LKkabaacaabaakLL
+LLkaacaabaacakLL
+LLkabaaacaabakKL
+LKkaabacaacaakLL
+LLkacaabaabaakLL
+end

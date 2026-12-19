@@ -1,0 +1,8 @@
+{
+  "parent": "block/block",
+  "textures": {"side": "create_trucksandstuff:block/truck_fuel_tank", "cap": "create_trucksandstuff:block/truck_fuel_tank_cap",
+    "top": "create_trucksandstuff:block/truck_fuel_tank_top", "particle": "create_trucksandstuff:block/truck_fuel_tank"},
+  "elements": [
+    {"name": "tank_body", "from": [2,2,0], "to": [14,13,8], "faces": {"east": {"uv": [8,3,16,14], "texture": "#side"}, "west": {"uv": [0,3,8,14], "texture": "#side"}, "up": {"uv": [2,2,14,10], "texture": "#top"}, "down": {"uv": [2,0,14,8], "texture": "#side"}}}
+  ]
+}
