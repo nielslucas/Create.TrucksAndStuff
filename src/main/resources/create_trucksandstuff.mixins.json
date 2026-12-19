@@ -6,10 +6,13 @@
   "mixins": [
     "BezierConnectionMixin",
     "CarriageControlsMixin",
+    "ContraptionSaddleGlueMixin",
+    "CarriageTrailerAnchorsMixin",
     "StationMarkerMixin"
   ],
   "client": [
     "CarriageBogeyAccessor",
+    "CarriageCouplingRendererMixin",
     "SegmentAnglesMixin",
     "StationScreenTextsMixin",
     "TrackRendererMixin",

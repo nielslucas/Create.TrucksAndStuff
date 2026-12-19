@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=z": {"model": "create_trucksandstuff:block/industrial_truck_kingpin"},
+    "axis=x": {"model": "create_trucksandstuff:block/industrial_truck_kingpin", "y": 90}
+  }
+}

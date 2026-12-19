@@ -1,0 +1,165 @@
+package net.forshen.createtrucksandstuff.hitch;
+
+import com.simibubi.create.content.contraptions.Contraption;
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraption;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
+import net.forshen.createtrucksandstuff.frame.TruckKingpinBlock;
+import net.forshen.createtrucksandstuff.frame.TruckSaddleBlock;
+import net.forshen.createtrucksandstuff.hitch.TrailerHitch.HitchBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * Finds the carriage whose Truck Saddle a trailer carriage rests on. The answer is cached per carriage once it is
+ * known; it is not known while a carriage it depends on has no loaded entity.
+ */
+public final class TrailerLinks {
+    /**
+     * The cached answer holds no carriage: the tractor would keep its train, and so the trailer key, alive.
+     * {@code tractorOffset} is the tractor's index in the train minus the trailer's.
+     */
+    private record CachedLink(int tractorOffset, boolean kingpinAhead, double saddleAhead) {
+    }
+
+    private static final Optional<CachedLink> NO_LINK = Optional.empty();
+    // client and server threads share it in single player
+    private static final Map<Carriage, Optional<CachedLink>> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private TrailerLinks() {
+    }
+
+    public static Optional<TrailerLink> find(Carriage trailer) {
+        Optional<CachedLink> cached = CACHE.get(trailer);
+
+        if (cached == null) {
+            cached = compute(trailer);
+
+            if (cached == null) {
+                return Optional.empty();
+            }
+
+            // client and server may both compute and put between get and put: harmless, same answer
+            CACHE.put(trailer, cached);
+        }
+
+        return cached.flatMap(link -> toLink(trailer, link));
+    }
+
+    /** Whether one of the two neighbouring carriages rests on the other's Truck Saddle. */
+    public static boolean isSaddleCoupled(Carriage front, Carriage back) {
+        boolean backIsTrailer = find(back).filter(link -> link.tractor() == front).isPresent();
+
+        return backIsTrailer || find(front).filter(link -> link.tractor() == back).isPresent();
+    }
+
+    private static Optional<TrailerLink> toLink(Carriage trailer, CachedLink link) {
+        List<Carriage> carriages = trailer.train.carriages;
+        int tractorIndex = carriages.indexOf(trailer) + link.tractorOffset();
+
+        if (tractorIndex < 0 || tractorIndex >= carriages.size()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new TrailerLink(carriages.get(tractorIndex), link.kingpinAhead(), link.saddleAhead()));
+    }
+
+    /**
+     * The answer to cache, or null when it is not known yet. A link needs a Truck Kingpin of the trailer right on top
+     * of a Truck Saddle of the neighbouring carriage on the kingpin's side.
+     */
+    private static Optional<CachedLink> compute(Carriage trailer) {
+        if (trailer.isOnTwoBogeys()) {
+            return NO_LINK;
+        }
+
+        CarriageContraption trailerContraption = contraptionOf(trailer);
+
+        if (trailerContraption == null) {
+            return null;
+        }
+
+        List<HitchBlock> kingpins = hitchBlocks(trailerContraption, block -> block instanceof TruckKingpinBlock);
+
+        for (boolean kingpinAhead : new boolean[] {true, false}) {
+            Optional<CachedLink> link = linkTowards(trailer, kingpins, kingpinAhead);
+
+            if (link == null || link.isPresent()) {
+                return link;
+            }
+        }
+
+        return NO_LINK;
+    }
+
+    /** The link to the neighbour on one side of the trailer's axle, or null when it is not known yet. */
+    private static Optional<CachedLink> linkTowards(Carriage trailer, List<HitchBlock> kingpins, boolean kingpinAhead) {
+        List<HitchBlock> sideKingpins = kingpins.stream()
+            .filter(kingpin -> kingpin.ahead() > 0 == kingpinAhead)
+            .toList();
+        List<Carriage> carriages = trailer.train.carriages;
+        int trailerIndex = carriages.indexOf(trailer);
+        int tractorOffset = TrailerHitch.tractorOffset(kingpinAhead);
+        int tractorIndex = trailerIndex + tractorOffset;
+
+        if (sideKingpins.isEmpty() || tractorIndex < 0 || tractorIndex >= carriages.size()) {
+            return NO_LINK;
+        }
+
+        CarriageContraption tractorContraption = contraptionOf(carriages.get(tractorIndex));
+
+        if (tractorContraption == null) {
+            return null;
+        }
+
+        int frontIndex = Math.min(trailerIndex, tractorIndex);
+        int gap = carriages.get(frontIndex).bogeySpacing + trailer.train.carriageSpacing.get(frontIndex);
+
+        for (HitchBlock saddle : hitchBlocks(tractorContraption, block -> block instanceof TruckSaddleBlock)) {
+            for (HitchBlock kingpin : sideKingpins) {
+                if (TrailerHitch.linesUp(kingpin, saddle, kingpinAhead, gap)) {
+                    return Optional.of(new CachedLink(tractorOffset, kingpinAhead, saddle.ahead()));
+                }
+            }
+        }
+
+        return NO_LINK;
+    }
+
+    private static CarriageContraption contraptionOf(Carriage carriage) {
+        CarriageContraptionEntity entity = carriage.anyAvailableEntity();
+
+        if (entity == null) {
+            return null;
+        }
+
+        Contraption contraption = entity.getContraption();
+
+        return contraption instanceof CarriageContraption carriageContraption ? carriageContraption : null;
+    }
+
+    /**
+     * Where each matching block is, measured from the leading bogey. Every carriage of a train is measured from a bogey
+     * on the same track line, so the sideways coordinate and the height compare between carriages.
+     */
+    private static List<HitchBlock> hitchBlocks(CarriageContraption contraption, Predicate<Block> matches) {
+        Direction front = contraption.getAssemblyDirection();
+        Direction.Axis alongAxis = front.getAxis();
+        Direction.Axis sidewaysAxis = front.getClockWise().getAxis();
+        int axisStep = front.getAxisDirection().getStep();
+
+        return contraption.getBlocks().entrySet().stream()
+            .filter(entry -> matches.test(entry.getValue().state().getBlock()))
+            .map(Map.Entry::getKey)
+            .map((BlockPos position) -> new HitchBlock(TrailerHitch.ahead(position.get(alongAxis), axisStep),
+                position.get(sidewaysAxis), position.getY()))
+            .toList();
+    }
+}

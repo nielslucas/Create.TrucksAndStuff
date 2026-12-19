@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "create_trucksandstuff:block/truck_saddle"},
+    "facing=east": {"model": "create_trucksandstuff:block/truck_saddle", "y": 90},
+    "facing=south": {"model": "create_trucksandstuff:block/truck_saddle", "y": 180},
+    "facing=west": {"model": "create_trucksandstuff:block/truck_saddle", "y": 270}
+  }
+}

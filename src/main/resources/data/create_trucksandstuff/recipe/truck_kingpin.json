@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "II",
+    "II"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:truck_kingpin",
+    "count": 1
+  }
+}

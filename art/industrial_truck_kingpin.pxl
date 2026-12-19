@@ -1,0 +1,32 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Industrial Truck Kingpin in the matching Truck Fender's steel: a plate with a light rim, a darker inner field and a bolt in each corner.
+palette
+  W d4dbe0
+  L a9b3bb
+  M 8a949d
+  N 636d77
+  a 373e48
+  b 333a43
+  k 22272e
+end
+
+image block/industrial_truck_kingpin.png
+grid
+WLLLLLLLLLLLLLLM
+LMMMMMMMMMMMMMMN
+LMkMMMMMMMMMMkMN
+LMMMMMMMMMMMMMMN
+LMMMMMNNNNMMMMMN
+LMMMMNaaaaNMMMMN
+LMMMMNabbaNMMMMN
+LMMMMNabbaNMMMMN
+LMMMMNabbaNMMMMN
+LMMMMNaaaaNMMMMN
+LMMMMMNNNNMMMMMN
+LMMMMMMMMMMMMMMN
+LMkMMMMMMMMMMkMN
+LMMMMMMMMMMMMMMN
+LMMMMMMMMMMMMMMN
+MNNNNNNNNNNNNNNN
+end
