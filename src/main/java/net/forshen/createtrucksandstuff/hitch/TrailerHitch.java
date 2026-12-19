@@ -32,9 +32,43 @@ public final class TrailerHitch {
         };
     }
 
-    /** Blocks ahead of the carriage's leading bogey (negative is behind) of a local coordinate along the axis. */
+    /**
+     * Blocks ahead of the carriage's leading bogey (negative is behind) of a local coordinate along the axis. Create
+     * builds a train's carriages along the assembly direction from the station, so a carriage's front faces against
+     * it (as in Create's own {@code CarriageContraption.withinVisible}).
+     */
     public static double ahead(int localCoordAlongAxis, int assemblyAxisStep) {
-        return localCoordAlongAxis * assemblyAxisStep;
+        return localCoordAlongAxis * -assemblyAxisStep;
+    }
+
+    /** The kingpin farthest from the bogey, as blocks ahead of it; the array is not empty. */
+    public static double farthestKingpin(double[] kingpinsAhead) {
+        double farthest = 0;
+
+        for (double ahead : kingpinsAhead) {
+            farthest = Math.abs(ahead) > Math.abs(farthest) ? ahead : farthest;
+        }
+
+        return farthest;
+    }
+
+    /** The tractor's index in the train minus the trailer's: the carriage in front when the kingpin is ahead. */
+    public static int tractorOffset(boolean kingpinAhead) {
+        return kingpinAhead ? -1 : 1;
+    }
+
+    /**
+     * The saddle nearest the trailer, as blocks ahead of the tractor's leading bogey; the array is not empty. A
+     * trailer with its kingpin ahead is behind the tractor, so that is the rearmost saddle, else the foremost.
+     */
+    public static double nearestSaddle(double[] saddlesAhead, boolean kingpinAhead) {
+        double nearest = kingpinAhead ? Double.MAX_VALUE : -Double.MAX_VALUE;
+
+        for (double ahead : saddlesAhead) {
+            nearest = kingpinAhead ? Math.min(nearest, ahead) : Math.max(nearest, ahead);
+        }
+
+        return nearest;
     }
 
     /**

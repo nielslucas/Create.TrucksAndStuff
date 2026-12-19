@@ -45,8 +45,41 @@ class TrailerHitchTest {
 
     @Test
     void aheadFollowsTheAssemblyDirection() {
-        assertEquals(-3, TrailerHitch.ahead(-3, 1), TOLERANCE);
-        assertEquals(3, TrailerHitch.ahead(-3, -1), TOLERANCE);
+        // carriages are built along the assembly direction, so their front faces against it
+        assertEquals(3, TrailerHitch.ahead(-3, 1), TOLERANCE);
+        assertEquals(-3, TrailerHitch.ahead(-3, -1), TOLERANCE);
+    }
+
+    @Test
+    void standardRigKingpinAtTheTrailersFront() {
+        // assembly direction south (+z, step +1), so the front faces north: kingpin 4 blocks north of the axle, z = -4
+        double kingpinAhead = TrailerHitch.farthestKingpin(new double[] {TrailerHitch.ahead(-4, 1)});
+
+        assertEquals(4, kingpinAhead, TOLERANCE);
+        assertEquals(-1, TrailerHitch.tractorOffset(kingpinAhead > 0));
+    }
+
+    @Test
+    void kingpinBehindTheAxleLooksBack() {
+        assertEquals(1, TrailerHitch.tractorOffset(false));
+    }
+
+    @Test
+    void farthestKingpinFromTheBogey() {
+        assertEquals(-5, TrailerHitch.farthestKingpin(new double[] {2, -5, 4}), TOLERANCE);
+    }
+
+    @Test
+    void standardRigPicksTheRearmostSaddle() {
+        // assembly direction south, front north: saddles at local z 2 and 3 are 2 and 3 blocks behind the front axle
+        double[] saddles = {TrailerHitch.ahead(2, 1), TrailerHitch.ahead(3, 1)};
+
+        assertEquals(-3, TrailerHitch.nearestSaddle(saddles, true), TOLERANCE);
+    }
+
+    @Test
+    void trailerInFrontPicksTheForemostSaddle() {
+        assertEquals(1, TrailerHitch.nearestSaddle(new double[] {-2, 1, -1}, false), TOLERANCE);
     }
 
     @Test

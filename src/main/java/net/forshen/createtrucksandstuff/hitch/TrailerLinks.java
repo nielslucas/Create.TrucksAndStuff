@@ -45,6 +45,7 @@ public final class TrailerLinks {
                 return Optional.empty();
             }
 
+            // client and server may both compute and put between get and put: harmless, same answer
             CACHE.put(trailer, cached);
         }
 
@@ -87,15 +88,8 @@ public final class TrailerLinks {
             return NO_LINK;
         }
 
-        // with several kingpins, the one farthest from the bogey
-        double kingpinAhead = 0;
-
-        for (double ahead : kingpins) {
-            kingpinAhead = Math.abs(ahead) > Math.abs(kingpinAhead) ? ahead : kingpinAhead;
-        }
-
-        boolean isKingpinAhead = kingpinAhead > 0;
-        int tractorOffset = isKingpinAhead ? -1 : 1;
+        boolean isKingpinAhead = TrailerHitch.farthestKingpin(kingpins) > 0;
+        int tractorOffset = TrailerHitch.tractorOffset(isKingpinAhead);
         List<Carriage> carriages = trailer.train.carriages;
         int tractorIndex = carriages.indexOf(trailer) + tractorOffset;
 
@@ -115,12 +109,7 @@ public final class TrailerLinks {
             return NO_LINK;
         }
 
-        // with several saddles, the one nearest the trailer
-        double saddleAhead = isKingpinAhead ? Double.MAX_VALUE : -Double.MAX_VALUE;
-
-        for (double ahead : saddles) {
-            saddleAhead = isKingpinAhead ? Math.min(saddleAhead, ahead) : Math.max(saddleAhead, ahead);
-        }
+        double saddleAhead = TrailerHitch.nearestSaddle(saddles, isKingpinAhead);
 
         return Optional.of(new CachedLink(tractorOffset, isKingpinAhead, saddleAhead));
     }
