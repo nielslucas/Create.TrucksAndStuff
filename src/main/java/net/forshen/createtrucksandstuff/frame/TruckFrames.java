@@ -57,6 +57,17 @@ public final class TruckFrames {
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FUEL_TANK_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FUEL_TANK);
 
+    public static final DeferredBlock<TruckSaddleBlock> TRUCK_SADDLE = registerSaddle("truck_saddle");
+    public static final DeferredItem<BlockItem> TRUCK_SADDLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_SADDLE);
+    public static final DeferredBlock<TruckSaddleBlock> INDUSTRIAL_TRUCK_SADDLE = registerSaddle("industrial_truck_saddle");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_SADDLE_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_SADDLE);
+    public static final DeferredBlock<TruckKingpinBlock> TRUCK_KINGPIN = registerKingpin("truck_kingpin");
+    public static final DeferredItem<BlockItem> TRUCK_KINGPIN_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_KINGPIN);
+    public static final DeferredBlock<TruckKingpinBlock> INDUSTRIAL_TRUCK_KINGPIN = registerKingpin("industrial_truck_kingpin");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_KINGPIN_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_KINGPIN);
+
     public static final DeferredBlock<TruckGrilleBlock> TRUCK_GRILLE = registerGrille("truck_grille");
     public static final DeferredItem<BlockItem> TRUCK_GRILLE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GRILLE);
     public static final DeferredBlock<TruckGrilleBlock> INDUSTRIAL_TRUCK_GRILLE = registerGrille("industrial_truck_grille");
@@ -116,6 +127,14 @@ private static DeferredBlock<TruckFrameBlock> registerFrame(String id) {
 
     private static DeferredBlock<TruckFuelTankBlock> registerFuelTank(String id) {
         return BLOCKS.register(id, () -> new TruckFuelTankBlock(metalProperties()));
+    }
+
+    private static DeferredBlock<TruckSaddleBlock> registerSaddle(String id) {
+        return BLOCKS.register(id, () -> new TruckSaddleBlock(metalProperties()));
+    }
+
+    private static DeferredBlock<TruckKingpinBlock> registerKingpin(String id) {
+        return BLOCKS.register(id, () -> new TruckKingpinBlock(metalProperties()));
     }
 
     private static DeferredBlock<TruckGrilleBlock> registerGrille(String id) {

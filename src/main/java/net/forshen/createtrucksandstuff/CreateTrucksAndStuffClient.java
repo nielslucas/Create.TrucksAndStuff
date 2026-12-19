@@ -107,6 +107,8 @@ public final class CreateTrucksAndStuffClient {
             TruckFrames.INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM.get(), TruckFrames.TRUCK_FENDER_FULL_BLOCK_ITEM.get(),
             TruckFrames.INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM.get(), TruckFrames.TRUCK_FUEL_TANK_ITEM.get(),
             TruckFrames.INDUSTRIAL_TRUCK_FUEL_TANK_ITEM.get(),
+            TruckFrames.TRUCK_SADDLE_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_SADDLE_ITEM.get(),
+            TruckFrames.TRUCK_KINGPIN_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_KINGPIN_ITEM.get(),
             TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
             TruckDepots.TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(),
             TruckDepots.TRUCK_CASING_SLAB_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM.get(),

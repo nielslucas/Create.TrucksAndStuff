@@ -1,0 +1,8 @@
+{
+  "parent": "block/block",
+  "textures": {"t": "create_trucksandstuff:block/industrial_truck_kingpin", "particle": "create_trucksandstuff:block/industrial_truck_kingpin"},
+  "elements": [
+    {"name": "plate", "from": [0,0,0], "to": [16,3,16], "faces": {"north": {"texture": "#t"}, "south": {"texture": "#t"}, "east": {"texture": "#t"}, "west": {"texture": "#t"}, "up": {"texture": "#t"}, "down": {"texture": "#t"}}},
+    {"name": "ridge", "from": [6,3,0], "to": [10,5,16], "faces": {"north": {"texture": "#t"}, "south": {"texture": "#t"}, "east": {"texture": "#t"}, "west": {"texture": "#t"}, "up": {"texture": "#t"}, "down": {"texture": "#t"}}}
+  ]
+}
