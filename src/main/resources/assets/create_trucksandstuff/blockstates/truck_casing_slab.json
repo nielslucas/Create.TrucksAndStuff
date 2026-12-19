@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": {"model": "create_trucksandstuff:block/truck_casing_slab"},
+    "type=top": {"model": "create_trucksandstuff:block/truck_casing_slab_top"},
+    "type=double": {"model": "create_trucksandstuff:block/truck_casing"}
+  }
+}

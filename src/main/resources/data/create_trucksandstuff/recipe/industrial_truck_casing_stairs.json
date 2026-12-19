@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "create_trucksandstuff:industrial_truck_casing"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:industrial_truck_casing_stairs",
+    "count": 4
+  }
+}

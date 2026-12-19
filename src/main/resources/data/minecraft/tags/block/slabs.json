@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_trucksandstuff:truck_casing_slab",
+    "create_trucksandstuff:industrial_truck_casing_slab"
+  ]
+}
