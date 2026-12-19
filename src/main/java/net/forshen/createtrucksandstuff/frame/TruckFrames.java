@@ -31,22 +31,22 @@ public final class TruckFrames {
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FRAME_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FRAME);
 
-    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER = registerFender("truck_fender");
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER = registerFender("truck_fender", true);
     public static final DeferredItem<BlockItem> TRUCK_FENDER_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER);
-    public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER = registerFender("industrial_truck_fender");
+    public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER = registerFender("industrial_truck_fender", true);
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER);
 
-    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER_HALF_BLOCK = registerFender("truck_fender_half_block");
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER_HALF_BLOCK = registerFender("truck_fender_half_block", false);
     public static final DeferredItem<BlockItem> TRUCK_FENDER_HALF_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER_HALF_BLOCK);
     public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK =
-        registerFender("industrial_truck_fender_half_block");
+        registerFender("industrial_truck_fender_half_block", false);
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK);
-    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER_FULL_BLOCK = registerFender("truck_fender_full_block");
+    public static final DeferredBlock<TruckFenderBlock> TRUCK_FENDER_FULL_BLOCK = registerFender("truck_fender_full_block", false);
     public static final DeferredItem<BlockItem> TRUCK_FENDER_FULL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_FENDER_FULL_BLOCK);
     public static final DeferredBlock<TruckFenderBlock> INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK =
-        registerFender("industrial_truck_fender_full_block");
+        registerFender("industrial_truck_fender_full_block", false);
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK);
 
@@ -98,13 +98,13 @@ private static DeferredBlock<TruckFrameBlock> registerFrame(String id) {
             .requiresCorrectToolForDrops()));
     }
 
-    private static DeferredBlock<TruckFenderBlock> registerFender(String id) {
+    private static DeferredBlock<TruckFenderBlock> registerFender(String id, boolean endPieces) {
         return BLOCKS.register(id, () -> new TruckFenderBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE)
             .strength(2.0F, 6.0F)
             .sound(SoundType.METAL)
             .noOcclusion()
-            .requiresCorrectToolForDrops()));
+            .requiresCorrectToolForDrops(), endPieces));
     }
 
     private static DeferredBlock<TruckGrilleBlock> registerGrille(String id) {

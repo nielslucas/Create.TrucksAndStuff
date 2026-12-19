@@ -1,6 +1,8 @@
 package net.forshen.createtrucksandstuff.frame;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -18,22 +20,33 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A truck fender over the tyres, placed beside the truck frame. Like a fence it joins its neighbours: fenders in a row
- * along their axis make one long fender, and only an end without a fender next to it curves down past the tyre. One on
- * its own is a single arch.
+ * along their axis make one long fender. The Truck Fender stays inside its block: one with a fender on one side only is
+ * the end of the row and curves down from that fender past the tyre, the others are a flat plate. The Half Block and
+ * Full Block shape their open ends inside the block itself.
  */
 public class TruckFenderBlock extends Block {
-    public static final MapCodec<TruckFenderBlock> CODEC = simpleCodec(TruckFenderBlock::new);
+    public static final MapCodec<TruckFenderBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        Codec.BOOL.fieldOf("end_pieces").forGetter(block -> block.endPieces), propertiesCodec())
+        .apply(instance, (endPieces, properties) -> new TruckFenderBlock(properties, endPieces)));
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     /** A fender joins on the model's north or south end; see {@link AxisEnds} for where that is in the world. */
     public static final BooleanProperty JOINED_NORTH = BooleanProperty.create("joined_north");
     public static final BooleanProperty JOINED_SOUTH = BooleanProperty.create("joined_south");
 
-    // only the plate: the curved ends hang outside the block
     private static final VoxelShape PLATE_Z = box(1, 14, 0, 15, 16, 16);
     private static final VoxelShape PLATE_X = box(0, 14, 1, 16, 16, 15);
+    // an end piece: the slope and leg in the half next to the fender it joins
+    private static final VoxelShape END_JOINED_NORTH = box(1, 0, 0, 15, 16, 9);
+    private static final VoxelShape END_JOINED_SOUTH = box(1, 0, 7, 15, 16, 16);
+    private static final VoxelShape END_JOINED_EAST = box(7, 0, 1, 16, 16, 15);
+    private static final VoxelShape END_JOINED_WEST = box(0, 0, 1, 9, 16, 15);
 
-    public TruckFenderBlock(Properties properties) {
+    /** Whether a fender joined on one side only is a sloped end piece (the Truck Fender) instead of a plate. */
+    private final boolean endPieces;
+
+    public TruckFenderBlock(Properties properties, boolean endPieces) {
         super(properties);
+        this.endPieces = endPieces;
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.Z).setValue(JOINED_NORTH, false)
             .setValue(JOINED_SOUTH, false));
     }
@@ -100,7 +113,18 @@ public class TruckFenderBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
-        return state.getValue(AXIS) == Direction.Axis.X ? PLATE_X : PLATE_Z;
+        boolean axisX = state.getValue(AXIS) == Direction.Axis.X;
+        boolean joinedNorth = state.getValue(JOINED_NORTH);
+
+        if (!endPieces || joinedNorth == state.getValue(JOINED_SOUTH)) {
+            return axisX ? PLATE_X : PLATE_Z;
+        }
+
+        if (axisX) {
+            return joinedNorth ? END_JOINED_EAST : END_JOINED_WEST;
+        }
+
+        return joinedNorth ? END_JOINED_NORTH : END_JOINED_SOUTH;
     }
 
     @Override
