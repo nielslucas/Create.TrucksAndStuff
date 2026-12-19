@@ -1,12 +1,16 @@
 {
   "multipart": [
-    {"when": {"axis": "z", "joined_north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat"}},
-    {"when": {"axis": "z", "joined_north": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_slope"}},
-    {"when": {"axis": "z", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 180}},
-    {"when": {"axis": "z", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_slope", "y": 180}},
-    {"when": {"axis": "x", "joined_north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 90}},
-    {"when": {"axis": "x", "joined_north": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_slope", "y": 90}},
-    {"when": {"axis": "x", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 270}},
-    {"when": {"axis": "x", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_slope", "y": 270}}
+    {"when": {"axis": "z", "joined_north": "true", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat"}},
+    {"when": {"axis": "z", "joined_north": "true", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 180}},
+    {"when": {"axis": "z", "joined_north": "false", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat"}},
+    {"when": {"axis": "z", "joined_north": "false", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 180}},
+    {"when": {"axis": "z", "joined_north": "false", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/end"}},
+    {"when": {"axis": "z", "joined_north": "true", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/end", "y": 180}},
+    {"when": {"axis": "x", "joined_north": "true", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 90}},
+    {"when": {"axis": "x", "joined_north": "true", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 270}},
+    {"when": {"axis": "x", "joined_north": "false", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 90}},
+    {"when": {"axis": "x", "joined_north": "false", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/half_flat", "y": 270}},
+    {"when": {"axis": "x", "joined_north": "false", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/end", "y": 90}},
+    {"when": {"axis": "x", "joined_north": "true", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fender/end", "y": 270}}
   ]
 }

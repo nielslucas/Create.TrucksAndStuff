@@ -57,26 +57,24 @@ class TruckFenderModelTest {
     }
 
     @Test
-    void openHalfComesDownPastTheTyre() throws IOException {
+    void endPieceComesDownPastTheTyre() throws IOException {
         double plateTop = TruckFrameModelTest.readBoxes(MODELS.resolve("half_flat.json")).getFirst()[1][1];
-        List<double[][]> sections = crossSections(MODELS.resolve("half_slope.json"));
+        List<double[][]> sections = crossSections(MODELS.resolve("end.json"));
         List<double[]> corners = sections.stream().flatMap(section -> List.of(section).stream()).toList();
 
         assertFalse(sections.isEmpty());
-        // it meets the flat plate in the middle of the block, at the plate's height, and comes down past the block edge
-        assertEquals(8, corners.stream().mapToDouble(corner -> corner[0]).max().orElseThrow(), TOLERANCE, "slope middle");
+        // it meets the plate of the fender south of it, at the plate's height, and comes down below the block
         assertEquals(plateTop, corners.stream().mapToDouble(corner -> corner[1]).max().orElseThrow(), TOLERANCE, "slope top");
-        assertTrue(corners.stream().anyMatch(corner -> corner[0] < 0 && corner[1] < 0), "slope does not come down");
-        // the last piece hangs straight down, clear of the 26 px tyre (which reaches z -5)
-        assertTrue(corners.stream().allMatch(corner -> corner[0] >= -9 - TOLERANCE), "slope reaches past z -9");
+        assertTrue(corners.stream().anyMatch(corner -> Math.abs(corner[0] - 16) < TOLERANCE && Math.abs(corner[1] - plateTop) < TOLERANCE),
+            "slope does not start at the fender beside it");
+        assertTrue(corners.stream().anyMatch(corner -> corner[1] < 0), "slope does not come down");
+        // the last piece hangs straight down in the middle of the block, clear of the 26 px tyre (which reaches z 11)
+        assertTrue(corners.stream().allMatch(corner -> corner[0] >= 7 - TOLERANCE), "slope reaches past z 7");
 
-        for (double wheelCentreZ : WHEEL_CENTRES_Z) {
-            for (double[][] section : sections) {
-                double distance = distanceToSection(section, wheelCentreZ, WHEEL_CENTRE_Y);
+        for (double[][] section : sections) {
+            double distance = distanceToSection(section, 24, WHEEL_CENTRE_Y);
 
-                assertTrue(distance > TYRE_CORNER_RADIUS,
-                    "a slope piece is " + distance + " px from a wheel at z " + wheelCentreZ);
-            }
+            assertTrue(distance > TYRE_CORNER_RADIUS, "a slope piece is " + distance + " px from the wheel");
         }
     }
 
