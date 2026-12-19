@@ -1,10 +1,10 @@
 {
   "parent": "create_trucksandstuff:block/truck_kingpin",
   "display": {
-    "gui": {"rotation": [30, 225, 0], "translation": [0, 6.75, 0], "scale": [0.625, 0.625, 0.625]},
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 6, 0], "scale": [0.25, 0.25, 0.25]},
-    "fixed": {"rotation": [0, 0, 0], "translation": [0, 6.25, 0], "scale": [0.5, 0.5, 0.5]},
-    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 5, 0], "scale": [0.4, 0.4, 0.4]},
-    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 5, 0], "scale": [0.4, 0.4, 0.4]}
+    "gui": {"rotation": [30, 225, 0], "translation": [0, 6, 0], "scale": [0.625, 0.625, 0.625]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 5.75, 0], "scale": [0.25, 0.25, 0.25]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 5.5, 0], "scale": [0.5, 0.5, 0.5]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 4.4, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 4.4, 0], "scale": [0.4, 0.4, 0.4]}
   }
 }

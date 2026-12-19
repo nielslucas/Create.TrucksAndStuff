@@ -12,20 +12,27 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The front of a trailer, right on top of the tractor's Truck Saddle: a flat plate with a pin poking out of its bottom
  * into the half-block saddle's slot. It runs along the truck, so its axis comes from the Truck Saddle below it or a
- * neighbouring frame or fender, else from the player's view.
+ * neighbouring frame or fender, else from the player's view. A Truck Steel Deck in the bottom half next to it is the
+ * trailer's raised deck: it runs on into the plate, with no side beam there.
  */
-public class TruckKingpinBlock extends Block {
+public class TruckKingpinBlock extends Block implements DeckJoint {
     public static final MapCodec<TruckKingpinBlock> CODEC = simpleCodec(TruckKingpinBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
     // the plate; the pin under the block has no outline
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 3, 16);
+
+    @Override
+    public boolean meetsDeck(BlockState state, Direction side, Half half) {
+        return half == Half.BOTTOM;
+    }
 
     public TruckKingpinBlock(Properties properties) {
         super(properties);
