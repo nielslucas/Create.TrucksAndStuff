@@ -1,10 +1,14 @@
 package net.forshen.createtrucksandstuff.frame;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
@@ -14,28 +18,34 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A ribbed fuel tank hanging on the side of the truck chassis, placed beside the truck frame. Decoration only: it holds
  * no fuel. Like the fender it joins its neighbours: tanks in a row along their axis make one long tank, with an end cap
- * on each side that has no tank next to it.
+ * on each side that has no tank next to it. The wrench switches a cover plate on top on and off: the Truck Fender's
+ * plate, so it closes the gap up to the body and lines up with the fenders beside it.
  */
-public class TruckFuelTankBlock extends Block {
+public class TruckFuelTankBlock extends Block implements IWrenchable {
     public static final MapCodec<TruckFuelTankBlock> CODEC = simpleCodec(TruckFuelTankBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     /** A tank joins on the model's north or south end; see {@link AxisEnds} for where that is in the world. */
     public static final BooleanProperty JOINED_NORTH = BooleanProperty.create("joined_north");
     public static final BooleanProperty JOINED_SOUTH = BooleanProperty.create("joined_south");
+    public static final BooleanProperty PANEL = BooleanProperty.create("panel");
 
     // under the frame rails, the caps reach the block's ends
     private static final VoxelShape TANK_Z = box(2, 2, 0, 14, 14, 16);
     private static final VoxelShape TANK_X = box(0, 2, 2, 16, 14, 14);
+    // the cover plate: the Truck Fender's plate
+    private static final VoxelShape PANEL_Z = box(1, 14, 0, 15, 16, 16);
+    private static final VoxelShape PANEL_X = box(0, 14, 1, 16, 16, 15);
 
     public TruckFuelTankBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.Z).setValue(JOINED_NORTH, false)
-            .setValue(JOINED_SOUTH, false));
+            .setValue(JOINED_SOUTH, false).setValue(PANEL, false));
     }
 
     @Override
@@ -45,7 +55,7 @@ public class TruckFuelTankBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS, JOINED_NORTH, JOINED_SOUTH);
+        builder.add(AXIS, JOINED_NORTH, JOINED_SOUTH, PANEL);
     }
 
     @Override
@@ -102,7 +112,25 @@ public class TruckFuelTankBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
-        return state.getValue(AXIS) == Direction.Axis.X ? TANK_X : TANK_Z;
+        boolean axisX = state.getValue(AXIS) == Direction.Axis.X;
+        VoxelShape tank = axisX ? TANK_X : TANK_Z;
+
+        if (!state.getValue(PANEL)) {
+            return tank;
+        }
+
+        return Shapes.or(tank, axisX ? PANEL_X : PANEL_Z);
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos position = context.getClickedPos();
+
+        level.setBlock(position, state.cycle(PANEL), Block.UPDATE_ALL);
+        IWrenchable.playRotateSound(level, position);
+
+        return InteractionResult.SUCCESS;
     }
 
     @Override

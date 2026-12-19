@@ -53,6 +53,11 @@ class TruckFuelTankModelTest {
                     assertTrue(blockstate.contains(when), "missing " + when);
                 }
             }
+
+            String panel = "{\"axis\": \"" + axis + "\", \"panel\": \"true\"}, \"apply\": {\"model\": "
+                + "\"create_trucksandstuff:block/truck_fender/half_flat\"";
+
+            assertTrue(blockstate.contains(panel), "no fender plate on top for axis " + axis);
         }
     }
 }
