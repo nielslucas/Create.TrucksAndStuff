@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.mixin;
 
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import java.util.Optional;
 import net.forshen.createtrucksandstuff.hitch.TrailerHitch;
 import net.forshen.createtrucksandstuff.hitch.TrailerLink;
@@ -36,7 +37,8 @@ public abstract class CarriageTrailerAnchorsMixin {
             DimensionalCarriageEntity trailerDimensional = trailer.getDimensionalIfPresent(dimension);
             DimensionalCarriageEntity tractorDimensional = link.tractor().getDimensionalIfPresent(dimension);
 
-            if (!hasAnchors(trailerDimensional) || !hasAnchors(tractorDimensional)) {
+            if (!hasAnchors(trailerDimensional) || !hasAnchors(tractorDimensional)
+                || isStaleOnClient(trailerDimensional, tractorDimensional)) {
                 continue;
             }
 
@@ -54,6 +56,20 @@ public abstract class CarriageTrailerAnchorsMixin {
     private static boolean hasAnchors(DimensionalCarriageEntity dimensional) {
         return dimensional != null && dimensional.positionAnchor != null
             && dimensional.rotationAnchors.getFirst() != null && dimensional.rotationAnchors.getSecond() != null;
+    }
+
+    /**
+     * On the client a carriage's anchors only move in its own entity tick, and Create keeps the last ones when that
+     * entity leaves the client, so without the tractor's entity its anchors may be old. The server moves every
+     * carriage's anchors each train tick (Carriage.travel), entity or not. A carriage without an entity here is only
+     * updated by the server.
+     */
+    private static boolean isStaleOnClient(DimensionalCarriageEntity trailerDimensional,
+        DimensionalCarriageEntity tractorDimensional) {
+        CarriageContraptionEntity trailerEntity = trailerDimensional.entity.get();
+        boolean isClient = trailerEntity != null && trailerEntity.level().isClientSide();
+
+        return isClient && tractorDimensional.entity.get() == null;
     }
 
     private static double[] toArray(Vec3 vector) {
