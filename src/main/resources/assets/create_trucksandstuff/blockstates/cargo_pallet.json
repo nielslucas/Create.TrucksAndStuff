@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": {"model": "create_trucksandstuff:block/cargo_pallet"}
+    "lowered=false": {"model": "create_trucksandstuff:block/cargo_pallet"},
+    "lowered=true": {"model": "create_trucksandstuff:block/cargo_pallet_lowered"}
   }
 }

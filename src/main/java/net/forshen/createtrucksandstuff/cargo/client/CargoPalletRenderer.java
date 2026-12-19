@@ -27,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalletBlockEntity> {
     private static final float PIXEL = 1f / 16f;
     private static final float PALLET_TOP = 2 * PIXEL;
+    private static final float LOWERED_OFFSET = -12 * PIXEL;
     private static final float CRATE_MODEL_HEIGHT = 8;
     private static final float CRATE_INSET = PIXEL;
     private static final float STRAP_WIDTH = PIXEL;
@@ -67,15 +68,22 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
         BlockState state = pallet.getBlockState();
         VertexConsumer consumer = buffer.getBuffer(RenderType.cutoutMipped());
 
+        poseStack.pushPose();
+
+        // a lowered pallet lies on the deck in the block below: its load goes down with it
+        if (state.getValue(CargoPalletBlock.LOWERED)) {
+            poseStack.translate(0, LOWERED_OFFSET, 0);
+        }
+
         for (Crate crate : visible) {
             drawCrate(crate, state, poseStack, consumer, light);
         }
 
-        if (!CratePlan.full(count, group.pallets())) {
-            return;
+        if (CratePlan.full(count, group.pallets())) {
+            drawStraps(plan, group, state, poseStack, consumer, light);
         }
 
-        drawStraps(plan, group, state, poseStack, consumer, light);
+        poseStack.popPose();
     }
 
     // the model runs along x one block to the west; a crate along z is turned a quarter, x onto z

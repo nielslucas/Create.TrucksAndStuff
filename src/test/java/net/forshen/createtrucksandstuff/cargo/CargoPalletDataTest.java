@@ -34,6 +34,22 @@ class CargoPalletDataTest {
         }
     }
 
+    // on a deck in the bottom half of the block below (plate y 0-4) the pallet is drawn 12 px down, onto the plate
+    @Test
+    void loweredPalletLiesOnABottomHalfDeck() throws IOException {
+        List<double[][]> boxes = TruckFrameModelTest.readBoxes(ASSETS.resolve("models/block/cargo_pallet_lowered.json"));
+        String blockstate = read(ASSETS.resolve("blockstates/cargo_pallet.json"));
+
+        assertTrue(!boxes.isEmpty());
+
+        for (double[][] box : boxes) {
+            assertTrue(box[0][1] >= -12 && box[1][1] <= -10, "box from y " + box[0][1] + " to y " + box[1][1]);
+        }
+
+        assertTrue(blockstate.contains("\"lowered=false\": {\"model\": \"create_trucksandstuff:block/cargo_pallet\"}"));
+        assertTrue(blockstate.contains("\"lowered=true\": {\"model\": \"create_trucksandstuff:block/cargo_pallet_lowered\"}"));
+    }
+
     @Test
     void texturesAndItemModelExist() {
         assertTrue(Files.exists(ASSETS.resolve("textures/block/cargo_pallet_top.png")));

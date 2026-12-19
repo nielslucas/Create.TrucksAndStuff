@@ -10,6 +10,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.Direction;
+import net.forshen.createtrucksandstuff.frame.TruckFlatbedBlock;
+import net.forshen.createtrucksandstuff.frame.TruckSteelDeckCornerBlock;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Mirror;
@@ -37,13 +42,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<CargoPalletBlock> CODEC = simpleCodec(CargoPalletBlock::new);
+    // on a deck in the bottom half of the block below the pallet is drawn 12 px down, onto the deck's plate
+    public static final BooleanProperty LOWERED = BooleanProperty.create("lowered");
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 2, 16);
+    private static final VoxelShape LOWERED_SHAPE = box(0, -12, 0, 16, -10, 16);
     private static final String CANNOT_CONNECT = "create_trucksandstuff.cargo_pallet.cannot_connect";
 
     public CargoPalletBlock(Properties properties) {
         super(properties);
 
-        BlockState unlinked = stateDefinition.any();
+        BlockState unlinked = stateDefinition.any().setValue(LOWERED, false);
 
         for (Side side : Side.values()) {
             unlinked = unlinked.setValue(property(side), false);
@@ -76,6 +84,8 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LOWERED);
+
         for (Side side : Side.values()) {
             builder.add(property(side));
         }
@@ -186,7 +196,33 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(LOWERED) ? LOWERED_SHAPE : SHAPE;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockPos below = context.getClickedPos().below();
+
+        return defaultBlockState().setValue(LOWERED, isBottomHalfDeck(context.getLevel().getBlockState(below)));
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbourState, LevelAccessor level,
+        BlockPos position, BlockPos neighbourPosition) {
+        if (direction != Direction.DOWN) {
+            return state;
+        }
+
+        return state.setValue(LOWERED, isBottomHalfDeck(neighbourState));
+    }
+
+    // a Truck Flatbed, Truck Steel Deck or Corner with its plate in the bottom of its block
+    private static boolean isBottomHalfDeck(BlockState state) {
+        if (state.getBlock() instanceof TruckFlatbedBlock) {
+            return state.getValue(TruckFlatbedBlock.HALF) == Half.BOTTOM;
+        }
+
+        return state.getBlock() instanceof TruckSteelDeckCornerBlock && state.getValue(TruckSteelDeckCornerBlock.HALF) == Half.BOTTOM;
     }
 
     @Override
