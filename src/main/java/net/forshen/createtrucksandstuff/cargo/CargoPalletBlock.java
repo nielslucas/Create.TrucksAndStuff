@@ -9,7 +9,16 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
+import net.forshen.createtrucksandstuff.cargo.CargoGroup.Side;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -29,9 +38,145 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable {
     public static final MapCodec<CargoPalletBlock> CODEC = simpleCodec(CargoPalletBlock::new);
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 2, 16);
+    private static final String CANNOT_CONNECT = "create_trucksandstuff.cargo_pallet.cannot_connect";
 
     public CargoPalletBlock(Properties properties) {
         super(properties);
+
+        BlockState unlinked = stateDefinition.any();
+
+        for (Side side : Side.values()) {
+            unlinked = unlinked.setValue(property(side), false);
+        }
+
+        registerDefaultState(unlinked);
+    }
+
+    // linked toward that side: a group needs both pallets to be linked toward each other
+    public static BooleanProperty property(Side side) {
+        return PipeBlock.PROPERTY_BY_DIRECTION.get(direction(side));
+    }
+
+    /** The pallets around height {@code y} and the sides they are linked toward, for {@link CargoGroup}. */
+    public static CargoGroup.Links links(BlockGetter level, int y) {
+        return new CargoGroup.Links() {
+            @Override
+            public boolean isPallet(Cell cell) {
+                return level.getBlockState(new BlockPos(cell.x(), y, cell.z())).getBlock() instanceof CargoPalletBlock;
+            }
+
+            @Override
+            public boolean linked(Cell cell, Side side) {
+                BlockState state = level.getBlockState(new BlockPos(cell.x(), y, cell.z()));
+
+                return state.getBlock() instanceof CargoPalletBlock && state.getValue(property(side));
+            }
+        };
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        for (Side side : Side.values()) {
+            builder.add(property(side));
+        }
+    }
+
+    // a truck turns its blocks with it, and the links with them
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState turned = state;
+
+        for (Side side : Side.values()) {
+            turned = turned.setValue(property(side(rotation.rotate(direction(side)))), state.getValue(property(side)));
+        }
+
+        return turned;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        BlockState mirrored = state;
+
+        for (Side side : Side.values()) {
+            mirrored = mirrored.setValue(property(side(mirror.mirror(direction(side)))), state.getValue(property(side)));
+        }
+
+        return mirrored;
+    }
+
+    // a side face links toward that side, the top or bottom face toward the edge nearest the click; the wrench unlinks
+    // two linked pallets, and links them when the group stays a rectangle of at most 3×3
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos position = context.getClickedPos();
+        Side side = clickedSide(context);
+        BlockPos neighbourPosition = position.relative(direction(side));
+        BlockState neighbour = level.getBlockState(neighbourPosition);
+
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (neighbour.getBlock() instanceof CargoPalletBlock && state.getValue(property(side))
+            && neighbour.getValue(property(side.opposite()))) {
+            level.setBlock(position, state.setValue(property(side), false), Block.UPDATE_ALL);
+            level.setBlock(neighbourPosition, neighbour.setValue(property(side.opposite()), false), Block.UPDATE_ALL);
+            IWrenchable.playRotateSound(level, position);
+
+            return InteractionResult.SUCCESS;
+        }
+
+        if (!CargoGroup.canLink(new Cell(position.getX(), position.getZ()), side, links(level, position.getY()))) {
+            Player player = context.getPlayer();
+
+            if (player != null) {
+                player.displayClientMessage(Component.translatable(CANNOT_CONNECT), true);
+            }
+
+            return InteractionResult.FAIL;
+        }
+
+        level.setBlock(position, state.setValue(property(side), true), Block.UPDATE_ALL);
+        level.setBlock(neighbourPosition, neighbour.setValue(property(side.opposite()), true), Block.UPDATE_ALL);
+        IWrenchable.playRotateSound(level, position);
+
+        return InteractionResult.SUCCESS;
+    }
+
+    private static Side clickedSide(UseOnContext context) {
+        Direction face = context.getClickedFace();
+
+        if (face.getAxis().isHorizontal()) {
+            return side(face);
+        }
+
+        double offsetX = context.getClickLocation().x - context.getClickedPos().getX() - 0.5;
+        double offsetZ = context.getClickLocation().z - context.getClickedPos().getZ() - 0.5;
+
+        if (Math.abs(offsetX) > Math.abs(offsetZ)) {
+            return offsetX > 0 ? Side.EAST : Side.WEST;
+        }
+
+        return offsetZ > 0 ? Side.SOUTH : Side.NORTH;
+    }
+
+    private static Direction direction(Side side) {
+        return switch (side) {
+            case NORTH -> Direction.NORTH;
+            case EAST -> Direction.EAST;
+            case SOUTH -> Direction.SOUTH;
+            case WEST -> Direction.WEST;
+        };
+    }
+
+    private static Side side(Direction direction) {
+        return switch (direction) {
+            case EAST -> Side.EAST;
+            case SOUTH -> Side.SOUTH;
+            case WEST -> Side.WEST;
+            default -> Side.NORTH;
+        };
     }
 
     @Override
@@ -47,16 +192,6 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
     @Override
     public BlockEntity newBlockEntity(BlockPos position, BlockState state) {
         return new CargoPalletBlockEntity(position, state);
-    }
-
-    // a new pallet starts unlinked: links from a pallet that stood here before belong to the neighbours only
-    @Override
-    public void setPlacedBy(Level level, BlockPos position, BlockState state, LivingEntity placer, ItemStack stack) {
-        super.setPlacedBy(level, position, state, placer, stack);
-
-        if (level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet) {
-            pallet.clearLinks();
-        }
     }
 
     @Override
