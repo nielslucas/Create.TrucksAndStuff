@@ -13,19 +13,23 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The front of a trailer, right on top of the tractor's Truck Saddle: a flat plate with a pin poking out of its bottom
- * into the half-block saddle's slot. It runs along the truck, so its axis comes from the Truck Saddle below it or a
- * neighbouring frame or fender, else from the player's view.
+ * into the half-block saddle's slot. The plate hangs just under its own block, in the top of the saddle's block, so it
+ * is level with Truck Steel Decks in the top half of that block around the saddle: the trailer's raised deck. It runs
+ * along the truck, so its axis comes from the Truck Saddle below it or a neighbouring frame or fender, else from the
+ * player's view.
  */
 public class TruckKingpinBlock extends Block {
     public static final MapCodec<TruckKingpinBlock> CODEC = simpleCodec(TruckKingpinBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    // the plate; the pin under the block has no outline
-    private static final VoxelShape SHAPE = box(0, 0, 0, 16, 3, 16);
+    // the plate under the block and the ridge on it; the pin has no outline
+    private static final VoxelShape SHAPE = Shapes.or(box(0, -3, 0, 16, 0, 16), box(6, 0, 0, 10, 2, 16));
+    private static final VoxelShape SHAPE_X = Shapes.or(box(0, -3, 0, 16, 0, 16), box(0, 0, 6, 16, 2, 10));
 
     public TruckKingpinBlock(Properties properties) {
         super(properties);
@@ -72,7 +76,7 @@ public class TruckKingpinBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(AXIS) == Direction.Axis.X ? SHAPE_X : SHAPE;
     }
 
     @Override
