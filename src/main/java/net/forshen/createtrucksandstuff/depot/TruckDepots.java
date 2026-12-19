@@ -67,8 +67,10 @@ public final class TruckDepots {
         ITEMS.registerSimpleBlockItem(TRUCK_CASING_STAIRS_CONNECTED);
     public static final DeferredBlock<SlabBlock> TRUCK_CASING_SLAB = registerSlab("truck_casing_slab");
     public static final DeferredItem<BlockItem> TRUCK_CASING_SLAB_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_CASING_SLAB);
-    // the same slab with the casing border of Truck Casing: slabs side by side join it, see TruckCasingCTBehaviour
-    public static final DeferredBlock<SlabBlock> TRUCK_CASING_SLAB_CONNECTED = registerSlab("truck_casing_slab_connected");
+    // the same slab with the casing border of Truck Casing: slabs side by side join it, see TruckCasingCTBehaviour; the
+    // wrench makes it a quarter
+    public static final DeferredBlock<ConnectedTruckCasingSlabBlock> TRUCK_CASING_SLAB_CONNECTED =
+        registerConnectedSlab("truck_casing_slab_connected");
     public static final DeferredItem<BlockItem> TRUCK_CASING_SLAB_CONNECTED_ITEM =
         ITEMS.registerSimpleBlockItem(TRUCK_CASING_SLAB_CONNECTED);
     public static final DeferredBlock<StairBlock> INDUSTRIAL_TRUCK_CASING_STAIRS =
@@ -82,8 +84,8 @@ public final class TruckDepots {
     public static final DeferredBlock<SlabBlock> INDUSTRIAL_TRUCK_CASING_SLAB = registerSlab("industrial_truck_casing_slab");
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_SLAB_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING_SLAB);
-    public static final DeferredBlock<SlabBlock> INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED =
-        registerSlab("industrial_truck_casing_slab_connected");
+    public static final DeferredBlock<ConnectedTruckCasingSlabBlock> INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED =
+        registerConnectedSlab("industrial_truck_casing_slab_connected");
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED);
 
@@ -208,6 +210,10 @@ public final class TruckDepots {
 
     private static DeferredBlock<SlabBlock> registerSlab(String id) {
         return BLOCKS.register(id, () -> new SlabBlock(casingProperties()));
+    }
+
+    private static DeferredBlock<ConnectedTruckCasingSlabBlock> registerConnectedSlab(String id) {
+        return BLOCKS.register(id, () -> new ConnectedTruckCasingSlabBlock(casingProperties()));
     }
 
     private static BlockBehaviour.Properties casingProperties() {
