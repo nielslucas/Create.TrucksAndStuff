@@ -18,15 +18,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The saddle (fifth wheel) of a truck tractor: a plate with a V-shaped slot, on the tractor's Truck Frame. The trailer's
- * Truck Kingpin couples to it two blocks up: the plate sticks half a block out of the top to meet the kingpin in the
- * empty block between them. FACING is the front of the tractor, so the slot opens toward the rear.
+ * Truck Kingpin in the block above couples to it: the saddle is half a block high, the kingpin's plate sticks half a
+ * block down onto it. FACING is the front of the tractor, so the slot opens toward the rear.
  */
 public class TruckSaddleBlock extends Block {
     public static final MapCodec<TruckSaddleBlock> CODEC = simpleCodec(TruckSaddleBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    // the plate (half a block above the block, like a fence) and the brackets under it; the V-slot is left out
-    private static final VoxelShape SHAPE = Shapes.or(box(0, 20, 0, 16, 24, 16), box(1, 0, 1, 15, 20, 15));
+    // the plate and the brackets under it, half a block high; the V-slot is left out
+    private static final VoxelShape SHAPE = Shapes.or(box(0, 5, 0, 16, 8, 16), box(1, 0, 1, 15, 5, 15));
 
     public TruckSaddleBlock(Properties properties) {
         super(properties);

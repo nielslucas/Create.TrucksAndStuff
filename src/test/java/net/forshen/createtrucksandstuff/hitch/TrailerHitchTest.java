@@ -12,13 +12,13 @@ class TrailerHitchTest {
     private static final double TOLERANCE = 1e-9;
 
     // Standard rig, assembly direction south (+z, step +1), so fronts face north. The tractor's leading bogey is at
-    // z 0 and its second at z 4 (bogey spacing 4); the saddle is at z 3, height 1. The kingpin sits two blocks above it (the empty block between is the coupling) at
-    // z 3, height 3, 4 blocks north of the trailer's axle at z 7: carriage spacing 3, so the gap is 4 + 3.
+    // z 0 and its second at z 4 (bogey spacing 4); the saddle is at z 3, height 1. The kingpin sits on top of it at
+    // z 3, height 2, 4 blocks north of the trailer's axle at z 7: carriage spacing 3, so the gap is 4 + 3.
     private static final int STANDARD_GAP = 4 + 3;
     private static final TrailerHitch.HitchBlock STANDARD_SADDLE =
         new TrailerHitch.HitchBlock(TrailerHitch.ahead(3, 1), 0, 1);
     private static final TrailerHitch.HitchBlock STANDARD_KINGPIN =
-        new TrailerHitch.HitchBlock(TrailerHitch.ahead(-4, 1), 0, 3);
+        new TrailerHitch.HitchBlock(TrailerHitch.ahead(-4, 1), 0, 2);
 
     @Test
     void saddlePointBehindTheFrontAxle() {
@@ -77,35 +77,28 @@ class TrailerHitchTest {
 
     @Test
     void kingpinOneBlockSidewaysDoesNotLineUp() {
-        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead(), 1, 3);
-
-        assertFalse(TrailerHitch.linesUp(kingpin, STANDARD_SADDLE, true, STANDARD_GAP));
-    }
-
-    @Test
-    void kingpinRightOnTheSaddleDoesNotLineUp() {
-        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead(), 0, 2);
+        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead(), 1, 2);
 
         assertFalse(TrailerHitch.linesUp(kingpin, STANDARD_SADDLE, true, STANDARD_GAP));
     }
 
     @Test
     void kingpinOneBlockTooHighDoesNotLineUp() {
-        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead(), 0, 4);
+        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead(), 0, 3);
 
         assertFalse(TrailerHitch.linesUp(kingpin, STANDARD_SADDLE, true, STANDARD_GAP));
     }
 
     @Test
     void kingpinThreeBlocksOffAlongTheTrainDoesNotLineUp() {
-        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead() + 3, 0, 3);
+        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead() + 3, 0, 2);
 
         assertFalse(TrailerHitch.linesUp(kingpin, STANDARD_SADDLE, true, STANDARD_GAP));
     }
 
     @Test
     void kingpinOneBlockOffAlongTheTrainStillLinesUp() {
-        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead() + 1, 0, 3);
+        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(STANDARD_KINGPIN.ahead() + 1, 0, 2);
 
         assertTrue(TrailerHitch.linesUp(kingpin, STANDARD_SADDLE, true, STANDARD_GAP));
     }
@@ -114,7 +107,7 @@ class TrailerHitchTest {
     void trailerInFrontLinesUpWithTheTractorBehind() {
         // trailer axle at z 0, kingpin 4 blocks behind it at z 4; the tractor's leading bogey at z 6 (carriage spacing
         // 6, a one-bogey trailer has bogey spacing 0), its saddle at z 4, 2 blocks ahead of that bogey
-        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(TrailerHitch.ahead(4, 1), 0, 3);
+        TrailerHitch.HitchBlock kingpin = new TrailerHitch.HitchBlock(TrailerHitch.ahead(4, 1), 0, 2);
         TrailerHitch.HitchBlock saddle = new TrailerHitch.HitchBlock(TrailerHitch.ahead(-2, 1), 0, 1);
         TrailerHitch.HitchBlock farSaddle = new TrailerHitch.HitchBlock(TrailerHitch.ahead(1, 1), 0, 1);
 

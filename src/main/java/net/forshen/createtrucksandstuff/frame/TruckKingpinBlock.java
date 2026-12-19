@@ -17,9 +17,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The front of a trailer: a plate that sticks half a block out of its bottom and rests on the tractor's Truck Saddle,
- * with one empty block between the two blocks. It runs along the truck, so its axis comes from the Truck Saddle below
- * it or a neighbouring frame or fender, else from the player's view.
+ * The front of a trailer, right on top of the tractor's Truck Saddle: a plate that sticks half a block out of its bottom
+ * onto the half-block saddle, with the pin under it in the saddle's slot. It runs along the truck, so its axis comes
+ * from the Truck Saddle below it or a neighbouring frame or fender, else from the player's view.
  */
 public class TruckKingpinBlock extends Block {
     public static final MapCodec<TruckKingpinBlock> CODEC = simpleCodec(TruckKingpinBlock::new);
@@ -49,7 +49,7 @@ public class TruckKingpinBlock extends Block {
     }
 
     /**
-     * Along the truck: the axis of the Truck Saddle two blocks below it (its facing), else of a truck frame or fender next to
+     * Along the truck: the axis of the Truck Saddle right below it (its facing), else of a truck frame or fender next to
      * it. With none of them, across the player's view, like the fender, since a player places truck parts standing
      * beside the truck.
      */

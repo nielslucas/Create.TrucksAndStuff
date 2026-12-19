@@ -9,21 +9,22 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The Truck Saddle sticks half a block out of its top, the Truck Kingpin half a block out of its bottom: with one empty
- * block between them they meet in the middle of it. Every element stays where Minecraft loads it (-16 to 32).
+ * The Truck Saddle is half a block high; the Truck Kingpin in the block above sticks half a block out of its bottom, so
+ * its plate lies on the saddle's. Every element stays where Minecraft loads it (-16 to 32).
  */
 class TruckSaddleModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
     private static final Path MODELS = ASSETS.resolve("models/block");
 
     @Test
-    void saddlePlateSticksHalfABlockOutOfTheTop() throws IOException {
+    void saddleIsHalfABlockHigh() throws IOException {
         for (String model : List.of("truck_saddle", "industrial_truck_saddle")) {
             List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve(model + ".json"));
 
             assertLoadable(model, boxes);
-            assertTrue(boxes.stream().anyMatch(box -> box[1][1] == 24), model + ": no plate reaching y 24");
-            assertTrue(boxes.stream().allMatch(box -> box[1][1] <= 24), model + ": reaches above y 24");
+            assertTrue(boxes.stream().anyMatch(box -> box[1][1] == 8), model + ": no plate reaching y 8");
+            assertTrue(boxes.stream().allMatch(box -> box[0][1] >= 0 && box[1][1] <= 8),
+                model + ": not inside the lower half of its block");
         }
     }
 

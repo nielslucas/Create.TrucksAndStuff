@@ -6,6 +6,7 @@
   "mixins": [
     "BezierConnectionMixin",
     "CarriageControlsMixin",
+    "ContraptionSaddleGlueMixin",
     "CarriageTrailerAnchorsMixin",
     "StationMarkerMixin"
   ],
