@@ -17,8 +17,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs into connected
- * stairs). The grid can only show one result for one item, so no two of them may start from the same item. Other
+ * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs and slabs into
+ * connected ones). The grid can only show one result for one item, so no two of them may start from the same item. Other
  * shape changes (fender, grille) go through the stonecutter.
  */
 class OneItemRecipesTest {
@@ -45,12 +45,13 @@ class OneItemRecipesTest {
     }
 
     @Test
-    void connectedStairsCraftBothWays() throws IOException {
-        for (String stairs : List.of("truck_casing_stairs", "industrial_truck_casing_stairs")) {
-            String connected = stairs + "_connected";
+    void connectedStairsAndSlabsCraftBothWays() throws IOException {
+        for (String plain : List.of("truck_casing_stairs", "industrial_truck_casing_stairs", "truck_casing_slab",
+            "industrial_truck_casing_slab")) {
+            String connected = plain + "_connected";
 
-            assertTurnsInto(RECIPES.resolve(connected + ".json"), stairs, connected);
-            assertTurnsInto(RECIPES.resolve(stairs + "_from_connected.json"), connected, stairs);
+            assertTurnsInto(RECIPES.resolve(connected + ".json"), plain, connected);
+            assertTurnsInto(RECIPES.resolve(plain + "_from_connected.json"), connected, plain);
         }
     }
 

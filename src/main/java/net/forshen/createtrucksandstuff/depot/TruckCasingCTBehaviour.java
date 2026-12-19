@@ -11,8 +11,10 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
  * Joins Truck Casing faces into one panel, also across the Truck Grille Block, whose sides, top, bottom and back are
@@ -23,22 +25,30 @@ import net.minecraft.world.level.block.state.BlockState;
  * Connected stairs join the stairs beside them in a row: the same facing and half, side by side across the facing.
  * Create gives every quad of one direction the same piece of the sheet, so the step and the lower part of a stair face
  * show the two halves of one joined casing face. On their full faces (the back, the bottom) stairs also join the casing.
+ * <p>
+ * Connected slabs join the slabs beside them in the same half; a double slab is a full block and joins like the casing.
+ * On their full face (the bottom of a bottom slab, the top of a top slab) half slabs also join the casing.
  */
 public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     private final Supplier<? extends Block> casing;
     private final Supplier<? extends Block> bodyPanel;
     private final Supplier<? extends Block> grilleBlock;
     private final Supplier<? extends Block> connectedStairs;
+    private final Supplier<? extends Block> connectedSlab;
 
-    /** The casing, body panel, grille block and connected stairs of this kind; a part this kind lacks gives null. */
+    /**
+     * The casing, body panel, grille block, connected stairs and connected slab of this kind; a part this kind lacks
+     * gives null.
+     */
     public TruckCasingCTBehaviour(CTSpriteShiftEntry shift, Supplier<? extends Block> casing,
                                   Supplier<? extends Block> bodyPanel, Supplier<? extends Block> grilleBlock,
-                                  Supplier<? extends Block> connectedStairs) {
+                                  Supplier<? extends Block> connectedStairs, Supplier<? extends Block> connectedSlab) {
         super(shift);
         this.casing = casing;
         this.bodyPanel = bodyPanel;
         this.grilleBlock = grilleBlock;
         this.connectedStairs = connectedStairs;
+        this.connectedSlab = connectedSlab;
     }
 
     @Override
@@ -50,6 +60,10 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
 
         if (is(state, connectedStairs) && is(other, connectedStairs)) {
             return inOneRow(state, other, pos, otherPos);
+        }
+
+        if (is(state, connectedSlab) && is(other, connectedSlab) && !bothDouble(state, other)) {
+            return inOneLayer(state, other, pos, otherPos);
         }
 
         return hasCasingFace(state, face) && hasCasingFace(other, face);
@@ -103,6 +117,15 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
         return offset.getY() == 0 && facing.getAxis().choose(offset.getX(), 0, offset.getZ()) == 0;
     }
 
+    private static boolean bothDouble(BlockState state, BlockState other) {
+        return state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE && other.getValue(SlabBlock.TYPE) == SlabType.DOUBLE;
+    }
+
+    // slabs in the same half, side by side: a slab above or below another one has its border in another place
+    private static boolean inOneLayer(BlockState state, BlockState other, BlockPos pos, BlockPos otherPos) {
+        return state.getValue(SlabBlock.TYPE) == other.getValue(SlabBlock.TYPE) && otherPos.getY() == pos.getY();
+    }
+
     private boolean hasCasingFace(BlockState state, Direction face) {
         if (is(state, casing)) {
             return true;
@@ -112,8 +135,8 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
             return MultifaceBlock.hasFace(state, face);
         }
 
-        // a stair's shape does not depend on where it stands
-        if (is(state, connectedStairs)) {
+        // the shape of a stair or slab does not depend on where it stands
+        if (is(state, connectedStairs) || is(state, connectedSlab)) {
             return Block.isFaceFull(state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), face);
         }
 

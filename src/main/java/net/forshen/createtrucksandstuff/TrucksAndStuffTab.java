@@ -41,6 +41,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckDepots.TRUCK_CASING_STAIRS_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_STAIRS_CONNECTED_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_SLAB_ITEM.get());
+                output.accept(TruckDepots.TRUCK_CASING_SLAB_CONNECTED_ITEM.get());
                 output.accept(TruckDepots.TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.TRUCK_GLASS_PANE_ITEM.get());
@@ -51,6 +52,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANE_ITEM.get());
