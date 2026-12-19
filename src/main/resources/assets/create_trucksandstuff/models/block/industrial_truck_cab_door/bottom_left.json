@@ -1,0 +1,8 @@
+{
+  "parent": "create_trucksandstuff:block/cab_door/bottom_left",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "bottom": "create_trucksandstuff:block/industrial_truck_cab_door_bottom",
+    "top": "create_trucksandstuff:block/industrial_truck_cab_door_top"
+  }
+}

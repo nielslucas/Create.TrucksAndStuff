@@ -1,0 +1,109 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Cab Door, light and Industrial: the casing texture of its kind with a window in the top half (the Truck
+# Glass colours, see-through) and a handle at the top of the bottom half. Vanilla doors draw the handle on the left of
+# the texture and mirror it for the other hinge, so the handle sits on the left here too.
+
+palette
+  w 50c4e4ec
+  g 80a8cad4
+  q b0ffffff
+  x 26a4c4cc
+end
+
+# dark lip around the glass, glass with the Truck Glass's two highlight streaks
+define @window
+dddddddddddd
+dwwwwwwwwwwd
+dwwwwwwwwqwd
+dwwwwwwwqwwd
+dwwwwwwqwwwd
+dwwwwwwwwwwd
+dwwwwwwwwwwd
+dwwwwwwwwwwd
+dwwwwwwwwwwd
+dwqwwwwwwwwd
+dwwqwwwwwwwd
+dwwwqwwwwwwd
+dwwwwwwwwwwd
+dddddddddddd
+end
+
+# a recessed grip: shadow on top, the bar, a light edge below
+define @handle
+kkkkk
+kbbbk
+vvvvv
+end
+
+# a small door seen from the side it opens: window on top, plate below, handle on the left
+define @item
+....eeeeeeee....
+....ejjjjjjl....
+....ejwwwwdl....
+....ejwwqwdl....
+....ejwqwwdl....
+....ejwwwwdl....
+....ejddddel....
+....eaaaaaal....
+....ekkkaaal....
+....ebbbaaal....
+....evvvaaal....
+....eaaaaaal....
+....eaaaaaal....
+....eaaaaaal....
+....ellllllc....
+................
+end
+
+palette @light
+  d 535d67
+  k 3b434c
+  b 6c7680
+  v c2cad1
+  e 8c97a0
+  j e1e7ea
+  l a7b2ba
+  c 737d87
+  a 656f79
+end
+
+palette @industrial
+  d 262c34
+  k 1a1f25
+  b 3d454f
+  v a9b3bb
+  e 4a535d
+  j a9b3bb
+  l 5d6771
+  c 3d454f
+  a 373e48
+end
+
+image block/truck_cab_door_top.png
+base block/truck_casing.png
+use @light
+stamp 2 2 @window
+
+image block/truck_cab_door_bottom.png
+base block/truck_casing.png
+use @light
+stamp 0 2 @handle
+
+image item/truck_cab_door.png
+use @light
+grid @item
+
+image block/industrial_truck_cab_door_top.png
+base block/industrial_truck_casing.png
+use @industrial
+stamp 2 2 @window
+
+image block/industrial_truck_cab_door_bottom.png
+base block/industrial_truck_casing.png
+use @industrial
+stamp 0 2 @handle
+
+image item/industrial_truck_cab_door.png
+use @industrial
+grid @item

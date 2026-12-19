@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GG",
+    "II",
+    "II"
+  ],
+  "key": {
+    "G": {
+      "item": "create_trucksandstuff:truck_glass_pane"
+    },
+    "I": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:truck_cab_door",
+    "count": 3
+  }
+}
