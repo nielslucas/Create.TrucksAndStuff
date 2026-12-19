@@ -1,0 +1,12 @@
+{
+  "multipart": [
+    {"when": {"axis": "z", "joined_north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_middle"}},
+    {"when": {"axis": "z", "joined_north": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_end"}},
+    {"when": {"axis": "z", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_middle", "y": 180}},
+    {"when": {"axis": "z", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_end", "y": 180}},
+    {"when": {"axis": "x", "joined_north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_middle", "y": 90}},
+    {"when": {"axis": "x", "joined_north": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_end", "y": 90}},
+    {"when": {"axis": "x", "joined_south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_middle", "y": 270}},
+    {"when": {"axis": "x", "joined_south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_fuel_tank/half_end", "y": 270}}
+  ]
+}

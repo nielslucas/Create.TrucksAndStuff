@@ -32,6 +32,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_HALF_BLOCK_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FENDER_FULL_BLOCK_ITEM.get());
+                output.accept(TruckFrames.TRUCK_FUEL_TANK_ITEM.get());
                 output.accept(TruckFrames.TRUCK_GRILLE_ITEM.get());
                 output.accept(TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get());
                 output.accept(TruckFrames.TRUCK_BULL_BAR_ITEM.get());
@@ -61,6 +62,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FUEL_TANK_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_BULL_BAR_ITEM.get());

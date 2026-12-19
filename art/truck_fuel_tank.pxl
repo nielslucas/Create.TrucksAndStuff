@@ -1,0 +1,77 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Fuel Tank in the Truck Fender's steel. The side is horizontal ribs, four rows each (light top edge, rib face,
+# shadow, plate) and seamless left to right, so a long tank reads as one. The cap is a plate with a light rim, four bolts
+# and a filler neck; the tank's top uses its plain middle.
+palette
+  W eaeef1
+  L d4dbe0
+  K c6ced4
+  M b8c1c8
+  N 939da6
+  a 656f79
+  b 616b75
+  c 6c7680
+  k 4e5862
+end
+
+image block/truck_fuel_tank.png
+grid
+LLKLLLLKLLLLKLLL
+MMMMKMMMMMKMMMMM
+NNNNNNNNNNNNNNNN
+abaacaaabaacabaa
+LLLKLLLLLKLLLLKL
+MMKMMMMMKMMMMMMK
+NNNNNNNNNNNNNNNN
+aacaabaaacaaabaa
+LKLLLLKLLLLLKLLL
+MMMMMKMMMMMKMMMM
+NNNNNNNNNNNNNNNN
+abaaacaabaaacaab
+LLLLKLLLKLLLLLKL
+MKMMMMMKMMMMKMMM
+NNNNNNNNNNNNNNNN
+aaabaacaaabaacaa
+end
+
+image block/truck_fuel_tank_cap.png
+grid
+WLLLLLLLLLLLLLLM
+LkkkkkkkkkkkkkMN
+LkabaacaabaacaMN
+LkaWNaabaacWNaMN
+LkaNkacaabaNkaMN
+LkcaabakkaaacbMN
+LkaabakMMkaacaMN
+LkbaakMWLMkbacMN
+LkaackMLNMkaabMN
+LkabaakMMkacaaMN
+LkacaabkkaabacMN
+LkaWNaacaabWNaMN
+LkaNkaabaacNkaMN
+LkcaabaacaabacMN
+LMMMMMMMMMMMMMMN
+MNNNNNNNNNNNNNNN
+end
+
+# the top: plain plate with a light edge along both long sides, seamless along the tank
+image block/truck_fuel_tank_top.png
+grid
+LLKabaacaabaacLL
+LLkaacabaaacakLL
+LKkabaaacabaakKL
+LLkaacaabaacakLL
+LLkabaaacaabakKL
+LKkaacabaaacakLL
+LLkabaaacaabakLL
+LLkaabacaacaakKL
+LKkacaabaabaakLL
+LLkabaaacaabakLL
+LLkaacabaacaakKL
+LKkabaacaabaakLL
+LLkaacaabaacakLL
+LLkabaaacaabakKL
+LKkaabacaacaakLL
+LLkacaabaabaakLL
+end

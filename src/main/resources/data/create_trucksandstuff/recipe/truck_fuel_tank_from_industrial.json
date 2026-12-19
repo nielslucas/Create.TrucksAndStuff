@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {"item": "create_trucksandstuff:industrial_truck_fuel_tank"}
+  ],
+  "result": {"id": "create_trucksandstuff:truck_fuel_tank", "count": 1}
+}
