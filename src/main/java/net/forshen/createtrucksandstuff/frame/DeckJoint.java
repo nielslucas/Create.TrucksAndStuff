@@ -6,8 +6,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 
 /**
  * A deck piece that a Truck Flatbed or Truck Steel Deck next to it runs on into, so the flatbed draws no side beam on
- * that side: the straight sides of the Truck Steel Deck Corner, the ends of the Truck Steel Deck Step, and the Truck
- * Saddle (the Truck Kingpin's plate above it is level with a deck in the top half).
+ * that side: the straight sides of the Truck Steel Deck Corner and the ends of the Truck Steel Deck Step.
  */
 public interface DeckJoint {
     /** Whether a deck in the given half meets this piece at the given side of this piece. */
