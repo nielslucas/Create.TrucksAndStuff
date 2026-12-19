@@ -9,8 +9,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The Truck Saddle is half a block high; the Truck Kingpin in the block above sticks half a block out of its bottom, so
- * its plate lies on the saddle's. Every element stays where Minecraft loads it (-16 to 32).
+ * The Truck Saddle is half a block high; the Truck Kingpin in the block above is a flat plate with a pin poking out of
+ * its bottom into the saddle's slot. Every element stays where Minecraft loads it (-16 to 32).
  */
 class TruckSaddleModelTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
@@ -29,14 +29,16 @@ class TruckSaddleModelTest {
     }
 
     @Test
-    void kingpinSticksHalfABlockOutOfTheBottom() throws IOException {
+    void kingpinIsAPlateWithAPinIntoTheSaddle() throws IOException {
         for (String model : List.of("truck_kingpin", "industrial_truck_kingpin")) {
             List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve(model + ".json"));
 
             assertLoadable(model, boxes);
-            // the plate meets the saddle's at y -8; only the pin goes lower, into the saddle's slot
-            assertTrue(boxes.stream().anyMatch(box -> box[0][1] == -8 && box[1][0] - box[0][0] == 16),
-                model + ": no full plate starting at y -8");
+            assertTrue(boxes.stream().anyMatch(box -> box[0][1] == 0 && box[1][0] - box[0][0] == 16),
+                model + ": no full plate at the bottom of the block");
+            // the pin pokes through the gap down into the slot of the half-block saddle below (its plate top is y -8)
+            assertTrue(boxes.stream().anyMatch(box -> box[0][1] < -8 && box[1][1] == 0 && box[1][0] - box[0][0] <= 4),
+                model + ": no pin reaching into the saddle");
         }
     }
 

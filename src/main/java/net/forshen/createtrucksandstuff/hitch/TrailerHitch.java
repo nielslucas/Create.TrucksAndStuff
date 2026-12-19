@@ -7,7 +7,7 @@ package net.forshen.createtrucksandstuff.hitch;
 public final class TrailerHitch {
     /** Blocks a kingpin may be off its saddle along the train and still couple. */
     private static final double ALONG_TRAIN_TOLERANCE = 1;
-    /** The kingpin stands right on top of the saddle; its plate sticks half a block down onto the half-block saddle. */
+    /** The kingpin stands right on top of the saddle; its pin pokes down into the half-block saddle's slot. */
     public static final int KINGPIN_HEIGHT_ABOVE_SADDLE = 1;
 
     /**

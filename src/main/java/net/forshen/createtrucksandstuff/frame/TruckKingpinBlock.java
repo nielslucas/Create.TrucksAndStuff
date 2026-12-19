@@ -13,20 +13,19 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The front of a trailer, right on top of the tractor's Truck Saddle: a plate that sticks half a block out of its bottom
- * onto the half-block saddle, with the pin under it in the saddle's slot. It runs along the truck, so its axis comes
- * from the Truck Saddle below it or a neighbouring frame or fender, else from the player's view.
+ * The front of a trailer, right on top of the tractor's Truck Saddle: a flat plate with a pin poking out of its bottom
+ * into the half-block saddle's slot. It runs along the truck, so its axis comes from the Truck Saddle below it or a
+ * neighbouring frame or fender, else from the player's view.
  */
 public class TruckKingpinBlock extends Block {
     public static final MapCodec<TruckKingpinBlock> CODEC = simpleCodec(TruckKingpinBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
-    // the top plate and the rails under it, inside the block; the plate below the block has no outline
-    private static final VoxelShape SHAPE = Shapes.or(box(0, 12, 0, 16, 16, 16), box(1, 0, 1, 15, 12, 15));
+    // the plate; the pin under the block has no outline
+    private static final VoxelShape SHAPE = box(0, 0, 0, 16, 3, 16);
 
     public TruckKingpinBlock(Properties properties) {
         super(properties);
