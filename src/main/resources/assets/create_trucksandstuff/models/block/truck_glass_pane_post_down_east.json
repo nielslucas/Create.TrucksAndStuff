@@ -1,0 +1,8 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {"frame": "create_trucksandstuff:block/truck_casing", "particle": "create_trucksandstuff:block/truck_casing"},
+  "elements": [
+        {"name": "post", "from": [13.99,-0.01,6.99], "to": [16.01,2.01,9.01], "faces": {"north": {"texture": "#frame", "uv": [0,14,2,16]}, "east": {"texture": "#frame", "uv": [7,14,9,16]}, "south": {"texture": "#frame", "uv": [14,14,16,16]}, "west": {"texture": "#frame", "uv": [7,14,9,16]}, "up": {"texture": "#frame", "uv": [14,7,16,9]}, "down": {"texture": "#frame", "uv": [14,7,16,9]}}}
+  ]
+}

@@ -8,15 +8,25 @@ import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.track.TrackTargetingBlockItem;
 import java.util.List;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -98,21 +108,67 @@ public final class TruckDepots {
     }
 
     // a pane of glass that stands on a block edge, for the windshield and windows of a cab
-    public static final DeferredBlock<TruckGlassPanelBlock> TRUCK_GLASS_PANEL = registerGlassPanel("truck_glass_panel");
-    public static final DeferredItem<BlockItem> TRUCK_GLASS_PANEL_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GLASS_PANEL);
-    public static final DeferredBlock<TruckGlassPanelBlock> INDUSTRIAL_TRUCK_GLASS_PANEL =
-        registerGlassPanel("industrial_truck_glass_panel");
-    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_GLASS_PANEL_ITEM =
-        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_GLASS_PANEL);
+    public static final DeferredBlock<TruckGlassEdgePaneBlock> TRUCK_GLASS_EDGE_PANE = registerGlassEdgePane("truck_glass_edge_pane");
+    public static final DeferredItem<BlockItem> TRUCK_GLASS_EDGE_PANE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GLASS_EDGE_PANE);
+    public static final DeferredBlock<TruckGlassEdgePaneBlock> INDUSTRIAL_TRUCK_GLASS_EDGE_PANE =
+        registerGlassEdgePane("industrial_truck_glass_edge_pane");
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_GLASS_EDGE_PANE_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_GLASS_EDGE_PANE);
 
-    private static DeferredBlock<TruckGlassPanelBlock> registerGlassPanel(String id) {
-        return BLOCKS.register(id, () -> new TruckGlassPanelBlock(BlockBehaviour.Properties.of()
+    // a pane of glass that stands in the middle of its block, facing the player, for a windshield
+    public static final DeferredBlock<TruckGlassPaneBlock> TRUCK_GLASS_PANE =
+        BLOCKS.register("truck_glass_pane", () -> new TruckGlassPaneBlock(glassProperties()));
+    public static final DeferredItem<BlockItem> TRUCK_GLASS_PANE_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_GLASS_PANE);
+    public static final DeferredBlock<TruckGlassPaneBlock> INDUSTRIAL_TRUCK_GLASS_PANE =
+        BLOCKS.register("industrial_truck_glass_pane", () -> new TruckGlassPaneBlock(glassProperties()));
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_GLASS_PANE_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_GLASS_PANE);
+    // the same panes after a wrench click, joining their neighbours like a vanilla glass pane; no item of their own
+    public static final DeferredBlock<TruckGlassPaneConnectedBlock> TRUCK_GLASS_PANE_CONNECTED =
+        BLOCKS.register("truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
+    public static final DeferredBlock<TruckGlassPaneConnectedBlock> INDUSTRIAL_TRUCK_GLASS_PANE_CONNECTED =
+        BLOCKS.register("industrial_truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
+
+    // an Edge Pane after a wrench click: half its width, for a corner; no item of its own
+    public static final DeferredBlock<TruckGlassHalfEdgePaneBlock> TRUCK_GLASS_HALF_EDGE_PANE =
+        BLOCKS.register("truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
+    public static final DeferredBlock<TruckGlassHalfEdgePaneBlock> INDUSTRIAL_TRUCK_GLASS_HALF_EDGE_PANE =
+        BLOCKS.register("industrial_truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
+
+    // the glass panes of the same kind (light or Industrial) as the given one: the wrench swaps between them, and only
+    // panes of one kind join into one window
+    static TruckGlassPaneBlock flatPane(Block sameKind) {
+        return isIndustrial(sameKind) ? INDUSTRIAL_TRUCK_GLASS_PANE.get() : TRUCK_GLASS_PANE.get();
+    }
+
+    static TruckGlassPaneConnectedBlock connectedPane(Block sameKind) {
+        return isIndustrial(sameKind) ? INDUSTRIAL_TRUCK_GLASS_PANE_CONNECTED.get() : TRUCK_GLASS_PANE_CONNECTED.get();
+    }
+
+    static TruckGlassEdgePaneBlock edgePane(Block sameKind) {
+        return isIndustrial(sameKind) ? INDUSTRIAL_TRUCK_GLASS_EDGE_PANE.get() : TRUCK_GLASS_EDGE_PANE.get();
+    }
+
+    static TruckGlassHalfEdgePaneBlock halfEdgePane(Block sameKind) {
+        return isIndustrial(sameKind) ? INDUSTRIAL_TRUCK_GLASS_HALF_EDGE_PANE.get() : TRUCK_GLASS_HALF_EDGE_PANE.get();
+    }
+
+    private static boolean isIndustrial(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).getPath().startsWith("industrial_");
+    }
+
+    private static DeferredBlock<TruckGlassEdgePaneBlock> registerGlassEdgePane(String id) {
+        return BLOCKS.register(id, () -> new TruckGlassEdgePaneBlock(glassProperties()));
+    }
+
+    private static BlockBehaviour.Properties glassProperties() {
+        return BlockBehaviour.Properties.of()
             .mapColor(MapColor.NONE)
             .strength(0.3F)
             .sound(SoundType.GLASS)
             .noOcclusion()
             .isViewBlocking((state, level, position) -> false)
-            .isSuffocating((state, level, position) -> false)));
+            .isSuffocating((state, level, position) -> false);
     }
 
     private static DeferredBlock<TruckDepotBlock> registerDepot(String id) {

@@ -21,11 +21,11 @@ class IndustrialPartsDataTest {
     private static final Path DATA = Path.of("src/main/resources/data/create_trucksandstuff");
     // the light parts that have an Industrial twin so far; each task adds its parts here
     private static final List<String> DONE = List.of("truck_casing", "truck_body_panel", "smooth_truck_body_panel",
-        "truck_glass_panel", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_flatbed", "truck_grille", "truck_grille_block",
+        "truck_glass_edge_pane", "truck_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_flatbed", "truck_grille", "truck_grille_block",
         "truck_bull_bar", "truck_exhaust_pipe", "truck_depot", "truck_steering_wheel");
     // models and textures that have no Industrial twin
     private static final Pattern LIGHT_REFERENCE =
-        Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:smooth_)?truck_(?!tyre|bogey|glass_pane(?!l))");
+        Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:smooth_)?truck_(?!tyre|bogey|glass(?!_))");
 
     @Test
     void everyPartHasItsFiles() {

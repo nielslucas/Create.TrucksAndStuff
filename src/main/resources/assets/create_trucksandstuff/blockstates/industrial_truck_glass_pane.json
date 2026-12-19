@@ -1,0 +1,22 @@
+{
+  "multipart": [
+    {"when": {"axis": "z"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane"}},
+    {"when": {"axis": "x"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane", "y": 90}},
+    {"when": {"axis": "z", "rim_east": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_east"}},
+    {"when": {"axis": "z", "rim_west": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_west"}},
+    {"when": {"axis": "z", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_up"}},
+    {"when": {"axis": "z", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_down"}},
+    {"when": {"OR": [{"axis": "z", "rim_up": "true"}, {"axis": "z", "rim_east": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_up_east"}},
+    {"when": {"OR": [{"axis": "z", "rim_up": "true"}, {"axis": "z", "rim_west": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_up_west"}},
+    {"when": {"OR": [{"axis": "z", "rim_down": "true"}, {"axis": "z", "rim_east": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_down_east"}},
+    {"when": {"OR": [{"axis": "z", "rim_down": "true"}, {"axis": "z", "rim_west": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_down_west"}},
+    {"when": {"axis": "x", "rim_south": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_east", "y": 90}},
+    {"when": {"axis": "x", "rim_north": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_west", "y": 90}},
+    {"when": {"axis": "x", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_up", "y": 90}},
+    {"when": {"axis": "x", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_rim_down", "y": 90}},
+    {"when": {"OR": [{"axis": "x", "rim_up": "true"}, {"axis": "x", "rim_south": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_up_east", "y": 90}},
+    {"when": {"OR": [{"axis": "x", "rim_up": "true"}, {"axis": "x", "rim_north": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_up_west", "y": 90}},
+    {"when": {"OR": [{"axis": "x", "rim_down": "true"}, {"axis": "x", "rim_south": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_down_east", "y": 90}},
+    {"when": {"OR": [{"axis": "x", "rim_down": "true"}, {"axis": "x", "rim_north": "true"}]}, "apply": {"model": "create_trucksandstuff:block/industrial_truck_glass_pane_post_down_west", "y": 90}}
+  ]
+}

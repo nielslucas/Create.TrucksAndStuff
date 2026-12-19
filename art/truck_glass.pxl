@@ -8,7 +8,7 @@ palette
 end
 
 # no frame: neighbouring panes run into each other without a seam
-image block/truck_glass_pane.png
+image block/truck_glass.png
 grid
 ffffffffffffffff
 ffffffffffffffff

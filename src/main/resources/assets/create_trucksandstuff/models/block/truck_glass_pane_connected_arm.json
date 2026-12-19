@@ -1,0 +1,8 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {"glass": "create_trucksandstuff:block/truck_glass", "particle": "create_trucksandstuff:block/truck_glass"},
+  "elements": [
+    {"name": "arm", "from": [7,0,0], "to": [9,16,7], "faces": {"east": {"texture": "#glass", "uv": [9,0,16,16]}, "west": {"texture": "#glass", "uv": [0,0,7,16]}}}
+  ]
+}
