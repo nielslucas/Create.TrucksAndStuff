@@ -8,8 +8,10 @@ import net.forshen.createtrucksandstuff.frame.TruckGrilleFullBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -17,25 +19,47 @@ import net.minecraft.world.level.block.state.BlockState;
  * Truck Casing too. Only the grille's front is no casing, so a face in that plane does not join it. A Truck Body Panel
  * joins on its outward face, the one on the block's edge: its inward face and edges use a plain steel sprite, which
  * Create leaves as it is. Light and Industrial parts are two kinds: each joins only faces of its own kind.
+ * <p>
+ * Connected stairs join the stairs beside them in a row: the same facing and half, side by side across the facing.
+ * Create gives every quad of one direction the same piece of the sheet, so the step and the lower part of a stair face
+ * show the two halves of one joined casing face. On their full faces (the back, the bottom) stairs also join the casing.
  */
 public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     private final Supplier<? extends Block> casing;
     private final Supplier<? extends Block> bodyPanel;
     private final Supplier<? extends Block> grilleBlock;
+    private final Supplier<? extends Block> connectedStairs;
 
-    /** The casing, body panel and grille block of this kind; a kind without a body panel or grille block yet gives null. */
+    /** The casing, body panel, grille block and connected stairs of this kind; a part this kind lacks gives null. */
     public TruckCasingCTBehaviour(CTSpriteShiftEntry shift, Supplier<? extends Block> casing,
-                                  Supplier<? extends Block> bodyPanel, Supplier<? extends Block> grilleBlock) {
+                                  Supplier<? extends Block> bodyPanel, Supplier<? extends Block> grilleBlock,
+                                  Supplier<? extends Block> connectedStairs) {
         super(shift);
         this.casing = casing;
         this.bodyPanel = bodyPanel;
         this.grilleBlock = grilleBlock;
+        this.connectedStairs = connectedStairs;
     }
 
     @Override
     public boolean connectsTo(BlockState state, BlockState other, BlockAndTintGetter reader, BlockPos pos,
         BlockPos otherPos, Direction face) {
-        return hasCasingFace(other, face) && !isBeingBlocked(state, reader, pos, otherPos, face);
+        if (isBeingBlocked(state, reader, pos, otherPos, face)) {
+            return false;
+        }
+
+        if (is(state, connectedStairs) && is(other, connectedStairs)) {
+            return inOneRow(state, other, pos, otherPos);
+        }
+
+        return hasCasingFace(state, face) && hasCasingFace(other, face);
+    }
+
+    // a stair face can be hidden by the block in front of it while the step further in still shows: that step needs
+    // the joined texture too
+    @Override
+    public boolean buildContextForOccludedDirections() {
+        return true;
     }
 
     // the grille block's model is turned to its facing, and so are the textures on its top and bottom
@@ -66,6 +90,19 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
         return turned;
     }
 
+    // stairs side by side, facing the same way: one behind the other or above each other, their steps would not line up
+    private static boolean inOneRow(BlockState state, BlockState other, BlockPos pos, BlockPos otherPos) {
+        Direction facing = state.getValue(StairBlock.FACING);
+
+        if (facing != other.getValue(StairBlock.FACING) || state.getValue(StairBlock.HALF) != other.getValue(StairBlock.HALF)) {
+            return false;
+        }
+
+        BlockPos offset = otherPos.subtract(pos);
+
+        return offset.getY() == 0 && facing.getAxis().choose(offset.getX(), 0, offset.getZ()) == 0;
+    }
+
     private boolean hasCasingFace(BlockState state, Direction face) {
         if (is(state, casing)) {
             return true;
@@ -73,6 +110,11 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
 
         if (is(state, bodyPanel)) {
             return MultifaceBlock.hasFace(state, face);
+        }
+
+        // a stair's shape does not depend on where it stands
+        if (is(state, connectedStairs)) {
+            return Block.isFaceFull(state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), face);
         }
 
         return is(state, grilleBlock) && state.getValue(TruckGrilleBlock.FACING) != face;

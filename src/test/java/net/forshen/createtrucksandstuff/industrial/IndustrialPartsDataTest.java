@@ -23,13 +23,16 @@ class IndustrialPartsDataTest {
     private static final List<String> DONE = List.of("truck_casing", "truck_body_panel", "smooth_truck_body_panel",
         "truck_glass_edge_pane", "truck_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_flatbed", "truck_grille", "truck_grille_block",
         "truck_bull_bar", "truck_exhaust_pipe", "truck_depot", "truck_steering_wheel");
+    // Industrial twins that are not crafted from the light part: their one-item recipe already makes another block (see
+    // OneItemRecipesTest)
+    private static final List<String> WITHOUT_CONVERSION = List.of("truck_casing_stairs_connected");
     // models and textures that have no Industrial twin
     private static final Pattern LIGHT_REFERENCE =
         Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:smooth_)?truck_(?!tyre|bogey|glass(?!_))");
 
     @Test
     void everyPartHasItsFiles() {
-        for (String id : DONE) {
+        for (String id : allTwins()) {
             String twin = "industrial_" + id;
 
             assertTrue(Files.exists(ASSETS.resolve("blockstates/" + twin + ".json")), twin + " blockstate");
@@ -40,7 +43,7 @@ class IndustrialPartsDataTest {
 
     @Test
     void nothingPointsAtTheLightPart() throws IOException {
-        for (String id : DONE) {
+        for (String id : allTwins()) {
             String twin = "industrial_" + id;
 
             assertNoLightReference(ASSETS.resolve("blockstates/" + twin + ".json"));
@@ -69,7 +72,7 @@ class IndustrialPartsDataTest {
 
     @Test
     void lootTableDropsTheIndustrialPart() throws IOException {
-        for (String id : DONE) {
+        for (String id : allTwins()) {
             String lootTable = read(DATA.resolve("loot_table/blocks/industrial_" + id + ".json"));
 
             assertTrue(lootTable.contains("\"name\":\"create_trucksandstuff:industrial_" + id + "\""), id);
@@ -117,6 +120,10 @@ class IndustrialPartsDataTest {
             assertTrue(back.contains("\"item\":\"create_trucksandstuff:industrial_" + id + "\""), id);
             assertTrue(back.contains("\"id\":\"create_trucksandstuff:" + id + "\""), id);
         }
+    }
+
+    private static List<String> allTwins() {
+        return Stream.concat(DONE.stream(), WITHOUT_CONVERSION.stream()).toList();
     }
 
     private static void assertNoLightReference(Path file) throws IOException {
