@@ -12,6 +12,7 @@
   ],
   "client": [
     "CarriageBogeyAccessor",
+    "CarriageCouplingRendererMixin",
     "SegmentAnglesMixin",
     "StationScreenTextsMixin",
     "TrackRendererMixin",
