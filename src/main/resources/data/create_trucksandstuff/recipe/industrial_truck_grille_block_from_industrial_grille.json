@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    {"item": "create_trucksandstuff:industrial_truck_grille"}
-  ],
-  "result": {"id": "create_trucksandstuff:industrial_truck_grille_block", "count": 1}
-}

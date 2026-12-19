@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,14 +18,11 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs into connected
- * stairs). The grid can only show one result for one item, so no two of them may start from the same item.
+ * stairs). The grid can only show one result for one item, so no two of them may start from the same item. Other
+ * shape changes (fender, grille) go through the stonecutter.
  */
 class OneItemRecipesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
-    // the items checked so far; the fender and grille chains still clash with their light <-> Industrial recipes
-    private static final List<String> CHECKED = List.of("create_trucksandstuff:truck_casing_stairs",
-        "create_trucksandstuff:truck_casing_stairs_connected", "create_trucksandstuff:industrial_truck_casing_stairs",
-        "create_trucksandstuff:industrial_truck_casing_stairs_connected");
     private static final Pattern ONE_ITEM =
         Pattern.compile("\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{\"item\":\"([^\"]+)\"}]");
     private static final Pattern RESULT = Pattern.compile("\"result\":\\{\"id\":\"([^\"]+)\"");
@@ -36,7 +34,7 @@ class OneItemRecipesTest {
         for (Path recipe : recipes()) {
             Matcher matcher = ONE_ITEM.matcher(read(recipe));
 
-            if (!matcher.find() || !CHECKED.contains(matcher.group(1))) {
+            if (!matcher.find()) {
                 continue;
             }
 
@@ -54,6 +52,52 @@ class OneItemRecipesTest {
             assertTurnsInto(RECIPES.resolve(connected + ".json"), stairs, connected);
             assertTurnsInto(RECIPES.resolve(stairs + "_from_connected.json"), connected, stairs);
         }
+    }
+
+    // the fender shapes are cut into each other in the stonecutter, so the one-item crafting recipe of each stays free
+    // for its light <-> Industrial twin
+    @Test
+    void stonecutterTurnsEveryFenderShapeIntoTheOthers() throws IOException {
+        List<String> fenders = List.of("truck_fender", "truck_fender_half_block", "truck_fender_full_block");
+
+        for (String prefix : List.of("", "industrial_")) {
+            for (String result : fenders) {
+                for (String ingredient : fenders) {
+                    if (result.equals(ingredient)) {
+                        continue;
+                    }
+
+                    assertCut(prefix + ingredient, prefix + result);
+                }
+            }
+        }
+    }
+
+    // the Grille Block is crafted; the thin Truck Grille is only cut from it, never back
+    @Test
+    void stonecutterCutsTheGrilleFromTheBlock() throws IOException {
+        for (String prefix : List.of("", "industrial_")) {
+            assertCut(prefix + "truck_grille_block", prefix + "truck_grille");
+            assertFalse(Files.exists(RECIPES.resolve(prefix + "truck_grille_block_from_" + prefix + "truck_grille.json")),
+                prefix + "truck_grille_block from the grille");
+        }
+
+        String crafted = read(RECIPES.resolve("truck_grille_block.json"));
+
+        assertTrue(crafted.contains("\"type\":\"minecraft:crafting_shaped\""), "grille block crafted");
+        assertTrue(crafted.contains("\"result\":{\"id\":\"create_trucksandstuff:truck_grille_block\",\"count\":1}"),
+            "one grille block");
+        assertFalse(Files.exists(RECIPES.resolve("truck_grille.json")), "truck grille crafted");
+    }
+
+    private static void assertCut(String ingredient, String result) throws IOException {
+        Path recipe = RECIPES.resolve(result + "_from_" + ingredient + ".json");
+        String text = read(recipe);
+
+        assertTrue(text.contains("\"type\":\"minecraft:stonecutting\""), recipe.toString());
+        assertTrue(text.contains("\"ingredient\":{\"item\":\"create_trucksandstuff:" + ingredient + "\"}"), recipe.toString());
+        assertTrue(text.contains("\"result\":{\"id\":\"create_trucksandstuff:" + result + "\",\"count\":1}"),
+            recipe.toString());
     }
 
     private static void assertTurnsInto(Path recipe, String ingredient, String result) throws IOException {
