@@ -55,7 +55,7 @@ public class TruckSteelDeckStepBlock extends Block implements IWrenchable, DeckJ
     }
 
     @Override
-    protected MapCodec<TruckSteelDeckStepBlock> codec() {
+    protected MapCodec<? extends TruckSteelDeckStepBlock> codec() {
         return CODEC;
     }
 
@@ -96,8 +96,9 @@ public class TruckSteelDeckStepBlock extends Block implements IWrenchable, DeckJ
         return state;
     }
 
+    // only steps of the same kind (a step and a raised step have other slopes) with the same facing
     private static boolean joins(BlockState state, BlockState neighbourState) {
-        return neighbourState.getBlock() instanceof TruckSteelDeckStepBlock
+        return neighbourState.getBlock().getClass() == state.getBlock().getClass()
             && neighbourState.getValue(FACING) == state.getValue(FACING);
     }
 

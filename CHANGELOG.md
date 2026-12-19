@@ -10,3 +10,4 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 - Truck axles stay straight under the truck in a bend. Set an axle to Steering or Fixed in the axle screen: on a steering axle the wheels turn.
 - Truck Saddle and Truck Kingpin: put the kingpin of a trailer on the saddle of a tractor and assemble both at the Truck Depot. The trailer turns around the saddle in a bend.
 - Truck Steel Deck, with a Corner and a Step: steel floors for trailers, with cut-off front corners and a drop from a raised deck to a low deck.
+- Truck Steel Deck Raised Step: drops the raised deck next to a Truck Kingpin in one slope to a deck one block lower.

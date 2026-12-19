@@ -21,7 +21,7 @@ class IndustrialPartsDataTest {
     private static final Path DATA = Path.of("src/main/resources/data/create_trucksandstuff");
     // the light parts that have an Industrial twin so far; each task adds its parts here
     private static final List<String> DONE = List.of("truck_casing", "truck_body_panel", "smooth_truck_body_panel",
-        "truck_glass_edge_pane", "truck_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "truck_steel_deck", "truck_steel_deck_corner", "truck_steel_deck_step", "truck_grille", "truck_grille_block",
+        "truck_glass_edge_pane", "truck_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "truck_steel_deck", "truck_steel_deck_corner", "truck_steel_deck_step", "truck_steel_deck_raised_step", "truck_grille", "truck_grille_block",
         "truck_bull_bar", "truck_exhaust_pipe", "truck_depot", "truck_steering_wheel", "truck_cab_door");
     // Industrial twins that are not crafted from the light part: their one-item recipe already makes another block (see
     // OneItemRecipesTest)

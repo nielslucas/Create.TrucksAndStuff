@@ -90,14 +90,42 @@ class TruckSteelDeckModelTest {
         assertTrue(hasVertexAt(vertices, 16, 0), "back bottom");
     }
 
+    // from a bottom-half deck in the block above (y 16-20) in one 45 degree slope down to the bottom-half plate (y 0-4)
     @Test
-    void stepSidesAreAtTheBlockSides() throws IOException {
-        for (double[] vertex : vertices("step_side_left")) {
-            assertEquals(16, vertex[0], TOLERANCE, "left side (looking downhill +z) is at x 16");
+    void raisedStepDropsFromTheBlockAboveToBottomHalf() throws IOException {
+        List<double[]> vertices = vertices("raised_step_body");
+
+        assertFalse(vertices.isEmpty());
+
+        for (double[] vertex : vertices) {
+            double top = 20 - vertex[2];
+
+            assertTrue(vertex[0] >= -TOLERANCE && vertex[0] <= 16 + TOLERANCE, "x " + vertex[0]);
+            assertTrue(vertex[1] <= top + TOLERANCE && vertex[1] >= top - 4 - TOLERANCE,
+                "raised step vertex off the profile at z " + vertex[2] + " y " + vertex[1]);
         }
 
-        for (double[] vertex : vertices("step_side_right")) {
-            assertEquals(0, vertex[0], TOLERANCE, "right side is at x 0");
+        assertTrue(hasVertexAt(vertices, 0, 20), "front top");
+        assertTrue(hasVertexAt(vertices, 0, 16), "front bottom");
+        assertTrue(hasVertexAt(vertices, 16, 4), "back top");
+        assertTrue(hasVertexAt(vertices, 16, 0), "back bottom");
+    }
+
+    @Test
+    void stepSidesAreAtTheBlockSides() throws IOException {
+        for (String step : List.of("step", "raised_step")) {
+            List<double[]> left = vertices(step + "_side_left");
+            List<double[]> right = vertices(step + "_side_right");
+
+            assertFalse(left.isEmpty() || right.isEmpty(), step);
+
+            for (double[] vertex : left) {
+                assertEquals(16, vertex[0], TOLERANCE, step + ": left side (looking downhill +z) is at x 16");
+            }
+
+            for (double[] vertex : right) {
+                assertEquals(0, vertex[0], TOLERANCE, step + ": right side is at x 0");
+            }
         }
     }
 
@@ -112,7 +140,8 @@ class TruckSteelDeckModelTest {
 
     @Test
     void stepBlockstateDrawsSidesOnlyWhereNotJoined() throws IOException {
-        for (String step : List.of("truck_steel_deck_step", "industrial_truck_steel_deck_step")) {
+        for (String step : List.of("truck_steel_deck_step", "industrial_truck_steel_deck_step", "truck_steel_deck_raised_step",
+            "industrial_truck_steel_deck_raised_step")) {
             String blockstate = Files.readString(BLOCKSTATES.resolve(step + ".json")).replaceAll("\\s+", "");
 
             assertEquals(4, count(blockstate, "\"when\":\\{\"facing\":\"[a-z]+\"},\"apply\":\\{\"model\":\"[^\"]+/body\""), step);

@@ -70,7 +70,7 @@ public class TruckFlatbedBlock extends Block {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
 
-            state = state.setValue(JOINED.get(side), joins(state, neighbourState, side));
+            state = state.setValue(JOINED.get(side), joins(state, neighbourState, side, context.getLevel(), position));
         }
 
         return state;
@@ -120,14 +120,22 @@ public class TruckFlatbedBlock extends Block {
             return state;
         }
 
-        return state.setValue(JOINED.get(direction), joins(state, neighbourState, direction));
+        return state.setValue(JOINED.get(direction), joins(state, neighbourState, direction, level, position));
     }
 
     /**
      * The floor runs on into a flatbed at the same height, whichever way its planks run, and into a deck piece (corner,
-     * step) that meets a deck at this height on that side.
+     * step) that meets a deck at this height on that side. A deck in the bottom half also runs on into a Truck Steel Deck
+     * Raised Step under that side's neighbour, sloping down away from it.
      */
-    private static boolean joins(BlockState state, BlockState neighbourState, Direction side) {
+    private static boolean joins(BlockState state, BlockState neighbourState, Direction side, BlockGetter level,
+        BlockPos position) {
+        BlockState underNeighbour = level.getBlockState(position.relative(side).below());
+
+        if (state.getValue(HALF) == Half.BOTTOM && TruckSteelDeckRaisedStepBlock.meetsRaisedDeck(underNeighbour, side)) {
+            return true;
+        }
+
         if (neighbourState.getBlock() instanceof DeckJoint joint) {
             return joint.meetsDeck(neighbourState, side.getOpposite(), state.getValue(HALF));
         }

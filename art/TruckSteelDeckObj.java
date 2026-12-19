@@ -44,13 +44,75 @@ public final class TruckSteelDeckObj {
         writeObjModel("truck_steel_deck_step/body", "step_body");
         writeObjModel("truck_steel_deck_step/side_left", "step_side_left");
         writeObjModel("truck_steel_deck_step/side_right", "step_side_right");
-        writeStepItemModel();
+        writeStepItemModel("truck_steel_deck_step");
         write("models/item/truck_steel_deck_corner.json",
             "{\n  \"parent\": \"" + MOD + ":block/truck_steel_deck_corner/bottom\"\n}\n");
         write("models/item/truck_steel_deck_step.json",
             "{\n  \"parent\": \"" + MOD + ":block/truck_steel_deck_step/item\"\n}\n");
         write("blockstates/truck_steel_deck_corner.json", cornerBlockstate());
-        write("blockstates/truck_steel_deck_step.json", stepBlockstate());
+        write("blockstates/truck_steel_deck_step.json", stepBlockstate("truck_steel_deck_step"));
+
+        writeRaisedStepBody();
+        writeRaisedStepSide("raised_step_side_left", 16, 1);
+        writeRaisedStepSide("raised_step_side_right", 0, -1);
+        writeObjModel("truck_steel_deck_raised_step/body", "raised_step_body");
+        writeObjModel("truck_steel_deck_raised_step/side_left", "raised_step_side_left");
+        writeObjModel("truck_steel_deck_raised_step/side_right", "raised_step_side_right");
+        writeStepItemModel("truck_steel_deck_raised_step");
+        // 20 px tall: drawn a little smaller and lower in the inventory, so it stays inside its slot
+        write("models/item/truck_steel_deck_raised_step.json", "{\n"
+            + "  \"parent\": \"" + MOD + ":block/truck_steel_deck_raised_step/item\",\n"
+            + "  \"display\": {\n"
+            + "    \"gui\": {\"rotation\": [30, 225, 0], \"translation\": [0, -0.85, 0], \"scale\": [0.5, 0.5, 0.5]}\n"
+            + "  }\n"
+            + "}\n");
+        write("blockstates/truck_steel_deck_raised_step.json", stepBlockstate("truck_steel_deck_raised_step"));
+    }
+
+    /**
+     * The raised step, drawn for facing south: from a bottom-half deck in the block above (y 16-20 at z 0) in one 45
+     * degree slope down to the bottom-half plate at z 16 (y 0-4), 4 px thick all the way.
+     */
+    private static void writeRaisedStepBody() throws IOException {
+        Obj obj = new Obj("raised_step_body");
+
+        obj.material("top");
+        obj.addQuad(new double[] {0, HALF_DIAGONAL, HALF_DIAGONAL},
+            new Corner(0, 20, 0, 0, 0),
+            new Corner(16, 20, 0, 1, 0),
+            new Corner(16, 4, 16, 1, 1),
+            new Corner(0, 4, 16, 0, 1));
+        obj.material("bottom");
+        obj.addQuad(new double[] {0, -HALF_DIAGONAL, -HALF_DIAGONAL},
+            new Corner(0, 16, 0, 0, 0),
+            new Corner(16, 16, 0, 1, 0),
+            new Corner(16, 0, 16, 1, 1),
+            new Corner(0, 0, 16, 0, 1));
+        // the ends, against the decks in front and behind
+        obj.addQuad(new double[] {0, 0, -1},
+            new Corner(0, 20, 0, 0, 0),
+            new Corner(16, 20, 0, 1, 0),
+            new Corner(16, 16, 0, 1, 0.25),
+            new Corner(0, 16, 0, 0, 0.25));
+        obj.addQuad(new double[] {0, 0, 1},
+            new Corner(0, 4, 16, 0, 0.75),
+            new Corner(16, 4, 16, 1, 0.75),
+            new Corner(16, 0, 16, 1, 1),
+            new Corner(0, 0, 16, 0, 1));
+        obj.write();
+    }
+
+    /** The raised step's side at x, the beam texture along the slope like {@link #writeStepSide}. */
+    private static void writeRaisedStepSide(String name, double x, int facing) throws IOException {
+        Obj obj = new Obj(name);
+
+        obj.material("side");
+        obj.addQuad(new double[] {facing, 0, 0},
+            new Corner(x, 20, 0, 0, 0),
+            new Corner(x, 4, 16, 1, 0),
+            new Corner(x, 0, 16, 1, 1),
+            new Corner(x, 16, 0, 0, 1));
+        obj.write();
     }
 
     private static void writeMaterials() throws IOException {
@@ -170,15 +232,15 @@ public final class TruckSteelDeckObj {
     }
 
     // the step's three meshes together, for the item
-    private static void writeStepItemModel() throws IOException {
-        write("models/block/truck_steel_deck_step/item.json", "{\n"
+    private static void writeStepItemModel(String id) throws IOException {
+        write("models/block/" + id + "/item.json", "{\n"
             + "  \"parent\": \"block/block\",\n"
             + "  \"loader\": \"neoforge:composite\",\n"
             + textures() + ",\n"
             + "  \"children\": {\n"
-            + "    \"body\": {\"parent\": \"" + MOD + ":block/truck_steel_deck_step/body\"},\n"
-            + "    \"side_left\": {\"parent\": \"" + MOD + ":block/truck_steel_deck_step/side_left\"},\n"
-            + "    \"side_right\": {\"parent\": \"" + MOD + ":block/truck_steel_deck_step/side_right\"}\n"
+            + "    \"body\": {\"parent\": \"" + MOD + ":block/" + id + "/body\"},\n"
+            + "    \"side_left\": {\"parent\": \"" + MOD + ":block/" + id + "/side_left\"},\n"
+            + "    \"side_right\": {\"parent\": \"" + MOD + ":block/" + id + "/side_right\"}\n"
             + "  }\n"
             + "}\n");
     }
@@ -210,10 +272,10 @@ public final class TruckSteelDeckObj {
     }
 
     // drawn for south (downhill +z): the blockstate turns it clockwise for the other facings
-    private static String stepBlockstate() {
+    private static String stepBlockstate(String id) {
         List<String> parts = new ArrayList<>();
         String[] facings = {"south", "west", "north", "east"};
-        String folder = MOD + ":block/truck_steel_deck_step/";
+        String folder = MOD + ":block/" + id + "/";
 
         for (int turn = 0; turn < facings.length; turn++) {
             String rotation = turn == 0 ? "" : ", \"y\": " + 90 * turn;
