@@ -5,6 +5,16 @@ package net.forshen.createtrucksandstuff.hitch;
  * points. Points are arrays of x, y, z.
  */
 public final class TrailerHitch {
+    /** Blocks a kingpin may be off its saddle along the train and still couple. */
+    private static final double ALONG_TRAIN_TOLERANCE = 1;
+
+    /**
+     * A Truck Saddle or Truck Kingpin in its carriage: blocks ahead of the leading bogey, its local coordinate across
+     * the track and its local height.
+     */
+    public record HitchBlock(double ahead, int sideways, int y) {
+    }
+
     private TrailerHitch() {
     }
 
@@ -41,34 +51,28 @@ public final class TrailerHitch {
         return localCoordAlongAxis * -assemblyAxisStep;
     }
 
-    /** The kingpin farthest from the bogey, as blocks ahead of it; the array is not empty. */
-    public static double farthestKingpin(double[] kingpinsAhead) {
-        double farthest = 0;
-
-        for (double ahead : kingpinsAhead) {
-            farthest = Math.abs(ahead) > Math.abs(farthest) ? ahead : farthest;
-        }
-
-        return farthest;
-    }
-
     /** The tractor's index in the train minus the trailer's: the carriage in front when the kingpin is ahead. */
     public static int tractorOffset(boolean kingpinAhead) {
         return kingpinAhead ? -1 : 1;
     }
 
     /**
-     * The saddle nearest the trailer, as blocks ahead of the tractor's leading bogey; the array is not empty. A
-     * trailer with its kingpin ahead is behind the tractor, so that is the rearmost saddle, else the foremost.
+     * Whether the kingpin sits right on top of the saddle, as they stood at assembly: the same sideways local
+     * coordinate, one block higher, and the same spot along the train within {@link #ALONG_TRAIN_TOLERANCE}.
+     * {@code gap}: blocks from the front carriage's leading bogey to the back carriage's, which is the front carriage's
+     * bogey spacing plus the train's carriage spacing after it. With the kingpin ahead the trailer is the back carriage.
      */
-    public static double nearestSaddle(double[] saddlesAhead, boolean kingpinAhead) {
-        double nearest = kingpinAhead ? Double.MAX_VALUE : -Double.MAX_VALUE;
-
-        for (double ahead : saddlesAhead) {
-            nearest = kingpinAhead ? Math.min(nearest, ahead) : Math.max(nearest, ahead);
+    public static boolean linesUp(HitchBlock kingpin, HitchBlock saddle, boolean kingpinAhead, int gap) {
+        if (kingpin.sideways() != saddle.sideways() || kingpin.y() != saddle.y() + 1) {
+            return false;
         }
 
-        return nearest;
+        double frontAhead = kingpinAhead ? saddle.ahead() : kingpin.ahead();
+        double backAhead = kingpinAhead ? kingpin.ahead() : saddle.ahead();
+
+        // a block in the back carriage is gap blocks further along the assembly direction than the same local spot
+        // in the front carriage, and ahead counts against the assembly direction
+        return Math.abs(gap + frontAhead - backAhead) <= ALONG_TRAIN_TOLERANCE;
     }
 
     /**

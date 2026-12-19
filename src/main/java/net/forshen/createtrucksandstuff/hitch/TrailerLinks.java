@@ -12,6 +12,7 @@ import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import net.forshen.createtrucksandstuff.frame.TruckKingpinBlock;
 import net.forshen.createtrucksandstuff.frame.TruckSaddleBlock;
+import net.forshen.createtrucksandstuff.hitch.TrailerHitch.HitchBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -70,7 +71,10 @@ public final class TrailerLinks {
         return Optional.of(new TrailerLink(carriages.get(tractorIndex), link.kingpinAhead(), link.saddleAhead()));
     }
 
-    /** The answer to cache, or null when it is not known yet. */
+    /**
+     * The answer to cache, or null when it is not known yet. A link needs a Truck Kingpin of the trailer right on top
+     * of a Truck Saddle of the neighbouring carriage on the kingpin's side.
+     */
     private static Optional<CachedLink> compute(Carriage trailer) {
         if (trailer.isOnTwoBogeys()) {
             return NO_LINK;
@@ -82,18 +86,30 @@ public final class TrailerLinks {
             return null;
         }
 
-        double[] kingpins = aheadOfBlocks(trailerContraption, block -> block instanceof TruckKingpinBlock);
+        List<HitchBlock> kingpins = hitchBlocks(trailerContraption, block -> block instanceof TruckKingpinBlock);
 
-        if (kingpins.length == 0) {
-            return NO_LINK;
+        for (boolean kingpinAhead : new boolean[] {true, false}) {
+            Optional<CachedLink> link = linkTowards(trailer, kingpins, kingpinAhead);
+
+            if (link == null || link.isPresent()) {
+                return link;
+            }
         }
 
-        boolean isKingpinAhead = TrailerHitch.farthestKingpin(kingpins) > 0;
-        int tractorOffset = TrailerHitch.tractorOffset(isKingpinAhead);
-        List<Carriage> carriages = trailer.train.carriages;
-        int tractorIndex = carriages.indexOf(trailer) + tractorOffset;
+        return NO_LINK;
+    }
 
-        if (tractorIndex < 0 || tractorIndex >= carriages.size()) {
+    /** The link to the neighbour on one side of the trailer's axle, or null when it is not known yet. */
+    private static Optional<CachedLink> linkTowards(Carriage trailer, List<HitchBlock> kingpins, boolean kingpinAhead) {
+        List<HitchBlock> sideKingpins = kingpins.stream()
+            .filter(kingpin -> kingpin.ahead() > 0 == kingpinAhead)
+            .toList();
+        List<Carriage> carriages = trailer.train.carriages;
+        int trailerIndex = carriages.indexOf(trailer);
+        int tractorOffset = TrailerHitch.tractorOffset(kingpinAhead);
+        int tractorIndex = trailerIndex + tractorOffset;
+
+        if (sideKingpins.isEmpty() || tractorIndex < 0 || tractorIndex >= carriages.size()) {
             return NO_LINK;
         }
 
@@ -103,15 +119,18 @@ public final class TrailerLinks {
             return null;
         }
 
-        double[] saddles = aheadOfBlocks(tractorContraption, block -> block instanceof TruckSaddleBlock);
+        int frontIndex = Math.min(trailerIndex, tractorIndex);
+        int gap = carriages.get(frontIndex).bogeySpacing + trailer.train.carriageSpacing.get(frontIndex);
 
-        if (saddles.length == 0) {
-            return NO_LINK;
+        for (HitchBlock saddle : hitchBlocks(tractorContraption, block -> block instanceof TruckSaddleBlock)) {
+            for (HitchBlock kingpin : sideKingpins) {
+                if (TrailerHitch.linesUp(kingpin, saddle, kingpinAhead, gap)) {
+                    return Optional.of(new CachedLink(tractorOffset, kingpinAhead, saddle.ahead()));
+                }
+            }
         }
 
-        double saddleAhead = TrailerHitch.nearestSaddle(saddles, isKingpinAhead);
-
-        return Optional.of(new CachedLink(tractorOffset, isKingpinAhead, saddleAhead));
+        return NO_LINK;
     }
 
     private static CarriageContraption contraptionOf(Carriage carriage) {
@@ -126,16 +145,21 @@ public final class TrailerLinks {
         return contraption instanceof CarriageContraption carriageContraption ? carriageContraption : null;
     }
 
-    /** How far ahead of the leading bogey each matching block is. */
-    private static double[] aheadOfBlocks(CarriageContraption contraption, Predicate<Block> matches) {
+    /**
+     * Where each matching block is, measured from the leading bogey. Every carriage of a train is measured from a bogey
+     * on the same track line, so the sideways coordinate and the height compare between carriages.
+     */
+    private static List<HitchBlock> hitchBlocks(CarriageContraption contraption, Predicate<Block> matches) {
         Direction front = contraption.getAssemblyDirection();
-        Direction.Axis axis = front.getAxis();
+        Direction.Axis alongAxis = front.getAxis();
+        Direction.Axis sidewaysAxis = front.getClockWise().getAxis();
         int axisStep = front.getAxisDirection().getStep();
 
         return contraption.getBlocks().entrySet().stream()
             .filter(entry -> matches.test(entry.getValue().state().getBlock()))
             .map(Map.Entry::getKey)
-            .mapToDouble((BlockPos position) -> TrailerHitch.ahead(position.get(axis), axisStep))
-            .toArray();
+            .map((BlockPos position) -> new HitchBlock(TrailerHitch.ahead(position.get(alongAxis), axisStep),
+                position.get(sidewaysAxis), position.getY()))
+            .toList();
     }
 }
