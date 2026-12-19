@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -52,6 +54,17 @@ public class TruckCabDoorBlock extends DoorBlock {
     @Override
     public MapCodec<? extends DoorBlock> codec() {
         return CODEC;
+    }
+
+    // like a body panel the door needs nothing under it (on a fuel tank, a fender, in the air); the top half still
+    // needs the bottom half
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
+        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
+            return true;
+        }
+
+        return super.canSurvive(state, level, position);
     }
 
     // vanilla counts every door that opens by hand as a wooden door, tag or not: zombies and vindicators would break it
