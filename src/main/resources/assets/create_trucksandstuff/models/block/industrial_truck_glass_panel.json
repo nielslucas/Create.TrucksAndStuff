@@ -1,8 +1,0 @@
-{
-  "parent": "block/block",
-  "render_type": "minecraft:translucent",
-  "textures": {"glass": "create_trucksandstuff:block/truck_glass_pane", "particle": "create_trucksandstuff:block/truck_glass_pane"},
-  "elements": [
-    {"name": "pane", "from": [0,0,0], "to": [16,16,2], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}}}
-  ]
-}

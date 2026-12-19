@@ -1,0 +1,27 @@
+{
+  "multipart": [
+    {"when": {"OR": [
+      {"east": "true", "north": "true"}, {"east": "true", "south": "true"}, {"west": "true", "north": "true"}, {"west": "true", "south": "true"},
+      {"north": "false", "south": "false", "east": "false"}, {"north": "false", "south": "false", "west": "false"},
+      {"east": "false", "west": "false", "north": "false"}, {"east": "false", "west": "false", "south": "false"}
+    ]}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_post"}},
+    {"when": {"north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm", "y": 0}},
+    {"when": {"north": "true", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_up", "y": 0}},
+    {"when": {"north": "true", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_down", "y": 0}},
+    {"when": {"east": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm", "y": 90}},
+    {"when": {"east": "true", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_up", "y": 90}},
+    {"when": {"east": "true", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_down", "y": 90}},
+    {"when": {"south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm", "y": 180}},
+    {"when": {"south": "true", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_up", "y": 180}},
+    {"when": {"south": "true", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_down", "y": 180}},
+    {"when": {"west": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm", "y": 270}},
+    {"when": {"west": "true", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_up", "y": 270}},
+    {"when": {"west": "true", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_arm_rim_down", "y": 270}},
+    {"when": {"north": "true", "south": "true", "east": "false", "west": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_center"}},
+    {"when": {"north": "true", "south": "true", "east": "false", "west": "false", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_center_rim_up"}},
+    {"when": {"north": "true", "south": "true", "east": "false", "west": "false", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_center_rim_down"}},
+    {"when": {"east": "true", "west": "true", "north": "false", "south": "false"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_center", "y": 90}},
+    {"when": {"east": "true", "west": "true", "north": "false", "south": "false", "rim_up": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_center_rim_up", "y": 90}},
+    {"when": {"east": "true", "west": "true", "north": "false", "south": "false", "rim_down": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_glass_pane_connected_center_rim_down", "y": 90}}
+  ]
+}

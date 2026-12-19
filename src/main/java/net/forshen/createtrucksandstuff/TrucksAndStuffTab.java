@@ -42,7 +42,8 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckDepots.TRUCK_CASING_SLAB_ITEM.get());
                 output.accept(TruckDepots.TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
-                output.accept(TruckDepots.TRUCK_GLASS_PANEL_ITEM.get());
+                output.accept(TruckDepots.TRUCK_GLASS_PANE_ITEM.get());
+                output.accept(TruckDepots.TRUCK_GLASS_EDGE_PANE_ITEM.get());
                 output.accept(TruckDepots.TRUCK_DEPOT_ITEM.get());
                 output.accept(TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get());
@@ -50,7 +51,8 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANEL_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANE_ITEM.get());
+                output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_EDGE_PANE_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FRAME_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM.get());
