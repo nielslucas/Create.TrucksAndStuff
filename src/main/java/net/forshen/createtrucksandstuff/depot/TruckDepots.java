@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,6 +29,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -149,6 +151,13 @@ public final class TruckDepots {
     public static final DeferredBlock<TruckGlassPaneConnectedBlock> INDUSTRIAL_TRUCK_GLASS_PANE_CONNECTED =
         BLOCKS.register("industrial_truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
 
+    // a hinged door for the cab wall, as thin as a body panel
+    public static final DeferredBlock<TruckCabDoorBlock> TRUCK_CAB_DOOR = registerCabDoor("truck_cab_door");
+    public static final DeferredItem<DoubleHighBlockItem> TRUCK_CAB_DOOR_ITEM = registerCabDoorItem("truck_cab_door", TRUCK_CAB_DOOR);
+    public static final DeferredBlock<TruckCabDoorBlock> INDUSTRIAL_TRUCK_CAB_DOOR = registerCabDoor("industrial_truck_cab_door");
+    public static final DeferredItem<DoubleHighBlockItem> INDUSTRIAL_TRUCK_CAB_DOOR_ITEM =
+        registerCabDoorItem("industrial_truck_cab_door", INDUSTRIAL_TRUCK_CAB_DOOR);
+
     // an Edge Pane after a wrench click: half its width, for a corner; no item of its own
     public static final DeferredBlock<TruckGlassHalfEdgePaneBlock> TRUCK_GLASS_HALF_EDGE_PANE =
         BLOCKS.register("truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
@@ -189,6 +198,19 @@ public final class TruckDepots {
             .noOcclusion()
             .isViewBlocking((state, level, position) -> false)
             .isSuffocating((state, level, position) -> false);
+    }
+
+    private static DeferredBlock<TruckCabDoorBlock> registerCabDoor(String id) {
+        return BLOCKS.register(id, () -> new TruckCabDoorBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(1.5F, 6.0F)
+            .sound(SoundType.NETHERITE_BLOCK)
+            .noOcclusion()
+            .pushReaction(PushReaction.DESTROY)));
+    }
+
+    private static DeferredItem<DoubleHighBlockItem> registerCabDoorItem(String id, DeferredBlock<TruckCabDoorBlock> door) {
+        return ITEMS.register(id, () -> new DoubleHighBlockItem(door.get(), new Item.Properties()));
     }
 
     private static DeferredBlock<TruckDepotBlock> registerDepot(String id) {
