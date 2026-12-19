@@ -1,7 +1,15 @@
 {
   "variants": {
-    "type=bottom": {"model": "create_trucksandstuff:block/truck_casing_slab"},
-    "type=top": {"model": "create_trucksandstuff:block/truck_casing_slab_top"},
+    "type=bottom,quarter=none": {"model": "create_trucksandstuff:block/truck_casing_slab"},
+    "type=bottom,quarter=north": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter"},
+    "type=bottom,quarter=east": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter", "y": 90, "uvlock": true},
+    "type=bottom,quarter=south": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter", "y": 180, "uvlock": true},
+    "type=bottom,quarter=west": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter", "y": 270, "uvlock": true},
+    "type=top,quarter=none": {"model": "create_trucksandstuff:block/truck_casing_slab_top"},
+    "type=top,quarter=north": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter_top"},
+    "type=top,quarter=east": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter_top", "y": 90, "uvlock": true},
+    "type=top,quarter=south": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter_top", "y": 180, "uvlock": true},
+    "type=top,quarter=west": {"model": "create_trucksandstuff:block/truck_casing_slab_quarter_top", "y": 270, "uvlock": true},
     "type=double": {"model": "create_trucksandstuff:block/truck_casing"}
   }
 }

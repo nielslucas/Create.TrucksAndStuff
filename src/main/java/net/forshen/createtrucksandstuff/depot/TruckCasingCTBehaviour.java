@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.depot;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import java.util.function.Supplier;
+import net.forshen.createtrucksandstuff.depot.ConnectedTruckCasingSlabBlock.Quarter;
 import net.forshen.createtrucksandstuff.frame.TruckGrilleBlock;
 import net.forshen.createtrucksandstuff.frame.TruckGrilleFullBlock;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * <p>
  * Connected slabs join the slabs beside them in the same half; a double slab is a full block and joins like the casing.
  * On their full face (the bottom of a bottom slab, the top of a top slab) half slabs also join the casing.
+ * A quarter (a wrenched slab) has no full face, so it joins only the quarters in a row beside it.
  */
 public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     private final Supplier<? extends Block> casing;
@@ -121,9 +123,22 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
         return state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE && other.getValue(SlabBlock.TYPE) == SlabType.DOUBLE;
     }
 
-    // slabs in the same half, side by side: a slab above or below another one has its border in another place
+    // slabs in the same half, side by side: a slab above or below another one has its border in another place. Quarters
+    // join only quarters against the same side, in a row along that side
     private static boolean inOneLayer(BlockState state, BlockState other, BlockPos pos, BlockPos otherPos) {
-        return state.getValue(SlabBlock.TYPE) == other.getValue(SlabBlock.TYPE) && otherPos.getY() == pos.getY();
+        Quarter quarter = state.getValue(ConnectedTruckCasingSlabBlock.QUARTER);
+
+        if (state.getValue(SlabBlock.TYPE) != other.getValue(SlabBlock.TYPE) || otherPos.getY() != pos.getY()) {
+            return false;
+        }
+
+        if (quarter != other.getValue(ConnectedTruckCasingSlabBlock.QUARTER)) {
+            return false;
+        }
+
+        BlockPos offset = otherPos.subtract(pos);
+
+        return quarter == Quarter.NONE || quarter.side.getAxis().choose(offset.getX(), 0, offset.getZ()) == 0;
     }
 
     private boolean hasCasingFace(BlockState state, Direction face) {
