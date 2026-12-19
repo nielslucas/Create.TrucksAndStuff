@@ -74,17 +74,33 @@ public class TruckSteelDeckCornerBlock extends Block implements IWrenchable, Dec
         builder.add(FACING, HALF);
     }
 
-    /** The cut points at the corner of the block nearest to where the player clicked. */
+    /** The straight sides go against the decks next to it, the cut toward the open sides; see {@link CutCorner}. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos position = context.getClickedPos();
         Vec3 click = context.getClickLocation();
-        boolean east = click.x - position.getX() > 0.5;
-        boolean south = click.z - position.getZ() > 0.5;
+        Direction clickedFace = context.getClickedFace();
+        Half half = TruckFlatbedBlock.placementHalf(context, position);
+        Direction[] sides = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        boolean[] decksBeside = new boolean[sides.length];
 
-        return defaultBlockState()
-            .setValue(HALF, TruckFlatbedBlock.placementHalf(context, position))
-            .setValue(FACING, facingOfCutCorner(east, south));
+        for (int index = 0; index < sides.length; index++) {
+            decksBeside[index] = isDeck(context.getLevel().getBlockState(position.relative(sides[index])), sides[index], half);
+        }
+
+        CutCorner.Corner corner = CutCorner.choose(click.x - position.getX(), click.z - position.getZ(),
+            clickedFace.getStepX(), clickedFace.getStepZ(), decksBeside);
+
+        return defaultBlockState().setValue(HALF, half).setValue(FACING, facingOfCutCorner(corner.east(), corner.south()));
+    }
+
+    // a deck at this height that this corner's straight side would run on into
+    private static boolean isDeck(BlockState neighbourState, Direction side, Half half) {
+        if (neighbourState.getBlock() instanceof DeckJoint joint) {
+            return joint.meetsDeck(neighbourState, side.getOpposite(), half);
+        }
+
+        return neighbourState.getBlock() instanceof TruckFlatbedBlock && neighbourState.getValue(TruckFlatbedBlock.HALF) == half;
     }
 
     private static Direction facingOfCutCorner(boolean east, boolean south) {
