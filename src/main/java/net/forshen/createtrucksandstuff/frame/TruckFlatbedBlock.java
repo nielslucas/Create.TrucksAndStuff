@@ -70,14 +70,14 @@ public class TruckFlatbedBlock extends Block {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
 
-            state = state.setValue(JOINED.get(side), joins(state, neighbourState));
+            state = state.setValue(JOINED.get(side), joins(state, neighbourState, side));
         }
 
         return state;
     }
 
     /** Like a slab: on a block's top in the bottom half, under a block in the top half, else the half that was hit. */
-    private static Half placementHalf(BlockPlaceContext context, BlockPos position) {
+    static Half placementHalf(BlockPlaceContext context, BlockPos position) {
         Direction clickedFace = context.getClickedFace();
 
         if (clickedFace == Direction.UP) {
@@ -120,11 +120,18 @@ public class TruckFlatbedBlock extends Block {
             return state;
         }
 
-        return state.setValue(JOINED.get(direction), joins(state, neighbourState));
+        return state.setValue(JOINED.get(direction), joins(state, neighbourState, direction));
     }
 
-    /** The floor runs on into a flatbed at the same height, whichever way its planks run. */
-    private static boolean joins(BlockState state, BlockState neighbourState) {
+    /**
+     * The floor runs on into a flatbed at the same height, whichever way its planks run, and into a deck piece (corner,
+     * step) that meets a deck at this height on that side.
+     */
+    private static boolean joins(BlockState state, BlockState neighbourState, Direction side) {
+        if (neighbourState.getBlock() instanceof DeckJoint joint) {
+            return joint.meetsDeck(neighbourState, side.getOpposite(), state.getValue(HALF));
+        }
+
         return neighbourState.getBlock() instanceof TruckFlatbedBlock && neighbourState.getValue(HALF) == state.getValue(HALF);
     }
 

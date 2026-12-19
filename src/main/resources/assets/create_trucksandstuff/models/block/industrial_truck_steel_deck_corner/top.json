@@ -1,0 +1,12 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "model": "create_trucksandstuff:models/block/steel_deck/corner_top.obj",
+  "flip_v": true,
+  "textures": {
+    "top": "create_trucksandstuff:block/industrial_truck_steel_deck_top",
+    "side": "create_trucksandstuff:block/industrial_truck_flatbed_side",
+    "bottom": "create_trucksandstuff:block/industrial_truck_flatbed_bottom",
+    "particle": "create_trucksandstuff:block/industrial_truck_steel_deck_top"
+  }
+}

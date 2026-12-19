@@ -100,6 +100,23 @@ public final class TruckFrames {
     public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_STEEL_DECK_ITEM =
         ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_STEEL_DECK);
 
+    public static final DeferredBlock<TruckSteelDeckCornerBlock> TRUCK_STEEL_DECK_CORNER = BLOCKS.register(
+        "truck_steel_deck_corner", () -> new TruckSteelDeckCornerBlock(metalProperties()));
+    public static final DeferredItem<BlockItem> TRUCK_STEEL_DECK_CORNER_ITEM =
+        ITEMS.registerSimpleBlockItem(TRUCK_STEEL_DECK_CORNER);
+    public static final DeferredBlock<TruckSteelDeckCornerBlock> INDUSTRIAL_TRUCK_STEEL_DECK_CORNER = BLOCKS.register(
+        "industrial_truck_steel_deck_corner", () -> new TruckSteelDeckCornerBlock(metalProperties()));
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_STEEL_DECK_CORNER);
+
+    public static final DeferredBlock<TruckSteelDeckStepBlock> TRUCK_STEEL_DECK_STEP = BLOCKS.register(
+        "truck_steel_deck_step", () -> new TruckSteelDeckStepBlock(metalProperties()));
+    public static final DeferredItem<BlockItem> TRUCK_STEEL_DECK_STEP_ITEM = ITEMS.registerSimpleBlockItem(TRUCK_STEEL_DECK_STEP);
+    public static final DeferredBlock<TruckSteelDeckStepBlock> INDUSTRIAL_TRUCK_STEEL_DECK_STEP = BLOCKS.register(
+        "industrial_truck_steel_deck_step", () -> new TruckSteelDeckStepBlock(metalProperties()));
+    public static final DeferredItem<BlockItem> INDUSTRIAL_TRUCK_STEEL_DECK_STEP_ITEM =
+        ITEMS.registerSimpleBlockItem(INDUSTRIAL_TRUCK_STEEL_DECK_STEP);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckFrameBlockEntity>> TRUCK_FRAME_ENTITY =
         BLOCK_ENTITY_TYPES.register("truck_frame",
             () -> BlockEntityType.Builder.of(TruckFrameBlockEntity::new, TRUCK_FRAME.get(), INDUSTRIAL_TRUCK_FRAME.get())

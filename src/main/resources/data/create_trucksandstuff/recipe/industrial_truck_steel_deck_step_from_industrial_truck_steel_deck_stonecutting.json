@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_truck_steel_deck"},
+  "result": {"id": "create_trucksandstuff:industrial_truck_steel_deck_step", "count": 1}
+}
