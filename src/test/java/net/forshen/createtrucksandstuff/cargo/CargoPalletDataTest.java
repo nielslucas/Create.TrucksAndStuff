@@ -46,8 +46,8 @@ class CargoPalletDataTest {
             assertTrue(box[0][1] >= -12 && box[1][1] <= -10, "box from y " + box[0][1] + " to y " + box[1][1]);
         }
 
-        assertTrue(blockstate.contains("\"lowered=false\": {\"model\": \"create_trucksandstuff:block/cargo_pallet\"}"));
-        assertTrue(blockstate.contains("\"lowered=true\": {\"model\": \"create_trucksandstuff:block/cargo_pallet_lowered\"}"));
+        assertTrue(blockstate.contains("{\"lowered\": \"false\"}, \"apply\": {\"model\": \"create_trucksandstuff:block/cargo_pallet\"}"));
+        assertTrue(blockstate.contains("{\"lowered\": \"true\"}, \"apply\": {\"model\": \"create_trucksandstuff:block/cargo_pallet_lowered\"}"));
     }
 
     @Test

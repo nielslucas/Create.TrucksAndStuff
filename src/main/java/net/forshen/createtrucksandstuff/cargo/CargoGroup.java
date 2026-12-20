@@ -70,7 +70,10 @@ public record CargoGroup(int minX, int minZ, int width, int depth) {
         return rectangle != null ? rectangle : new CargoGroup(cell.x, cell.z, 1, 1);
     }
 
-    /** Whether linking the pallet at {@code cell} to the one on {@code side} still leaves a rectangle of at most 3×3. */
+    /**
+     * Whether linking the pallet at {@code cell} to the one on {@code side} keeps its linked pallets within 3×3. They
+     * need not fill it yet: an L on the way to a full rectangle shows its pallets one by one until it is complete.
+     */
     public static boolean canLink(Cell cell, Side side, Links links) {
         Cell other = cell.step(side);
 
@@ -93,7 +96,14 @@ public record CargoGroup(int minX, int minZ, int width, int depth) {
             }
         };
 
-        return rectangle(component(cell, withLink)) != null;
+        return fitsMaxSize(component(cell, withLink));
+    }
+
+    private static boolean fitsMaxSize(Set<Cell> cells) {
+        int width = cells.stream().mapToInt(Cell::x).max().orElseThrow() - cells.stream().mapToInt(Cell::x).min().orElseThrow() + 1;
+        int depth = cells.stream().mapToInt(Cell::z).max().orElseThrow() - cells.stream().mapToInt(Cell::z).min().orElseThrow() + 1;
+
+        return width <= MAX_SIZE && depth <= MAX_SIZE;
     }
 
     // the pallets reachable over mutual links; stops once it is too big for any group

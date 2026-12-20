@@ -10,7 +10,9 @@
     "ContraptionRaisedStepMixin",
     "SuperGlueRaisedStepMixin",
     "CarriageTrailerAnchorsMixin",
-    "StationMarkerMixin"
+    "StationMarkerMixin",
+    "MountedStorageFrontFirstMixin",
+    "CarriageStorageFrontFirstMixin"
   ],
   "client": [
     "CarriageBogeyAccessor",

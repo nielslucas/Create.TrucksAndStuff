@@ -17,6 +17,7 @@ import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
+import net.forshen.createtrucksandstuff.cargo.client.CargoPalletEdgeIndicator;
 import net.forshen.createtrucksandstuff.cargo.client.CargoPalletPartials;
 import net.forshen.createtrucksandstuff.cargo.client.CargoPalletRenderer;
 import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
@@ -42,6 +43,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = CreateTrucksAndStuff.MOD_ID, dist = Dist.CLIENT)
 public final class CreateTrucksAndStuffClient {
@@ -94,6 +96,7 @@ public final class CreateTrucksAndStuffClient {
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
+        NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
     }
 
     // Flywheel draws the truck bogey when it can; Create registers its own bogey the same way

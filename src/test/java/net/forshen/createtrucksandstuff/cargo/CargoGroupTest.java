@@ -94,12 +94,30 @@ class CargoGroupTest {
     }
 
     @Test
-    void canLinkRefusesAnL() {
+    void canLinkAllowsAnLWithinThreeByThree() {
         TestLinks links = new TestLinks().pallet(0, 0).pallet(1, 0).pallet(0, 1);
 
         links.link(0, 0, Side.EAST);
 
-        assertFalse(CargoGroup.canLink(cell(0, 0), Side.SOUTH, links));
+        assertTrue(CargoGroup.canLink(cell(0, 0), Side.SOUTH, links));
+    }
+
+    @Test
+    void anUnfinishedLShowsItsPalletsAlone() {
+        TestLinks links = new TestLinks().pallet(0, 0).pallet(1, 0).pallet(0, 1);
+
+        links.link(0, 0, Side.EAST).link(0, 0, Side.SOUTH);
+
+        assertEquals(new CargoGroup(1, 0, 1, 1), CargoGroup.of(cell(1, 0), links));
+    }
+
+    @Test
+    void canLinkRefusesAnLWiderThanThree() {
+        TestLinks links = new TestLinks().pallet(0, 0).pallet(1, 0).pallet(2, 0).pallet(3, 0).pallet(0, 1);
+
+        links.link(0, 0, Side.EAST).link(1, 0, Side.EAST).link(0, 0, Side.SOUTH);
+
+        assertFalse(CargoGroup.canLink(cell(2, 0), Side.EAST, links));
     }
 
     @Test

@@ -33,8 +33,11 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
 
 /**
  * A flat wooden pallet that holds 27 Create packages. A package in hand goes onto it, an empty hand takes the last one
@@ -44,8 +47,13 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
     public static final MapCodec<CargoPalletBlock> CODEC = simpleCodec(CargoPalletBlock::new);
     // on a deck in the bottom half of the block below the pallet is drawn 12 px down, onto the deck's plate
     public static final BooleanProperty LOWERED = BooleanProperty.create("lowered");
+    private static final int PALLET_HEIGHT = 2;
+    private static final int LOWERED_BOTTOM = -12;
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 2, 16);
     private static final VoxelShape LOWERED_SHAPE = box(0, -12, 0, 16, -10, 16);
+    // reaches up to half a block below the pallet's own block: the server ignores a click further than that from the
+    // block's centre, so a click on the plate itself (lower) would do nothing
+    private static final VoxelShape LOWERED_CLICK_SHAPE = box(0, -12, 0, 16, -8, 16);
     private static final String CANNOT_CONNECT = "create_trucksandstuff.cargo_pallet.cannot_connect";
 
     public CargoPalletBlock(Properties properties) {
@@ -115,7 +123,7 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
     }
 
     // a side face links toward that side, the top or bottom face toward the edge nearest the click; the wrench unlinks
-    // two linked pallets, and links them when the group stays a rectangle of at most 3×3
+    // two linked pallets, and links them when the linked pallets stay within 3×3
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
@@ -155,14 +163,17 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
     }
 
     private static Side clickedSide(UseOnContext context) {
-        Direction face = context.getClickedFace();
+        return clickedSide(context.getClickedFace(), context.getClickLocation(), context.getClickedPos());
+    }
 
+    /** The side a wrench click on {@code face} at {@code location} links toward; the edge indicator shows the same. */
+    public static Side clickedSide(Direction face, Vec3 location, BlockPos position) {
         if (face.getAxis().isHorizontal()) {
             return side(face);
         }
 
-        double offsetX = context.getClickLocation().x - context.getClickedPos().getX() - 0.5;
-        double offsetZ = context.getClickLocation().z - context.getClickedPos().getZ() - 0.5;
+        double offsetX = location.x - position.getX() - 0.5;
+        double offsetZ = location.z - position.getZ() - 0.5;
 
         if (Math.abs(offsetX) > Math.abs(offsetZ)) {
             return offsetX > 0 ? Side.EAST : Side.WEST;
@@ -171,7 +182,7 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
         return offsetZ > 0 ? Side.SOUTH : Side.NORTH;
     }
 
-    private static Direction direction(Side side) {
+    public static Direction direction(Side side) {
         return switch (side) {
             case NORTH -> Direction.NORTH;
             case EAST -> Direction.EAST;
@@ -196,6 +207,51 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable 
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
+        boolean lowered = state.getValue(LOWERED);
+        VoxelShape pallet = lowered ? LOWERED_CLICK_SHAPE : SHAPE;
+        int crateTop = crateTop(level, position);
+
+        if (crateTop == 0) {
+            return pallet;
+        }
+
+        int bottom = lowered ? LOWERED_BOTTOM : 0;
+
+        return Shapes.or(pallet, box(0, bottom, 0, 16, bottom + PALLET_HEIGHT + crateTop, 16));
+    }
+
+    // the top of the crates the group draws over this pallet, in pixels above its plate; 0 without crates, so the crates
+    // can be clicked like the pallet itself
+    private static int crateTop(BlockGetter level, BlockPos position) {
+        CargoGroup group = CargoGroup.of(new Cell(position.getX(), position.getZ()), links(level, position.getY()));
+        int count = 0;
+
+        for (Cell member : group.cells()) {
+            if (level.getBlockEntity(new BlockPos(member.x(), position.getY(), member.z())) instanceof CargoPalletBlockEntity memberPallet) {
+                count += memberPallet.count();
+            }
+        }
+
+        int localX = position.getX() - group.minX();
+        int localZ = position.getZ() - group.minZ();
+        int top = 0;
+
+        for (Crate crate : CratePlan.visible(CratePlan.plan(group.width(), group.depth()), count, group.pallets())) {
+            int along = crate.alongX() ? localX - crate.x() : localZ - crate.z();
+            boolean onRow = crate.alongX() ? localZ == crate.z() : localX == crate.x();
+
+            if (!onRow || along < 0 || along >= crate.length()) {
+                continue;
+            }
+
+            top = Math.max(top, crate.bottom() + crate.height());
+        }
+
+        return top;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
         return state.getValue(LOWERED) ? LOWERED_SHAPE : SHAPE;
     }
 

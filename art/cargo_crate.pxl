@@ -1,100 +1,120 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The wooden crates and orange straps a group of Cargo Pallets draws its load with. Plank colours are the Truck
-# Flatbed's; the renderer tints each crate to one of three wood tones.
+# The wooden crates and straps a group of Cargo Pallets draws its load with (models by art/CargoCrateModels.java): a
+# light weathered frame of bars, posts and battens that stands 1 px proud of dark plank panels. The renderer only
+# varies each crate's brightness a little.
 palette
-  P d2b07c
-  Q c3a06c
-  R b08b58
-  S 9c784a
-  T 7a5832
-  U 5e4226
-  V 4a331c
+  A e8dab8
+  B d4c29c
+  b c2ad85
+  C a8916a
+  D 857050
+  n 5e5a52
+  p ae8455
+  q 9a7148
+  r 875f3a
+  s 74502f
+  k 5f4128
+  g 4a331e
+  T 8c3128
+  t 9a3830
 end
 
-# rows 0-7: a crate one block long, posts at both ends (u 1-2 and 13-14); rows 8-15: the end block of a long crate,
-# its post on the left (u 1-2). Slats run along the crate with a dark gap between them.
-image block/cargo_crate_side.png
+# the panels and lid in the colours of Create's packages: the sides fine upright ribs like corrugated cardboard, the
+# lid smooth; the frame keeps its own wood
+palette @cardboard
+  a d3ab7f
+  c cca478
+  f c1996d
+  u e4c5a2
+  v dfc19f
+  w d7b999
+end
+
+# the side and end panels, tiling sideways; rows 0-5 show between the bars (row 6 is behind the bottom bar)
+image block/cargo_crate_panel.png
+use @cardboard
 grid
-.TUQQQQQQQQQQTU.
-.TUPPPPPPPPPPTU.
-.TURRRRRRRRRRTU.
-.TUVVVVVVVVVVTU.
-.TUQQQQQQQQQQTU.
-.TUPPPPPPPPPPTU.
-.TURRRRRRRRRRTU.
-.TUSSSSSSSSSSTU.
-.TUQQQQQQQQQQQQQ
-.TUPPPPPPPPPPPPP
-.TURRRRRRRRRRRRR
-.TUVVVVVVVVVVVVV
-.TUQQQQQQQQQQQQQ
-.TUPPPPPPPPPPPPP
-.TURRRRRRRRRRRRR
-.TUSSSSSSSSSSSSS
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+ccfcccfcccfcccfc
+cccccccccccccccc
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+ccfcccfcccfcccfc
+cccccccccccccccc
+aacaaacaaacaaaca
+aacaaacaaacaaaca
 end
 
-# the blocks between the ends of a long crate: slats only
-image block/cargo_crate_middle.png
+# the lid, rows 2-13 between the bars: smooth cardboard with a strip of tape along the crate, like a package's
+image block/cargo_crate_lid.png
+use @cardboard
 grid
-QQQQQQQQQQQQQQQQ
-PPPPPPPPPPPPPPPP
-RRRRRRRRRRRRRRRR
-VVVVVVVVVVVVVVVV
-QQQQQQQQQQQQQQQQ
-PPPPPPPPPPPPPPPP
-RRRRRRRRRRRRRRRR
-SSSSSSSSSSSSSSSS
-................
-................
-................
-................
-................
-................
-................
-................
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+cccccccccccccccc
+vvvvvvvvvvvvvvvv
+uuuuuuuuuuuuuuuu
+wwwwwwwwwwwwwwww
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
 end
 
-# the lid, rows 1-14: boards along the crate with a dark rim
-image block/cargo_crate_top.png
+# the frame, one sheet for every part: rows 0-1 the bars along the crate (lit side, underside), rows 2-3 the bars across
+# its ends, u 0-1 rows 4-15 the batten over the lid, u 4-5 rows 4-9 a side batten with a nail at each end, u 14 rows
+# 4-11 a corner post with two nails
+image block/cargo_crate_frame.png
 grid
-................
-TTTTTTTTTTTTTTTT
-PPPPPPPPPPPPPPPP
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-VVVVVVVVVVVVVVVV
-PPPPPPPPPPPPPPPP
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-VVVVVVVVVVVVVVVV
-PPPPPPPPPPPPPPPP
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-SSSSSSSSSSSSSSSS
-TTTTTTTTTTTTTTTT
-................
+AABAAAbAABAAAbAA
+BbBBCBBbBBBCBBbB
+AAbAABAAAbAABAAA
+BBCBbBBBCBBbBBCB
+ABBAnBAABAAbAAAB
+ABABABBAAbAABAnA
+ABBABAAABAAAbABB
+ABABACBAAbABAAAA
+bBBABAAAbAABAABB
+ABABBnBAAAbAABAA
+ABBAAAAbAABAAAnB
+ABABBABAAbAAABCA
+ABBAABAABAAbAAAB
+AbABBABAAbAABABA
+ABBAABAAbAAAbAAB
+ABABBABAAAbAABBA
 end
 
+# a strap is a stretched 1 px cube that shows only the top left pixel: dark red webbing
 image block/cargo_strap.png
-palette
-  o e08a2a
-end
 grid
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
-oooooooooooooooo
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
 end

@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.cargo.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Arrays;
 import java.util.List;
 import net.createmod.catnip.render.CachedBuffers;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup;
@@ -32,8 +33,8 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
     private static final float CRATE_INSET = PIXEL;
     private static final float STRAP_WIDTH = PIXEL;
     private static final float STRAP_THICKNESS = 0.3f * PIXEL;
-    // the three wood tones, as tints over the crate textures
-    private static final int[][] TONES = {{255, 255, 255}, {236, 220, 196}, {214, 190, 156}};
+    // three slightly different brightnesses, so the crates of a load don't all look alike
+    private static final int[][] TONES = {{255, 255, 255}, {236, 234, 230}, {216, 212, 206}};
 
     public CargoPalletRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -112,8 +113,9 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
             .renderInto(poseStack, consumer);
     }
 
-    // two straps across the short side, at 0.3 and 0.7 of the long side (off the joints between crates): over each top
-    // crate they cross, and down the outer faces of the first and last row
+    // two straps across the short side, at 0.3 and 0.7 of the long side (off the joints between crates), in one piece:
+    // over the top crate of every row, across the gap to the next row at the higher of the two, down the face of the
+    // lower one where they step, and down the outer faces of the first and last row
     private static void drawStraps(List<Crate> plan, CargoGroup group, BlockState state, PoseStack poseStack,
         VertexConsumer consumer, int light) {
         boolean alongX = group.width() >= group.depth();
@@ -121,34 +123,69 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
         int shortSize = alongX ? group.depth() : group.width();
 
         for (float strapLine : new float[] {longSize * 0.3f, longSize * 0.7f}) {
-            for (Crate crate : plan) {
-                int longStart = alongX ? crate.x() : crate.z();
-                int shortRow = alongX ? crate.z() : crate.x();
+            float[] tops = rowTops(plan, alongX, shortSize, strapLine);
+            float longFrom = strapLine - STRAP_WIDTH / 2;
+            float longTo = strapLine + STRAP_WIDTH / 2;
 
-                if (crate.layer() != 1 || strapLine <= longStart || strapLine >= longStart + crate.length()) {
-                    continue;
-                }
+            for (int row = 0; row < shortSize; row++) {
+                float top = tops[row];
+                float rowFrom = row == 0 ? CRATE_INSET : row;
+                float rowTo = row == shortSize - 1 ? row + 1 - CRATE_INSET : row + 1;
 
-                float top = PALLET_TOP + (crate.bottom() + crate.height()) * PIXEL;
-                float longFrom = strapLine - STRAP_WIDTH / 2;
-                float longTo = strapLine + STRAP_WIDTH / 2;
+                drawBox(alongX, longFrom, rowFrom, top, longTo, rowTo, top + STRAP_THICKNESS, state, poseStack, consumer, light);
 
-                drawBox(alongX, longFrom, shortRow + CRATE_INSET, top, longTo, shortRow + 1 - CRATE_INSET, top + STRAP_THICKNESS,
-                    state, poseStack, consumer, light);
-
-                if (shortRow == 0) {
+                if (row == 0) {
                     drawBox(alongX, longFrom, CRATE_INSET - STRAP_THICKNESS, PALLET_TOP, longTo, CRATE_INSET,
                         top + STRAP_THICKNESS, state, poseStack, consumer, light);
                 }
 
-                if (shortRow != shortSize - 1) {
+                if (row == shortSize - 1) {
+                    drawBox(alongX, longFrom, shortSize - CRATE_INSET, PALLET_TOP, longTo,
+                        shortSize - CRATE_INSET + STRAP_THICKNESS, top + STRAP_THICKNESS, state, poseStack, consumer, light);
+
                     continue;
                 }
 
-                drawBox(alongX, longFrom, shortSize - CRATE_INSET, PALLET_TOP, longTo, shortSize - CRATE_INSET + STRAP_THICKNESS,
-                    top + STRAP_THICKNESS, state, poseStack, consumer, light);
+                float next = tops[row + 1];
+
+                // the higher row's strap reaches over the gap; the lower crate's near face takes it down to its own top
+                if (top > next) {
+                    drawBox(alongX, longFrom, row + 1, top, longTo, row + 1 + CRATE_INSET, top + STRAP_THICKNESS, state,
+                        poseStack, consumer, light);
+                    drawBox(alongX, longFrom, row + 1 + CRATE_INSET - STRAP_THICKNESS, next, longTo, row + 1 + CRATE_INSET,
+                        top + STRAP_THICKNESS, state, poseStack, consumer, light);
+
+                    continue;
+                }
+
+                if (next > top) {
+                    drawBox(alongX, longFrom, row + 1 - CRATE_INSET, next, longTo, row + 1, next + STRAP_THICKNESS, state,
+                        poseStack, consumer, light);
+                    drawBox(alongX, longFrom, row + 1 - CRATE_INSET, top, longTo, row + 1 - CRATE_INSET + STRAP_THICKNESS,
+                        next + STRAP_THICKNESS, state, poseStack, consumer, light);
+                }
             }
         }
+    }
+
+    // per row across the long side, the top of the highest crate the strap crosses there
+    private static float[] rowTops(List<Crate> plan, boolean alongX, int shortSize, float strapLine) {
+        float[] tops = new float[shortSize];
+
+        Arrays.fill(tops, PALLET_TOP);
+
+        for (Crate crate : plan) {
+            int longStart = alongX ? crate.x() : crate.z();
+            int shortRow = alongX ? crate.z() : crate.x();
+
+            if (strapLine <= longStart || strapLine >= longStart + crate.length()) {
+                continue;
+            }
+
+            tops[shortRow] = Math.max(tops[shortRow], PALLET_TOP + (crate.bottom() + crate.height()) * PIXEL);
+        }
+
+        return tops;
     }
 
     // a strap piece, given along and across the group's long side

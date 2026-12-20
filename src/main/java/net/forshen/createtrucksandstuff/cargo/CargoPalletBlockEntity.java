@@ -34,6 +34,11 @@ public class CargoPalletBlockEntity extends BlockEntity {
         return clientCount;
     }
 
+    /** The package count on this side: the stored packages on the server, the synced count on the client. */
+    public int count() {
+        return level != null && level.isClientSide ? clientCount : slots.count();
+    }
+
     public void setClientCount(int count) {
         clientCount = count;
     }
