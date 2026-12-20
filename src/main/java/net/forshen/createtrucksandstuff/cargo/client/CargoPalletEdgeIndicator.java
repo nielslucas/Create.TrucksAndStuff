@@ -9,7 +9,8 @@ import net.createmod.catnip.outliner.Outliner;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Side;
-import net.forshen.createtrucksandstuff.cargo.CargoPalletBlock;
+import net.forshen.createtrucksandstuff.cargo.CargoPalletHolder;
+import net.forshen.createtrucksandstuff.cargo.CargoPalletLogic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -38,9 +39,7 @@ public final class CargoPalletEdgeIndicator {
     private static final String CANNOT_CONNECT = "create_trucksandstuff.cargo_pallet.cannot_connect";
     // just off the face, so the corners don't flicker into it
     private static final double FACE_GAP = 0.01;
-    // the plate's top, and how far above it the click shape of a lowered pallet reaches
-    private static final double PLATE_TOP = 2 / 16.0;
-    private static final double LOWERED_PLATE_TOP = -10 / 16.0;
+    // how far above the pallet's top its click shape reaches
     private static final double CLICK_SHAPE_ABOVE_PLATE = 3 / 16.0;
 
     private CargoPalletEdgeIndicator() {
@@ -62,22 +61,22 @@ public final class CargoPalletEdgeIndicator {
         BlockPos position = hit.getBlockPos();
         BlockState state = level.getBlockState(position);
 
-        if (!(state.getBlock() instanceof CargoPalletBlock)) {
+        if (!(state.getBlock() instanceof CargoPalletHolder)) {
             return;
         }
 
         Direction face = hit.getDirection();
-        Side side = CargoPalletBlock.clickedSide(face, hit.getLocation(), position);
-        BlockState neighbour = level.getBlockState(position.relative(CargoPalletBlock.direction(side)));
+        Side side = CargoPalletLogic.clickedSide(face, hit.getLocation(), position);
+        BlockState neighbour = level.getBlockState(position.relative(CargoPalletLogic.direction(side)));
 
-        if (!(neighbour.getBlock() instanceof CargoPalletBlock)) {
+        if (!(neighbour.getBlock() instanceof CargoPalletHolder)) {
             return;
         }
 
-        boolean linked = state.getValue(CargoPalletBlock.property(side))
-            && neighbour.getValue(CargoPalletBlock.property(side.opposite()));
+        boolean linked = state.getValue(CargoPalletLogic.linked(side))
+            && neighbour.getValue(CargoPalletLogic.linked(side.opposite()));
         boolean canLink = linked
-            || CargoGroup.canLink(new Cell(position.getX(), position.getZ()), side, CargoPalletBlock.links(level, position.getY()));
+            || CargoGroup.canLink(new Cell(position.getX(), position.getZ()), side, CargoPalletLogic.links(level, position.getY()));
         Vec3 offset = cornersOffset(face, side, hit.getLocation().subtract(Vec3.atLowerCornerOf(position)), state);
         ValueBox box = new ValueBox(CommonComponents.EMPTY, new AABB(position), position)
             .passive(!canLink)
@@ -97,8 +96,8 @@ public final class CargoPalletEdgeIndicator {
             return new Vec3(0.5 + face.getStepX() * (0.5 + FACE_GAP), localHit.y, 0.5 + face.getStepZ() * (0.5 + FACE_GAP));
         }
 
-        Direction edge = CargoPalletBlock.direction(side);
-        double plateTop = state.getValue(CargoPalletBlock.LOWERED) ? LOWERED_PLATE_TOP : PLATE_TOP;
+        Direction edge = CargoPalletLogic.direction(side);
+        double plateTop = ((CargoPalletHolder) state.getBlock()).palletTop(state) / 16.0;
         double surface = localHit.y - plateTop < CLICK_SHAPE_ABOVE_PLATE ? plateTop : localHit.y;
         double height = surface + face.getStepY() * FACE_GAP;
 

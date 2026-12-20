@@ -7,7 +7,8 @@ import java.util.List;
 import net.createmod.catnip.render.CachedBuffers;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
-import net.forshen.createtrucksandstuff.cargo.CargoPalletBlock;
+import net.forshen.createtrucksandstuff.cargo.CargoPalletHolder;
+import net.forshen.createtrucksandstuff.cargo.CargoPalletLogic;
 import net.forshen.createtrucksandstuff.cargo.CargoPalletBlockEntity;
 import net.forshen.createtrucksandstuff.cargo.CratePlan;
 import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
@@ -28,7 +29,6 @@ import net.minecraft.world.phys.AABB;
 public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalletBlockEntity> {
     private static final float PIXEL = 1f / 16f;
     private static final float PALLET_TOP = 2 * PIXEL;
-    private static final float LOWERED_OFFSET = -12 * PIXEL;
     private static final float CRATE_MODEL_HEIGHT = 8;
     private static final float CRATE_INSET = PIXEL;
     private static final float STRAP_WIDTH = PIXEL;
@@ -50,7 +50,7 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
             return;
         }
 
-        CargoGroup group = CargoGroup.of(cell, CargoPalletBlock.links(level, position.getY()));
+        CargoGroup group = CargoGroup.of(cell, CargoPalletLogic.links(level, position.getY()));
 
         if (!group.isOrigin(cell)) {
             return;
@@ -71,9 +71,9 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
 
         poseStack.pushPose();
 
-        // a lowered pallet lies on the deck in the block below: its load goes down with it
-        if (state.getValue(CargoPalletBlock.LOWERED)) {
-            poseStack.translate(0, LOWERED_OFFSET, 0);
+        // a pallet in a deck lies on the deck's plate: its load goes up with it
+        if (state.getBlock() instanceof CargoPalletHolder holder) {
+            poseStack.translate(0, holder.palletTop(state) * PIXEL - PALLET_TOP, 0);
         }
 
         for (Crate crate : visible) {
