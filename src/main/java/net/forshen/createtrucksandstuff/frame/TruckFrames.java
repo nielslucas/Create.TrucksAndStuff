@@ -181,7 +181,7 @@ private static DeferredBlock<TruckFrameBlock> registerFrame(String id) {
         return BLOCKS.register(id, () -> new TruckBullBarBlock(metalProperties()));
     }
 
-    private static BlockBehaviour.Properties metalProperties() {
+    public static BlockBehaviour.Properties metalProperties() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL)
             .strength(2.0F, 6.0F)
@@ -191,10 +191,14 @@ private static DeferredBlock<TruckFrameBlock> registerFrame(String id) {
     }
 
     private static DeferredBlock<TruckFlatbedBlock> registerFlatbed(String id) {
-        return BLOCKS.register(id, () -> new TruckFlatbedBlock(BlockBehaviour.Properties.of()
+        return BLOCKS.register(id, () -> new TruckFlatbedBlock(flatbedProperties()));
+    }
+
+    public static BlockBehaviour.Properties flatbedProperties() {
+        return BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD)
             .strength(2.0F, 3.0F)
-            .sound(SoundType.WOOD)));
+            .sound(SoundType.WOOD);
     }
 
     // the flatbed with a steel plate on top, so it is metal like the frame

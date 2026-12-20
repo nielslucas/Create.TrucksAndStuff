@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.cargo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The wooden crates a group of Cargo Pallets draws for its load. Every group shape has one fixed plan: two layers of
@@ -78,6 +79,57 @@ public final class CratePlan {
         int units = Math.min(ceilDivide(count * CRATE_BLOCKS_PER_PALLET, PACKAGES_PER_PALLET), CRATE_BLOCKS_PER_PALLET * pallets);
 
         return plan.stream().filter(crate -> crate.startUnit < units).toList();
+    }
+
+    /**
+    /**
+     * {@code plan} with no crate over a {@code blocked} cell (in blocks from the group's origin): a crate that runs over
+     * one is cut into the pieces beside it, each keeping its layer, height and tone, so the cells next to it still show
+     * their load. The crate-blocks are counted again from the first, so the first package still shows a crate.
+     */
+    public static List<Crate> without(List<Crate> plan, Set<CargoGroup.Cell> blocked) {
+        if (blocked.isEmpty()) {
+            return plan;
+        }
+
+        List<Crate> kept = new ArrayList<>();
+        int startUnit = 0;
+
+        for (Crate crate : plan) {
+            int pieceStart = 0;
+
+            for (int step = 0; step <= crate.length; step++) {
+                boolean end = step == crate.length || blocked.contains(cells(crate).get(step));
+
+                if (!end) {
+                    continue;
+                }
+
+                int length = step - pieceStart;
+
+                if (length > 0) {
+                    int x = crate.alongX ? crate.x + pieceStart : crate.x;
+                    int z = crate.alongX ? crate.z : crate.z + pieceStart;
+
+                    kept.add(new Crate(x, z, length, crate.alongX, crate.layer, crate.bottom, crate.height, crate.tone, startUnit));
+                    startUnit += length;
+                }
+
+                pieceStart = step + 1;
+            }
+        }
+
+        return List.copyOf(kept);
+    }
+
+    private static List<CargoGroup.Cell> cells(Crate crate) {
+        List<CargoGroup.Cell> cells = new ArrayList<>();
+
+        for (int step = 0; step < crate.length; step++) {
+            cells.add(crate.alongX ? new CargoGroup.Cell(crate.x + step, crate.z) : new CargoGroup.Cell(crate.x, crate.z + step));
+        }
+
+        return cells;
     }
 
     public static boolean full(int count, int pallets) {

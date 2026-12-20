@@ -34,20 +34,21 @@ class CargoPalletDataTest {
         }
     }
 
-    // on a deck in the bottom half of the block below (plate y 0-4) the pallet is drawn 12 px down, onto the plate
+    // the pallet's links have their own names: on a deck "north" etc. already mean "the floor runs on"
     @Test
-    void loweredPalletLiesOnABottomHalfDeck() throws IOException {
-        List<double[][]> boxes = TruckFrameModelTest.readBoxes(ASSETS.resolve("models/block/cargo_pallet_lowered.json"));
+    void blockstateUsesLinkedProperties() throws IOException {
         String blockstate = read(ASSETS.resolve("blockstates/cargo_pallet.json"));
 
-        assertTrue(!boxes.isEmpty());
+        assertTrue(blockstate.contains("\"linked_north\": \"true\""));
+        assertTrue(!blockstate.contains("\"lowered\""));
+    }
 
-        for (double[][] box : boxes) {
-            assertTrue(box[0][1] >= -12 && box[1][1] <= -10, "box from y " + box[0][1] + " to y " + box[1][1]);
+    // a pallet on a deck in the bottom half goes into that deck, so no pallet is drawn down into the block below
+    @Test
+    void loweredModelsAreGone() {
+        for (String model : List.of("cargo_pallet_lowered", "cargo_pallet_link_lowered", "cargo_pallet_link_corner_lowered")) {
+            assertTrue(!Files.exists(ASSETS.resolve("models/block/" + model + ".json")), model);
         }
-
-        assertTrue(blockstate.contains("{\"lowered\": \"false\"}, \"apply\": {\"model\": \"create_trucksandstuff:block/cargo_pallet\"}"));
-        assertTrue(blockstate.contains("{\"lowered\": \"true\"}, \"apply\": {\"model\": \"create_trucksandstuff:block/cargo_pallet_lowered\"}"));
     }
 
     @Test
@@ -66,6 +67,14 @@ class CargoPalletDataTest {
         for (String part : List.of("summary", "condition1", "behaviour1", "condition2", "behaviour2")) {
             assertTrue(lang.contains("\"" + KEY + ".tooltip." + part + "\""), part);
         }
+    }
+
+    @Test
+    void tooltipMentionsDecks() throws IOException {
+        String lang = read(ASSETS.resolve("lang/en_us.json"));
+
+        assertTrue(lang.contains("\"" + KEY + ".tooltip.condition3\": \"When Used on a Deck\""));
+        assertTrue(lang.contains("\"" + KEY + ".tooltip.behaviour3\""));
     }
 
     @Test

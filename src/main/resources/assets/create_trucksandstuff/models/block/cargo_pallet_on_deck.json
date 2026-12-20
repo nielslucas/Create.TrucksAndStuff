@@ -6,7 +6,7 @@
     "particle": "create_trucksandstuff:block/cargo_pallet_top"
   },
   "elements": [
-    {"from": [1, -12, 1], "to": [15, -10, 15], "faces": {
+    {"from": [1, 4, 1], "to": [15, 6, 15], "faces": {
       "up": {"uv": [1, 1, 15, 15], "texture": "#top"},
       "down": {"uv": [1, 1, 15, 15], "texture": "#top"},
       "north": {"uv": [1, 14, 15, 16], "texture": "#side"},

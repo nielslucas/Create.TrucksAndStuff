@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
+import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
 import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
 import org.junit.jupiter.api.Test;
 
@@ -151,5 +153,58 @@ class CratePlanTest {
         }
 
         return true;
+    }
+
+    // a Corner's cut pallet gets no crate: nothing may hang over the cut
+    @Test
+    void cratesOverBlockedCellsAreLeftOut() {
+        List<Crate> kept = CratePlan.without(CratePlan.plan(2, 2), Set.of(new Cell(1, 1)));
+
+        assertFalse(kept.isEmpty());
+
+        for (Crate crate : kept) {
+            assertFalse(covers(crate, 1, 1), crate.toString());
+        }
+    }
+
+    @Test
+    void nothingBlockedKeepsThePlan() {
+        List<Crate> plan = CratePlan.plan(3, 2);
+
+        assertEquals(plan, CratePlan.without(plan, Set.of()));
+    }
+
+    // the pallets next to a Corner still show their load, from the first package on, and fully once full
+    @Test
+    void cellsNextToABlockedCellStillFillUp() {
+        int[][] shapes = {{2, 1, 1, 0}, {3, 1, 0, 0}, {2, 2, 1, 0}, {3, 3, 2, 0}, {3, 3, 1, 1}};
+
+        for (int[] shape : shapes) {
+            int width = shape[0];
+            int depth = shape[1];
+            Cell blocked = new Cell(shape[2], shape[3]);
+            List<Crate> kept = CratePlan.without(CratePlan.plan(width, depth), Set.of(blocked));
+            String name = width + "x" + depth + " without " + blocked;
+
+            assertFalse(CratePlan.visible(kept, 1, width * depth).isEmpty(), name);
+
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < depth; z++) {
+                    int cellX = x;
+                    int cellZ = z;
+                    long layers = kept.stream().filter(crate -> covers(crate, cellX, cellZ)).count();
+
+                    assertEquals(blocked.equals(new Cell(x, z)) ? 0 : 2, layers, name + " at " + x + "," + z);
+                }
+            }
+        }
+    }
+
+    private static boolean covers(Crate crate, int x, int z) {
+        if (crate.alongX()) {
+            return crate.z() == z && x >= crate.x() && x < crate.x() + crate.length();
+        }
+
+        return crate.x() == x && z >= crate.z() && z < crate.z() + crate.length();
     }
 }
