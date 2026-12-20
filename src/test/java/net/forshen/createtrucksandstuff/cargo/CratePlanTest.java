@@ -200,6 +200,43 @@ class CratePlanTest {
         }
     }
 
+    // under a stacked pallet every shape fits its room, and a top-layer crate still stands on the crate below it
+    @Test
+    void squeezedPlansFitTheirRoom() {
+        for (int room : new int[] {10, 14}) {
+            for (int width = 1; width <= 3; width++) {
+                for (int depth = 1; depth <= 3; depth++) {
+                    List<Crate> squeezed = CratePlan.squeezed(CratePlan.plan(width, depth), room);
+                    String name = width + "x" + depth + " in " + room;
+
+                    for (Crate crate : squeezed) {
+                        assertTrue(crate.bottom() + crate.height() <= room, name);
+                        assertTrue(crate.height() > 0, name);
+                    }
+
+                    for (Crate crate : squeezed) {
+                        if (crate.layer() == 0) {
+                            continue;
+                        }
+
+                        boolean standsOnACrate = squeezed.stream()
+                            .anyMatch(below -> below.layer() == 0 && covers(below, crate.x(), crate.z())
+                                && below.bottom() + below.height() == crate.bottom());
+
+                        assertTrue(standsOnACrate, name);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void aPlanThatFitsIsNotSqueezed() {
+        List<Crate> plan = CratePlan.plan(1, 1);
+
+        assertEquals(plan, CratePlan.squeezed(plan, 16));
+    }
+
     private static boolean covers(Crate crate, int x, int z) {
         if (crate.alongX()) {
             return crate.z() == z && x >= crate.x() && x < crate.x() + crate.length();

@@ -43,6 +43,7 @@ public final class CargoPalletLogic {
     private static final Map<Side, BooleanProperty> LINKED =
         Map.of(Side.NORTH, LINKED_NORTH, Side.EAST, LINKED_EAST, Side.SOUTH, LINKED_SOUTH, Side.WEST, LINKED_WEST);
     private static final String CANNOT_CONNECT = "create_trucksandstuff.cargo_pallet.cannot_connect";
+    private static final int BLOCK_PIXELS = 16;
 
     private CargoPalletLogic() {
     }
@@ -194,9 +195,24 @@ public final class CargoPalletLogic {
         return Shapes.or(base, Block.box(0, palletTop, 0, 16, palletTop + crateTop, 16));
     }
 
-
-    /** The group's crate plan without the crates over a holder that holds none, such as a Corner. */
+    /**
+     * The group's crate plan without the crates over a holder that holds none, such as a Corner, and lowered to stay in
+     * its block, so a pallet in the block above stands on the load.
+     */
     public static List<Crate> plan(BlockGetter level, CargoGroup group, int y) {
+        List<Crate> plan = CratePlan.squeezed(CratePlan.plan(group.width(), group.depth()),
+            BLOCK_PIXELS - highestPalletTop(level, group, y));
+
+        return CratePlan.without(plan, blocked(level, group, y));
+    }
+
+    /** Whether the group draws no crates over some of its holders, so straps over the whole group would hang over them. */
+    public static boolean cutsCrates(BlockGetter level, CargoGroup group, int y) {
+        return !blocked(level, group, y).isEmpty();
+    }
+
+    // the cells, from the group's origin, of the holders that hold no crates
+    private static Set<Cell> blocked(BlockGetter level, CargoGroup group, int y) {
         Set<Cell> blocked = new HashSet<>();
 
         for (Cell member : group.cells()) {
@@ -207,8 +223,23 @@ public final class CargoPalletLogic {
             }
         }
 
-        return CratePlan.without(CratePlan.plan(group.width(), group.depth()), blocked);
+        return blocked;
     }
+
+    private static int highestPalletTop(BlockGetter level, CargoGroup group, int y) {
+        int highest = 0;
+
+        for (Cell member : group.cells()) {
+            BlockState state = level.getBlockState(new BlockPos(member.x(), y, member.z()));
+
+            if (state.getBlock() instanceof CargoPalletHolder holder) {
+                highest = Math.max(highest, holder.palletTop(state));
+            }
+        }
+
+        return highest;
+    }
+
     // the top of the crates the group draws over this holder, in pixels above its pallet; 0 without crates
     private static int crateTop(BlockGetter level, BlockPos position) {
         CargoGroup group = CargoGroup.of(new Cell(position.getX(), position.getZ()), links(level, position.getY()));

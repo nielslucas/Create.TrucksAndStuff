@@ -82,6 +82,27 @@ public final class CratePlan {
     }
 
     /**
+     * {@code plan} lowered in proportion so its highest crate top is at most {@code room} pixels above the pallet, so the
+     * load stays in its block; crates on top of others still stand on them.
+     */
+    public static List<Crate> squeezed(List<Crate> plan, int room) {
+        int top = plan.stream().mapToInt(crate -> crate.bottom + crate.height).max().orElse(0);
+
+        if (top <= room) {
+            return plan;
+        }
+
+        return plan.stream()
+            .map(crate -> {
+                int bottom = crate.bottom * room / top;
+                int crateTop = (crate.bottom + crate.height) * room / top;
+
+                return new Crate(crate.x, crate.z, crate.length, crate.alongX, crate.layer, bottom, crateTop - bottom,
+                    crate.tone, crate.startUnit);
+            })
+            .toList();
+    }
+
     /**
      * {@code plan} with no crate over a {@code blocked} cell (in blocks from the group's origin): a crate that runs over
      * one is cut into the pieces beside it, each keeping its layer, height and tone, so the cells next to it still show

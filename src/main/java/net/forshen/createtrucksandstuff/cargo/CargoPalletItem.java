@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.properties.Half;
 
 /**
  * The Cargo Pallet's item. Used on a deck in the bottom half of its block, or right above one, the pallet goes into that
- * deck instead of becoming a block of its own; a sneak-wrench takes it out again.
+ * deck instead of becoming a block of its own; a sneak-wrench takes it out again. Right above another pallet it stands
+ * on that pallet's load.
  */
 public class CargoPalletItem extends BlockItem {
     public CargoPalletItem(Block block, Properties properties) {
@@ -32,8 +33,10 @@ public class CargoPalletItem extends BlockItem {
         BlockPos placeAt = new BlockPlaceContext(context).getClickedPos();
         Optional<BlockPos> target = targetDeck(level, context.getClickedPos(), placeAt);
 
-        // a pallet right above a deck that has one would float over it
-        if (target.isEmpty() && level.getBlockState(placeAt.below()).getBlock() instanceof PalletDeck) {
+        BlockState below = level.getBlockState(placeAt.below());
+
+        // a pallet stands on the load below it, but a Corner has none on its cut to stand on
+        if (target.isEmpty() && below.getBlock() instanceof CargoPalletHolder holder && !holder.holdsCrates(below)) {
             return InteractionResult.FAIL;
         }
 
