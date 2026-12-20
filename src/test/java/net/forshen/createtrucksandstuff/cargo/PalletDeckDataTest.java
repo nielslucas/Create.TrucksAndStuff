@@ -115,6 +115,18 @@ class PalletDeckDataTest {
         }
     }
 
+    // the link strips on its straight sides run from 1 to 15 px: the pallet reaches that far, so they don't overhang it
+    @Test
+    void cornerPalletReachesTheLinkStripsEnds() throws IOException {
+        double reach = Files.readAllLines(ASSETS.resolve("models/block/steel_deck/corner_pallet.obj")).stream()
+            .filter(line -> line.startsWith("v "))
+            .mapToDouble(line -> Double.parseDouble(line.split(" ")[1]))
+            .max()
+            .orElse(0);
+
+        assertTrue(reach >= 15 / 16.0, "reaches x " + reach);
+    }
+
     @Test
     void cornerTwinLootAndLang() throws IOException {
         for (String deck : CORNER_DECKS) {

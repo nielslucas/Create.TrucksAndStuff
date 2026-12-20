@@ -174,14 +174,29 @@ class CratePlanTest {
         assertEquals(plan, CratePlan.without(plan, Set.of()));
     }
 
-    // in 2×2 the bottom crate along the first row is two blocks long: blocking (1, 0) drops it, so the top-layer crate
-    // on its other block (0, 0) has nothing to stand on and goes too
+    // the pallets next to a Corner still show their load, from the first package on, and fully once full
     @Test
-    void upperCrateOverDroppedCrateGoes() {
-        List<Crate> kept = CratePlan.without(CratePlan.plan(2, 2), Set.of(new Cell(1, 0)));
+    void cellsNextToABlockedCellStillFillUp() {
+        int[][] shapes = {{2, 1, 1, 0}, {3, 1, 0, 0}, {2, 2, 1, 0}, {3, 3, 2, 0}, {3, 3, 1, 1}};
 
-        for (Crate crate : kept) {
-            assertFalse(covers(crate, 0, 0), crate.toString());
+        for (int[] shape : shapes) {
+            int width = shape[0];
+            int depth = shape[1];
+            Cell blocked = new Cell(shape[2], shape[3]);
+            List<Crate> kept = CratePlan.without(CratePlan.plan(width, depth), Set.of(blocked));
+            String name = width + "x" + depth + " without " + blocked;
+
+            assertFalse(CratePlan.visible(kept, 1, width * depth).isEmpty(), name);
+
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < depth; z++) {
+                    int cellX = x;
+                    int cellZ = z;
+                    long layers = kept.stream().filter(crate -> covers(crate, cellX, cellZ)).count();
+
+                    assertEquals(blocked.equals(new Cell(x, z)) ? 0 : 2, layers, name + " at " + x + "," + z);
+                }
+            }
         }
     }
 

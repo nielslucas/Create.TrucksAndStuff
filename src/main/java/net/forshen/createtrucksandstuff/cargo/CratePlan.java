@@ -1,7 +1,6 @@
 package net.forshen.createtrucksandstuff.cargo;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -83,23 +82,41 @@ public final class CratePlan {
     }
 
     /**
-     * {@code plan} without the crates that cover a {@code blocked} cell (in blocks from the group's origin), nor the
-     * crates standing on one of those.
+    /**
+     * {@code plan} with no crate over a {@code blocked} cell (in blocks from the group's origin): a crate that runs over
+     * one is cut into the pieces beside it, each keeping its layer, height and tone, so the cells next to it still show
+     * their load. The crate-blocks are counted again from the first, so the first package still shows a crate.
      */
     public static List<Crate> without(List<Crate> plan, Set<CargoGroup.Cell> blocked) {
-        Set<CargoGroup.Cell> cleared = new HashSet<>(blocked);
+        if (blocked.isEmpty()) {
+            return plan;
+        }
+
         List<Crate> kept = new ArrayList<>();
+        int startUnit = 0;
 
-        // the plan lists the bottom layer first, so a dropped crate's cells are cleared before the crates on top of it
         for (Crate crate : plan) {
-            List<CargoGroup.Cell> cells = cells(crate);
+            int pieceStart = 0;
 
-            if (cells.stream().noneMatch(cleared::contains)) {
-                kept.add(crate);
-                continue;
+            for (int step = 0; step <= crate.length; step++) {
+                boolean end = step == crate.length || blocked.contains(cells(crate).get(step));
+
+                if (!end) {
+                    continue;
+                }
+
+                int length = step - pieceStart;
+
+                if (length > 0) {
+                    int x = crate.alongX ? crate.x + pieceStart : crate.x;
+                    int z = crate.alongX ? crate.z : crate.z + pieceStart;
+
+                    kept.add(new Crate(x, z, length, crate.alongX, crate.layer, crate.bottom, crate.height, crate.tone, startUnit));
+                    startUnit += length;
+                }
+
+                pieceStart = step + 1;
             }
-
-            cleared.addAll(cells);
         }
 
         return List.copyOf(kept);

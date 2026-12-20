@@ -29,7 +29,13 @@ public class CargoPalletItem extends BlockItem {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
-        Optional<BlockPos> target = targetDeck(level, context.getClickedPos(), new BlockPlaceContext(context).getClickedPos());
+        BlockPos placeAt = new BlockPlaceContext(context).getClickedPos();
+        Optional<BlockPos> target = targetDeck(level, context.getClickedPos(), placeAt);
+
+        // a pallet right above a deck that has one would float over it
+        if (target.isEmpty() && level.getBlockState(placeAt.below()).getBlock() instanceof PalletDeck) {
+            return InteractionResult.FAIL;
+        }
 
         if (target.isEmpty()) {
             return super.useOn(context);
