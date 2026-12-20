@@ -30,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * deck to its neighbours, and a Cargo Pallet to the pallets around it. It has no item: a Cargo Pallet used on the deck
  * turns the deck into it.
  */
-public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock, IWrenchable, CargoPalletHolder {
+public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock, IWrenchable, CargoPalletHolder, PalletDeck {
     private static final int PALLET_TOP = 6;
     // the plate (0-4 px) and the pallet on it
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, PALLET_TOP, 16);
@@ -43,11 +43,12 @@ public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock
         registerDefaultState(CargoPalletLogic.unlinked(defaultBlockState()));
     }
 
+    @Override
     public Block deck() {
         return deck.get();
     }
 
-    /** The plain deck this twin was made from: the same half, axis and joined edges. */
+    @Override
     public BlockState deckState(BlockState twin) {
         return deck().defaultBlockState()
             .setValue(HALF, twin.getValue(HALF))
@@ -58,7 +59,7 @@ public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock
             .setValue(WEST, twin.getValue(WEST));
     }
 
-    /** {@code deck} with a pallet on it, not linked yet. */
+    @Override
     public BlockState twinState(BlockState deck) {
         return defaultBlockState()
             .setValue(HALF, deck.getValue(HALF))

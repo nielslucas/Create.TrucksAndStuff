@@ -20,6 +20,8 @@ class PalletDeckDataTest {
     private static final Path DATA = Path.of("src/main/resources/data");
     static final List<String> FLAT_DECKS =
         List.of("truck_flatbed", "industrial_truck_flatbed", "truck_steel_deck", "industrial_truck_steel_deck");
+    private static final List<String> CORNER_DECKS =
+        List.of("truck_steel_deck_corner", "industrial_truck_steel_deck_corner");
     private static final Pattern MODEL = Pattern.compile("\"model\": \"create_trucksandstuff:([^\"]+)\"");
 
     @Test
@@ -84,5 +86,40 @@ class PalletDeckDataTest {
         assertTrue(deckName.find(), deck);
         assertTrue(lang.contains("\"block.create_trucksandstuff." + deck + "_with_cargo_pallet\": \"" + deckName.group(1)
             + " with Cargo Pallet\""), deck);
+    }
+
+    @Test
+    void cornerTwinBlockstatesExist() throws IOException {
+        for (String deck : CORNER_DECKS) {
+            assertModelsExist(deck + "_with_cargo_pallet");
+        }
+    }
+
+    // drawn for north, like the plate: the triangle with z >= x; on the plate's top (4 px) and 2 px high
+    @Test
+    void cornerPalletStaysInsideTheCut() throws IOException {
+        List<String> vertices = Files.readAllLines(ASSETS.resolve("models/block/steel_deck/corner_pallet.obj")).stream()
+            .filter(line -> line.startsWith("v "))
+            .toList();
+
+        assertTrue(!vertices.isEmpty());
+
+        for (String vertex : vertices) {
+            String[] parts = vertex.split(" ");
+            double x = Double.parseDouble(parts[1]);
+            double y = Double.parseDouble(parts[2]);
+            double z = Double.parseDouble(parts[3]);
+
+            assertTrue(z >= x && x >= 0 && z <= 1, vertex);
+            assertTrue(y >= 4 / 16.0 && y <= 6 / 16.0, vertex);
+        }
+    }
+
+    @Test
+    void cornerTwinLootAndLang() throws IOException {
+        for (String deck : CORNER_DECKS) {
+            assertDropsDeckAndPallet(deck);
+            assertNamed(deck);
+        }
     }
 }
