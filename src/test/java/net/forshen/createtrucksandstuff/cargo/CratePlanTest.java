@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
+import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
 import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
 import org.junit.jupiter.api.Test;
 
@@ -151,5 +153,43 @@ class CratePlanTest {
         }
 
         return true;
+    }
+
+    // a Corner's cut pallet gets no crate: nothing may hang over the cut
+    @Test
+    void cratesOverBlockedCellsAreLeftOut() {
+        List<Crate> kept = CratePlan.without(CratePlan.plan(2, 2), Set.of(new Cell(1, 1)));
+
+        assertFalse(kept.isEmpty());
+
+        for (Crate crate : kept) {
+            assertFalse(covers(crate, 1, 1), crate.toString());
+        }
+    }
+
+    @Test
+    void nothingBlockedKeepsThePlan() {
+        List<Crate> plan = CratePlan.plan(3, 2);
+
+        assertEquals(plan, CratePlan.without(plan, Set.of()));
+    }
+
+    // in 2×2 the bottom crate along the first row is two blocks long: blocking (1, 0) drops it, so the top-layer crate
+    // on its other block (0, 0) has nothing to stand on and goes too
+    @Test
+    void upperCrateOverDroppedCrateGoes() {
+        List<Crate> kept = CratePlan.without(CratePlan.plan(2, 2), Set.of(new Cell(1, 0)));
+
+        for (Crate crate : kept) {
+            assertFalse(covers(crate, 0, 0), crate.toString());
+        }
+    }
+
+    private static boolean covers(Crate crate, int x, int z) {
+        if (crate.alongX()) {
+            return crate.z() == z && x >= crate.x() && x < crate.x() + crate.length();
+        }
+
+        return crate.x() == x && z >= crate.z() && z < crate.z() + crate.length();
     }
 }

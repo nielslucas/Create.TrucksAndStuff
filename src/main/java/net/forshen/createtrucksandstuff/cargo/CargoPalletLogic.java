@@ -2,7 +2,10 @@ package net.forshen.createtrucksandstuff.cargo;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.logistics.box.PackageItem;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Side;
 import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
@@ -191,6 +194,21 @@ public final class CargoPalletLogic {
         return Shapes.or(base, Block.box(0, palletTop, 0, 16, palletTop + crateTop, 16));
     }
 
+
+    /** The group's crate plan without the crates over a holder that holds none, such as a Corner. */
+    public static List<Crate> plan(BlockGetter level, CargoGroup group, int y) {
+        Set<Cell> blocked = new HashSet<>();
+
+        for (Cell member : group.cells()) {
+            BlockState state = level.getBlockState(new BlockPos(member.x(), y, member.z()));
+
+            if (state.getBlock() instanceof CargoPalletHolder holder && !holder.holdsCrates(state)) {
+                blocked.add(new Cell(member.x() - group.minX(), member.z() - group.minZ()));
+            }
+        }
+
+        return CratePlan.without(CratePlan.plan(group.width(), group.depth()), blocked);
+    }
     // the top of the crates the group draws over this holder, in pixels above its pallet; 0 without crates
     private static int crateTop(BlockGetter level, BlockPos position) {
         CargoGroup group = CargoGroup.of(new Cell(position.getX(), position.getZ()), links(level, position.getY()));
@@ -206,7 +224,7 @@ public final class CargoPalletLogic {
         int localZ = position.getZ() - group.minZ();
         int top = 0;
 
-        for (Crate crate : CratePlan.visible(CratePlan.plan(group.width(), group.depth()), count, group.pallets())) {
+        for (Crate crate : CratePlan.visible(plan(level, group, position.getY()), count, group.pallets())) {
             int along = crate.alongX() ? localX - crate.x() : localZ - crate.z();
             boolean onRow = crate.alongX() ? localZ == crate.z() : localX == crate.x();
 

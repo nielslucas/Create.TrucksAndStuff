@@ -1,8 +1,10 @@
 package net.forshen.createtrucksandstuff.cargo;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The wooden crates a group of Cargo Pallets draws for its load. Every group shape has one fixed plan: two layers of
@@ -78,6 +80,39 @@ public final class CratePlan {
         int units = Math.min(ceilDivide(count * CRATE_BLOCKS_PER_PALLET, PACKAGES_PER_PALLET), CRATE_BLOCKS_PER_PALLET * pallets);
 
         return plan.stream().filter(crate -> crate.startUnit < units).toList();
+    }
+
+    /**
+     * {@code plan} without the crates that cover a {@code blocked} cell (in blocks from the group's origin), nor the
+     * crates standing on one of those.
+     */
+    public static List<Crate> without(List<Crate> plan, Set<CargoGroup.Cell> blocked) {
+        Set<CargoGroup.Cell> cleared = new HashSet<>(blocked);
+        List<Crate> kept = new ArrayList<>();
+
+        // the plan lists the bottom layer first, so a dropped crate's cells are cleared before the crates on top of it
+        for (Crate crate : plan) {
+            List<CargoGroup.Cell> cells = cells(crate);
+
+            if (cells.stream().noneMatch(cleared::contains)) {
+                kept.add(crate);
+                continue;
+            }
+
+            cleared.addAll(cells);
+        }
+
+        return List.copyOf(kept);
+    }
+
+    private static List<CargoGroup.Cell> cells(Crate crate) {
+        List<CargoGroup.Cell> cells = new ArrayList<>();
+
+        for (int step = 0; step < crate.length; step++) {
+            cells.add(crate.alongX ? new CargoGroup.Cell(crate.x + step, crate.z) : new CargoGroup.Cell(crate.x, crate.z + step));
+        }
+
+        return cells;
     }
 
     public static boolean full(int count, int pallets) {

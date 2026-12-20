@@ -64,7 +64,7 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
             }
         }
 
-        List<Crate> plan = CratePlan.plan(group.width(), group.depth());
+        List<Crate> plan = CargoPalletLogic.plan(level, group, position.getY());
         List<Crate> visible = CratePlan.visible(plan, count, group.pallets());
         BlockState state = pallet.getBlockState();
         VertexConsumer consumer = buffer.getBuffer(RenderType.cutoutMipped());
