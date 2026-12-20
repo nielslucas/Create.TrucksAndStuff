@@ -82,7 +82,7 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
 
         // straps run over the whole group, so a group with a Corner (crates left out there) gets none: they would hang
         // over its cut
-        if (CratePlan.full(count, group.pallets()) && plan.equals(CratePlan.plan(group.width(), group.depth()))) {
+        if (CratePlan.full(count, group.pallets()) && !CargoPalletLogic.cutsCrates(level, group, position.getY())) {
             drawStraps(plan, group, state, poseStack, consumer, light);
         }
 
