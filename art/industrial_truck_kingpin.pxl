@@ -1,6 +1,6 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The Industrial Truck Kingpin in the matching Truck Fender's steel: a plate with a light rim, a darker inner field and a bolt in each corner.
+# The Industrial Truck Kingpin in the matching Truck Fender's steel: a plate with a light rim, a darker inner field, a recessed boss and a rivet in each corner. The field is vanilla smooth stone recoloured onto the steel ramp, so it has the same per-pixel noise as the Truck Casing.
 palette
   W d4dbe0
   L a9b3bb
@@ -9,24 +9,29 @@ palette
   a 373e48
   b 333a43
   k 22272e
+  K 9aa4ad
+  c 3e4650
+  v d4dbe0
 end
 
 image block/industrial_truck_kingpin.png
+base vanilla:block/smooth_stone
+gradient 56606a 707a84 7e8892 8a949d 949ea7
 grid
-WLLLLLLLLLLLLLLM
-LMMMMMMMMMMMMMMN
-LMkMMMMMMMMMMkMN
-LMMMMMMMMMMMMMMN
-LMMMMMNNNNMMMMMN
-LMMMMNaaaaNMMMMN
-LMMMMNabbaNMMMMN
-LMMMMNabbaNMMMMN
-LMMMMNabbaNMMMMN
-LMMMMNaaaaNMMMMN
-LMMMMMNNNNMMMMMN
-LMMMMMMMMMMMMMMN
-LMkMMMMMMMMMMkMN
-LMMMMMMMMMMMMMMN
-LMMMMMMMMMMMMMMN
-MNNNNNNNNNNNNNNN
+WLLKLLLLKLLLLKLM
+L..............N
+L.v..........v.N
+L.k..........k.M
+K.....NNNN.....N
+L....NkkkkN....N
+L....NkbacN....N
+L....NkacaN....N
+L....NkbacN....M
+L....NccccN....N
+K.....NNNN.....N
+L..............N
+L.v..........v.N
+L.k..........k.N
+L..............N
+MNNMNNNNNMNNNNNN
 end

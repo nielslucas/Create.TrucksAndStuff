@@ -36,10 +36,38 @@ class TruckSaddleModelTest {
             assertLoadable(model, boxes);
             assertTrue(boxes.stream().anyMatch(box -> box[0][1] == 0 && box[1][0] - box[0][0] == 16),
                 model + ": no full plate at the bottom of the block");
-            // the pin pokes through the gap down into the slot of the half-block saddle below (its plate top is y -8)
-            assertTrue(boxes.stream().anyMatch(box -> box[0][1] < -8 && box[1][1] == 0 && box[1][0] - box[0][0] <= 4),
-                model + ": no pin reaching into the saddle");
+            // the pin pokes through the gap down into the slot of the half-block saddle below (its plate top is y -8),
+            // straight or stepped: a boss and collar may stack between it and the plate
+            double[][] pin = boxes.stream()
+                .filter(box -> box[0][1] < -8 && box[1][0] - box[0][0] <= 4)
+                .findFirst()
+                .orElse(null);
+
+            assertTrue(pin != null, model + ": no pin reaching into the saddle");
+            assertTrue(reachesPlate(pin, boxes), model + ": pin not joined to the plate");
         }
+    }
+
+    // whether boxes stacked on top of each other, each around the pin, run from the pin's top up to y 0
+    private static boolean reachesPlate(double[][] pin, List<double[][]> boxes) {
+        double top = pin[1][1];
+
+        while (top < 0) {
+            double from = top;
+            double[][] above = boxes.stream()
+                .filter(box -> box[0][1] == from && box[0][0] <= pin[0][0] && box[1][0] >= pin[1][0]
+                    && box[0][2] <= pin[0][2] && box[1][2] >= pin[1][2])
+                .findFirst()
+                .orElse(null);
+
+            if (above == null) {
+                return false;
+            }
+
+            top = above[1][1];
+        }
+
+        return top == 0;
     }
 
     @Test
