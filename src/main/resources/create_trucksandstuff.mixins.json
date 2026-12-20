@@ -12,7 +12,8 @@
     "CarriageTrailerAnchorsMixin",
     "StationMarkerMixin",
     "MountedStorageFrontFirstMixin",
-    "CarriageStorageFrontFirstMixin"
+    "CarriageStorageFrontFirstMixin",
+    "CarriageLoadFrontFirstMixin"
   ],
   "client": [
     "CarriageBogeyAccessor",
