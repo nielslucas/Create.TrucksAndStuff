@@ -1,0 +1,55 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Cargo Pallet: light worn boards with dark gaps on top, and on the side (only its bottom two rows show) the board
+# edge over three runner blocks. Plank colours are the Truck Flatbed's.
+palette
+  P c3a06c
+  Q b08b58
+  R 9c784a
+  S 87653c
+  T 7a5832
+  U 5e4226
+  V 4a331c
+end
+
+# four boards of three pixels running along z, a dark gap between them; light left edge, shaded right edge
+image block/cargo_pallet_top.png
+grid
+PQRVPQRVQQRVPQRV
+PQRVPQRVPQRVPQSV
+PQRVPQSVPQRVPQRV
+SSTVPQRVPQRVPQRV
+PQRVPQRVPQRVPQRV
+PQRVPQRVPQSVTTUV
+PQRVPQRVPQRVPQRV
+PQSVPQRVPQRVPQRV
+PQRVSSTVPQRVPQRV
+PQRVPQRVPQRVPQRV
+PQRVPQRVPQRVPQSV
+PQRVPQRVSSTVPQRV
+PQRVPQSVPQRVPQRV
+PQRVPQRVPQRVPQRV
+PQSVPQRVPQRVPQRV
+PQRVPQRVPQRVPQRV
+end
+
+# rows 14-15 show on the model: the board edge, then three runner blocks with dark gaps between them
+image block/cargo_pallet_side.png
+grid
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+QQQQQQQQQQQQQQQQ
+RRRRRRRRRRRRRRRR
+PQQQQQQQQQQQQQQS
+RSTVVVRSTVVVVRST
+end

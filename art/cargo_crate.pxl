@@ -1,0 +1,120 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The wooden crates and straps a group of Cargo Pallets draws its load with (models by art/CargoCrateModels.java): a
+# light weathered frame of bars, posts and battens that stands 1 px proud of dark plank panels. The renderer only
+# varies each crate's brightness a little.
+palette
+  A e8dab8
+  B d4c29c
+  b c2ad85
+  C a8916a
+  D 857050
+  n 5e5a52
+  p ae8455
+  q 9a7148
+  r 875f3a
+  s 74502f
+  k 5f4128
+  g 4a331e
+  T 8c3128
+  t 9a3830
+end
+
+# the panels and lid in the colours of Create's packages: the sides fine upright ribs like corrugated cardboard, the
+# lid smooth; the frame keeps its own wood
+palette @cardboard
+  a d3ab7f
+  c cca478
+  f c1996d
+  u e4c5a2
+  v dfc19f
+  w d7b999
+end
+
+# the side and end panels, tiling sideways; rows 0-5 show between the bars (row 6 is behind the bottom bar)
+image block/cargo_crate_panel.png
+use @cardboard
+grid
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+ccfcccfcccfcccfc
+cccccccccccccccc
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+ccfcccfcccfcccfc
+cccccccccccccccc
+aacaaacaaacaaaca
+aacaaacaaacaaaca
+end
+
+# the lid, rows 2-13 between the bars: smooth cardboard with a strip of tape along the crate, like a package's
+image block/cargo_crate_lid.png
+use @cardboard
+grid
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+cccccccccccccccc
+vvvvvvvvvvvvvvvv
+uuuuuuuuuuuuuuuu
+wwwwwwwwwwwwwwww
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+end
+
+# the frame, one sheet for every part: rows 0-1 the bars along the crate (lit side, underside), rows 2-3 the bars across
+# its ends, u 0-1 rows 4-15 the batten over the lid, u 4-5 rows 4-9 a side batten with a nail at each end, u 14 rows
+# 4-11 a corner post with two nails
+image block/cargo_crate_frame.png
+grid
+AABAAAbAABAAAbAA
+BbBBCBBbBBBCBBbB
+AAbAABAAAbAABAAA
+BBCBbBBBCBBbBBCB
+ABBAnBAABAAbAAAB
+ABABABBAAbAABAnA
+ABBABAAABAAAbABB
+ABABACBAAbABAAAA
+bBBABAAAbAABAABB
+ABABBnBAAAbAABAA
+ABBAAAAbAABAAAnB
+ABABBABAAbAAABCA
+ABBAABAABAAbAAAB
+AbABBABAAbAABABA
+ABBAABAAbAAAbAAB
+ABABBABAAAbAABBA
+end
+
+# a strap is a stretched 1 px cube that shows only the top left pixel: dark red webbing
+image block/cargo_strap.png
+grid
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+TTTtTTTtTTTtTTTt
+TtTTTtTTTtTTTtTT
+end

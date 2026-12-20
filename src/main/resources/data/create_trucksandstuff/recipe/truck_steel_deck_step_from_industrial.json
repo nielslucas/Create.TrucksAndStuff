@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {"item": "create_trucksandstuff:industrial_truck_steel_deck_step"}
+  ],
+  "result": {"id": "create_trucksandstuff:truck_steel_deck_step", "count": 1}
+}

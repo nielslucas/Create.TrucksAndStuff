@@ -16,6 +16,10 @@ import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
+import net.forshen.createtrucksandstuff.cargo.CargoPallets;
+import net.forshen.createtrucksandstuff.cargo.client.CargoPalletEdgeIndicator;
+import net.forshen.createtrucksandstuff.cargo.client.CargoPalletPartials;
+import net.forshen.createtrucksandstuff.cargo.client.CargoPalletRenderer;
 import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
 import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
@@ -39,6 +43,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = CreateTrucksAndStuff.MOD_ID, dist = Dist.CLIENT)
 public final class CreateTrucksAndStuffClient {
@@ -85,11 +90,13 @@ public final class CreateTrucksAndStuffClient {
         TruckFramePartials.init();
         TruckDepotPartials.init();
         TruckSteeringWheelPartials.init();
+        CargoPalletPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
+        NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
     }
 
     // Flywheel draws the truck bogey when it can; Create registers its own bogey the same way
@@ -109,7 +116,11 @@ public final class CreateTrucksAndStuffClient {
             TruckFrames.INDUSTRIAL_TRUCK_FUEL_TANK_ITEM.get(),
             TruckFrames.TRUCK_SADDLE_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_SADDLE_ITEM.get(),
             TruckFrames.TRUCK_KINGPIN_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_KINGPIN_ITEM.get(),
-            TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
+            TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_ITEM.get(),
+            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_CORNER_ITEM.get(),
+            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_STEP_ITEM.get(),
+            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_STEP_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get(),
+            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
             TruckDepots.TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(),
             TruckDepots.TRUCK_CASING_SLAB_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM.get(),
             TruckDepots.TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get(),
@@ -126,7 +137,7 @@ public final class CreateTrucksAndStuffClient {
             TruckDepots.TRUCK_DEPOT_ITEM.get(),
             TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get(), TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get(),
             TruckFrames.TRUCK_GRILLE_ITEM.get(), TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get(),
-            TruckFrames.TRUCK_BULL_BAR_ITEM.get())) {
+            TruckFrames.TRUCK_BULL_BAR_ITEM.get(), CargoPallets.CARGO_PALLET_ITEM.get())) {
             TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
         }
     }
@@ -135,6 +146,7 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), BogeyBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
+        event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
     }
 
     private static ResourceLocation modResource(String path) {

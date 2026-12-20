@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Writes the truck flatbed's block models, item model and blockstate. Run from the repository root:
+ * Writes the block models, item model and blockstate of the truck flatbed and the truck steel deck (the flatbed with a
+ * steel top). Run from the repository root:
  * {@code java art/TruckFlatbedModels.java}.
  *
  * <p>The flatbed is a plate 4 pixels thick, in the bottom or the top of its block. Its models are drawn with the planks
@@ -81,25 +82,31 @@ public final class TruckFlatbedModels {
     }
 
     public static void main(String[] arguments) throws IOException {
+        writePart("truck_flatbed", "truck_flatbed_top");
+        writePart("truck_steel_deck", "truck_steel_deck_top");
+    }
+
+    /** One floor block: its id names the model folder, item model and blockstate; only the top texture differs. */
+    private static void writePart(String id, String topTexture) throws IOException {
         List<String> lonePlate = new ArrayList<>();
 
         lonePlate.add(deck("bottom"));
 
         for (String half : HALVES) {
-            write("models/block/truck_flatbed/" + half + "/deck.json", model(List.of(deck(half))));
+            write("models/block/" + id + "/" + half + "/deck.json", model(topTexture, List.of(deck(half))));
 
             for (Side side : Side.values()) {
-                write("models/block/truck_flatbed/" + half + "/edge_" + side.id() + "_open.json",
-                    model(List.of(edge(half, side, true))));
-                write("models/block/truck_flatbed/" + half + "/edge_" + side.id() + "_joined.json",
-                    model(List.of(edge(half, side, false))));
+                write("models/block/" + id + "/" + half + "/edge_" + side.id() + "_open.json",
+                    model(topTexture, List.of(edge(half, side, true))));
+                write("models/block/" + id + "/" + half + "/edge_" + side.id() + "_joined.json",
+                    model(topTexture, List.of(edge(half, side, false))));
             }
 
             for (Corner corner : Corner.values()) {
-                write("models/block/truck_flatbed/" + half + "/corner_" + corner.id() + "_open.json",
-                    model(List.of(corner(half, corner, true))));
-                write("models/block/truck_flatbed/" + half + "/corner_" + corner.id() + "_joined.json",
-                    model(List.of(corner(half, corner, false))));
+                write("models/block/" + id + "/" + half + "/corner_" + corner.id() + "_open.json",
+                    model(topTexture, List.of(corner(half, corner, true))));
+                write("models/block/" + id + "/" + half + "/corner_" + corner.id() + "_joined.json",
+                    model(topTexture, List.of(corner(half, corner, false))));
             }
         }
 
@@ -111,8 +118,8 @@ public final class TruckFlatbedModels {
             lonePlate.add(corner("bottom", corner, true));
         }
 
-        write("models/item/truck_flatbed.json", model(lonePlate));
-        write("blockstates/truck_flatbed.json", blockstate());
+        write("models/item/" + id + ".json", model(topTexture, lonePlate));
+        write("blockstates/" + id + ".json", blockstate(id));
     }
 
     private static String deck(String half) {
@@ -205,14 +212,14 @@ public final class TruckFlatbedModels {
             + "], \"faces\": {" + faces + "}}";
     }
 
-    private static String model(List<String> elements) {
+    private static String model(String topTexture, List<String> elements) {
         return "{\n"
             + "  \"parent\": \"block/block\",\n"
             + "  \"textures\": {\n"
-            + "    \"top\": \"" + MOD + ":block/truck_flatbed_top\",\n"
+            + "    \"top\": \"" + MOD + ":block/" + topTexture + "\",\n"
             + "    \"side\": \"" + MOD + ":block/truck_flatbed_side\",\n"
             + "    \"bottom\": \"" + MOD + ":block/truck_flatbed_bottom\",\n"
-            + "    \"particle\": \"" + MOD + ":block/truck_flatbed_top\"\n"
+            + "    \"particle\": \"" + MOD + ":block/" + topTexture + "\"\n"
             + "  },\n"
             + "  \"elements\": [\n"
             + String.join(",\n", elements) + "\n"
@@ -220,12 +227,12 @@ public final class TruckFlatbedModels {
             + "}\n";
     }
 
-    private static String blockstate() {
+    private static String blockstate(String id) {
         List<String> parts = new ArrayList<>();
 
         for (String half : HALVES) {
             for (String axis : AXES) {
-                String folder = MOD + ":block/truck_flatbed/" + half + "/";
+                String folder = MOD + ":block/" + id + "/" + half + "/";
                 String state = "\"half\": \"" + half + "\", \"axis\": \"" + axis + "\"";
                 String turn = axis.equals("x") ? ", \"y\": 90" : "";
 

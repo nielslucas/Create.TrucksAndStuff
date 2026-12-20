@@ -1,0 +1,12 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "top": "create_trucksandstuff:block/truck_steel_deck_top",
+    "side": "create_trucksandstuff:block/truck_flatbed_side",
+    "bottom": "create_trucksandstuff:block/truck_flatbed_bottom",
+    "particle": "create_trucksandstuff:block/truck_steel_deck_top"
+  },
+  "elements": [
+    {"from": [15, 12, 1], "to": [16, 16, 15], "faces": {"up": {"uv": [15, 1, 16, 15], "texture": "#top", "cullface": "up"}, "down": {"uv": [15, 1, 16, 15], "texture": "#bottom"}, "east": {"uv": [1, 0, 15, 16], "texture": "#side", "cullface": "east"}}}
+  ]
+}

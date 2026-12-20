@@ -9,3 +9,6 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 - Right-click a truck axle with a wrench to set its axles, tyres and driven.
 - Truck axles stay straight under the truck in a bend. Set an axle to Steering or Fixed in the axle screen: on a steering axle the wheels turn.
 - Truck Saddle and Truck Kingpin: put the kingpin of a trailer on the saddle of a tractor and assemble both at the Truck Depot. The trailer turns around the saddle in a bend.
+- Truck Steel Deck, with a Corner and a Step: steel floors for trailers, with cut-off front corners and a drop from a raised deck to a low deck.
+- Truck Steel Deck Raised Step: drops the deck next to a Truck Kingpin in one slope to a deck one block lower.
+- Cargo Pallet: holds 27 Create packages and shows them as stacked wooden crates, also on a moving truck or train. Wrench pallets together into groups of up to 3×3.

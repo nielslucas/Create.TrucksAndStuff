@@ -1,5 +1,6 @@
 package net.forshen.createtrucksandstuff;
 
+import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
@@ -39,6 +40,11 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get());
                 output.accept(TruckFrames.TRUCK_BULL_BAR_ITEM.get());
                 output.accept(TruckFrames.TRUCK_FLATBED_ITEM.get());
+                output.accept(TruckFrames.TRUCK_STEEL_DECK_ITEM.get());
+                output.accept(TruckFrames.TRUCK_STEEL_DECK_CORNER_ITEM.get());
+                output.accept(TruckFrames.TRUCK_STEEL_DECK_STEP_ITEM.get());
+                output.accept(TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get());
+                output.accept(CargoPallets.CARGO_PALLET_ITEM.get());
                 output.accept(TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_ITEM.get());
                 output.accept(TruckDepots.TRUCK_CASING_STAIRS_ITEM.get());
@@ -73,6 +79,10 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_BULL_BAR_ITEM.get());
                 output.accept(TruckFrames.INDUSTRIAL_TRUCK_FLATBED_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_STEP_ITEM.get());
+                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get());
                 output.accept(TruckExhausts.INDUSTRIAL_TRUCK_EXHAUST_PIPE_ITEM.get());
                 output.accept(TruckDepots.INDUSTRIAL_TRUCK_DEPOT_ITEM.get());
                 output.accept(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL_ITEM.get());

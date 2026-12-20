@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:truck_steel_deck",
+    "count": 4
+  }
+}

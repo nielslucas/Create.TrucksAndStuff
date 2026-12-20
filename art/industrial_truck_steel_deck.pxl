@@ -1,0 +1,31 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Industrial steel deck's top: a steel plate with a diamond tread of small diagonal lugs, light from the top-left. The
+# colours are the Industrial Truck Kingpin's steel; side beam and underside come from the Industrial flatbed's textures.
+palette
+  a 79838d
+  d 838d97
+  j 87919b
+  m 9aa4ad
+  k 5f6973
+end
+
+image block/industrial_truck_steel_deck_top.png
+grid
+ddmdddddddmddjdd
+dmkdddadddmkdddd
+dkdddddddkdddddd
+ddddjddddddddddd
+ddddmdddddadmddd
+ddddkmdddddkmddd
+dadddkdddddddkdd
+dddddddddddddddd
+ddmdddddddmddddd
+dmkddjdddmkddddd
+dkdddddddkddddad
+dddddddddddddddd
+ddddmdaddddddmdd
+ddddkmdddddddkmd
+dddddkdddjdddddk
+dadddddddddddddd
+end

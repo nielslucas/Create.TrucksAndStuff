@@ -1,0 +1,15 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "top": "create_trucksandstuff:block/truck_steel_deck_top",
+    "side": "create_trucksandstuff:block/truck_flatbed_side",
+    "bottom": "create_trucksandstuff:block/truck_flatbed_bottom",
+    "particle": "create_trucksandstuff:block/truck_steel_deck_top"
+  },
+  "children": {
+    "body": {"parent": "create_trucksandstuff:block/truck_steel_deck_raised_step/body"},
+    "side_left": {"parent": "create_trucksandstuff:block/truck_steel_deck_raised_step/side_left"},
+    "side_right": {"parent": "create_trucksandstuff:block/truck_steel_deck_raised_step/side_right"}
+  }
+}
