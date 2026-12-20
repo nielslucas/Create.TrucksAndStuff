@@ -70,6 +70,14 @@ class CargoPalletDataTest {
     }
 
     @Test
+    void tooltipMentionsDecks() throws IOException {
+        String lang = read(ASSETS.resolve("lang/en_us.json"));
+
+        assertTrue(lang.contains("\"" + KEY + ".tooltip.condition3\": \"When Used on a Deck\""));
+        assertTrue(lang.contains("\"" + KEY + ".tooltip.behaviour3\""));
+    }
+
+    @Test
     void dropsItselfAndHasARecipe() throws IOException {
         String loot = read(DATA.resolve("create_trucksandstuff/loot_table/blocks/cargo_pallet.json"));
         String recipe = read(DATA.resolve("create_trucksandstuff/recipe/cargo_pallet.json"));

@@ -100,6 +100,11 @@ public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock
     }
 
     @Override
+    public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        return CargoPalletItem.takeOff(state, context);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
         return CargoPalletLogic.shape(SHAPE, level, position, PALLET_TOP);
     }

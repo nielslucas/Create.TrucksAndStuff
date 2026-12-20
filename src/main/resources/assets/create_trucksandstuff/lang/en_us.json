@@ -147,6 +147,8 @@
   "block.create_trucksandstuff.cargo_pallet.tooltip.behaviour1": "_Connects_ it to the _Cargo Pallet_ there. Up to _3×3_ pallets show their load as one stack.",
   "block.create_trucksandstuff.cargo_pallet.tooltip.condition2": "When on a Truck or Train",
   "block.create_trucksandstuff.cargo_pallet.tooltip.behaviour2": "A _Postbox_ at the station loads and unloads it. The crates show how full it is.",
+  "block.create_trucksandstuff.cargo_pallet.tooltip.condition3": "When Used on a Deck",
+  "block.create_trucksandstuff.cargo_pallet.tooltip.behaviour3": "_Goes into_ a deck in the _bottom half_ of its block and lies on its plate. _Sneak-wrench_ takes it off again.",
   "block.create_trucksandstuff.industrial_truck_steel_deck_raised_step": "Industrial Truck Steel Deck Raised Step",
   "block.create_trucksandstuff.industrial_truck_steel_deck_raised_step.tooltip.summary": "A _Truck Steel Deck_ that slopes down _a whole block_: from a deck in the bottom half of a block to a deck in the bottom half one block lower. Cut it from a _Truck Steel Deck_ in the stonecutter.",
   "block.create_trucksandstuff.industrial_truck_steel_deck_raised_step.tooltip.condition1": "When Placed",

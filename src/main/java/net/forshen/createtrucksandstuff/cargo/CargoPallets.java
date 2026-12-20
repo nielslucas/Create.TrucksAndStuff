@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,7 +41,8 @@ public final class CargoPallets {
             .sound(SoundType.WOOD)
             .noOcclusion()));
 
-    public static final DeferredItem<BlockItem> CARGO_PALLET_ITEM = ITEMS.registerSimpleBlockItem(CARGO_PALLET);
+    public static final DeferredItem<CargoPalletItem> CARGO_PALLET_ITEM =
+        ITEMS.register("cargo_pallet", () -> new CargoPalletItem(CARGO_PALLET.get(), new Item.Properties()));
 
     // a deck in the bottom half with a Cargo Pallet in it; no items: a Cargo Pallet used on the deck makes one
     public static final DeferredBlock<PalletFlatbedBlock> TRUCK_FLATBED_WITH_CARGO_PALLET =

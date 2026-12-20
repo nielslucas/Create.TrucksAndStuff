@@ -109,6 +109,11 @@ public class PalletDeckCornerBlock extends TruckSteelDeckCornerBlock implements 
     }
 
     @Override
+    public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+        return CargoPalletItem.takeOff(state, context);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
         return shapes.get(state.getValue(FACING));
     }
