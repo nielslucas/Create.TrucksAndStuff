@@ -13,7 +13,8 @@
     "StationMarkerMixin",
     "MountedStorageFrontFirstMixin",
     "CarriageStorageFrontFirstMixin",
-    "CarriageLoadFrontFirstMixin"
+    "CarriageLoadFrontFirstMixin",
+    "ContraptionPalletTowerMixin"
   ],
   "client": [
     "CarriageBogeyAccessor",

@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff.cargo;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A Cargo Pallet's 27 package slots. The client only gets how many packages there are: that is all its renderer draws
@@ -20,10 +22,15 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 public class CargoPalletBlockEntity extends BlockEntity {
     private static final String ITEMS = "Items";
     static final String COUNT = "Count";
+    /** Where a truck's front is, put into its update tag by {@code ContraptionPalletTowerMixin}; only on a carriage. */
+    public static final String ASSEMBLY_DIRECTION = "AssemblyDirection";
 
     public final PackageSlots slots = new PackageSlots();
     // the package count the renderer shows: from the update tag in the world, from the synced storage on a contraption
     private int clientCount;
+    // on a truck or train: its assembly direction, so a tower of stacked pallets draws front stack first; null elsewhere
+    @Nullable
+    public Direction assemblyDirection;
 
     public CargoPalletBlockEntity(BlockPos position, BlockState state) {
         super(CargoPallets.CARGO_PALLET_ENTITY.get(), position, state);
@@ -69,6 +76,7 @@ public class CargoPalletBlockEntity extends BlockEntity {
         }
 
         clientCount = tag.getInt(COUNT);
+        assemblyDirection = Direction.byName(tag.getString(ASSEMBLY_DIRECTION));
     }
 
     @Override
