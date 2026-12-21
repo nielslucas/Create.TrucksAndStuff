@@ -14,7 +14,8 @@
     "MountedStorageFrontFirstMixin",
     "CarriageStorageFrontFirstMixin",
     "CarriageLoadFrontFirstMixin",
-    "ContraptionPalletTowerMixin"
+    "ContraptionPalletTowerMixin",
+    "MountedStorageSlimPalletMixin"
   ],
   "client": [
     "CarriageBogeyAccessor",

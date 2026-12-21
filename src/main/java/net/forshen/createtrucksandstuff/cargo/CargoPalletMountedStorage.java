@@ -42,6 +42,22 @@ public class CargoPalletMountedStorage extends WrapperMountedItemStorage<Package
         return new CargoPalletMountedStorage(copy(pallet.slots));
     }
 
+    /**
+     * A copy for the client, which only draws how many packages there are: every package without its contents, so a
+     * truck full of them still fits in Create's sync packet.
+     */
+    public CargoPalletMountedStorage forClient() {
+        List<ItemStack> stacks = new ArrayList<>();
+
+        for (int slot = 0; slot < wrapped.getSlots(); slot++) {
+            ItemStack stack = wrapped.getStackInSlot(slot);
+
+            stacks.add(stack.isEmpty() ? ItemStack.EMPTY : new ItemStack(stack.getItem()));
+        }
+
+        return new CargoPalletMountedStorage(stacks);
+    }
+
     private List<ItemStack> stacks() {
         return copy(wrapped);
     }
