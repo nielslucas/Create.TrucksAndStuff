@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.cargo;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -36,7 +37,12 @@ public final class PalletTower {
             return ownCount(level, start);
         }
 
-        List<Floor> tower = collect(level, start);
+        // every group of the tower sees the same order, so groups that tie on front and height don't each come first
+        List<Floor> tower = collect(level, start).stream()
+            .sorted(Comparator.<Floor>comparingInt(floor -> floor.y)
+                .thenComparingInt(floor -> floor.group.minX())
+                .thenComparingInt(floor -> floor.group.minZ()))
+            .toList();
         Direction front = front(level, tower);
         List<TowerFill.Group> groups = new ArrayList<>();
         int total = 0;
