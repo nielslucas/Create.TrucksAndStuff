@@ -273,14 +273,7 @@ public final class CargoPalletLogic {
     // the top of the crates the group draws over this holder, in pixels above its pallet; 0 without crates
     private static int crateTop(BlockGetter level, BlockPos position) {
         CargoGroup group = CargoGroup.of(new Cell(position.getX(), position.getZ()), links(level, position.getY()));
-        int count = 0;
-
-        for (Cell member : group.cells()) {
-            if (level.getBlockEntity(new BlockPos(member.x(), position.getY(), member.z())) instanceof CargoPalletBlockEntity memberPallet) {
-                count += memberPallet.count();
-            }
-        }
-
+        int count = PalletTower.count(level, group, position.getY());
         int localX = position.getX() - group.minX();
         int localZ = position.getZ() - group.minZ();
         int top = 0;

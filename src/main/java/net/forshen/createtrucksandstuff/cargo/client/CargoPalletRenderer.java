@@ -12,6 +12,7 @@ import net.forshen.createtrucksandstuff.cargo.CargoPalletLogic;
 import net.forshen.createtrucksandstuff.cargo.CargoPalletBlockEntity;
 import net.forshen.createtrucksandstuff.cargo.CratePlan;
 import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
+import net.forshen.createtrucksandstuff.cargo.PalletTower;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -56,14 +57,7 @@ public final class CargoPalletRenderer implements BlockEntityRenderer<CargoPalle
             return;
         }
 
-        int count = 0;
-
-        for (Cell member : group.cells()) {
-            if (level.getBlockEntity(new BlockPos(member.x(), position.getY(), member.z())) instanceof CargoPalletBlockEntity memberPallet) {
-                count += memberPallet.clientCount();
-            }
-        }
-
+        int count = PalletTower.count(level, group, position.getY());
         List<Crate> plan = CargoPalletLogic.plan(level, group, position.getY());
         List<Crate> visible = CratePlan.visible(plan, count, group.pallets());
         BlockState state = pallet.getBlockState();
