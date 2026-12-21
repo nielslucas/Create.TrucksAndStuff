@@ -150,7 +150,7 @@
   "block.create_trucksandstuff.cargo_pallet.tooltip.condition3": "When Used on a Deck",
   "block.create_trucksandstuff.cargo_pallet.tooltip.behaviour3": "_Goes into_ a deck in the _bottom half_ of its block and lies on its plate. _Sneak-wrench_ takes it off again.",
   "block.create_trucksandstuff.cargo_pallet.tooltip.condition4": "When Placed on a Cargo Pallet",
-  "block.create_trucksandstuff.cargo_pallet.tooltip.behaviour4": "_Stands on_ the load of the pallet below.",
+  "block.create_trucksandstuff.cargo_pallet.tooltip.behaviour4": "_Stands on_ the load of the pallet below. On a truck or train the stack rides as _one tower_ of crates.",
   "block.create_trucksandstuff.industrial_truck_steel_deck_raised_step": "Industrial Truck Steel Deck Raised Step",
   "block.create_trucksandstuff.industrial_truck_steel_deck_raised_step.tooltip.summary": "A _Truck Steel Deck_ that slopes down _a whole block_: from a deck in the bottom half of a block to a deck in the bottom half one block lower. Cut it from a _Truck Steel Deck_ in the stonecutter.",
   "block.create_trucksandstuff.industrial_truck_steel_deck_raised_step.tooltip.condition1": "When Placed",
