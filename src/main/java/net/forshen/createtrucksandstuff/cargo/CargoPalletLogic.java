@@ -80,6 +80,36 @@ public final class CargoPalletLogic {
         };
     }
 
+    /**
+     * Whether the Cargo Pallet at {@code position} rides in a tower: its whole group is Cargo Pallets standing on holders
+     * that hold crates, each of them the bottom of the tower (no holder below) or in the tower itself.
+     */
+    public static boolean joinsTower(BlockGetter level, BlockPos position) {
+        CargoGroup group = CargoGroup.of(new Cell(position.getX(), position.getZ()), links(level, position.getY()));
+
+        for (Cell member : group.cells()) {
+            BlockPos memberPosition = new BlockPos(member.x(), position.getY(), member.z());
+            BlockPos below = memberPosition.below();
+            BlockState belowState = level.getBlockState(below);
+
+            if (!(level.getBlockState(memberPosition).getBlock() instanceof CargoPalletBlock)) {
+                return false;
+            }
+
+            if (!(belowState.getBlock() instanceof CargoPalletHolder holder) || !holder.holdsCrates(belowState)) {
+                return false;
+            }
+
+            boolean bottom = !(level.getBlockState(below.below()).getBlock() instanceof CargoPalletHolder);
+
+            if (!bottom && !joinsTower(level, below)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static Side rotatedSide(Side side, Rotation rotation) {
         return side(rotation.rotate(direction(side)));
     }
@@ -243,14 +273,7 @@ public final class CargoPalletLogic {
     // the top of the crates the group draws over this holder, in pixels above its pallet; 0 without crates
     private static int crateTop(BlockGetter level, BlockPos position) {
         CargoGroup group = CargoGroup.of(new Cell(position.getX(), position.getZ()), links(level, position.getY()));
-        int count = 0;
-
-        for (Cell member : group.cells()) {
-            if (level.getBlockEntity(new BlockPos(member.x(), position.getY(), member.z())) instanceof CargoPalletBlockEntity memberPallet) {
-                count += memberPallet.count();
-            }
-        }
-
+        int count = PalletTower.count(level, group, position.getY());
         int localX = position.getX() - group.minX();
         int localZ = position.getZ() - group.minZ();
         int top = 0;

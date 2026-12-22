@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -26,20 +27,25 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * A flat wooden pallet that holds 27 Create packages. A package in hand goes onto it, an empty hand takes the last one
  * off. The crates its group shows are drawn by its block entity renderer, so only the pallet itself has a shape. On a
- * deck in the bottom half of its block the pallet goes into the deck instead.
+ * deck in the bottom half of its block the pallet goes into the deck instead. On a truck or train a pallet in a tower of
+ * stacked pallets is {@link #STACKED}: it has no model, its crates stand right on the load below.
  */
 public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable, CargoPalletHolder {
     public static final MapCodec<CargoPalletBlock> CODEC = simpleCodec(CargoPalletBlock::new);
+    /** Set only while it rides in a tower, see {@code ContraptionPalletTowerMixin}; never in the world. */
+    public static final BooleanProperty STACKED = BooleanProperty.create("stacked");
     private static final int PALLET_TOP = 2;
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, PALLET_TOP, 16);
 
     public CargoPalletBlock(Properties properties) {
         super(properties);
-        registerDefaultState(CargoPalletLogic.unlinked(stateDefinition.any()));
+        registerDefaultState(CargoPalletLogic.unlinked(stateDefinition.any()).setValue(STACKED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(STACKED);
+
         for (Side side : Side.values()) {
             builder.add(CargoPalletLogic.linked(side));
         }
@@ -47,7 +53,19 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable,
 
     @Override
     public int palletTop(BlockState state) {
-        return PALLET_TOP;
+        return state.getValue(STACKED) ? 0 : PALLET_TOP;
+    }
+
+    // Create places the captured state back when a carriage is disassembled: in the world it is a plain pallet again
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos position, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, position, oldState, movedByPiston);
+
+        if (!state.getValue(STACKED)) {
+            return;
+        }
+
+        level.setBlock(position, state.setValue(STACKED, false), Block.UPDATE_ALL);
     }
 
     @Override
