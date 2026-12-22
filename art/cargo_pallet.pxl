@@ -1,55 +1,65 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The Cargo Pallet: light worn boards with dark gaps on top, and on the side (only its bottom two rows show) the board
-# edge over three runner blocks. Plank colours are the Truck Flatbed's.
+# The Cargo Pallet: worn boards in three wood tones that lie close together, with soft gaps and joints. Pallets link
+# into large floors, so the top stays calm: no nails, little grain. On the side only the bottom two rows show: the board
+# edge over three runner blocks.
 palette
-  P c3a06c
-  Q b08b58
-  R 9c784a
-  S 87653c
-  T 7a5832
-  U 5e4226
-  V 4a331c
+  # light board: lit edge, face, shaded edge
+  A c8a570
+  B b9925f
+  D a07b4d
+  # middle board
+  E bd9862
+  F ad8654
+  H 946f44
+  # dark board
+  I b08a57
+  J a07a4b
+  L 87643c
+  # gap, joint between two board ends, runner gap
+  V 644729
+  t 7d5b36
+  W 4a331c
 end
 
-# four boards of three pixels running along z, a dark gap between them; light left edge, shaded right edge
+# four boards of three pixels running along z, a gap between them; light left edge, shaded right edge
 image block/cargo_pallet_top.png
 grid
-PQRVPQRVQQRVPQRV
-PQRVPQRVPQRVPQSV
-PQRVPQSVPQRVPQRV
-SSTVPQRVPQRVPQRV
-PQRVPQRVPQRVPQRV
-PQRVPQRVPQSVTTUV
-PQRVPQRVPQRVPQRV
-PQSVPQRVPQRVPQRV
-PQRVSSTVPQRVPQRV
-PQRVPQRVPQRVPQRV
-PQRVPQRVPQRVPQSV
-PQRVPQRVSSTVPQRV
-PQRVPQSVPQRVPQRV
-PQRVPQRVPQRVPQRV
-PQSVPQRVPQRVPQRV
-PQRVPQRVPQRVPQRV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEFHVIJLV
+ABDVILLVEFHVIJLV
+ABDVIJLVEFHVIJLV
+ADDVIJLVEFHVtttV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEHHVIJLV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEFHVILLV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEFHVIJLV
+tttVIJLVEFHVIJLV
+ABDVIJLVEFHVIJLV
+ABDVIJLVEFHVIJLV
 end
 
 # rows 14-15 show on the model: the board edge, then three runner blocks with dark gaps between them
 image block/cargo_pallet_side.png
 grid
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-QQQQQQQQQQQQQQQQ
-RRRRRRRRRRRRRRRR
-PQQQQQQQQQQQQQQS
-RSTVVVRSTVVVVRST
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFF
+BBBBBBBBBBBBBBBB
+FHLWWWFHLWWWWFHL
 end

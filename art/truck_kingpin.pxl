@@ -1,37 +1,36 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
+jar create create-1.21.1-*.jar
 
-# The Truck Kingpin in the matching Truck Fender's steel: a plate with a light rim, a darker inner field, a recessed boss and a rivet in each corner. The field is vanilla smooth stone recoloured onto the steel ramp, so it has the same per-pixel noise as the Truck Casing.
+# The kingpin in the colours of the matching casing: the casing's steel frame around its dark blue-grey steel plate with
+# the diagonal sheen and four rivets. A lighter rim marks the boss; the pin takes its sides from it.
 palette
-  W eaeef1
-  L d4dbe0
-  M b8c1c8
-  N 939da6
   a 656f79
   b 616b75
-  k 4e5862
-  K c6ced4
   c 6c7680
+  d 727d87
+  n 77828c
+  i 58626c
+  h 535d67
+  k 4e5862
   v eaeef1
+  N 939da6
+  M b8c1c8
 end
 
 image block/truck_kingpin.png
-base vanilla:block/smooth_stone
-gradient 7a858f 98a2ab a8b2ba b4bdc4 bec7ce
-grid
-WLLKLLLLKLLLLKLM
-L..............N
-L.v..........v.N
-L.k..........k.M
-K.....NNNN.....N
-L....NkkkkN....N
-L....NkbacN....N
-L....NkacaN....N
-L....NkbacN....M
-L....NccccN....N
-K.....NNNN.....N
-L..............N
-L.v..........v.N
-L.k..........k.N
-L..............N
-MNNMNNNNNMNNNNNN
+base create:block/andesite_casing
+gradient 4a535d 7a858f a9b3bb d4dbe0 eef2f4
+stamp 2 2
+hhhhhhhhhhhh
+hvaabaaaddvk
+hkbaaaaddnkk
+hiaMMMMMMdnk
+hiaMkkkkNcnk
+hiaMkbacNdnk
+hiaMkacaNank
+hiaMkbacNank
+haaNNNNNNabk
+hvaaddaaabvk
+hkadddaabnkk
+kkkkkkkkkkkk
 end

@@ -1,31 +1,34 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The steel deck's top: a steel plate with a diamond tread of small diagonal lugs, light from the top-left. The
-# colours are the Truck Kingpin's steel; side beam and underside come from the flatbed's textures.
+# The steel deck's top: the matching casing's dark blue-grey steel plate, with its diagonal sheen and noise, and a
+# diamond tread of small diagonal lugs in the casing frame's light steel, light from the top-left. The pattern tiles, so
+# decks next to each other make one floor. Side beam and underside come from the matching flatbed's textures.
 palette
-  a a2acb4
-  d aeb8c0
-  j b2bcc4
-  m c6ced4
-  k 868f98
+  a 656f79
+  b 616b75
+  c 6c7680
+  d 727d87
+  k 4a535d
+  m a7b2ba
+  M d6dde1
 end
 
 image block/truck_steel_deck_top.png
 grid
-ddmdddddddmddjdd
-dmkdddadddmkdddd
-dkdddddddkdddddd
-ddddjddddddddddd
-ddddmdddddadmddd
-ddddkmdddddkmddd
-dadddkdddddddkdd
-dddddddddddddddd
-ddmdddddddmddddd
-dmkddjdddmkddddd
-dkdddddddkddddad
-dddddddddddddddd
-ddddmdaddddddmdd
-ddddkmdddddddkmd
-dddddkdddjdddddk
-dadddddddddddddd
+bamadcddddmdaaaa
+amkdcdcddmkabbab
+MkddddddMkbabaac
+kccdddddkaaaaaaa
+cdddMdddaacaMaba
+ddddkmdbaaaakmad
+cddddkmcaaabckmd
+ddcddbkaaaaaadkd
+ccmdaacbabmbddcd
+dmkcaacaamkddddd
+MkbaaaabMkdddddd
+kacccabckdcdcddd
+aabbMcaaddddMddd
+aabakmbdddcdkmdb
+aaacakmddddcckmb
+bbabbdkddddddcka
 end
