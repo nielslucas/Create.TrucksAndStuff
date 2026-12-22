@@ -1,13 +1,16 @@
 package net.forshen.createtrucksandstuff.bogey;
 
+import java.util.List;
+
 /**
- * The steering angle of a truck bogey relative to its body, and the hand-over of that angle from the carriage
- * renderer to the truck bogey renderer. Pure Java so it can be unit tested.
+ * The steering angle of a truck bogey relative to its body, and the hand-over of that angle and of the axle poses from
+ * the carriage renderer to the truck bogey renderer. Pure Java so it can be unit tested.
  */
 public final class TruckSteering {
     public static final float MAX_ANGLE = 40f;
 
     private static final ThreadLocal<Float> OFFERED_ANGLE = ThreadLocal.withInitial(() -> 0f);
+    private static final ThreadLocal<List<AxlePose>> OFFERED_AXLES = ThreadLocal.withInitial(List::of);
 
     private TruckSteering() {
     }
@@ -48,9 +51,38 @@ public final class TruckSteering {
         return difference;
     }
 
-    /** Records the angle for the next truck bogey drawn on this thread. */
+    /** Records the angle for the next truck bogey drawn on this thread, and drops axle poses left from another one. */
     public static void offer(float angle) {
+        OFFERED_AXLES.remove();
         OFFERED_ANGLE.set(angle);
+    }
+
+    /** Records a pose per axle for the next truck bogey drawn on this thread; call it after {@link #offer}. */
+    public static void offerAxles(List<AxlePose> poses) {
+        OFFERED_AXLES.set(poses);
+    }
+
+    /**
+     * The poses to draw a bogey with these attributes with, front first; clears what was offered. Without poses for this
+     * number of axles they stand as one stiff whole. A fixed axle never steers.
+     */
+    public static List<AxlePose> takeAxles(AxleAttributes attributes) {
+        List<AxlePose> offeredAxles = OFFERED_AXLES.get();
+        float offeredAngle = take();
+
+        OFFERED_AXLES.remove();
+
+        if (offeredAxles.size() != attributes.axles()) {
+            return AxlePose.rigid(attributes.axleOffsets(), attributes.steering() ? offeredAngle : 0);
+        }
+
+        if (attributes.steering()) {
+            return offeredAxles;
+        }
+
+        return offeredAxles.stream()
+            .map(pose -> pose.withSteeringAngle(0))
+            .toList();
     }
 
     /** Returns the offered angle and clears it; 0 when nothing was offered on this thread. */

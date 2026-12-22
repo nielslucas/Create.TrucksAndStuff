@@ -18,8 +18,8 @@ class AxleTopViewTest {
 
     @Test
     void countsMatchTheAttributes() {
-        List<AxleTopView.Rect> single = AxleTopView.layout(new AxleAttributes(1, false, false, true), WIDTH, HEIGHT);
-        List<AxleTopView.Rect> full = AxleTopView.layout(new AxleAttributes(4, true, true, true), WIDTH, HEIGHT);
+        List<AxleTopView.Rect> single = AxleTopView.layout(new AxleAttributes(1, false, false, true, false), WIDTH, HEIGHT);
+        List<AxleTopView.Rect> full = AxleTopView.layout(new AxleAttributes(4, true, true, true, false), WIDTH, HEIGHT);
 
         assertEquals(2, count(single, AxleTopView.Part.TYRE));
         assertEquals(1, count(single, AxleTopView.Part.AXLE));
@@ -36,7 +36,7 @@ class AxleTopViewTest {
         for (int axles = AxleAttributes.MIN_AXLES; axles <= AxleAttributes.MAX_AXLES; axles++) {
             for (boolean twinTyres : new boolean[] {false, true}) {
                 for (boolean driven : new boolean[] {false, true}) {
-                    for (AxleTopView.Rect rect : AxleTopView.layout(new AxleAttributes(axles, twinTyres, driven, true), WIDTH, HEIGHT)) {
+                    for (AxleTopView.Rect rect : AxleTopView.layout(new AxleAttributes(axles, twinTyres, driven, true, false), WIDTH, HEIGHT)) {
                         assertTrue(rect.x() >= 0 && rect.y() >= 0, rect.toString());
                         assertTrue(rect.x() + rect.width() <= WIDTH, rect.toString());
                         assertTrue(rect.y() + rect.height() <= HEIGHT, rect.toString());
@@ -49,7 +49,7 @@ class AxleTopViewTest {
 
     @Test
     void tyresDoNotOverlap() {
-        List<AxleTopView.Rect> tyres = AxleTopView.layout(new AxleAttributes(4, true, true, true), WIDTH, HEIGHT).stream()
+        List<AxleTopView.Rect> tyres = AxleTopView.layout(new AxleAttributes(4, true, true, true, false), WIDTH, HEIGHT).stream()
             .filter(rect -> rect.part() == AxleTopView.Part.TYRE)
             .toList();
 
@@ -67,8 +67,8 @@ class AxleTopViewTest {
 
     @Test
     void twinTyresAreWiderThanSingleTyres() {
-        int single = widest(AxleTopView.layout(new AxleAttributes(1, false, false, true), WIDTH, HEIGHT));
-        int twin = widest(AxleTopView.layout(new AxleAttributes(1, true, false, true), WIDTH, HEIGHT));
+        int single = widest(AxleTopView.layout(new AxleAttributes(1, false, false, true, false), WIDTH, HEIGHT));
+        int twin = widest(AxleTopView.layout(new AxleAttributes(1, true, false, true, false), WIDTH, HEIGHT));
 
         assertFalse(single >= twin);
     }

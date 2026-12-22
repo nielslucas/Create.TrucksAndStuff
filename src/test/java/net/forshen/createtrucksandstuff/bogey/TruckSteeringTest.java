@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.bogey;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class TruckSteeringTest {
@@ -92,5 +93,53 @@ class TruckSteeringTest {
 
         assertEquals(0, seen[0], TOLERANCE);
         assertEquals(25, TruckSteering.take(), TOLERANCE);
+    }
+
+    private static final AxleAttributes STEERING = new AxleAttributes(2, false, false, true, true);
+    private static final AxleAttributes FIXED = STEERING.withSteering(false);
+    private static final List<AxlePose> OFFERED = List.of(new AxlePose(1, 0.25f, 5, 10), new AxlePose(-1, 0, 0, 3));
+
+    @Test
+    void takeAxlesWithoutOfferIsRigid() {
+        TruckSteering.offer(12);
+
+        assertEquals(AxlePose.rigid(STEERING.axleOffsets(), 12), TruckSteering.takeAxles(STEERING));
+
+        TruckSteering.offer(12);
+
+        assertEquals(AxlePose.rigid(FIXED.axleOffsets(), 0), TruckSteering.takeAxles(FIXED));
+    }
+
+    @Test
+    void offeredAxlesAreTakenOnce() {
+        TruckSteering.offer(12);
+        TruckSteering.offerAxles(OFFERED);
+
+        assertEquals(OFFERED, TruckSteering.takeAxles(STEERING));
+        assertEquals(AxlePose.rigid(STEERING.axleOffsets(), 0), TruckSteering.takeAxles(STEERING));
+    }
+
+    @Test
+    void aNewAngleDropsOldAxles() {
+        TruckSteering.offerAxles(OFFERED);
+        TruckSteering.offer(0);
+
+        assertEquals(AxlePose.rigid(STEERING.axleOffsets(), 0), TruckSteering.takeAxles(STEERING));
+    }
+
+    @Test
+    void aWrongNumberOfAxlesIsRigid() {
+        AxleAttributes threeAxles = STEERING.stepAxles(1);
+
+        TruckSteering.offerAxles(OFFERED);
+
+        assertEquals(AxlePose.rigid(threeAxles.axleOffsets(), 0), TruckSteering.takeAxles(threeAxles));
+    }
+
+    @Test
+    void aFixedAxleDoesNotSteer() {
+        TruckSteering.offerAxles(OFFERED);
+
+        assertEquals(List.of(new AxlePose(1, 0.25f, 5, 0), new AxlePose(-1, 0, 0, 0)), TruckSteering.takeAxles(FIXED));
     }
 }
