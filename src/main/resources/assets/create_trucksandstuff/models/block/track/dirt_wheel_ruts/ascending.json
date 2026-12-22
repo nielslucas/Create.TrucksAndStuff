@@ -14,8 +14,8 @@
         "ruts": "create_trucksandstuff:block/dirt_wheel_ruts"
       },
       "elements": [
-        {"from": [-15.45, 8.2, -3.31], "to": [0.55, 8.2, 19.31], "rotation": {"angle": -45, "axis": "x", "origin": [8, 8.2, 8]}, "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}},
-        {"from": [15.45, 8.2, -3.31], "to": [31.45, 8.2, 19.31], "rotation": {"angle": -45, "axis": "x", "origin": [8, 8.2, 8]}, "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}}
+        {"from": [-16, 8.2, -3.31], "to": [-1.95, 8.2, 19.31], "rotation": {"angle": -45, "axis": "x", "origin": [8, 8.2, 8]}, "faces": {"up": {"uv": [1.95, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}},
+        {"from": [17.95, 8.2, -3.31], "to": [32, 8.2, 19.31], "rotation": {"angle": -45, "axis": "x", "origin": [8, 8.2, 8]}, "faces": {"up": {"uv": [0, 0, 14.05, 16], "rotation": 0, "texture": "#ruts"}}}
       ]
     }
   }

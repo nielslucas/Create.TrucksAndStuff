@@ -1,14 +1,10 @@
 {
-  "ambientocclusion": false,
-  "render_type": "minecraft:cutout_mipped",
+  "loader": "neoforge:composite",
   "textures": {
-    "ruts": "create_trucksandstuff:block/dirt_wheel_ruts",
     "particle": "create_trucksandstuff:block/dirt_wheel_ruts"
   },
-  "elements": [
-    {"from": [0, 0.25, -15.45], "to": [16, 0.25, 0.55], "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 90, "texture": "#ruts"}}},
-    {"from": [0, 0.25, 15.45], "to": [16, 0.25, 31.45], "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 90, "texture": "#ruts"}}},
-    {"from": [-15.45, 0.3, -3.31], "to": [0.55, 0.3, 19.31], "rotation": {"angle": 45, "axis": "y", "origin": [8, 0.3, 8]}, "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}},
-    {"from": [15.45, 0.3, -3.31], "to": [31.45, 0.3, 19.31], "rotation": {"angle": 45, "axis": "y", "origin": [8, 0.3, 8]}, "faces": {"up": {"uv": [0, 0, 16, 16], "rotation": 0, "texture": "#ruts"}}}
-  ]
+  "children": {
+    "first": {"parent": "create_trucksandstuff:block/track/dirt_wheel_ruts/x_ortho"},
+    "second": {"parent": "create_trucksandstuff:block/track/dirt_wheel_ruts/diag"}
+  }
 }

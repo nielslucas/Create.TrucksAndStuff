@@ -1,0 +1,3 @@
+# the ruts texture, transparent between the loose dirt spots
+newmtl ruts
+map_Kd #ruts
