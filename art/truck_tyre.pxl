@@ -1,4 +1,4 @@
-# Truck tyre: sidewall (round, andesite rim, brass hub, four bolts) and tread.
+# Truck tyre: sidewall, cogwheel rim, brass hub and tread.
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
 # Rubber plus Create's andesite and brass shades (andesite_casing, brass_casing).
@@ -11,14 +11,15 @@ palette
   f 828784
   j 9aa49d
   b 9e6947
-  y d9a94f
+  c 724731
+  d e4b763
+  y cea05a
   w ffeb8c
-  o 2a1a0c
 end
 
-# Sidewall, 32 x 32: the round tyre side (26 px across, in the middle) with a 19 px andesite rim, four bolts
-# and a brass hub. The tyre mesh (art/TruckTyreObj.java) maps its disc 1:1 onto this middle part; the
-# rubber around it only shows at the corners of the 24-sided mesh.
+# Sidewall, 32 x 32: the round tyre side (26 px across, in the middle) with a plain 19 px andesite rim. The outer
+# sides only use the rubber ring: their rim is the cogwheel below. The tyre mesh (art/TruckTyreObj.java) maps its
+# disc 1:1 onto this middle part; the rubber around it only shows at the corners of the 24-sided mesh.
 image block/truck_tyre.png
 size 32 32
 grid
@@ -29,24 +30,24 @@ tttttttttttttttttttttttttttttttt
 ttttttttttttuuuuuuuutttttttttttt
 ttttttttttuutttttttttttttttttttt
 ttttttttuutttkkkkkkttttttttttttt
-tttttttuuttkkkjjffkkkttttttttttt
-ttttttuuttkjjjjjffffektttttttttt
-ttttttuttkjjjjjjfffeeekttttttttt
-tttttuttkjoojjjaaffeooektttttttt
-tttttutkjjojjaawwaaeeoeekttttttt
-ttttuttkjjjjawwwwyyaeeeekttktttt
-ttttutkkjjjawwwwwyyyaeeekktktttt
-ttttutkjjjjawwwyyyyyaeeeektktttt
-ttttutkjjjawwwyyyybbbaaaaktktttt
-ttttutkfffawwwyyyybbbaaaaktktttt
-ttttutkffffayyyyyybbaaaaaktktttt
-ttttutkkfffayyybbbbbaaaakktktttt
-ttttuttkfeeeayybbbbaaaaakttktttt
-tttttttkeeoeeaabbaaaaoaaktkttttt
-ttttttttkeooeeeaaaaaooakttkttttt
-tttttttttkeeeeeaaaaaaakttktttttt
-ttttttttttkeeeeaaaaaakttkktttttt
-tttttttttttkkkeaaakkkttkkttttttt
+tttttttuuttkkffffffkkttttttttttt
+ttttttuuttkffffffffffktttttttttt
+ttttttuttkffaaaeeaaaffkttttttttt
+tttttuttkffaaeaeeaeaaffktttttttt
+tttttutkffaaeaeaeeaeaaffkttttttt
+ttttuttkfaaeeeeeeeeeeaafkttktttt
+ttttutkffaeaeaeeeaaeaeaffktktttt
+ttttutkffaaeeaeaeeeeeaaffktktttt
+ttttutkffeeeeeeeeaeeaeeffktktttt
+ttttutkffeeaeeaeeeeeeeeffktktttt
+ttttutkffaaeeeeeaeaeeaaffktktttt
+ttttutkffaeaeaaeeeaeaeaffktktttt
+ttttuttkfaaeeeeeeeeeeaafkttktttt
+tttttttkffaaeaeeaeaeaaffktkttttt
+ttttttttkffaaeaeeaeaaffkttkttttt
+tttttttttkffaaaeeaaaffkttktttttt
+ttttttttttkffffffffffkttkktttttt
+tttttttttttkkffffffkkttkkttttttt
 tttttttttttttkkkkkktttkktttttttt
 ttttttttttttttttttttkktttttttttt
 ttttttttttttkkkkkkkktttttttttttt
@@ -54,6 +55,66 @@ tttttttttttttttttttttttttttttttt
 tttttttttttttttttttttttttttttttt
 tttttttttttttttttttttttttttttttt
 tttttttttttttttttttttttttttttttt
+end
+
+# Cogwheel, 32 x 32: the face maps 1:1 around the middle (radius 9.5). Top left corner: the dark well around the
+# teeth. Top right corner: the sides of the teeth. Looks the same after a quarter turn, so no light side turns along.
+image block/truck_tyre_cog.png
+size 32 32
+grid
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkk
+kkkkkkkkkkkjjjjjjjjjjkkkkkkkkkkk
+kkkkkkkkkkjjjjjjjjjjjjkkkkkkkkkk
+kkkkkkkkkjjjffjjfjfjjjjkkkkkkkkk
+kkkkkkkkjjjfjffffffjjjjjkkkkkkkk
+kkkkkkkjjjjfffaeeafffjjjjkkkkkkk
+kkkkkkjjjjffeaaaaaaefffjjjkkkkkk
+kkkkkkjjjjfeaaaaaaaaefjfjjkkkkkk
+kkkkkkjjfffaaaaaaaaaafffjjkkkkkk
+kkkkkkjjjfaaaaaaaaaaaafjjjkkkkkk
+kkkkkjjjffeaaaaaaaaaaefjjjjkkkkk
+kkkkkjjjjfeaaaaaaaaaaeffjjjkkkkk
+kkkkkkjjjfaaaaaaaaaaaafjjjkkkkkk
+kkkkkkjjfffaaaaaaaaaafffjjkkkkkk
+kkkkkkjjfjfeaaaaaaaaefjjjjkkkkkk
+kkkkkkjjjfffeaaaaaaeffjjjjkkkkkk
+kkkkkkkjjjjfffaeeafffjjjjkkkkkkk
+kkkkkkkkjjjjjffffffjfjjjkkkkkkkk
+kkkkkkkkkjjjjfjfjjffjjjkkkkkkkkk
+kkkkkkkkkkjjjjjjjjjjjjkkkkkkkkkk
+kkkkkkkkkkkjjjjjjjjjjkkkkkkkkkkk
+kkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+end
+
+# Hub, front in the top left 8 x 8, its sides in the two columns next to it.
+image block/truck_tyre_hub.png
+grid
+dwwyywwdyybbbbbb
+wbbbbbbwyybbbbbb
+wbyyyybwyybbbbbb
+ybyccybyyybbbbbb
+ybyccybyyybbbbbb
+wbyyyybwyybbbbbb
+wbbbbbbwyybbbbbb
+dwwyywwdyybbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
 end
 
 # Tread: the rolling surface, grooves across the tyre.
