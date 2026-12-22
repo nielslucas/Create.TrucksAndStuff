@@ -20,6 +20,7 @@
   ],
   "client": [
     "CarriageBogeyAccessor",
+    "CarriageBogeyRoadMixin",
     "CarriageCouplingRendererMixin",
     "SegmentAnglesMixin",
     "StationScreenTextsMixin",
