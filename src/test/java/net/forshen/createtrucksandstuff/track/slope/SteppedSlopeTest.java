@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
  * both ruts and the truck. The heights come from Create's smooth curve, sampled at even bezier steps.
  */
 class SteppedSlopeTest {
-    private static final double RAIL_OFFSET = 0.965;
+    private static final double RAIL_OFFSET = 1.12125;
     private static final double MIDDLE_Z = 0.5;
 
     @Test

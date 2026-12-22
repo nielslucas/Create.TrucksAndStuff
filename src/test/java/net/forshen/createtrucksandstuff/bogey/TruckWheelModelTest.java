@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  */
 class TruckWheelModelTest {
     private static final Path MODELS = Path.of("src/main/resources/assets/create_trucksandstuff/models/block");
-    private static final Path RUTS_MODEL = MODELS.resolve("track/dirt_wheel_ruts/z_ortho.json");
+    private static final Path RUTS_MODEL = MODELS.resolve("track/dirt_wheel_ruts/z_ortho.obj");
     private static final Path FRONT_LEFT_MESH = MODELS.resolve("truck_bogey/front_tyre_left.obj");
     private static final Path FRONT_RIGHT_MESH = MODELS.resolve("truck_bogey/front_tyre_right.obj");
     private static final Path REAR_LEFT_MESH = MODELS.resolve("truck_bogey/rear_tyres_left.obj");
@@ -39,6 +39,8 @@ class TruckWheelModelTest {
     private static final double FRAME_BOTTOM_Y = 8;
     // a rut face reaches this far past its solid strip on each side, for the loose dirt spots of the texture
     private static final double SPOT_MARGIN = 2;
+    // the renderer draws each side this far further out than its model
+    private static final double OUTSET = TruckBogeyRenderer.WHEEL_OUTSET * 16;
     private static final double WHEEL_CENTRE = 8;
     private static final double TYRE_RADIUS = 13;
     // the tyres are 24-sided: their corners stick out this far past the middle of their faces
@@ -59,8 +61,8 @@ class TruckWheelModelTest {
     private static final List<CogSide> COG_SIDES = List.of(
         new CogSide("tyre_left", -12.95, -1), new CogSide("tyre_left", -1.95, 1),
         new CogSide("tyre_right", 28.95, 1), new CogSide("tyre_right", 17.95, -1),
-        new CogSide("tyre_left_outer", -13.45, -1), new CogSide("tyre_left_inner", -1.45, 1),
-        new CogSide("tyre_right_outer", 29.45, 1), new CogSide("tyre_right_inner", 17.45, -1));
+        new CogSide("tyre_left_outer", -13.45, -1), new CogSide("tyre_left_inner", 1.55, 1),
+        new CogSide("tyre_right_outer", 29.45, 1), new CogSide("tyre_right_inner", 14.45, -1));
     // AxleAttributes.AXLE_SPACING in pixels: the axles of a tandem, tridem or quad set
     private static final double AXLE_SPACING = 32;
 
@@ -69,12 +71,27 @@ class TruckWheelModelTest {
 
     @Test
     void rutModelHasRutsWhereTheTyresExpectThem() throws IOException {
-        List<Box> ruts = new ArrayList<>(readBoxes(RUTS_MODEL, ""));
+        Map<String, Box> ruts = readObjects(RUTS_MODEL);
 
-        ruts.sort(Comparator.comparingDouble(box -> box.fromX));
-        assertEquals(2, ruts.size());
-        assertSpanX("left rut", ruts.get(0), -13.45 - SPOT_MARGIN, -1.45 + SPOT_MARGIN);
-        assertSpanX("right rut", ruts.get(1), 17.45 - SPOT_MARGIN, 29.45 + SPOT_MARGIN);
+        assertEquals(List.of("rut_left", "rut_right"), List.copyOf(ruts.keySet()));
+        assertSpanX("left rut", ruts.get("rut_left"), -13.45 - OUTSET - SPOT_MARGIN, -1.45 - OUTSET + SPOT_MARGIN);
+        assertSpanX("right rut", ruts.get("rut_right"), 17.45 + OUTSET - SPOT_MARGIN, 29.45 + OUTSET + SPOT_MARGIN);
+    }
+
+    @Test
+    void tyresStayWithinAThreeBlockWideTruck() throws IOException {
+        double left = boundsOf(readTyres(REAR_LEFT_MESH)).fromX - OUTSET;
+        double right = boundsOf(readTyres(REAR_RIGHT_MESH)).toX + OUTSET;
+
+        assertEquals(-15.95, left, TOLERANCE, "left");
+        assertEquals(31.95, right, TOLERANCE, "right");
+    }
+
+    /** The axle housing ends where the renderer puts the inner side of the tyres. */
+    @Test
+    void axleHousingsReachTheTyres() throws IOException {
+        assertSpanX("front housing", readBoxes(FRONT_FRAME_MODEL, "axle_housing").getFirst(), -1.95 - OUTSET, 17.95 + OUTSET);
+        assertSpanX("rear housing", readBoxes(REAR_FRAME_MODEL, "axle_housing").getFirst(), 1.55 - OUTSET, 14.45 + OUTSET);
     }
 
     @Test
@@ -89,14 +106,14 @@ class TruckWheelModelTest {
     }
 
     @Test
-    void rearTyrePairsAreCentredOnTheRuts() throws IOException {
+    void rearTyrePairsAreFifteenPixelsWide() throws IOException {
         Map<String, Box> left = readTyres(REAR_LEFT_MESH);
         Map<String, Box> right = readTyres(REAR_RIGHT_MESH);
 
-        assertSpanX("tyre_left_outer", left.get("tyre_left_outer"), -13.45, -7.95);
-        assertSpanX("tyre_left_inner", left.get("tyre_left_inner"), -6.95, -1.45);
-        assertSpanX("tyre_right_inner", right.get("tyre_right_inner"), 17.45, 22.95);
-        assertSpanX("tyre_right_outer", right.get("tyre_right_outer"), 23.95, 29.45);
+        assertSpanX("tyre_left_outer", left.get("tyre_left_outer"), -13.45, -6.45);
+        assertSpanX("tyre_left_inner", left.get("tyre_left_inner"), -5.45, 1.55);
+        assertSpanX("tyre_right_inner", right.get("tyre_right_inner"), 14.45, 21.45);
+        assertSpanX("tyre_right_outer", right.get("tyre_right_outer"), 22.45, 29.45);
     }
 
     @Test
@@ -115,19 +132,14 @@ class TruckWheelModelTest {
         }
     }
 
+    /** A pair of tyres reaches further inward than a single one, but turns around the same point: the middle of the rut. */
     @Test
-    void pivotsSitInTheMiddleOfEachSide() throws IOException {
-        for (Path mesh : List.of(FRONT_LEFT_MESH, REAR_LEFT_MESH)) {
-            Box side = boundsOf(readTyres(mesh));
+    void pivotsSitInTheMiddleOfTheSingleTyres() throws IOException {
+        Box left = boundsOf(readTyres(FRONT_LEFT_MESH));
+        Box right = boundsOf(readTyres(FRONT_RIGHT_MESH));
 
-            assertEquals(TruckBogeyRenderer.LEFT_PIVOT_X * 16, (side.fromX + side.toX) / 2, TOLERANCE, mesh.getFileName().toString());
-        }
-
-        for (Path mesh : List.of(FRONT_RIGHT_MESH, REAR_RIGHT_MESH)) {
-            Box side = boundsOf(readTyres(mesh));
-
-            assertEquals(TruckBogeyRenderer.RIGHT_PIVOT_X * 16, (side.fromX + side.toX) / 2, TOLERANCE, mesh.getFileName().toString());
-        }
+        assertEquals(TruckBogeyRenderer.LEFT_PIVOT_X * 16, (left.fromX + left.toX) / 2, TOLERANCE, "left");
+        assertEquals(TruckBogeyRenderer.RIGHT_PIVOT_X * 16, (right.fromX + right.toX) / 2, TOLERANCE, "right");
     }
 
     @Test
@@ -373,8 +385,8 @@ class TruckWheelModelTest {
     void axleHubsTakeInTheAxleHousing() throws IOException {
         assertAxleHub(FRONT_LEFT_MESH, "axle_hub_left", -1.95 - COG_DEPTH, -1.95 + 1);
         assertAxleHub(FRONT_RIGHT_MESH, "axle_hub_right", 17.95 - 1, 17.95 + COG_DEPTH);
-        assertAxleHub(REAR_LEFT_MESH, "axle_hub_left", -1.45 - COG_DEPTH, -1.45 + 1);
-        assertAxleHub(REAR_RIGHT_MESH, "axle_hub_right", 17.45 - 1, 17.45 + COG_DEPTH);
+        assertAxleHub(REAR_LEFT_MESH, "axle_hub_left", 1.55 - COG_DEPTH, 1.55 + 1);
+        assertAxleHub(REAR_RIGHT_MESH, "axle_hub_right", 14.45 - 1, 14.45 + COG_DEPTH);
     }
 
     @Test
@@ -532,6 +544,16 @@ class TruckWheelModelTest {
 
     /** The bounding box of each tyre (object "o tyre...", so no axle hub) in an OBJ mesh, in model pixels, in file order. */
     private static Map<String, Box> readTyres(Path mesh) throws IOException {
+        Map<String, Box> tyres = readObjects(mesh);
+
+        tyres.keySet().removeIf(name -> !name.startsWith("tyre"));
+        assertFalse(tyres.isEmpty(), "no tyres in " + mesh);
+
+        return tyres;
+    }
+
+    /** The bounding box of each object in an OBJ mesh, in model pixels, in file order. */
+    private static Map<String, Box> readObjects(Path mesh) throws IOException {
         Map<String, List<double[]>> pointsPerObject = new LinkedHashMap<>();
         List<double[]> currentPoints = null;
 
@@ -550,9 +572,6 @@ class TruckWheelModelTest {
 
             currentPoints.add(new double[] {point[0] * 16, point[1] * 16, point[2] * 16});
         }
-
-        pointsPerObject.keySet().removeIf(name -> !name.startsWith("tyre"));
-        assertFalse(pointsPerObject.isEmpty(), "no tyres in " + mesh);
 
         Map<String, Box> boxes = new LinkedHashMap<>();
 

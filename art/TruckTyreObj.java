@@ -62,12 +62,12 @@ public final class TruckTyreObj {
             new Tyre("tyre_left", -12.95, -1.95, true, true)));
         writeTyres("front_tyre_right", new AxleHub("axle_hub_right", 17.95, -1), List.of(
             new Tyre("tyre_right", 17.95, 28.95, true, true)));
-        writeTyres("rear_tyres_left", new AxleHub("axle_hub_left", -1.45, 1), List.of(
-            new Tyre("tyre_left_outer", -13.45, -7.95, true, false),
-            new Tyre("tyre_left_inner", -6.95, -1.45, false, true)));
-        writeTyres("rear_tyres_right", new AxleHub("axle_hub_right", 17.45, -1), List.of(
-            new Tyre("tyre_right_inner", 17.45, 22.95, true, false),
-            new Tyre("tyre_right_outer", 23.95, 29.45, false, true)));
+        writeTyres("rear_tyres_left", new AxleHub("axle_hub_left", 1.55, 1), List.of(
+            new Tyre("tyre_left_outer", -13.45, -6.45, true, false),
+            new Tyre("tyre_left_inner", -5.45, 1.55, false, true)));
+        writeTyres("rear_tyres_right", new AxleHub("axle_hub_right", 14.45, -1), List.of(
+            new Tyre("tyre_right_inner", 14.45, 21.45, true, false),
+            new Tyre("tyre_right_outer", 22.45, 29.45, false, true)));
     }
 
     private static void writeMaterials() throws IOException {

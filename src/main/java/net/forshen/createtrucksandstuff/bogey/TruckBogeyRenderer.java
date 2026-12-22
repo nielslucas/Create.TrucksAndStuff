@@ -29,10 +29,12 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     public static final float DRIVE_SHAFT_CENTRE_Y = 22f / 16f;
     /** A drive shaft turns this many times for each turn of the wheels, as through a differential. */
     public static final float DIFFERENTIAL_RATIO = 4f;
-    /** Model x of the middle of the left side's tyre or tyre pair: the point a steering wheel turns around. */
+    /** Model x of the middle of the left rut, and of a single tyre: the point a steering wheel turns around. */
     public static final float LEFT_PIVOT_X = -7.45f / 16f;
-    /** Model x of the middle of the right side's tyre or tyre pair. */
+    /** Model x of the middle of the right rut, and of a single tyre. */
     public static final float RIGHT_PIVOT_X = 23.45f / 16f;
+    /** Each wheel is drawn this far further out than in its model: there its hub would pass the 32 px model limit. */
+    public static final float WHEEL_OUTSET = 2.5f / 16f;
     /** Model z of the wheel centre. */
     public static final float PIVOT_Z = 0.5f;
     /** The two sides of an axle, left first. */
@@ -50,16 +52,18 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     }
 
     /**
-     * Moves a wheel into place: to its axle, turned by the steering angle around the pivot of its side, and spun
+     * Moves a wheel into place: to its axle and out to its rut, turned by the steering angle around the pivot of its
+     * side, and spun
      * around its centre. Shared by both draw paths, so they cannot drift apart.
      */
     static <T extends Affine<T>> T placeWheel(T transform, float axleOffset, boolean left, float steeringAngle,
         float wheelAngle) {
         float pivotX = left ? LEFT_PIVOT_X : RIGHT_PIVOT_X;
+        float outset = left ? -WHEEL_OUTSET : WHEEL_OUTSET;
 
         return transform
             .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
-            .translate(pivotX, 0, PIVOT_Z)
+            .translate(pivotX + outset, 0, PIVOT_Z)
             .rotateYDegrees(steeringAngle)
             .translate(-pivotX, 0, -PIVOT_Z)
             .center()

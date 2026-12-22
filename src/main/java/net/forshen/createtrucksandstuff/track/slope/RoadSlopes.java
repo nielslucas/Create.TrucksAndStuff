@@ -13,8 +13,8 @@ import org.jetbrains.annotations.Nullable;
 public final class RoadSlopes {
     private static final int SAMPLES_PER_BLOCK = 32;
     private static final int MINIMUM_SAMPLES = 64;
-    /** Half the distance between Create's left and right rail. */
-    private static final double RAIL_OFFSET = .965;
+    /** From the middle of the road to the middle of a rut, in blocks; wider than Create's rails (0.965). */
+    public static final double RAIL_OFFSET = 1.12125;
 
     private RoadSlopes() {
     }
@@ -63,8 +63,8 @@ public final class RoadSlopes {
     }
 
     /**
-     * From the middle of the road to Create's first rail at bezier {@code t} (the second rail is the other way):
-     * sideways from the track's up direction, flat, at Create's rail distance.
+     * From the middle of the road to the first rut at bezier {@code t} (the second rut is the other way):
+     * sideways from the track's up direction, flat, by {@link #RAIL_OFFSET}.
      */
     public static Vec3 railSide(BezierConnection connection, double t) {
         Vec3 derivative = smoothDerivative(connection, t);
