@@ -9,9 +9,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -254,6 +256,20 @@ class TruckWheelModelTest {
         }
     }
 
+    /** The painted edge of the flat rim must not show in the rubber lip around the cogwheel. */
+    @Test
+    void lipAroundTheCogHasOneShade() throws IOException {
+        for (Path mesh : List.of(FRONT_LEFT_MESH, FRONT_RIGHT_MESH, REAR_LEFT_MESH, REAR_RIGHT_MESH)) {
+            List<Face> lip = readFaces(mesh).stream()
+                .filter(face -> face.material.equals("side"))
+                .filter(face -> face.cornersAt(WELL_RADIUS) == 2 && face.cornersAt(LIP_RADIUS) == 2)
+                .toList();
+
+            assertEquals(BLOCKS, lip.size(), mesh.getFileName() + " lip faces");
+            assertTrue(lip.stream().allMatch(face -> face.textureSpots == 1), mesh.getFileName() + ": the lip shows more than one texture spot");
+        }
+    }
+
     @Test
     void outerSidesHaveTwelveTeeth() throws IOException {
         for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
@@ -391,6 +407,7 @@ class TruckWheelModelTest {
     private static List<Face> readFaces(Path mesh) throws IOException {
         List<Face> faces = new ArrayList<>();
         List<double[]> corners = new ArrayList<>();
+        Set<String> textureSpots = new HashSet<>();
         String tyre = "";
         String material = "";
         double[] normal = new double[3];
@@ -418,13 +435,19 @@ class TruckWheelModelTest {
                 continue;
             }
 
+            if (line.startsWith("vt ")) {
+                textureSpots.add(line);
+                continue;
+            }
+
             if (!line.startsWith("f ")) {
                 continue;
             }
 
             assertEquals(4, corners.size(), mesh.getFileName() + ": corners of " + line);
-            faces.add(new Face(tyre, material, List.copyOf(corners), normal));
+            faces.add(new Face(tyre, material, List.copyOf(corners), normal, textureSpots.size()));
             corners.clear();
+            textureSpots.clear();
         }
 
         return faces;
@@ -541,8 +564,8 @@ class TruckWheelModelTest {
     private record Box(double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
     }
 
-    /** A face of a tyre mesh, corners in model pixels. */
-    private record Face(String tyre, String material, List<double[]> corners, double[] normal) {
+    /** A face of a tyre mesh, corners in model pixels; one texture spot means one plain colour. */
+    private record Face(String tyre, String material, List<double[]> corners, double[] normal, int textureSpots) {
         /** How many corners lie this far from the axle. */
         long cornersAt(double radius) {
             return corners.stream()

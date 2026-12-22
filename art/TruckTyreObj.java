@@ -39,6 +39,8 @@ public final class TruckTyreObj {
     private static final double WELL_DEPTH = 2;
     private static final double COG_ROOT_RADIUS = 7;
     private static final double COG_DEPTH = 0.5;
+    // plain rubber in the corner of the sidewall texture, for the lip around the cogwheel
+    private static final double[] LIP_SPOT = {2, 2};
     // plain spots in the corners of the cogwheel texture (texture pixels): the dark well and the sides of the teeth
     private static final double[] WELL_SPOT = {2, 2};
     private static final double[] TOOTH_SIDE_SPOT = {30, 2};
@@ -188,7 +190,11 @@ public final class TruckTyreObj {
         double floorX = x - facing * WELL_DEPTH;
 
         for (int segment = 0; segment < SEGMENTS; segment++) {
-            addRingFace(obj, x, facing, segment, RIM_RADIUS, LIP_RADIUS);
+            obj.addQuad(outward,
+                plainCorner(x, cornerPoint(segment, RIM_RADIUS), LIP_SPOT),
+                plainCorner(x, cornerPoint(segment, LIP_RADIUS), LIP_SPOT),
+                plainCorner(x, cornerPoint(segment + 1, LIP_RADIUS), LIP_SPOT),
+                plainCorner(x, cornerPoint(segment + 1, RIM_RADIUS), LIP_SPOT));
         }
 
         obj.lines.add("usemtl cog");
