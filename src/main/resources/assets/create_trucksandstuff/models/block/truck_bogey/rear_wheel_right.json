@@ -11,19 +11,20 @@
       "ambientocclusion": false,
       "textures": {
         "side": "create_trucksandstuff:block/truck_tyre",
+        "cog": "create_trucksandstuff:block/truck_tyre_cog",
         "tread": "create_trucksandstuff:block/truck_tyre_tread",
         "particle": "create_trucksandstuff:block/truck_tyre"
       }
     },
     "parts": {
       "textures": {
-        "hub": "create:block/brass_casing",
+        "hub": "create_trucksandstuff:block/truck_tyre_hub",
         "rim": "create:block/andesite_casing",
         "particle": "create:block/andesite_casing"
       },
       "elements": [
         {"name": "rim_right", "from": [22.95, 0, 0], "to": [23.95, 16, 16], "faces": {"north": {"uv": [0, 0, 1, 16], "texture": "#rim"}, "east": {"uv": [0, 0, 16, 16], "texture": "#rim"}, "south": {"uv": [0, 0, 1, 16], "texture": "#rim"}, "west": {"uv": [0, 0, 16, 16], "texture": "#rim"}, "up": {"uv": [0, 0, 1, 16], "texture": "#rim"}, "down": {"uv": [0, 0, 1, 16], "texture": "#rim"}}},
-        {"name": "hub_right", "from": [29.45, 4, 4], "to": [30.45, 12, 12], "faces": {"north": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "east": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "south": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "west": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "up": {"uv": [0, 0, 1, 8], "texture": "#hub"}, "down": {"uv": [0, 0, 1, 8], "texture": "#hub"}}}
+        {"name": "hub_right", "from": [28.95, 4, 4], "to": [30.45, 12, 12], "faces": {"north": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}, "east": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "south": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}, "up": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}, "down": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}}}
       ]
     }
   }
