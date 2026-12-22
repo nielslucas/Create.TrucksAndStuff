@@ -20,8 +20,8 @@ palette
   w ffeb8c
 end
 
-# Sidewall, 32 x 32, mapped 1:1 around the middle by art/TruckTyreObj.java: a plain 19 px andesite rim and the rubber lip
-# around it, one even shade so no light streak turns along. The outer sides only use the plain corner: their rim is the cogwheel.
+# Sidewall, 32 x 32. The flat sides between two rear tyres map it 1:1 around the middle (art/TruckTyreObj.java): a plain
+# 19 px andesite rim in rubber. The sides with a cogwheel only use the plain rubber in the corner, for the lip around it.
 image block/truck_tyre.png
 size 32 32
 grid

@@ -53,9 +53,14 @@ class TruckWheelModelTest {
     private static final double WELL_DEPTH = 2;
     private static final double COG_DEPTH = 0.5;
     private static final int TEETH = 12;
-    // the outer tyres: the x of the side that shows the cogwheel; the left ones look at -x, the right ones at +x
-    private static final Map<String, Double> OUTER_PLANES = Map.of(
-        "tyre_left", -12.95, "tyre_right", 28.95, "tyre_left_outer", -13.45, "tyre_right_outer", 29.45);
+    // the round hub on the inner side that the axle housing disappears into
+    private static final double AXLE_HUB_RADIUS = 4.6;
+    // the sides with a cogwheel: the outer sides and the ones that face the axle, not the sides between two rear tyres
+    private static final List<CogSide> COG_SIDES = List.of(
+        new CogSide("tyre_left", -12.95, -1), new CogSide("tyre_left", -1.95, 1),
+        new CogSide("tyre_right", 28.95, 1), new CogSide("tyre_right", 17.95, -1),
+        new CogSide("tyre_left_outer", -13.45, -1), new CogSide("tyre_left_inner", -1.45, 1),
+        new CogSide("tyre_right_outer", 29.45, 1), new CogSide("tyre_right_inner", 17.45, -1));
     // AxleAttributes.AXLE_SPACING in pixels: the axles of a tandem, tridem or quad set
     private static final double AXLE_SPACING = 32;
 
@@ -244,15 +249,15 @@ class TruckWheelModelTest {
 
     @Test
     void wellIsClosedBehindTheCog() throws IOException {
-        for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
-            List<Face> faces = tyre.getValue();
+        for (Map.Entry<CogSide, List<Face>> side : readCogs().entrySet()) {
+            List<Face> faces = side.getValue();
             long floors = faces.stream().filter(face -> Math.abs(face.minDepth() - WELL_DEPTH) < TOLERANCE).count();
             long walls = faces.stream().filter(face -> face.cornersAt(WELL_RADIUS) == 4).count();
             long discs = faces.stream().filter(face -> face.cornersAt(0) == 1 && face.cornersAt(COG_ROOT_RADIUS) == 3).count();
 
-            assertEquals(TEETH, floors, tyre.getKey() + " well floors");
-            assertEquals(2 * TEETH, walls, tyre.getKey() + " well walls");
-            assertEquals(TEETH, discs, tyre.getKey() + " cogwheel disc");
+            assertEquals(TEETH, floors, side.getKey() + " well floors");
+            assertEquals(2 * TEETH, walls, side.getKey() + " well walls");
+            assertEquals(TEETH, discs, side.getKey() + " cogwheel disc");
         }
     }
 
@@ -265,29 +270,28 @@ class TruckWheelModelTest {
                 .filter(face -> face.cornersAt(WELL_RADIUS) == 2 && face.cornersAt(LIP_RADIUS) == 2)
                 .toList();
 
-            assertEquals(BLOCKS, lip.size(), mesh.getFileName() + " lip faces");
+            assertEquals(2 * BLOCKS, lip.size(), mesh.getFileName() + " lip faces");
             assertTrue(lip.stream().allMatch(face -> face.textureSpots == 1), mesh.getFileName() + ": the lip shows more than one texture spot");
         }
     }
 
     @Test
-    void outerSidesHaveTwelveTeeth() throws IOException {
-        for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
-            List<Double> angles = tyre.getValue().stream().filter(TruckWheelModelTest::isToothFace)
+    void cogsHaveTwelveTeeth() throws IOException {
+        for (Map.Entry<CogSide, List<Face>> side : readCogs().entrySet()) {
+            List<Double> angles = side.getValue().stream().filter(TruckWheelModelTest::isToothFace)
                 .map(TruckWheelModelTest::middleAngle).sorted().toList();
 
-            assertEquals(TEETH, angles.size(), tyre.getKey() + " teeth");
+            assertEquals(TEETH, angles.size(), side.getKey() + " teeth");
 
             for (int tooth = 1; tooth < TEETH; tooth++) {
-                assertEquals(360d / TEETH, angles.get(tooth) - angles.get(tooth - 1), TOLERANCE, tyre.getKey() + " tooth " + tooth);
+                assertEquals(360d / TEETH, angles.get(tooth) - angles.get(tooth - 1), TOLERANCE, side.getKey() + " tooth " + tooth);
             }
         }
     }
 
     @Test
-    void onlyOuterSidesHaveACog() throws IOException {
+    void onlyVisibleSidesHaveACog() throws IOException {
         for (Face face : readCogFaces()) {
-            assertTrue(OUTER_PLANES.containsKey(face.tyre), face.tyre + " has a cogwheel");
             assertTrue(face.minDepth() > -TOLERANCE, face.tyre + ": cogwheel sticks out of the tyre");
             assertTrue(face.maxDepth() < WELL_DEPTH + TOLERANCE, face.tyre + ": cogwheel is deeper than the well");
         }
@@ -304,8 +308,8 @@ class TruckWheelModelTest {
 
     @Test
     void cogTeethHaveSides() throws IOException {
-        for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
-            List<Face> upright = tyre.getValue().stream()
+        for (Map.Entry<CogSide, List<Face>> side : readCogs().entrySet()) {
+            List<Face> upright = side.getValue().stream()
                 .filter(face -> Math.abs(face.minDepth() - COG_DEPTH) < TOLERANCE)
                 .filter(face -> Math.abs(face.maxDepth() - WELL_DEPTH) < TOLERANCE)
                 .toList();
@@ -318,8 +322,8 @@ class TruckWheelModelTest {
                 .filter(face -> face.outwardness() > 0.9)
                 .count();
 
-            assertEquals(2 * TEETH, toothSides, tyre.getKey() + " tooth sides");
-            assertEquals(TEETH, gapBottoms, tyre.getKey() + " gap bottoms");
+            assertEquals(2 * TEETH, toothSides, side.getKey() + " tooth sides");
+            assertEquals(TEETH, gapBottoms, side.getKey() + " gap bottoms");
         }
     }
 
@@ -331,12 +335,12 @@ class TruckWheelModelTest {
             }
         }
 
-        for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
-            double outward = tyre.getKey().startsWith("tyre_left") ? -1 : 1;
-            List<Face> teeth = tyre.getValue().stream().filter(TruckWheelModelTest::isToothFace).toList();
+        for (Map.Entry<CogSide, List<Face>> side : readCogs().entrySet()) {
+            double outward = side.getKey().facing;
+            List<Face> teeth = side.getValue().stream().filter(TruckWheelModelTest::isToothFace).toList();
 
-            assertFalse(teeth.isEmpty(), tyre.getKey() + " has no teeth");
-            teeth.forEach(tooth -> assertEquals(outward, tooth.normal[0], TOLERANCE, tyre.getKey()));
+            assertFalse(teeth.isEmpty(), side.getKey() + " has no teeth");
+            teeth.forEach(tooth -> assertEquals(outward, tooth.normal[0], TOLERANCE, side.getKey().tyre));
         }
     }
 
@@ -346,6 +350,15 @@ class TruckWheelModelTest {
         assertHub("front_wheel_right", "hub_right", 28.95 - COG_DEPTH, 28.95 + 1);
         assertHub("rear_wheel_left", "hub_left", -13.45 - 1, -13.45 + COG_DEPTH);
         assertHub("rear_wheel_right", "hub_right", 29.45 - COG_DEPTH, 29.45 + 1);
+    }
+
+    /** The axle housing ends at the tyre: the hub must reach from the cogwheel around its end. */
+    @Test
+    void axleHubsTakeInTheAxleHousing() throws IOException {
+        assertAxleHub(FRONT_LEFT_MESH, "axle_hub_left", -1.95 - COG_DEPTH, -1.95 + 1);
+        assertAxleHub(FRONT_RIGHT_MESH, "axle_hub_right", 17.95 - 1, 17.95 + COG_DEPTH);
+        assertAxleHub(REAR_LEFT_MESH, "axle_hub_left", -1.45 - COG_DEPTH, -1.45 + 1);
+        assertAxleHub(REAR_RIGHT_MESH, "axle_hub_right", 17.45 - 1, 17.45 + COG_DEPTH);
     }
 
     @Test
@@ -364,6 +377,17 @@ class TruckWheelModelTest {
         Box box = readBoxes(MODELS.resolve("truck_bogey/" + wheel + ".json"), hub).getFirst();
 
         assertSpanX(wheel + " " + hub, box, expectedFromX, expectedToX);
+    }
+
+    private static void assertAxleHub(Path mesh, String name, double expectedFromX, double expectedToX) throws IOException {
+        List<Face> hub = readFaces(mesh).stream().filter(face -> face.tyre.equals(name)).toList();
+
+        assertFalse(hub.isEmpty(), mesh.getFileName() + " has no " + name);
+        Box bounds = boundsOf(hub.stream().flatMap(face -> face.corners.stream()).toList());
+
+        assertSpanX(mesh.getFileName() + " " + name, bounds, expectedFromX, expectedToX);
+        assertEquals(24, hub.stream().filter(face -> face.cornersAt(AXLE_HUB_RADIUS) == 4).count(), name + " sides");
+        assertEquals(12, hub.stream().filter(face -> face.cornersAt(0) == 1).count(), name + " end");
     }
 
     /** The front of a tooth: on the cogwheel's plane, from the root radius to the well wall. */
@@ -399,18 +423,19 @@ class TruckWheelModelTest {
         List<Face> faces = new ArrayList<>();
 
         for (Path mesh : List.of(FRONT_LEFT_MESH, FRONT_RIGHT_MESH, REAR_LEFT_MESH, REAR_RIGHT_MESH)) {
-            readFaces(mesh).stream().filter(face -> face.material.equals("cog")).forEach(faces::add);
+            readFaces(mesh).stream().filter(face -> face.material.equals("cog") && face.tyre.startsWith("tyre"))
+                .forEach(faces::add);
         }
 
         return faces;
     }
 
-    /** The cogwheel faces of each outer tyre, with an empty list for a tyre without a cogwheel. */
-    private static Map<String, List<Face>> readOuterCogs() throws IOException {
+    /** The cogwheel faces of each side that should have one, with an empty list where it is missing. */
+    private static Map<CogSide, List<Face>> readCogs() throws IOException {
         List<Face> faces = readCogFaces();
-        Map<String, List<Face>> cogs = new LinkedHashMap<>();
+        Map<CogSide, List<Face>> cogs = new LinkedHashMap<>();
 
-        OUTER_PLANES.keySet().forEach(name -> cogs.put(name, faces.stream().filter(face -> face.tyre.equals(name)).toList()));
+        COG_SIDES.forEach(side -> cogs.put(side, faces.stream().filter(face -> face.cogSide().equals(side)).toList()));
 
         return cogs;
     }
@@ -478,8 +503,9 @@ class TruckWheelModelTest {
             boolean onRim = Math.abs(distance - CORNER_RADIUS) < TOLERANCE;
             boolean onCog = Math.abs(distance - COG_ROOT_RADIUS) < TOLERANCE || Math.abs(distance - WELL_RADIUS) < TOLERANCE;
             boolean onShoulder = Math.abs(distance - GROOVE_CORNER_RADIUS) < TOLERANCE || Math.abs(distance - LIP_RADIUS) < TOLERANCE;
+            boolean onAxleHub = Math.abs(distance - AXLE_HUB_RADIUS) < TOLERANCE;
 
-            assertTrue(onAxle || onRim || onCog || onShoulder, mesh.getFileName() + ": vertex at distance " + distance + " in " + line);
+            assertTrue(onAxle || onRim || onCog || onShoulder || onAxleHub, mesh.getFileName() + ": vertex at distance " + distance + " in " + line);
         }
     }
 
@@ -488,7 +514,7 @@ class TruckWheelModelTest {
         assertEquals(expectedToX, box.toX, TOLERANCE, name + " to x");
     }
 
-    /** The bounding box of each object ("o name") in an OBJ mesh, in model pixels, in file order. */
+    /** The bounding box of each tyre (object "o tyre...", so no axle hub) in an OBJ mesh, in model pixels, in file order. */
     private static Map<String, Box> readTyres(Path mesh) throws IOException {
         Map<String, List<double[]>> pointsPerObject = new LinkedHashMap<>();
         List<double[]> currentPoints = null;
@@ -509,7 +535,8 @@ class TruckWheelModelTest {
             currentPoints.add(new double[] {point[0] * 16, point[1] * 16, point[2] * 16});
         }
 
-        assertFalse(pointsPerObject.isEmpty(), "no objects in " + mesh);
+        pointsPerObject.keySet().removeIf(name -> !name.startsWith("tyre"));
+        assertFalse(pointsPerObject.isEmpty(), "no tyres in " + mesh);
 
         Map<String, Box> boxes = new LinkedHashMap<>();
 
@@ -576,6 +603,10 @@ class TruckWheelModelTest {
     private record Box(double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
     }
 
+    /** A side of a tyre with a cogwheel: the x of its sidewall, and the way it looks (-1 or 1). */
+    private record CogSide(String tyre, double planeX, int facing) {
+    }
+
     /** A face of a tyre mesh, corners in model pixels; one texture spot means one plain colour. */
     private record Face(String tyre, String material, List<double[]> corners, double[] normal, int textureSpots) {
         /** How many corners lie this far from the axle. */
@@ -593,11 +624,18 @@ class TruckWheelModelTest {
             return corners.stream().mapToDouble(this::depth).max().orElseThrow();
         }
 
-        /** How far a corner lies inside the tyre, seen from its outer side. */
+        /** How far a corner lies inside the tyre, seen from the cogwheel side it belongs to. */
         private double depth(double[] corner) {
-            double outerPlane = OUTER_PLANES.get(tyre);
+            CogSide side = cogSide();
 
-            return tyre.startsWith("tyre_left") ? corner[0] - outerPlane : outerPlane - corner[0];
+            return (side.planeX - corner[0]) * side.facing;
+        }
+
+        /** The side of its tyre with a cogwheel that this face is closest to. */
+        CogSide cogSide() {
+            return COG_SIDES.stream().filter(side -> side.tyre.equals(tyre))
+                .min(Comparator.comparingDouble(side -> Math.abs(side.planeX - middle()[0])))
+                .orElseThrow();
         }
 
         double[] middle() {
