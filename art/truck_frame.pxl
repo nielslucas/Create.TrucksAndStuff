@@ -5,8 +5,8 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 #   x  0-15, y 0-7   rail side: light top flange, shadow under it, web with 2x2 bolts every 8 px, bottom flange
 #   x 16-18, y 0-15  rail top: the top flange
 #   x 19-21, y 0-7   rail end: the channel's cross-section
-#   x  0- 7, y 8-13  cross member side
-#   x  8-15, y 8-11  cross member top
+#   x  0- 9, y 8-13  cross member side
+#   x  0- 9, y 14-17 cross member top
 # Rail side and top use uniform rows so rails in a row tile without a seam.
 palette
   W eaeef1
@@ -97,16 +97,16 @@ NNR
 RRR
 end
 stamp 0 8
-WLLKLLLM
-kkkkkkkk
-OWLOPWLO
-ONROONRO
-NNMNNNNO
-RRRRRRRR
+WLLKLLLKLM
+kkkkkkkkkk
+OWLOOPOWLO
+ONROOOONRO
+NNMNNNNMNO
+RRRRRRRRRR
 end
-stamp 8 8
-WLLKLLLM
-LMKMMMMN
-LMMMNMMN
-MNNNNNNO
+stamp 0 14
+WLLKLLLKLM
+LMKMMMMMMN
+LMMMNMMMMN
+MNNNNNNNNO
 end
