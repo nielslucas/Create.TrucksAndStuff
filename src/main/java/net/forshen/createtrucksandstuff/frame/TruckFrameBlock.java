@@ -29,8 +29,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * wrench switches a drive shaft on and off, for a truck that drives more than one axle (4x4). The shaft runs just
  * under the rails, at the height of the bogey's own drive shafts, so it runs straight into the top of the
  * differentials. It is drawn by {@link TruckFrameRenderer}, not the block model, so that it can spin on a moving truck.
- * The rails end at the block's edge: a truck bogey in the frame's row has Create's bogey top in its top half, and the
- * rails butt into its side.
+ * The rails end at the block's edge: a truck bogey in the frame's row has the same rails in its top half, so they
+ * run on through it.
  */
 public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock {
     public static final MapCodec<TruckFrameBlock> CODEC = simpleCodec(TruckFrameBlock::new);

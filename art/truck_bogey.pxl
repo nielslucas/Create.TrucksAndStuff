@@ -1,0 +1,76 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Truck Bogey's own parts, in the Truck Frame's steel; its rails use the frame's sheet.
+# One 16x16 sheet, 1 texel per model pixel.
+#   x  0- 9, y  0- 9  plate top and bottom: raised edge, four bolts
+#   x  0- 9, y 10-15  plate side: light top flange, shadow under it, web with bolts, bottom flange
+#   x 10-13, y  0- 4  spring bracket, long side
+#   x 10-12, y  5- 9  spring bracket, short side
+palette
+  W eaeef1
+  L d4dbe0
+  M b8c1c8
+  N 939da6
+  O 828c96
+  P 6c7680
+  Q 5f6973
+  R 535d67
+  K c6ced4
+  k 4e5862
+end
+
+image block/truck_bogey.png
+size 16 16
+# unused area: plain web steel
+grid
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOO
+end
+stamp 0 0
+WLLKLLLKLM
+LMMMMNMMMN
+LMWNMMWNMN
+KMNPMMNPNN
+LMMMNMMMMN
+LMNMMMMNMO
+LMWNMMWNMN
+KMNPMNNPMN
+LMMMMMMMMN
+MNNNONNNNO
+end
+stamp 0 10
+WLLKLLLKLM
+kkkkkkkkkk
+OWLOOPOWLO
+ONROOOONRO
+NNMNNNNMNO
+RRRRRRRRRR
+end
+stamp 10 0
+kkkk
+NMMO
+NWNO
+NNRP
+RRRR
+end
+stamp 10 5
+kkk
+NMO
+NNO
+NOP
+RRR
+end
