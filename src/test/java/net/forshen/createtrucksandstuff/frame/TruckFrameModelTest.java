@@ -35,6 +35,14 @@ public class TruckFrameModelTest {
     }
 
     @Test
+    void frameIsAsWideAsTheBlock() throws IOException {
+        List<double[][]> frame = readBoxes(MODELS.resolve("frame.json"));
+
+        assertEquals(0, frame.stream().mapToDouble(box -> box[0][0]).min().orElseThrow(), TOLERANCE, "left side");
+        assertEquals(16, frame.stream().mapToDouble(box -> box[1][0]).max().orElseThrow(), TOLERANCE, "right side");
+    }
+
+    @Test
     void frameStaysInItsOwnBlock() throws IOException {
         // the bogey in the frame row has Create's bogey top in its top half (y 7-16): rails reaching into it z-fight
         try (Stream<Path> models = Files.list(MODELS)) {
