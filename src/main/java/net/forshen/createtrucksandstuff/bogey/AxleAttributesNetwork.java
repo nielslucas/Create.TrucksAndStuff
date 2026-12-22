@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** The server side of the axle screen: checks a request and, when it holds, writes it into the axle's bogey data. */
 public final class AxleAttributesNetwork {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
     /** How far (squared, in blocks) a player may stand from the axle they set. */
     private static final double MAX_REACH_SQUARED = 8 * 8;
 
@@ -46,7 +46,7 @@ public final class AxleAttributesNetwork {
         }
 
         AxleAttributes attributes = AxleAttributes.fromRequest(payload.axles(), payload.twinTyres(), payload.driven(),
-            payload.steering())
+            payload.steering(), payload.independent())
             .orElse(null);
 
         if (attributes == null) {

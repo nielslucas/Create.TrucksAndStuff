@@ -15,25 +15,25 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven, steering), changed with the arrows
- * or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
+ * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven, steering, suspension), changed with the
+ * arrows or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
  */
 public final class TruckAxleScreen extends Screen {
-    private static final int WIDTH = 220;
-    private static final int HEIGHT = 148;
+    private static final int WIDTH = 254;
+    private static final int HEIGHT = 172;
     private static final int FOOTER_HEIGHT = 24;
-    private static final int ROW_COUNT = 4;
+    private static final int ROW_COUNT = 5;
     private static final int ROW_HEIGHT = 16;
     private static final int ROW_SPACING = 24;
     private static final int FIRST_ROW_Y = 28;
     private static final int LABEL_X = 18;
-    private static final int LEFT_ARROW_X = 62;
-    private static final int VALUE_WIDTH = 52;
+    private static final int LEFT_ARROW_X = 80;
+    private static final int VALUE_WIDTH = 68;
     private static final int ARROW_WIDTH = 14;
     private static final int TOP_VIEW_WIDTH = 48;
     private static final int TOP_VIEW_HEIGHT = 60;
     private static final int INSET_PADDING = 2;
-    private static final int INSET_X = 148;
+    private static final int INSET_X = 182;
     private static final int INSET_Y = 27;
     /** The player must stay this close (squared, in blocks) to the axle, like the server demands. */
     private static final double MAX_REACH_SQUARED = 8 * 8;
@@ -72,13 +72,17 @@ public final class TruckAxleScreen extends Screen {
         return panel.y() + FIRST_ROW_Y + rowIndex * ROW_SPACING;
     }
 
-    /** Row 0 is the axle count, 1 the tyres, 2 driven, 3 steering; direction is -1 (left arrow, scroll down) or 1. */
+    /**
+     * Row 0 is the axle count, 1 the tyres, 2 driven, 3 steering, 4 suspension; direction is -1 (left arrow, scroll
+     * down) or 1.
+     */
     private void change(int rowIndex, int direction) {
         AxleAttributes changed = switch (rowIndex) {
             case 0 -> attributes.stepAxles(direction);
             case 1 -> attributes.withTwinTyres(direction > 0);
             case 2 -> attributes.withDriven(direction > 0);
-            default -> attributes.withSteering(direction > 0);
+            case 3 -> attributes.withSteering(direction > 0);
+            default -> attributes.withIndependent(direction > 0);
         };
 
         if (changed.equals(attributes)) {
@@ -88,7 +92,7 @@ public final class TruckAxleScreen extends Screen {
         attributes = changed;
         PacketDistributor.sendToServer(
             new SetAxleAttributesPayload(position, attributes.axles(), attributes.twinTyres(), attributes.driven(),
-                attributes.steering()));
+                attributes.steering(), attributes.independent()));
     }
 
     @Override
@@ -138,6 +142,7 @@ public final class TruckAxleScreen extends Screen {
         renderRow(graphics, 1, "tyres", label(attributes.twinTyres() ? "twin" : "single"));
         renderRow(graphics, 2, "driven", label(attributes.driven() ? "yes" : "no"));
         renderRow(graphics, 3, "steering", label(attributes.steering() ? "steers" : "fixed"));
+        renderRow(graphics, 4, "suspension", label(attributes.independent() ? "independent" : "rigid"));
         renderTopView(graphics);
     }
 
