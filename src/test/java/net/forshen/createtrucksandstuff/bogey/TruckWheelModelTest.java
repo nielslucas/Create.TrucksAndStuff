@@ -41,6 +41,10 @@ class TruckWheelModelTest {
     private static final double TYRE_RADIUS = 13;
     // the tyres are 24-sided: their corners stick out this far past the middle of their faces
     private static final double CORNER_RADIUS = TYRE_RADIUS / Math.cos(Math.PI / 24);
+    // the tread: rubber blocks up to the tyre radius on a groove floor, with a sloping shoulder down to the sidewall lip
+    private static final double GROOVE_CORNER_RADIUS = 12 / Math.cos(Math.PI / 24);
+    private static final double LIP_RADIUS = 10.8;
+    private static final int BLOCKS = 24;
     // the cogwheel rim: its teeth run from the root radius to the well wall, its face lies just below the sidewall
     private static final double WELL_RADIUS = 9.5;
     private static final double COG_ROOT_RADIUS = 7;
@@ -184,6 +188,73 @@ class TruckWheelModelTest {
     }
 
     @Test
+    void tyresHaveStaggeredBlocks() throws IOException {
+        for (Map.Entry<String, List<Face>> tyre : readTreads().entrySet()) {
+            Box bounds = boundsOf(tyre.getValue().stream().flatMap(face -> face.corners.stream()).toList());
+            double middleX = (bounds.fromX + bounds.toX) / 2;
+            List<Face> tops = tyre.getValue().stream().filter(face -> face.cornersAt(CORNER_RADIUS) == 4)
+                .sorted(Comparator.comparingDouble(TruckWheelModelTest::middleAngle)).toList();
+
+            assertEquals(BLOCKS, tops.size(), tyre.getKey() + " blocks");
+
+            for (int block = 1; block < BLOCKS; block++) {
+                Face previous = tops.get(block - 1);
+                Face current = tops.get(block);
+                double step = middleAngle(current) - middleAngle(previous);
+                double sides = (current.middle()[0] - middleX) * (previous.middle()[0] - middleX);
+
+                assertEquals(360d / BLOCKS, step, TOLERANCE, tyre.getKey() + " block " + block);
+                assertTrue(sides < 0, tyre.getKey() + ": blocks " + (block - 1) + " and " + block + " are on the same side");
+            }
+        }
+    }
+
+    @Test
+    void blocksStandOnAGrooveFloor() throws IOException {
+        for (Map.Entry<String, List<Face>> tyre : readTreads().entrySet()) {
+            List<Face> faces = tyre.getValue();
+            List<Face> upright = faces.stream()
+                .filter(face -> face.cornersAt(GROOVE_CORNER_RADIUS) == 2 && face.cornersAt(CORNER_RADIUS) == 2)
+                .toList();
+            long floors = faces.stream().filter(face -> face.cornersAt(GROOVE_CORNER_RADIUS) == 4).count();
+            long sides = upright.stream().filter(face -> Math.abs(face.normal[0]) < TOLERANCE).count();
+            long innerEnds = upright.stream().filter(face -> Math.abs(face.normal[0]) > 1 - TOLERANCE).count();
+            long outerEnds = upright.stream().filter(face -> face.outwardness() > TOLERANCE).count();
+
+            assertEquals(BLOCKS, floors, tyre.getKey() + " groove floors");
+            assertEquals(2 * BLOCKS, sides, tyre.getKey() + " block sides");
+            assertEquals(BLOCKS, innerEnds, tyre.getKey() + " inner block ends");
+            assertEquals(BLOCKS, outerEnds, tyre.getKey() + " sloping block ends");
+        }
+    }
+
+    @Test
+    void shouldersJoinTheTreadToBothSidewalls() throws IOException {
+        for (Map.Entry<String, List<Face>> tyre : readTreads().entrySet()) {
+            List<Face> shoulders = tyre.getValue().stream()
+                .filter(face -> face.cornersAt(LIP_RADIUS) == 2 && face.cornersAt(GROOVE_CORNER_RADIUS) == 2)
+                .toList();
+
+            assertEquals(BLOCKS, shoulders.stream().filter(face -> face.normal[0] < 0).count(), tyre.getKey() + " left shoulder");
+            assertEquals(BLOCKS, shoulders.stream().filter(face -> face.normal[0] > 0).count(), tyre.getKey() + " right shoulder");
+        }
+    }
+
+    @Test
+    void wellIsClosedBehindTheCog() throws IOException {
+        for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
+            List<Face> faces = tyre.getValue();
+            long floors = faces.stream().filter(face -> Math.abs(face.minDepth() - WELL_DEPTH) < TOLERANCE).count();
+            long walls = faces.stream().filter(face -> face.cornersAt(WELL_RADIUS) == 4).count();
+            long discs = faces.stream().filter(face -> face.cornersAt(0) == 1 && face.cornersAt(COG_ROOT_RADIUS) == 3).count();
+
+            assertEquals(TEETH, floors, tyre.getKey() + " well floors");
+            assertEquals(2 * TEETH, walls, tyre.getKey() + " well walls");
+            assertEquals(TEETH, discs, tyre.getKey() + " cogwheel disc");
+        }
+    }
+
+    @Test
     void outerSidesHaveTwelveTeeth() throws IOException {
         for (Map.Entry<String, List<Face>> tyre : readOuterCogs().entrySet()) {
             List<Double> angles = tyre.getValue().stream().filter(TruckWheelModelTest::isToothFace)
@@ -282,6 +353,20 @@ class TruckWheelModelTest {
         return angle < -TOLERANCE ? angle + 360 : angle;
     }
 
+    /** The tread faces of every tyre: blocks, grooves and shoulders. */
+    private static Map<String, List<Face>> readTreads() throws IOException {
+        Map<String, List<Face>> treads = new LinkedHashMap<>();
+
+        for (Path mesh : List.of(FRONT_LEFT_MESH, FRONT_RIGHT_MESH, REAR_LEFT_MESH, REAR_RIGHT_MESH)) {
+            readFaces(mesh).stream().filter(face -> face.material.equals("tread"))
+                .forEach(face -> treads.computeIfAbsent(face.tyre, name -> new ArrayList<>()).add(face));
+        }
+
+        assertEquals(6, treads.size(), "tyres with a tread");
+
+        return treads;
+    }
+
     private static List<Face> readCogFaces() throws IOException {
         List<Face> faces = new ArrayList<>();
 
@@ -345,7 +430,7 @@ class TruckWheelModelTest {
         return faces;
     }
 
-    /** Every vertex of a tyre lies on its axle, on its 24-sided edge, or on the teeth or the well of its cogwheel. */
+    /** Every vertex of a tyre lies on its axle, on its 24-sided edge, on its grooves or sidewall lip, or on its cogwheel. */
     private static void assertVerticesOnAxleOrRim(Path mesh) throws IOException {
         for (String line : Files.readAllLines(mesh)) {
             if (!line.startsWith("v ")) {
@@ -357,8 +442,9 @@ class TruckWheelModelTest {
             boolean onAxle = distance < TOLERANCE;
             boolean onRim = Math.abs(distance - CORNER_RADIUS) < TOLERANCE;
             boolean onCog = Math.abs(distance - COG_ROOT_RADIUS) < TOLERANCE || Math.abs(distance - WELL_RADIUS) < TOLERANCE;
+            boolean onShoulder = Math.abs(distance - GROOVE_CORNER_RADIUS) < TOLERANCE || Math.abs(distance - LIP_RADIUS) < TOLERANCE;
 
-            assertTrue(onAxle || onRim || onCog, mesh.getFileName() + ": vertex at distance " + distance + " in " + line);
+            assertTrue(onAxle || onRim || onCog || onShoulder, mesh.getFileName() + ": vertex at distance " + distance + " in " + line);
         }
     }
 

@@ -6,6 +6,9 @@ palette
   k 141414
   t 232323
   u 363636
+  s 2e2e2e
+  n 404040
+  l 4a4a4a
   a 505351
   e 60635f
   f 828784
@@ -17,44 +20,43 @@ palette
   w ffeb8c
 end
 
-# Sidewall, 32 x 32: the round tyre side (26 px across, in the middle) with a plain 19 px andesite rim. The outer
-# sides only use the rubber ring: their rim is the cogwheel below. The tyre mesh (art/TruckTyreObj.java) maps its
-# disc 1:1 onto this middle part; the rubber around it only shows at the corners of the 24-sided mesh.
+# Sidewall, 32 x 32, mapped 1:1 around the middle by art/TruckTyreObj.java: a plain 19 px andesite rim and the rubber lip
+# around it, one even shade so no light streak turns along. The outer sides only use the lip: their rim is the cogwheel.
 image block/truck_tyre.png
 size 32 32
 grid
-tttttttttttttttttttttttttttttttt
-tttttttttttttttttttttttttttttttt
-tttttttttttttttttttttttttttttttt
-tttttttttttttttttttttttttttttttt
-ttttttttttttuuuuuuuutttttttttttt
-ttttttttttuutttttttttttttttttttt
-ttttttttuutttkkkkkkttttttttttttt
-tttttttuuttkkffffffkkttttttttttt
-ttttttuuttkffffffffffktttttttttt
-ttttttuttkffaaaeeaaaffkttttttttt
-tttttuttkffaaeaeeaeaaffktttttttt
-tttttutkffaaeaeaeeaeaaffkttttttt
-ttttuttkfaaeeeeeeeeeeaafkttktttt
-ttttutkffaeaeaeeeaaeaeaffktktttt
-ttttutkffaaeeaeaeeeeeaaffktktttt
-ttttutkffeeeeeeeeaeeaeeffktktttt
-ttttutkffeeaeeaeeeeeeeeffktktttt
-ttttutkffaaeeeeeaeaeeaaffktktttt
-ttttutkffaeaeaaeeeaeaeaffktktttt
-ttttuttkfaaeeeeeeeeeeaafkttktttt
-tttttttkffaaeaeeaeaeaaffktkttttt
-ttttttttkffaaeaeeaeaaffkttkttttt
-tttttttttkffaaaeeaaaffkttktttttt
-ttttttttttkffffffffffkttkktttttt
-tttttttttttkkffffffkkttkkttttttt
-tttttttttttttkkkkkktttkktttttttt
-ttttttttttttttttttttkktttttttttt
-ttttttttttttkkkkkkkktttttttttttt
-tttttttttttttttttttttttttttttttt
-tttttttttttttttttttttttttttttttt
-tttttttttttttttttttttttttttttttt
-tttttttttttttttttttttttttttttttt
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuukkkkkkuuuuuuuuuuuuu
+uuuuuuuuuuukkffffffkkuuuuuuuuuuu
+uuuuuuuuuukffffffffffkuuuuuuuuuu
+uuuuuuuuukffaaaeeaaaffkuuuuuuuuu
+uuuuuuuukffaaeaeeaeaaffkuuuuuuuu
+uuuuuuukffaaeaeaeeaeaaffkuuuuuuu
+uuuuuuukfaaeeeeeeeeeeaafkuuuuuuu
+uuuuuukffaeaeaeeeaaeaeaffkuuuuuu
+uuuuuukffaaeeaeaeeeeeaaffkuuuuuu
+uuuuuukffeeeeeeeeaeeaeeffkuuuuuu
+uuuuuukffeeaeeaeeeeeeeeffkuuuuuu
+uuuuuukffaaeeeeeaeaeeaaffkuuuuuu
+uuuuuukffaeaeaaeeeaeaeaffkuuuuuu
+uuuuuuukfaaeeeeeeeeeeaafkuuuuuuu
+uuuuuuukffaaeaeeaeaeaaffkuuuuuuu
+uuuuuuuukffaaeaeeaeaaffkuuuuuuuu
+uuuuuuuuukffaaaeeaaaffkuuuuuuuuu
+uuuuuuuuuukffffffffffkuuuuuuuuuu
+uuuuuuuuuuukkffffffkkuuuuuuuuuuu
+uuuuuuuuuuuuukkkkkkuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
 end
 
 # Cogwheel, 32 x 32: the face maps 1:1 around the middle (radius 9.5). Top left corner: the dark well around the
@@ -117,23 +119,23 @@ bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
 end
 
-# Tread: the rolling surface, grooves across the tyre.
+# Tread, four rows each: the tops of the rubber blocks, the shoulders, the sides of the blocks, the grooves.
 image block/truck_tyre_tread.png
 grid
+lnnnnlnnnnnlnnnn
+lnlnnnnnnnlnnnnn
+lnnnlnnnlnnnnlnn
+lnnnnnnlnnnnnnnn
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
 tttttttttttttttt
-ttkkttttttkktttt
-uuuuuuuuuuuuuuuu
-kkttttkkkkttttkk
 tttttttttttttttt
-ttkkttttttkktttt
-uuuuuuuuuuuuuuuu
-kkttttkkkkttttkk
 tttttttttttttttt
-ttkkttttttkktttt
-uuuuuuuuuuuuuuuu
-kkttttkkkkttttkk
 tttttttttttttttt
-ttkkttttttkktttt
-uuuuuuuuuuuuuuuu
-kkttttkkkkttttkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
 end
