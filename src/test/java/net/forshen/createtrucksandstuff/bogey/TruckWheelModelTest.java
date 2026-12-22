@@ -348,6 +348,18 @@ class TruckWheelModelTest {
         assertHub("rear_wheel_right", "hub_right", 29.45 - COG_DEPTH, 29.45 + 1);
     }
 
+    @Test
+    void spacerHidesBetweenTheRearTyres() throws IOException {
+        for (String side : List.of("left", "right")) {
+            Box spacer = readBoxes(MODELS.resolve("truck_bogey/rear_wheel_" + side + ".json"), "rim_" + side).getFirst();
+            double cornerRadius = Math.hypot(spacer.toY - WHEEL_CENTRE, spacer.toZ - WHEEL_CENTRE);
+
+            assertEquals(WHEEL_CENTRE, (spacer.fromY + spacer.toY) / 2, TOLERANCE, side + " spacer height");
+            assertEquals(WHEEL_CENTRE, (spacer.fromZ + spacer.toZ) / 2, TOLERANCE, side + " spacer length");
+            assertTrue(cornerRadius < LIP_RADIUS, side + " spacer sticks out past the flat sidewalls");
+        }
+    }
+
     private static void assertHub(String wheel, String hub, double expectedFromX, double expectedToX) throws IOException {
         Box box = readBoxes(MODELS.resolve("truck_bogey/" + wheel + ".json"), hub).getFirst();
 
