@@ -44,7 +44,7 @@ public class TruckFrameModelTest {
 
     @Test
     void frameStaysInItsOwnBlock() throws IOException {
-        // the bogey in the frame row has Create's bogey top in its top half (y 7-16): rails reaching into it z-fight
+        // the bogey in the frame row has the same rails in its top half: rails reaching into it z-fight
         try (Stream<Path> models = Files.list(MODELS)) {
             for (Path model : models.toList()) {
                 for (double[][] box : readBoxes(model)) {

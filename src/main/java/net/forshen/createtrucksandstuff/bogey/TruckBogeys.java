@@ -24,10 +24,10 @@ public final class TruckBogeys {
     private static final DeferredRegister<SoundEvent> SOUND_EVENTS =
         DeferredRegister.create(Registries.SOUND_EVENT, CreateTrucksAndStuff.MOD_ID);
 
-    // the same properties as Create's own bogeys
+    // the same properties as Create's own bogeys, with the colour of steel on a map
     public static final DeferredBlock<TruckBogeyBlock> TRUCK_BOGEY = BLOCKS.register("truck_bogey",
         () -> new TruckBogeyBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK)
-            .mapColor(MapColor.PODZOL)
+            .mapColor(MapColor.METAL)
             .sound(SoundType.NETHERITE_BLOCK)
             .noOcclusion()));
 

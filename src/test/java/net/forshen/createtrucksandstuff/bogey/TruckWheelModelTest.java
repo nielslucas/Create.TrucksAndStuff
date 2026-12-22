@@ -160,6 +160,22 @@ class TruckWheelModelTest {
     }
 
     @Test
+    void bogeyBlockContinuesTheFrameRails() throws IOException {
+        Path bogeyBlock = MODELS.resolve("truck_bogey/top.json");
+        Path frame = MODELS.resolve("truck_frame/frame.json");
+
+        for (String rail : List.of("rail_left", "rail_right")) {
+            Box bogeyRail = readBoxes(bogeyBlock, rail).getFirst();
+            Box frameRail = readBoxes(frame, rail).getFirst();
+
+            assertEquals(frameRail.fromX, bogeyRail.fromX, TOLERANCE, rail);
+            assertEquals(frameRail.toX, bogeyRail.toX, TOLERANCE, rail);
+            assertEquals(frameRail.fromY, bogeyRail.fromY, TOLERANCE, rail);
+            assertEquals(frameRail.toY, bogeyRail.toY, TOLERANCE, rail);
+        }
+    }
+
+    @Test
     void springsReachFromTheHousingToTheFrame() throws IOException {
         for (Path frameModel : List.of(FRONT_FRAME_MODEL, REAR_FRAME_MODEL)) {
             List<Box> springs = readBoxes(frameModel, "\"spring");
@@ -179,7 +195,7 @@ class TruckWheelModelTest {
         assertEquals(0, nose.fromZ, TOLERANCE, "nose back");
         assertEquals(16, nose.toZ, TOLERANCE, "nose front");
 
-        // the differential stays between the spring clamps (x 1-4 and 12-15)
+        // the differential stays between the springs (x 0-3 and 13-16)
         Box body = readBoxes(DIFFERENTIAL_MODEL, "differential_body").getFirst();
 
         assertEquals(4, body.fromX, TOLERANCE);
