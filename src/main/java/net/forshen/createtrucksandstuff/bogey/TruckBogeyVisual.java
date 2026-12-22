@@ -15,16 +15,13 @@ import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Draws a truck bogey with Flywheel; the same placement as {@link TruckBogeyRenderer}: the frames face the body, and
- * the wheels of a steering axle turn around their pivots by the steering angle. The axle's attributes can
- * change while it stands in the world, so the instances are rebuilt when the bogey data no longer matches the
- * attributes they were made for.
+ * Draws a truck bogey with Flywheel; the same placement as {@link TruckBogeyRenderer}: one {@link AxlePose} per
+ * axle. The axle's attributes can change while it stands in the world, so the instances are rebuilt when the bogey data
+ * no longer matches the attributes they were made for.
  */
 public final class TruckBogeyVisual implements BogeyVisual {
     private final VisualizationContext context;
     private AxleAttributes builtFor;
-    private float[] axleOffsets;
-    private float[] shaftOffsets;
     private TransformedInstance[] frames;
     private TransformedInstance[] leftWheels;
     private TransformedInstance[] rightWheels;
@@ -40,13 +37,11 @@ public final class TruckBogeyVisual implements BogeyVisual {
 
     private void build(AxleAttributes attributes) {
         builtFor = attributes;
-        axleOffsets = attributes.axleOffsets();
-        shaftOffsets = TruckBogeyRenderer.shaftOffsets(axleOffsets);
-        frames = createInstances(TruckBogeyPartials.frame(attributes.twinTyres()), axleOffsets.length);
-        leftWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), true), axleOffsets.length);
-        rightWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), false), axleOffsets.length);
-        shafts = createInstances(TruckBogeyPartials.DRIVE_SHAFT, shaftOffsets.length);
-        differentials = createInstances(TruckBogeyPartials.DIFFERENTIAL, attributes.driven() ? axleOffsets.length : 0);
+        frames = createInstances(TruckBogeyPartials.frame(attributes.twinTyres()), attributes.axles());
+        leftWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), true), attributes.axles());
+        rightWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), false), attributes.axles());
+        shafts = createInstances(TruckBogeyPartials.DRIVE_SHAFT, attributes.axles() - 1);
+        differentials = createInstances(TruckBogeyPartials.DIFFERENTIAL, attributes.driven() ? attributes.axles() : 0);
 
         if (lastLight == -1) {
             return;
@@ -69,10 +64,10 @@ public final class TruckBogeyVisual implements BogeyVisual {
 
     @Override
     public void update(CompoundTag bogeyData, float wheelAngle, PoseStack poseStack) {
-        // always taken, so an angle offered for this bogey never reaches another one
-        float offeredAngle = TruckSteering.take();
         AxleAttributes attributes = AxleAttributesData.read(bogeyData);
-        float steeringAngle = attributes.steering() ? offeredAngle : 0;
+        // always taken, so what is offered for this bogey never reaches another one
+        List<AxlePose> axles = TruckSteering.takeAxles(attributes);
+        List<ShaftPose> shaftPoses = ShaftPose.between(axles, TruckBogeyRenderer.DRIVE_SHAFT_CENTRE_Y);
 
         if (!attributes.equals(builtFor)) {
             allInstances().forEach(TransformedInstance::delete);
@@ -80,30 +75,27 @@ public final class TruckBogeyVisual implements BogeyVisual {
         }
 
         for (int shaftIndex = 0; shaftIndex < shafts.length; shaftIndex++) {
-            shafts[shaftIndex].setTransform(poseStack)
-                .translate(0, TruckBogeyRenderer.DRIVE_SHAFT_CENTRE_Y, shaftOffsets[shaftIndex])
-                .rotateZDegrees(wheelAngle * TruckBogeyRenderer.DIFFERENTIAL_RATIO)
-                .translate(-0.5f, -TruckBogeyRenderer.DRIVE_SHAFT_CENTRE_Y, -0.5f)
+            TruckBogeyRenderer.placeShaft(shafts[shaftIndex].setTransform(poseStack), shaftPoses.get(shaftIndex),
+                wheelAngle)
                 .setChanged();
         }
 
-        for (int axleIndex = 0; axleIndex < axleOffsets.length; axleIndex++) {
-            frames[axleIndex].setTransform(poseStack)
-                .translate(-0.5f, 0, axleOffsets[axleIndex] - 0.5f)
+        for (int axleIndex = 0; axleIndex < frames.length; axleIndex++) {
+            AxlePose axle = axles.get(axleIndex);
+
+            TruckBogeyRenderer.placeOnAxle(frames[axleIndex].setTransform(poseStack), axle)
                 .setChanged();
 
             for (boolean left : TruckBogeyRenderer.SIDES) {
                 TransformedInstance wheel = left ? leftWheels[axleIndex] : rightWheels[axleIndex];
 
-                TruckBogeyRenderer.placeWheel(wheel.setTransform(poseStack), axleOffsets[axleIndex], left,
-                    steeringAngle, wheelAngle)
+                TruckBogeyRenderer.placeWheel(wheel.setTransform(poseStack), axle, left, wheelAngle)
                     .setChanged();
             }
         }
 
         for (int axleIndex = 0; axleIndex < differentials.length; axleIndex++) {
-            differentials[axleIndex].setTransform(poseStack)
-                .translate(-0.5f, 0, axleOffsets[axleIndex] - 0.5f)
+            TruckBogeyRenderer.placeOnAxle(differentials[axleIndex].setTransform(poseStack), axles.get(axleIndex))
                 .setChanged();
         }
     }

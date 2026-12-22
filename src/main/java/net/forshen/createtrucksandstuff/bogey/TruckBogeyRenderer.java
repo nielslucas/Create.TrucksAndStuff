@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.trains.bogey.BogeyRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.Affine;
+import java.util.List;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -15,9 +16,9 @@ import net.minecraft.world.level.block.Blocks;
  * Draws a truck bogey without Flywheel, as its {@link AxleAttributes} in the bogey data say: per axle a frame piece,
  * a left and a right wheel and (when driven) a differential, and a drive shaft between each two axles. Create hands
  * over a pose whose origin is the bottom centre of the track block; the models are block models centred on
- * x = 8, z = 8. On a truck that pose faces the body (see TruckBogeyPoseMixin), so the frames stay straight
- * under the truck; the wheels of a steering axle turn around their pivots by the steering angle from
- * {@link TruckSteering}.
+ * x = 8, z = 8. On a truck that pose faces the body (see TruckBogeyPoseMixin), so the axles stay straight under the
+ * truck. Where each axle stands and how far its wheels turn around their pivots comes from {@link TruckSteering}, as one
+ * {@link AxlePose} per axle.
  */
 public final class TruckBogeyRenderer implements BogeyRenderer {
     /**
@@ -40,63 +41,71 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
     /** The two sides of an axle, left first. */
     static final boolean[] SIDES = {true, false};
 
-    /** Where the drive shafts go: halfway between each two neighbouring axles. */
-    static float[] shaftOffsets(float[] axleOffsets) {
-        float[] shaftOffsets = new float[Math.max(0, axleOffsets.length - 1)];
+    /**
+     * Moves an axle into place: along the truck and up or down, tilted around the same point as Create tilts a bogey.
+     * This and the other place methods are shared by both draw paths, so they cannot drift apart.
+     */
+    static <T extends Affine<T>> T placeAxle(T transform, AxlePose pose) {
+        return transform
+            .translate(0, pose.height() + AxlePose.PIVOT_Y, -pose.forward())
+            .rotateXDegrees(pose.slope())
+            .translate(0, -AxlePose.PIVOT_Y, 0);
+    }
 
-        for (int shaftIndex = 0; shaftIndex < shaftOffsets.length; shaftIndex++) {
-            shaftOffsets[shaftIndex] = (axleOffsets[shaftIndex] + axleOffsets[shaftIndex + 1]) / 2;
-        }
-
-        return shaftOffsets;
+    /** Moves a frame piece or a differential, whose model is centred on x = 8, z = 8, to its axle. */
+    static <T extends Affine<T>> T placeOnAxle(T transform, AxlePose pose) {
+        return placeAxle(transform, pose).translate(-0.5f, 0, -0.5f);
     }
 
     /**
      * Moves a wheel into place: to its axle and out to its rut, turned by the steering angle around the pivot of its
-     * side, and spun
-     * around its centre. Shared by both draw paths, so they cannot drift apart.
+     * side, and spun around its centre.
      */
-    static <T extends Affine<T>> T placeWheel(T transform, float axleOffset, boolean left, float steeringAngle,
-        float wheelAngle) {
+    static <T extends Affine<T>> T placeWheel(T transform, AxlePose pose, boolean left, float wheelAngle) {
         float pivotX = left ? LEFT_PIVOT_X : RIGHT_PIVOT_X;
         float outset = left ? -WHEEL_OUTSET : WHEEL_OUTSET;
 
-        return transform
-            .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, axleOffset - 0.5f)
+        return placeAxle(transform, pose)
+            .translate(-0.5f, WHEEL_CENTRE_Y - 0.5f, -0.5f)
             .translate(pivotX + outset, 0, PIVOT_Z)
-            .rotateYDegrees(steeringAngle)
+            .rotateYDegrees(pose.steeringAngle())
             .translate(-pivotX, 0, -PIVOT_Z)
             .center()
             .rotateXDegrees(wheelAngle)
             .uncenter();
     }
 
+    /** Moves a drive shaft between its two axles, spun around its centre and stretched to reach both. */
+    static <T extends Affine<T>> T placeShaft(T transform, ShaftPose shaft, float wheelAngle) {
+        return transform
+            .translate(0, shaft.y(), shaft.z())
+            .rotateXDegrees(shaft.slope())
+            .rotateZDegrees(wheelAngle * DIFFERENTIAL_RATIO)
+            .scale(1, 1, shaft.length())
+            .translate(-0.5f, -DRIVE_SHAFT_CENTRE_Y, -0.5f);
+    }
+
     @Override
     public void render(CompoundTag bogeyData, float wheelAngle, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int light, int overlay, boolean inContraption) {
-        // always taken, so an angle offered for this bogey never reaches another one
-        float offeredAngle = TruckSteering.take();
         AxleAttributes attributes = AxleAttributesData.read(bogeyData);
-        float steeringAngle = attributes.steering() ? offeredAngle : 0;
+        // always taken, so what is offered for this bogey never reaches another one
+        List<AxlePose> axles = TruckSteering.takeAxles(attributes);
         PartialModel frame = TruckBogeyPartials.frame(attributes.twinTyres());
         PartialModel leftWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), true);
         PartialModel rightWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), false);
-        float[] axleOffsets = attributes.axleOffsets();
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
 
-        for (float shaftOffset : shaftOffsets(axleOffsets)) {
-            CachedBuffers.partial(TruckBogeyPartials.DRIVE_SHAFT, Blocks.AIR.defaultBlockState())
-                .translate(0, DRIVE_SHAFT_CENTRE_Y, shaftOffset)
-                .rotateZDegrees(wheelAngle * DIFFERENTIAL_RATIO)
-                .translate(-0.5f, -DRIVE_SHAFT_CENTRE_Y, -0.5f)
+        for (ShaftPose shaft : ShaftPose.between(axles, DRIVE_SHAFT_CENTRE_Y)) {
+            placeShaft(CachedBuffers.partial(TruckBogeyPartials.DRIVE_SHAFT, Blocks.AIR.defaultBlockState()), shaft,
+                wheelAngle)
                 .light(light)
                 .overlay(overlay)
                 .renderInto(poseStack, buffer);
         }
 
-        for (float axleOffset : axleOffsets) {
-            CachedBuffers.partial(frame, Blocks.AIR.defaultBlockState())
-                .translate(-0.5f, 0, axleOffset - 0.5f)
+        for (AxlePose axle : axles) {
+            placeOnAxle(CachedBuffers.partial(frame, Blocks.AIR.defaultBlockState()), axle)
                 .light(light)
                 .overlay(overlay)
                 .renderInto(poseStack, buffer);
@@ -104,8 +113,7 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
             for (boolean left : SIDES) {
                 PartialModel wheel = left ? leftWheel : rightWheel;
 
-                placeWheel(CachedBuffers.partial(wheel, Blocks.AIR.defaultBlockState()),
-                    axleOffset, left, steeringAngle, wheelAngle)
+                placeWheel(CachedBuffers.partial(wheel, Blocks.AIR.defaultBlockState()), axle, left, wheelAngle)
                     .light(light)
                     .overlay(overlay)
                     .renderInto(poseStack, buffer);
@@ -115,8 +123,7 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
                 continue;
             }
 
-            CachedBuffers.partial(TruckBogeyPartials.DIFFERENTIAL, Blocks.AIR.defaultBlockState())
-                .translate(-0.5f, 0, axleOffset - 0.5f)
+            placeOnAxle(CachedBuffers.partial(TruckBogeyPartials.DIFFERENTIAL, Blocks.AIR.defaultBlockState()), axle)
                 .light(light)
                 .overlay(overlay)
                 .renderInto(poseStack, buffer);

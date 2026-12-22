@@ -15,8 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven, steering, suspension), changed with the
- * arrows or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
+ * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven, steering, suspension), changed with
+ * the arrows or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
  */
 public final class TruckAxleScreen extends Screen {
     private static final int WIDTH = 254;
