@@ -100,6 +100,21 @@ class TruckCabDoorDataTest {
         }
     }
 
+    // Create places the blocks of minecraft:doors back last when a truck is disassembled, half by half without checking the
+    // other half; a door outside the tag turns into air
+    @Test
+    void doorSurvivesDisassembly() throws IOException {
+        Path tag = DATA.resolve("minecraft/tags/block/doors.json");
+
+        assertTrue(Files.exists(tag), tag.toString());
+
+        String doors = Files.readString(tag);
+
+        for (String door : DOORS) {
+            assertTrue(doors.contains("\"create_trucksandstuff:" + door + "\""), door);
+        }
+    }
+
     @Test
     void doorIsMinedWithAPickaxe() throws IOException {
         String pickaxe = Files.readString(DATA.resolve("minecraft/tags/block/mineable/pickaxe.json"));
