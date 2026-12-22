@@ -105,96 +105,96 @@ public final class TruckTyreObj {
         }
     }
 
-private static void addSide(Obj obj, Tyre tyre, double x, int facing) {
-    obj.lines.add("usemtl side");
+    private static void addSide(Obj obj, Tyre tyre, double x, int facing) {
+        obj.lines.add("usemtl side");
 
-    if (tyre.cogFacing != facing) {
-        addSidewall(obj, x, facing);
+        if (tyre.cogFacing != facing) {
+            addSidewall(obj, x, facing);
 
-        return;
+            return;
+        }
+
+        addCogSide(obj, x, facing);
     }
 
-    addCogSide(obj, x, facing);
-}
+    /** A rubber ring around a well with the cogwheel in it: a tooth on every even segment, a gap on every odd one. */
+    private static void addCogSide(Obj obj, double x, int facing) {
+        double[] outward = {facing, 0, 0};
+        double cogX = x - facing * COG_DEPTH;
+        double floorX = x - facing * WELL_DEPTH;
 
-/** A rubber ring around a well with the cogwheel in it: a tooth on every even segment, a gap on every odd one. */
-private static void addCogSide(Obj obj, double x, int facing) {
-    double[] outward = {facing, 0, 0};
-    double cogX = x - facing * COG_DEPTH;
-    double floorX = x - facing * WELL_DEPTH;
+        for (int segment = 0; segment < SEGMENTS; segment++) {
+            addRingFace(obj, x, facing, segment, RIM_RADIUS, CIRCUMRADIUS);
+        }
 
-    for (int segment = 0; segment < SEGMENTS; segment++) {
-        addRingFace(obj, x, facing, segment, RIM_RADIUS, CIRCUMRADIUS);
+        obj.lines.add("usemtl cog");
+
+        for (int segment = 0; segment < SEGMENTS; segment += 2) {
+            obj.addQuad(outward,
+                sideCorner(cogX, facing, CENTRE_Y, CENTRE_Z),
+                sideCorner(cogX, facing, cornerPoint(segment, COG_ROOT_RADIUS)),
+                sideCorner(cogX, facing, cornerPoint(segment + 1, COG_ROOT_RADIUS)),
+                sideCorner(cogX, facing, cornerPoint(segment + 2, COG_ROOT_RADIUS)));
+            addRingFace(obj, cogX, facing, segment, COG_ROOT_RADIUS, RIM_RADIUS);
+            addToothSide(obj, cogX, floorX, segment, -1);
+            addToothSide(obj, cogX, floorX, segment + 1, 1);
+        }
+
+        for (int segment = 1; segment < SEGMENTS; segment += 2) {
+            double[] start = cornerPoint(segment, COG_ROOT_RADIUS);
+            double[] end = cornerPoint(segment + 1, COG_ROOT_RADIUS);
+
+            addPlainQuad(obj, radial(segment, 1), TOOTH_SIDE_SPOT, cogX, floorX, start, end);
+            obj.addQuad(outward,
+                plainCorner(floorX, start, WELL_SPOT),
+                plainCorner(floorX, end, WELL_SPOT),
+                plainCorner(floorX, cornerPoint(segment + 1, RIM_RADIUS), WELL_SPOT),
+                plainCorner(floorX, cornerPoint(segment, RIM_RADIUS), WELL_SPOT));
+        }
+
+        for (int segment = 0; segment < SEGMENTS; segment++) {
+            addPlainQuad(obj, radial(segment, -1), WELL_SPOT, x, floorX,
+                cornerPoint(segment, RIM_RADIUS), cornerPoint(segment + 1, RIM_RADIUS));
+        }
     }
 
-    obj.lines.add("usemtl cog");
+    /** One segment of a flat ring in the plane x, with the texture mapped 1:1. */
+    private static void addRingFace(Obj obj, double x, int facing, int segment, double innerRadius, double outerRadius) {
+        obj.addQuad(new double[] {facing, 0, 0},
+            sideCorner(x, facing, cornerPoint(segment, innerRadius)),
+            sideCorner(x, facing, cornerPoint(segment, outerRadius)),
+            sideCorner(x, facing, cornerPoint(segment + 1, outerRadius)),
+            sideCorner(x, facing, cornerPoint(segment + 1, innerRadius)));
+    }
 
-    for (int segment = 0; segment < SEGMENTS; segment += 2) {
+    /** The side of a tooth along a corner of the polygon; turning is 1 when it looks at the next segment, -1 at the previous. */
+    private static void addToothSide(Obj obj, double cogX, double floorX, int corner, int turning) {
+        double angle = angleOf(corner) - Math.PI / SEGMENTS;
+        double[] outward = {0, turning * Math.cos(angle), -turning * Math.sin(angle)};
+
+        addPlainQuad(obj, outward, TOOTH_SIDE_SPOT, cogX, floorX,
+            cornerPoint(corner, COG_ROOT_RADIUS), cornerPoint(corner, RIM_RADIUS));
+    }
+
+    /** An upright face between two depths, in one plain colour of the cogwheel texture. */
+    private static void addPlainQuad(Obj obj, double[] outward, double[] spot, double fromX, double toX, double[] start, double[] end) {
         obj.addQuad(outward,
-            sideCorner(cogX, facing, CENTRE_Y, CENTRE_Z),
-            sideCorner(cogX, facing, cornerPoint(segment, COG_ROOT_RADIUS)),
-            sideCorner(cogX, facing, cornerPoint(segment + 1, COG_ROOT_RADIUS)),
-            sideCorner(cogX, facing, cornerPoint(segment + 2, COG_ROOT_RADIUS)));
-        addRingFace(obj, cogX, facing, segment, COG_ROOT_RADIUS, RIM_RADIUS);
-        addToothSide(obj, cogX, floorX, segment, -1);
-        addToothSide(obj, cogX, floorX, segment + 1, 1);
+            plainCorner(fromX, start, spot),
+            plainCorner(toX, start, spot),
+            plainCorner(toX, end, spot),
+            plainCorner(fromX, end, spot));
     }
 
-    for (int segment = 1; segment < SEGMENTS; segment += 2) {
-        double[] start = cornerPoint(segment, COG_ROOT_RADIUS);
-        double[] end = cornerPoint(segment + 1, COG_ROOT_RADIUS);
-
-        addPlainQuad(obj, radial(segment, 1), TOOTH_SIDE_SPOT, cogX, floorX, start, end);
-        obj.addQuad(outward,
-            plainCorner(floorX, start, WELL_SPOT),
-            plainCorner(floorX, end, WELL_SPOT),
-            plainCorner(floorX, cornerPoint(segment + 1, RIM_RADIUS), WELL_SPOT),
-            plainCorner(floorX, cornerPoint(segment, RIM_RADIUS), WELL_SPOT));
+    private static Corner plainCorner(double x, double[] point, double[] spot) {
+        return new Corner(x, point[0], point[1], spot[0] / SIDE_TEXTURE_SIZE, spot[1] / SIDE_TEXTURE_SIZE);
     }
 
-    for (int segment = 0; segment < SEGMENTS; segment++) {
-        addPlainQuad(obj, radial(segment, -1), WELL_SPOT, x, floorX,
-            cornerPoint(segment, RIM_RADIUS), cornerPoint(segment + 1, RIM_RADIUS));
+    /** The direction from the axle to the middle of a segment (1) or back (-1). */
+    private static double[] radial(int segment, int direction) {
+        return new double[] {0, direction * Math.sin(angleOf(segment)), direction * Math.cos(angleOf(segment))};
     }
-}
 
-/** One segment of a flat ring in the plane x, with the texture mapped 1:1. */
-private static void addRingFace(Obj obj, double x, int facing, int segment, double innerRadius, double outerRadius) {
-    obj.addQuad(new double[] {facing, 0, 0},
-        sideCorner(x, facing, cornerPoint(segment, innerRadius)),
-        sideCorner(x, facing, cornerPoint(segment, outerRadius)),
-        sideCorner(x, facing, cornerPoint(segment + 1, outerRadius)),
-        sideCorner(x, facing, cornerPoint(segment + 1, innerRadius)));
-}
-
-/** The side of a tooth along a corner of the polygon; turning is 1 when it looks at the next segment, -1 at the previous. */
-private static void addToothSide(Obj obj, double cogX, double floorX, int corner, int turning) {
-    double angle = angleOf(corner) - Math.PI / SEGMENTS;
-    double[] outward = {0, turning * Math.cos(angle), -turning * Math.sin(angle)};
-
-    addPlainQuad(obj, outward, TOOTH_SIDE_SPOT, cogX, floorX,
-        cornerPoint(corner, COG_ROOT_RADIUS), cornerPoint(corner, RIM_RADIUS));
-}
-
-/** An upright face between two depths, in one plain colour of the cogwheel texture. */
-private static void addPlainQuad(Obj obj, double[] outward, double[] spot, double fromX, double toX, double[] start, double[] end) {
-    obj.addQuad(outward,
-        plainCorner(fromX, start, spot),
-        plainCorner(toX, start, spot),
-        plainCorner(toX, end, spot),
-        plainCorner(fromX, end, spot));
-}
-
-private static Corner plainCorner(double x, double[] point, double[] spot) {
-    return new Corner(x, point[0], point[1], spot[0] / SIDE_TEXTURE_SIZE, spot[1] / SIDE_TEXTURE_SIZE);
-}
-
-/** The direction from the axle to the middle of a segment (1) or back (-1). */
-private static double[] radial(int segment, int direction) {
-    return new double[] {0, direction * Math.sin(angleOf(segment)), direction * Math.cos(angleOf(segment))};
-}
-
-/** A disc in the plane x, as a fan of quads from the centre; facing is -1 for a face looking at -x. */
+    /** A disc in the plane x, as a fan of quads from the centre; facing is -1 for a face looking at -x. */
     private static void addSidewall(Obj obj, double x, int facing) {
         double[] outward = {facing, 0, 0};
 
