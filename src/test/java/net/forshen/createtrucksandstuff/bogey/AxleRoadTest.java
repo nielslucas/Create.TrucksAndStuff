@@ -79,6 +79,39 @@ class AxleRoadTest {
         assertEquals(List.of(new Point(1, 0.5, -2)), blended);
     }
 
+    @Test
+    void drivesInSmallSteps() {
+        List<Double> steps = new ArrayList<>();
+        double travelled = AxleRoad.driveInSteps(-3, step -> {
+            steps.add(step);
+
+            return step;
+        });
+
+        assertEquals(-3, travelled, TOLERANCE);
+        assertEquals(24, steps.size());
+        steps.forEach(step -> assertEquals(-0.125, step, TOLERANCE));
+    }
+
+    @Test
+    void stopsWhereTheRoadEnds() {
+        double[] roadLeft = {1.3};
+        double travelled = AxleRoad.driveInSteps(3, step -> {
+            double moved = Math.min(step, roadLeft[0]);
+
+            roadLeft[0] -= moved;
+
+            return moved;
+        });
+
+        assertEquals(1.3, travelled, TOLERANCE);
+    }
+
+    @Test
+    void standingStillTakesNoSteps() {
+        assertEquals(0, AxleRoad.driveInSteps(0, step -> 1), TOLERANCE);
+    }
+
     /** Four road points of three axles heading north, front first, at the given heights. */
     private static List<Point> northbound(double... heights) {
         List<Point> points = new ArrayList<>();

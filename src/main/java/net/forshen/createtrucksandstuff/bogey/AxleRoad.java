@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.bogey;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleUnaryOperator;
 
 /**
  * Turns points on the road under a bogey into a pose for each axle. Every axle stands between two points, as Create
@@ -11,12 +12,39 @@ public final class AxleRoad {
     /** How far an axle can move up and down against the truck body, in blocks. */
     private static final double MAX_UP = 6 / 16d;
     private static final double MAX_DOWN = 1;
+    private static final double LONGEST_STEP = 1 / 8d;
+    private static final double TOLERANCE = 0.0001;
 
     private AxleRoad() {
     }
 
     /** A point on the road relative to the middle of the bogey, in blocks along the world's axes. */
     public record Point(double x, double y, double z) {
+    }
+
+    /**
+     * Drives a distance in small steps, until it is covered or the road ends. Create works out one step along a bend as
+     * a straight line, so a whole block at once ends up in the wrong place there.
+     *
+     * @param drive drives one step (backwards is negative) and returns how far it got
+     * @return the distance that was covered
+     */
+    public static double driveInSteps(double distance, DoubleUnaryOperator drive) {
+        int stepCount = (int) Math.ceil(Math.abs(distance) / LONGEST_STEP);
+        double travelled = 0;
+
+        for (int stepIndex = 0; stepIndex < stepCount; stepIndex++) {
+            double step = distance / stepCount;
+            double moved = drive.applyAsDouble(step);
+
+            travelled += moved;
+
+            if (Math.abs(step - moved) > TOLERANCE) {
+                break;
+            }
+        }
+
+        return travelled;
     }
 
     /** The points between those of the previous and the current tick. */

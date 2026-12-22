@@ -114,8 +114,8 @@ public final class AxleRoadPoints {
     /** Drives the point along the road; where the road or the dimension ends, it goes on in a straight line. */
     private static Vec3 travel(CarriageBogey bogey, TravellingPoint point, int distance, ITrackSelector selector) {
         TrackGraph graph = bogey.carriage.train.graph;
-        double travelled = point.travel(graph, distance, selector, point.ignoreEdgePoints(), point.ignoreTurns(),
-            portal -> true);
+        double travelled = AxleRoad.driveInSteps(distance, step -> point.travel(graph, step, selector,
+            point.ignoreEdgePoints(), point.ignoreTurns(), portal -> true));
         double missing = distance - travelled;
         Vec3 position = point.getPosition(graph);
 
