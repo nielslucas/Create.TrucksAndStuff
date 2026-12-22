@@ -2,10 +2,12 @@ package net.forshen.createtrucksandstuff.cargo;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
 import net.minecraft.core.BlockPos;
@@ -37,38 +39,99 @@ public final class PalletTower {
             return ownCount(level, start);
         }
 
-        // every group of the tower sees the same order, so groups that tie on front and height don't each come first
-        List<Floor> tower = collect(level, start).stream()
-            .sorted(Comparator.<Floor>comparingInt(floor -> floor.y)
-                .thenComparingInt(floor -> floor.group.minX())
-                .thenComparingInt(floor -> floor.group.minZ()))
-            .toList();
-        Direction front = front(level, tower);
-        List<TowerFill.Group> groups = new ArrayList<>();
+        List<Floor> tower = sorted(collect(level, start));
         int total = 0;
 
         for (Floor member : tower) {
-            int capacity = 0;
-
-            for (BlockPos position : positions(member)) {
-                BlockState state = level.getBlockState(position);
-
-                // a Corner's packages show nowhere, so they are left out of the tower
-                if (!(state.getBlock() instanceof CargoPalletHolder holder) || !holder.holdsCrates(state)) {
-                    continue;
-                }
-
-                capacity += CratePlan.PACKAGES_PER_PALLET;
-
+            for (BlockPos position : cratePositions(level, member)) {
                 if (level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet) {
                     total += pallet.count();
                 }
             }
-
-            groups.add(new TowerFill.Group(capacity, frontDistance(member, front), member.y, below(level, tower, member)));
         }
 
-        return TowerFill.shown(groups, total)[tower.indexOf(start)];
+        return TowerFill.shown(fillGroups(level, tower, front(level, tower)), total)[tower.indexOf(start)];
+    }
+
+    /**
+     * Closes the gaps in a truck's load after its Postbox took packages out: packages move from the back and the top to
+     * the front and the bottom, in the order the towers are drawn, so the pallets really hold what the truck shows. A
+     * Corner keeps its own packages.
+     */
+    public static void settle(BlockGetter level, Map<BlockPos, CargoPalletMountedStorage> pallets, Direction front) {
+        Set<Floor> found = new HashSet<>();
+        int total = 0;
+
+        for (Map.Entry<BlockPos, CargoPalletMountedStorage> entry : pallets.entrySet()) {
+            if (!holdsCrates(level.getBlockState(entry.getKey()))) {
+                continue;
+            }
+
+            found.add(groupAt(level, entry.getKey()));
+            total += entry.getValue().count();
+        }
+
+        List<Floor> floors = sorted(found);
+        int[] shown = TowerFill.shown(fillGroups(level, floors, front), total);
+        List<CargoPalletMountedStorage> order = new ArrayList<>();
+        List<Integer> targets = new ArrayList<>();
+
+        for (int index = 0; index < shown.length; index++) {
+            int remaining = shown[index];
+            List<BlockPos> positions = new ArrayList<>(cratePositions(level, floors.get(index)));
+
+            positions.sort(FrontFirstStorage.frontFirst(front.getOpposite()));
+
+            for (BlockPos position : positions) {
+                CargoPalletMountedStorage pallet = pallets.get(position);
+
+                if (pallet == null) {
+                    continue;
+                }
+
+                int target = Math.min(remaining, CratePlan.PACKAGES_PER_PALLET);
+
+                order.add(pallet);
+                targets.add(target);
+                remaining -= target;
+            }
+        }
+
+        int[] counts = order.stream().mapToInt(CargoPalletMountedStorage::count).toArray();
+
+        for (TowerFill.Move move : TowerFill.moves(counts, targets.stream().mapToInt(Integer::intValue).toArray())) {
+            order.get(move.from()).moveOneTo(order.get(move.to()));
+        }
+    }
+
+    // always the same order, so groups that tie on front and height don't each come first
+    private static List<Floor> sorted(Collection<Floor> floors) {
+        return floors.stream()
+            .sorted(Comparator.<Floor>comparingInt(floor -> floor.y)
+                .thenComparingInt(floor -> floor.group.minX())
+                .thenComparingInt(floor -> floor.group.minZ()))
+            .toList();
+    }
+
+    private static List<TowerFill.Group> fillGroups(BlockGetter level, List<Floor> floors, @Nullable Direction front) {
+        List<TowerFill.Group> groups = new ArrayList<>();
+
+        for (Floor member : floors) {
+            int capacity = cratePositions(level, member).size() * CratePlan.PACKAGES_PER_PALLET;
+
+            groups.add(new TowerFill.Group(capacity, frontDistance(member, front), member.y, below(level, floors, member)));
+        }
+
+        return groups;
+    }
+
+    // a Corner's packages show nowhere, so they are left out of the tower
+    private static List<BlockPos> cratePositions(BlockGetter level, Floor member) {
+        return positions(member).stream().filter(position -> holdsCrates(level.getBlockState(position))).toList();
+    }
+
+    private static boolean holdsCrates(BlockState state) {
+        return state.getBlock() instanceof CargoPalletHolder holder && holder.holdsCrates(state);
     }
 
     // a group is in a tower when it is stacked or a stacked pallet stands on it

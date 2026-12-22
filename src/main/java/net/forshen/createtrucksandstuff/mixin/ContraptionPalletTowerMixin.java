@@ -9,22 +9,18 @@ import net.forshen.createtrucksandstuff.cargo.CargoPalletBlock;
 import net.forshen.createtrucksandstuff.cargo.CargoPalletBlockEntity;
 import net.forshen.createtrucksandstuff.cargo.CargoPalletHolder;
 import net.forshen.createtrucksandstuff.cargo.CargoPalletLogic;
+import net.forshen.createtrucksandstuff.cargo.ContraptionBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -54,7 +50,7 @@ public abstract class ContraptionPalletTowerMixin {
             return;
         }
 
-        BlockGetter taken = createTrucksAndStuff$taken();
+        BlockGetter taken = new ContraptionBlocks(blocks);
         List<StructureBlockInfo> stacked = new ArrayList<>();
 
         for (StructureBlockInfo info : blocks.values()) {
@@ -66,40 +62,6 @@ public abstract class ContraptionPalletTowerMixin {
         }
 
         stacked.forEach(info -> blocks.put(info.pos(), info));
-    }
-
-    // the blocks the truck took, at their positions on it; everything else is air
-    @Unique
-    private BlockGetter createTrucksAndStuff$taken() {
-        return new BlockGetter() {
-            @Override
-            @Nullable
-            public BlockEntity getBlockEntity(BlockPos position) {
-                return null;
-            }
-
-            @Override
-            public BlockState getBlockState(BlockPos position) {
-                StructureBlockInfo info = blocks.get(position);
-
-                return info == null ? Blocks.AIR.defaultBlockState() : info.state();
-            }
-
-            @Override
-            public FluidState getFluidState(BlockPos position) {
-                return Fluids.EMPTY.defaultFluidState();
-            }
-
-            @Override
-            public int getHeight() {
-                return 4096;
-            }
-
-            @Override
-            public int getMinBuildHeight() {
-                return -2048;
-            }
-        };
     }
 
     // the client builds its pallets from these update tags, and Create saves them with the carriage

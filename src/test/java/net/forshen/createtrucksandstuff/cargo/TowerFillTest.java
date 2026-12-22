@@ -1,10 +1,12 @@
 package net.forshen.createtrucksandstuff.cargo;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.Set;
 import net.forshen.createtrucksandstuff.cargo.TowerFill.Group;
+import net.forshen.createtrucksandstuff.cargo.TowerFill.Move;
 import org.junit.jupiter.api.Test;
 
 /** How a tower of stacked pallet groups hands out its packages: front stack first, nothing over a group that isn't full. */
@@ -37,5 +39,17 @@ class TowerFillTest {
     @Test
     void nothingShowsNothing() {
         assertArrayEquals(new int[] {0, 0, 0}, TowerFill.shown(STACK, 0));
+    }
+
+    // an empty pallet at the bottom fills from the last one with packages
+    @Test
+    void gapsFillFromTheBack() {
+        assertEquals(List.of(new Move(3, 1), new Move(3, 1), new Move(2, 1)),
+            TowerFill.moves(new int[] {5, 2, 5, 2}, new int[] {5, 5, 4, 0}));
+    }
+
+    @Test
+    void aLoadWithoutGapsStaysPut() {
+        assertEquals(List.of(), TowerFill.moves(new int[] {27, 4, 0}, new int[] {27, 4, 0}));
     }
 }

@@ -18,6 +18,10 @@ public final class TowerFill {
     public record Group(int capacity, int front, int level, Set<Integer> below) {
     }
 
+    /** One package that goes from the pallet at index {@code from} to the one at {@code to}. */
+    public record Move(int from, int to) {
+    }
+
     private TowerFill() {
     }
 
@@ -49,6 +53,35 @@ public final class TowerFill {
         }
 
         return shown;
+    }
+
+    /**
+     * The fewest moves that bring each pallet from its {@code counts} to its {@code targets}: from the last pallet with
+     * too many to the first with too few, until one side runs out.
+     */
+    public static List<Move> moves(int[] counts, int[] targets) {
+        int[] left = counts.clone();
+        List<Move> moves = new ArrayList<>();
+        int to = 0;
+        int from = left.length - 1;
+
+        while (true) {
+            while (to < left.length && left[to] >= targets[to]) {
+                to++;
+            }
+
+            while (from >= 0 && left[from] <= targets[from]) {
+                from--;
+            }
+
+            if (to >= left.length || from < 0) {
+                return moves;
+            }
+
+            left[from]--;
+            left[to]++;
+            moves.add(new Move(from, to));
+        }
     }
 
     // the first group in order that has room and stands only on full groups; null when none does

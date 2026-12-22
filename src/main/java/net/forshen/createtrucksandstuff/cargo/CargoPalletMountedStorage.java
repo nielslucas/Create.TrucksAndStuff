@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -56,6 +57,27 @@ public class CargoPalletMountedStorage extends WrapperMountedItemStorage<Package
         }
 
         return new CargoPalletMountedStorage(stacks);
+    }
+
+    int count() {
+        return wrapped.count();
+    }
+
+    // the last package here into the first empty slot of the other pallet; nothing when there is none or no room
+    void moveOneTo(CargoPalletMountedStorage other) {
+        for (int slot = wrapped.getSlots() - 1; slot >= 0; slot--) {
+            ItemStack stack = wrapped.getStackInSlot(slot);
+
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            if (ItemHandlerHelper.insertItem(other.wrapped, stack.copy(), false).isEmpty()) {
+                wrapped.setStackInSlot(slot, ItemStack.EMPTY);
+            }
+
+            return;
+        }
     }
 
     private List<ItemStack> stacks() {
