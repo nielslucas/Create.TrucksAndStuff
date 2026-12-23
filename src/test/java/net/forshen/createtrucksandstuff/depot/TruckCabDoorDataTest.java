@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import javax.imageio.ImageIO;
 import net.forshen.createtrucksandstuff.frame.TruckFrameModelTest;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +54,34 @@ class TruckCabDoorDataTest {
             assertTrue(Files.exists(ASSETS.resolve("textures/block/" + door + "_bottom.png")), door);
             assertTrue(Files.exists(ASSETS.resolve("textures/block/" + door + "_top.png")), door);
             assertTrue(Files.exists(ASSETS.resolve("textures/item/" + door + ".png")), door);
+        }
+    }
+
+    // the door models put the left of the texture at the hinge, so the handle belongs on the right
+    @Test
+    void handleSitsAwayFromTheHinge() throws IOException {
+        for (String kind : List.of("truck", "industrial_truck")) {
+            BufferedImage casing = ImageIO.read(ASSETS.resolve("textures/block/" + kind + "_casing.png").toFile());
+            BufferedImage door = ImageIO.read(ASSETS.resolve("textures/block/" + kind + "_cab_door_bottom.png").toFile());
+            int hingeSide = 0;
+            int openingSide = 0;
+
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    if (casing.getRGB(x, y) == door.getRGB(x, y)) {
+                        continue;
+                    }
+
+                    if (x < 8) {
+                        hingeSide++;
+                    } else {
+                        openingSide++;
+                    }
+                }
+            }
+
+            assertEquals(0, hingeSide, kind);
+            assertTrue(openingSide > 0, kind);
         }
     }
 
@@ -130,6 +160,11 @@ class TruckCabDoorDataTest {
 
         assertTrue(lang.contains("\"block.create_trucksandstuff.truck_cab_door\": \"Truck Cab Door\""));
         assertTrue(lang.contains("\"block.create_trucksandstuff.industrial_truck_cab_door\": \"Industrial Truck Cab Door\""));
+
+        for (String door : DOORS) {
+            assertTrue(lang.contains("\"block.create_trucksandstuff." + door + ".tooltip.condition1\": \"When Wrenched\""), door);
+            assertTrue(lang.contains("\"block.create_trucksandstuff." + door + ".tooltip.behaviour1\""), door);
+        }
     }
 
     // the file without whitespace, so the checks do not depend on formatting

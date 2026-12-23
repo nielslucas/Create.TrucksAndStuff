@@ -1,8 +1,8 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
 # The Truck Cab Door, light and Industrial: the casing texture of its kind with a window in the top half (the Truck
-# Glass colours, see-through) and a handle at the top of the bottom half. Vanilla doors draw the handle on the left of
-# the texture and mirror it for the other hinge, so the handle sits on the left here too.
+# Glass colours, see-through) and a handle at the top of the bottom half. Vanilla door models put the left of
+# the texture at the hinge and mirror it for the other hinge, so the handle sits on the right.
 
 palette
   w 50c4e4ec
@@ -36,7 +36,7 @@ kbbbk
 vvvvv
 end
 
-# a small door seen from the side it opens: window on top, plate below, handle on the left
+# a small door seen from the side it opens: window on top, plate below, handle on the right
 define @item
 ....eeeeeeee....
 ....ejjjjjjl....
@@ -46,9 +46,9 @@ define @item
 ....ejwwwwdl....
 ....ejddddel....
 ....eaaaaaal....
-....ekkkaaal....
-....ebbbaaal....
-....evvvaaal....
+....eaaakkkl....
+....eaaabbbl....
+....eaaavvvl....
 ....eaaaaaal....
 ....eaaaaaal....
 ....eaaaaaal....
@@ -88,7 +88,7 @@ stamp 2 2 @window
 image block/truck_cab_door_bottom.png
 base block/truck_casing.png
 use @light
-stamp 0 2 @handle
+stamp 11 2 @handle
 
 image item/truck_cab_door.png
 use @light
@@ -102,7 +102,7 @@ stamp 2 2 @window
 image block/industrial_truck_cab_door_bottom.png
 base block/industrial_truck_casing.png
 use @industrial
-stamp 0 2 @handle
+stamp 11 2 @handle
 
 image item/industrial_truck_cab_door.png
 use @industrial
