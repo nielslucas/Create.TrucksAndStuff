@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /** The settings of one truck axle: how many axles, single or twin tyres, driven or not, steering or fixed. */
@@ -59,11 +58,11 @@ class AxleAttributesTest {
     }
 
     @Test
-    void rejectsOutOfRangeValues() {
-        assertEquals(Optional.empty(), AxleAttributes.fromRequest(0, false, false, true, false));
-        assertEquals(Optional.empty(), AxleAttributes.fromRequest(5, true, true, true, false));
-        assertEquals(Optional.of(new AxleAttributes(4, true, false, true, false)),
-            AxleAttributes.fromRequest(4, true, false, true, false));
+    void onlyOneToFourAxlesAreValid() {
+        assertFalse(AxleAttributes.isValid(0));
+        assertTrue(AxleAttributes.isValid(1));
+        assertTrue(AxleAttributes.isValid(4));
+        assertFalse(AxleAttributes.isValid(5));
     }
 
     @Test
@@ -75,10 +74,8 @@ class AxleAttributesTest {
     }
 
     @Test
-    void storedAndRequestedSteeringIsKept() {
+    void storedSteeringIsKept() {
         assertFalse(AxleAttributes.fromStored(5, true, false, false, false).steering());
-        assertEquals(Optional.of(new AxleAttributes(2, false, false, false, false)),
-            AxleAttributes.fromRequest(2, false, false, false, false));
     }
 
     @Test

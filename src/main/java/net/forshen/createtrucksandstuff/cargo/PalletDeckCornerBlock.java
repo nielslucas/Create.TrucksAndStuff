@@ -64,16 +64,6 @@ public class PalletDeckCornerBlock extends TruckSteelDeckCornerBlock implements 
     }
 
     @Override
-    public BlockState deckState(BlockState twin) {
-        return deck().defaultBlockState().setValue(FACING, twin.getValue(FACING)).setValue(HALF, twin.getValue(HALF));
-    }
-
-    @Override
-    public BlockState twinState(BlockState deck) {
-        return defaultBlockState().setValue(FACING, deck.getValue(FACING)).setValue(HALF, deck.getValue(HALF));
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
 

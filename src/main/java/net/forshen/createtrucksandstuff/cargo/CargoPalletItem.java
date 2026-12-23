@@ -46,7 +46,7 @@ public class CargoPalletItem extends BlockItem {
 
         BlockPos position = target.get();
         BlockState deck = level.getBlockState(position);
-        PalletDeck twin = (PalletDeck) CargoPallets.twinOf(deck.getBlock()).orElseThrow();
+        Block twin = CargoPallets.twinOf(deck.getBlock()).orElseThrow();
         SoundType sound = SoundType.WOOD;
 
         level.playSound(context.getPlayer(), position, sound.getPlaceSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
@@ -55,7 +55,7 @@ public class CargoPalletItem extends BlockItem {
             return InteractionResult.SUCCESS;
         }
 
-        level.setBlock(position, twin.twinState(deck), Block.UPDATE_ALL);
+        level.setBlock(position, twin.withPropertiesOf(deck), Block.UPDATE_ALL);
         context.getItemInHand().consume(1, context.getPlayer());
 
         return InteractionResult.CONSUME;
@@ -88,7 +88,7 @@ public class CargoPalletItem extends BlockItem {
         }
 
         // the twin's onRemove drops the packages
-        level.setBlock(context.getClickedPos(), ((PalletDeck) state.getBlock()).deckState(state), Block.UPDATE_ALL);
+        level.setBlock(context.getClickedPos(), ((PalletDeck) state.getBlock()).deck().withPropertiesOf(state), Block.UPDATE_ALL);
 
         if (player == null) {
             Block.popResource(level, context.getClickedPos(), new ItemStack(CargoPallets.CARGO_PALLET_ITEM.get()));

@@ -49,28 +49,6 @@ public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock
     }
 
     @Override
-    public BlockState deckState(BlockState twin) {
-        return deck().defaultBlockState()
-            .setValue(HALF, twin.getValue(HALF))
-            .setValue(AXIS, twin.getValue(AXIS))
-            .setValue(NORTH, twin.getValue(NORTH))
-            .setValue(EAST, twin.getValue(EAST))
-            .setValue(SOUTH, twin.getValue(SOUTH))
-            .setValue(WEST, twin.getValue(WEST));
-    }
-
-    @Override
-    public BlockState twinState(BlockState deck) {
-        return defaultBlockState()
-            .setValue(HALF, deck.getValue(HALF))
-            .setValue(AXIS, deck.getValue(AXIS))
-            .setValue(NORTH, deck.getValue(NORTH))
-            .setValue(EAST, deck.getValue(EAST))
-            .setValue(SOUTH, deck.getValue(SOUTH))
-            .setValue(WEST, deck.getValue(WEST));
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
 

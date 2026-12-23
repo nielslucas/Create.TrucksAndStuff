@@ -35,25 +35,13 @@ public class TruckGlassPaneBlock extends Block implements SimpleWaterloggedBlock
     public static final MapCodec<TruckGlassPaneBlock> CODEC = simpleCodec(TruckGlassPaneBlock::new);
     private static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final BooleanProperty RIM_NORTH = BooleanProperty.create("rim_north");
-    private static final BooleanProperty RIM_EAST = BooleanProperty.create("rim_east");
-    private static final BooleanProperty RIM_SOUTH = BooleanProperty.create("rim_south");
-    private static final BooleanProperty RIM_WEST = BooleanProperty.create("rim_west");
-    private static final BooleanProperty RIM_UP = BooleanProperty.create("rim_up");
-    private static final BooleanProperty RIM_DOWN = BooleanProperty.create("rim_down");
     // a pane across the z axis lies in the x-y plane, a pane across the x axis in the z-y plane
     private static final VoxelShape SHAPE_Z = Block.box(0, 0, 7, 16, 16, 9);
     private static final VoxelShape SHAPE_X = Block.box(7, 0, 0, 9, 16, 16);
 
     public TruckGlassPaneBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        BlockState state = defaultBlockState().setValue(AXIS, Direction.Axis.Z).setValue(WATERLOGGED, false);
-
-        for (Direction direction : Direction.values()) {
-            state = state.setValue(rim(direction), false);
-        }
-
-        registerDefaultState(state);
+        registerDefaultState(GlassRim.without(defaultBlockState().setValue(AXIS, Direction.Axis.Z).setValue(WATERLOGGED, false)));
     }
 
     @Override
@@ -61,20 +49,10 @@ public class TruckGlassPaneBlock extends Block implements SimpleWaterloggedBlock
         return CODEC;
     }
 
-    private static BooleanProperty rim(Direction direction) {
-        return switch (direction) {
-            case NORTH -> RIM_NORTH;
-            case EAST -> RIM_EAST;
-            case SOUTH -> RIM_SOUTH;
-            case WEST -> RIM_WEST;
-            case UP -> RIM_UP;
-            case DOWN -> RIM_DOWN;
-        };
-    }
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS, WATERLOGGED, RIM_NORTH, RIM_EAST, RIM_SOUTH, RIM_WEST, RIM_UP, RIM_DOWN);
+        builder.add(AXIS, WATERLOGGED);
+        GlassRim.addTo(builder);
     }
 
     @Override
@@ -98,7 +76,7 @@ public class TruckGlassPaneBlock extends Block implements SimpleWaterloggedBlock
         BlockState state = defaultBlockState().setValue(AXIS, axis).setValue(WATERLOGGED, waterlogged);
 
         for (Direction direction : Direction.values()) {
-            state = state.setValue(rim(direction), isRim(state, direction, level.getBlockState(position.relative(direction))));
+            state = state.setValue(GlassRim.side(direction), isRim(state, direction, level.getBlockState(position.relative(direction))));
         }
 
         return state;
@@ -116,7 +94,7 @@ public class TruckGlassPaneBlock extends Block implements SimpleWaterloggedBlock
             level.scheduleTick(position, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return state.setValue(rim(direction), isRim(state, direction, neighborState));
+        return state.setValue(GlassRim.side(direction), isRim(state, direction, neighborState));
     }
 
     // a pane gets a rim of casing on a side of its glass where the window ends. Front and back are no side of the glass,
@@ -163,7 +141,7 @@ public class TruckGlassPaneBlock extends Block implements SimpleWaterloggedBlock
         BlockState rotated = state.setValue(AXIS, axis);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            rotated = rotated.setValue(rim(rotation.rotate(direction)), state.getValue(rim(direction)));
+            rotated = rotated.setValue(GlassRim.side(rotation.rotate(direction)), state.getValue(GlassRim.side(direction)));
         }
 
         return rotated;
