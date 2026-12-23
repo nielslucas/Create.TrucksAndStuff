@@ -15,14 +15,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The wrench screen of a truck axle: one row per attribute (axles, tyres, driven, steering, suspension), changed with
- * the arrows or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
+ * The wrench screen of a truck axle: one row per attribute (axles, tyres, tyre shape, driven, steering, suspension),
+ * changed with the arrows or the scroll wheel, and a top view of the axle that follows. Every change goes to the server at once.
  */
 public final class TruckAxleScreen extends Screen {
     private static final int WIDTH = 254;
-    private static final int HEIGHT = 172;
+    private static final int HEIGHT = 196;
     private static final int FOOTER_HEIGHT = 24;
-    private static final int ROW_COUNT = 5;
+    private static final int ROW_COUNT = 6;
     private static final int ROW_HEIGHT = 16;
     private static final int ROW_SPACING = 24;
     private static final int FIRST_ROW_Y = 28;
@@ -73,15 +73,16 @@ public final class TruckAxleScreen extends Screen {
     }
 
     /**
-     * Row 0 is the axle count, 1 the tyres, 2 driven, 3 steering, 4 suspension; direction is -1 (left arrow, scroll
-     * down) or 1.
+     * Row 0 is the axle count, 1 the tyres, 2 their shape, 3 driven, 4 steering, 5 suspension; direction is -1
+     * (left arrow, scroll down) or 1.
      */
     private void change(int rowIndex, int direction) {
         AxleAttributes changed = switch (rowIndex) {
             case 0 -> attributes.stepAxles(direction);
             case 1 -> attributes.withTwinTyres(direction > 0);
-            case 2 -> attributes.withDriven(direction > 0);
-            case 3 -> attributes.withSteering(direction > 0);
+            case 2 -> attributes.withRoundTyres(direction > 0);
+            case 3 -> attributes.withDriven(direction > 0);
+            case 4 -> attributes.withSteering(direction > 0);
             default -> attributes.withIndependent(direction > 0);
         };
 
@@ -138,9 +139,10 @@ public final class TruckAxleScreen extends Screen {
         CreateStyle.title(graphics, font, title, panel);
         renderRow(graphics, 0, "axles", Integer.toString(attributes.axles()));
         renderRow(graphics, 1, "tyres", label(attributes.twinTyres() ? "twin" : "single"));
-        renderRow(graphics, 2, "driven", label(attributes.driven() ? "yes" : "no"));
-        renderRow(graphics, 3, "steering", label(attributes.steering() ? "steers" : "fixed"));
-        renderRow(graphics, 4, "suspension", label(attributes.independent() ? "independent" : "rigid"));
+        renderRow(graphics, 2, "tyre_shape", label(attributes.roundTyres() ? "round" : "chunky"));
+        renderRow(graphics, 3, "driven", label(attributes.driven() ? "yes" : "no"));
+        renderRow(graphics, 4, "steering", label(attributes.steering() ? "steers" : "fixed"));
+        renderRow(graphics, 5, "suspension", label(attributes.independent() ? "independent" : "rigid"));
         renderTopView(graphics);
     }
 

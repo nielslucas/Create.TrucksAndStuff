@@ -6,13 +6,12 @@
   "children": {
     "tyres": {
       "loader": "neoforge:obj",
-      "model": "create_trucksandstuff:models/block/truck_bogey/rear_tyres_left.obj",
+      "model": "create_trucksandstuff:models/block/truck_bogey/chunky_rear_tyres_left.obj",
       "flip_v": true,
       "ambientocclusion": false,
       "textures": {
-        "side": "create_trucksandstuff:block/truck_tyre",
+        "rubber": "create_trucksandstuff:block/truck_tyre",
         "cog": "create_trucksandstuff:block/truck_tyre_cog",
-        "tread": "create_trucksandstuff:block/truck_tyre_tread",
         "particle": "create_trucksandstuff:block/truck_tyre"
       }
     },

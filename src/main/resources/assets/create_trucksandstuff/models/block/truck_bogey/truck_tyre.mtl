@@ -1,9 +1,6 @@
-# truck tyre: sidewall, tread and cogwheel rim, textures set in the block model
-newmtl side
-map_Kd #side
-
-newmtl tread
-map_Kd #tread
+# truck tyre: rubber and cogwheel rim, textures set in the block model
+newmtl rubber
+map_Kd #rubber
 
 newmtl cog
 map_Kd #cog

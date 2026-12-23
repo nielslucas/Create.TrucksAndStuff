@@ -1,18 +1,23 @@
-# Truck tyre: sidewall, cogwheel rim, brass hub and tread.
+# Truck tyre: rubber, cogwheel rim and brass hub.
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# Rubber plus Create's andesite and brass shades (andesite_casing, brass_casing).
+# Rubber in the shades of Create's belt, plus its andesite and brass shades (andesite_casing, brass_casing).
 palette
-  k 141414
-  t 232323
-  u 363636
-  s 2e2e2e
-  n 404040
-  l 4a4a4a
+  k 1b1917
+  g 23201d
+  f 2c2924
+  r 312d27
+  q 39342c
+  p 413c33
+  l 4a4336
+  m 514a3d
+  h 585144
+  o 141414
   a 505351
   e 60635f
-  f 828784
+  s 828784
   j 9aa49d
+  i 8d968f
   b 9e6947
   c 724731
   d e4b763
@@ -20,82 +25,83 @@ palette
   w ffeb8c
 end
 
-# Sidewall, 32 x 32. The flat sides between two rear tyres map it 1:1 around the middle (art/TruckTyreObj.java): a plain
-# 19 px andesite rim in rubber. The sides with a cogwheel only use the plain rubber in the corner, for the lip around it.
+# Rubber, 32 x 32, in regions that art/TruckTyreObj.java lays 1:1 on every side of a tyre, so no light side turns along:
+# top left 10 x 12 the sidewall (light edge at the tread, dark line at the rim), top middle twice 8 x 6 the tops of the
+# left and right blocks from their outer end inward, below those 8 x 2 their upright faces, left 12 x 10 the tread floor.
 image block/truck_tyre.png
 size 32 32
 grid
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuukkkkkkuuuuuuuuuuuuu
-uuuuuuuuuuukkffffffkkuuuuuuuuuuu
-uuuuuuuuuukffffffffffkuuuuuuuuuu
-uuuuuuuuukffaaaeeaaaffkuuuuuuuuu
-uuuuuuuukffaaeaeeaeaaffkuuuuuuuu
-uuuuuuukffaaeaeaeeaeaaffkuuuuuuu
-uuuuuuukfaaeeeeeeeeeeaafkuuuuuuu
-uuuuuukffaeaeaeeeaaeaeaffkuuuuuu
-uuuuuukffaaeeaeaeeeeeaaffkuuuuuu
-uuuuuukffeeeeeeeeaeeaeeffkuuuuuu
-uuuuuukffeeaeeaeeeeeeeeffkuuuuuu
-uuuuuukffaaeeeeeaeaeeaaffkuuuuuu
-uuuuuukffaeaeaaeeeaeaeaffkuuuuuu
-uuuuuuukfaaeeeeeeeeeeaafkuuuuuuu
-uuuuuuukffaaeaeeaeaeaaffkuuuuuuu
-uuuuuuuukffaaeaeeaeaaffkuuuuuuuu
-uuuuuuuuukffaaaeeaaaffkuuuuuuuuu
-uuuuuuuuuukffffffffffkuuuuuuuuuu
-uuuuuuuuuuukkffffffkkuuuuuuuuuuu
-uuuuuuuuuuuuukkkkkkuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+lhllllllhllqppmppplpppppplffffff
+rrrrrqqqqrhpmqpqlmllpplppqffffff
+ggggggkggklqqppqplhpqqppppffffff
+ffrfrrrfqfhpplppqplppplqppffffff
+qrfrrrfqrrlplmplqplppqlpppffffff
+rrrqffqrrrllpqmpqplppmpmpqffffff
+rrrffqqrrqqqpppqqpqqqqqqqqffffff
+rfrqrqfqrrfrfrrfrrrrrrrrrrffffff
+rrrqqqrfqfffffffffffffffffffffff
+rrrrrfffrrffffffffffffffffffffff
+rqrqqrfrrqffffffffffffffffffffff
+rrrrrrrffqffffffffffffffffffffff
+ggggkggkggggffffffffffffffffffff
+gggggggggfgkffffffffffffffffffff
+gffggggggggkffffffffffffffffffff
+gkggggggkkgfffffffffffffffffffff
+kgfffggggfgkffffffffffffffffffff
+kkgfgfgkfgkgffffffffffffffffffff
+kgggfgggggggffffffffffffffffffff
+kfggkggggkffffffffffffffffffffff
+gggggkgkgggfffffffffffffffffffff
+kggffffgggkgffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
 end
 
-# Cogwheel, 32 x 32: the face maps 1:1 around the middle (radius 9.5). Top left corner: the dark well around the
-# teeth. Top right corner: the sides of the teeth. Looks the same after a quarter turn, so no light side turns along.
+# Cogwheel, 32 x 32: the face maps 1:1 around the middle (teeth up to 8.5). Top left corner: the dark well around the
+# teeth. Top right corner: the edges of the metal. Looks the same after a quarter turn, so no light side turns along.
 image block/truck_tyre_cog.png
 size 32 32
 grid
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaa
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkk
-kkkkkkkkkkkjjjjjjjjjjkkkkkkkkkkk
-kkkkkkkkkkjjjjjjjjjjjjkkkkkkkkkk
-kkkkkkkkkjjjffjjfjfjjjjkkkkkkkkk
-kkkkkkkkjjjfjffffffjjjjjkkkkkkkk
-kkkkkkkjjjjfffaeeafffjjjjkkkkkkk
-kkkkkkjjjjffeaaaaaaefffjjjkkkkkk
-kkkkkkjjjjfeaaaaaaaaefjfjjkkkkkk
-kkkkkkjjfffaaaaaaaaaafffjjkkkkkk
-kkkkkkjjjfaaaaaaaaaaaafjjjkkkkkk
-kkkkkjjjffeaaaaaaaaaaefjjjjkkkkk
-kkkkkjjjjfeaaaaaaaaaaeffjjjkkkkk
-kkkkkkjjjfaaaaaaaaaaaafjjjkkkkkk
-kkkkkkjjfffaaaaaaaaaafffjjkkkkkk
-kkkkkkjjfjfeaaaaaaaaefjjjjkkkkkk
-kkkkkkjjjfffeaaaaaaeffjjjjkkkkkk
-kkkkkkkjjjjfffaeeafffjjjjkkkkkkk
-kkkkkkkkjjjjjffffffjfjjjkkkkkkkk
-kkkkkkkkkjjjjfjfjjffjjjkkkkkkkkk
-kkkkkkkkkkjjjjjjjjjjjjkkkkkkkkkk
-kkkkkkkkkkkjjjjjjjjjjkkkkkkkkkkk
-kkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+okookkokokooooooooooooooeeseesee
+okokokkoooooooooooooooooeeeeeaaa
+oooooooooooooooooooooooooooooooo
+kkoooooookoooooooooooooooooooooo
+oooooooooooooooooooooooooooooooo
+ooooooooooooooojjooooooooooooooo
+ooooooooooojjjjijjjjiooooooooooo
+oooooooooojjjjjjjjjjjjoooooooooo
+ooooooooojjjssijsjsjjijooooooooo
+oooooooojjjsjssssssjjijioooooooo
+ooooooojjjjsssaeeesssjjijooooooo
+oooooojjjjsseeaeaaaesssjjjoooooo
+oooooojjjjseaaaaaaeaesjsjjoooooo
+oooooojjsssaaaaeeaaaasssjjoooooo
+oooooojjjsaaaeaaaaaaaasjjjoooooo
+oooooijisseaaaaaaaeaaesijjjooooo
+ooooojjjiseaaaaaaaaaeessjjjooooo
+oooooojjisaaaaaeaaaaeasijjoooooo
+oooooojjsssaaaaeaaaeasssjjoooooo
+oooooojjsjseaaaaaaaaesjjjjoooooo
+ooooooijjssseaaeaaaessjjjjoooooo
+ooooooojjjisssaeeasssjjjjooooooo
+oooooooojijijssssssjsjjjoooooooo
+ooooooooojjjjsjsjjssjjjooooooooo
+oooooooooojjjjjjijijjjoooooooooo
+ooooooooooojjiijjiijjooooooooooo
+ooooooooooooooojiooooooooooooooo
+oooooooooooooooooooooooooooooooo
+oooooooooooooooooooooooooooooooo
+oooooooooooooooooooooooooooooooo
+oooooooooooooooooooooooooooooooo
+oooooooooooooooooooooooooooooooo
 end
 
 # Hub, front in the top left 8 x 8, its sides in the two columns next to it.
@@ -117,25 +123,4 @@ bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
 bbbbbbbbbbbbbbbb
-end
-
-# Tread, four rows each: the tops of the rubber blocks, the shoulders, the sides of the blocks, the grooves.
-image block/truck_tyre_tread.png
-grid
-lnnnnlnnnnnlnnnn
-lnlnnnnnnnlnnnnn
-lnnnlnnnlnnnnlnn
-lnnnnnnlnnnnnnnn
-ssssssssssssssss
-ssssssssssssssss
-ssssssssssssssss
-ssssssssssssssss
-tttttttttttttttt
-tttttttttttttttt
-tttttttttttttttt
-tttttttttttttttt
-kkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkk
-kkkkkkkkkkkkkkkk
 end

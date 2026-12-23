@@ -6,78 +6,74 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Writes the round truck tyres as OBJ meshes: each tyre a 24-sided cylinder around the wheel centre (y 8, z 8 px), with
- * rubber blocks on a groove floor, sloping shoulders and two sidewalls. Every side you can see has a well
- * with a cogwheel in it as the rim, the sides between two rear tyres are flat. Run from the repository root:
+ * Writes the truck tyres as OBJ meshes, in two shapes: chunky (8 sides) and round (12 sides) around the wheel centre
+ * (y 8, z 8 px). Each side carries two coarse rubber blocks, one on the left and one on the right. Every sidewall you
+ * can see has a well with a cogwheel in it as the rim, the sidewalls between two rear tyres are flat. Run from the
+ * repository root:
  *
  *   java art/TruckTyreObj.java
  *
- * One mesh per wheel side: the block models front_wheel_left/right.json and rear_wheel_left/right.json load them
- * next to their hub and rim elements. Textures: art/truck_tyre.pxl.
+ * One mesh per shape and wheel side: the block models chunky_front_wheel_left.json and so on load them next to their
+ * hub and rim elements. Textures: art/truck_tyre.pxl, one texture pixel per model pixel.
  */
 public final class TruckTyreObj {
     private static final Path OUTPUT = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/truck_bogey");
-    private static final int SEGMENTS = 24;
-    // distance from the centre to the middle of a tread face, so a flat face rests exactly 13 px below the centre
-    private static final double APOTHEM = 13;
-    private static final double CIRCUMRADIUS = APOTHEM / Math.cos(Math.PI / SEGMENTS);
-    // the groove floor between the blocks: 1 px below their tops
-    private static final double GROOVE_APOTHEM = 12;
-    private static final double GROOVE_RADIUS = GROOVE_APOTHEM / Math.cos(Math.PI / SEGMENTS);
-    // the flat lip of a sidewall ends here; from there the shoulder slopes to the groove floor, this far inward
-    private static final double LIP_RADIUS = 10.8;
-    private static final double SHOULDER_WIDTH = 0.75;
-    // the outer end of a block slopes in this far; its inner end reaches this far past the middle of the tread
-    private static final double BLOCK_SLOPE = 0.5;
+    private static final List<Shape> SHAPES = List.of(new Shape("chunky", 8, 0.5, 1.7), new Shape("round", 12, 0.35, 1.15));
+    // All heights go from the centre to the middle of a flat side, so a side rests exactly 13 px below the centre.
+    private static final double BLOCK_HEIGHT = 13;
+    private static final double FLOOR_HEIGHT = 11.5;
+    // the two blocks of a side reach this far past the middle of the tread, this far apart
     private static final double BLOCK_OVERLAP = 0.5;
+    private static final double BLOCK_MIDDLE_GAP = 0.2;
     private static final double CENTRE_Y = 8;
     private static final double CENTRE_Z = 8;
-    // the sidewall texture is 32 x 32 with the 26 px disc in its middle
-    private static final double SIDE_TEXTURE_SIZE = 32;
     // the well in a sidewall and the cogwheel in it; the teeth reach the well wall
-    private static final double RIM_RADIUS = 9.5;
+    private static final double WELL_HEIGHT = 8.5;
     private static final double WELL_DEPTH = 2;
-    private static final double COG_ROOT_RADIUS = 7;
+    private static final double COG_HEIGHT = 6.2;
     private static final double COG_DEPTH = 0.5;
     // the hub around the end of the axle housing (4 x 4 px), sticking out of the inner side this far
-    private static final double AXLE_HUB_RADIUS = 4.6;
+    private static final double AXLE_HUB_HEIGHT = 4.6;
     private static final double AXLE_HUB_LENGTH = 1;
-    // plain rubber in the corner of the sidewall texture, for the lip around the cogwheel
-    private static final double[] LIP_SPOT = {2, 2};
-    // plain spots in the corners of the cogwheel texture (texture pixels): the dark well and the sides of the teeth
-    private static final double[] WELL_SPOT = {2, 2};
-    private static final double[] TOOTH_SIDE_SPOT = {30, 2};
-    // the tread texture: the block tops in its first four rows, below them plain spots for the other faces
-    private static final double TREAD_TEXTURE_SIZE = 16;
-    private static final double[] SHOULDER_SPOT = {8, 6};
-    private static final double[] BLOCK_SIDE_SPOT = {8, 10};
-    private static final double[] GROOVE_SPOT = {8, 14};
+    private static final double TEXTURE_SIZE = 32;
+    // Regions of the rubber texture. Sidewall: across a side (its middle at x 5) and from the floor height inward.
+    private static final Spot SIDEWALL = new Spot(5, 0);
+    // from the outer end of a block inward, and along the tread; the left and right blocks each have their own
+    private static final Spot LEFT_BLOCK = new Spot(10, 0);
+    private static final Spot RIGHT_BLOCK = new Spot(18, 0);
+    // the upright faces of a block, from its top down
+    private static final Spot BLOCK_SIDE = new Spot(10, 6);
+    // across the tread, and along it (the middle of a side at y 17)
+    private static final Spot FLOOR = new Spot(0, 17);
+    // regions of the cogwheel texture: the dark well (middle of a side at x 5), and the edges of the metal
+    private static final Spot WELL = new Spot(5, 0);
+    private static final Spot METAL_EDGE = new Spot(28, 0);
 
     private TruckTyreObj() {
     }
 
     public static void main(String[] arguments) throws IOException {
         writeMaterials();
-        writeTyres("front_tyre_left", new AxleHub("axle_hub_left", -1.95, 1), List.of(
-            new Tyre("tyre_left", -12.95, -1.95, true, true)));
-        writeTyres("front_tyre_right", new AxleHub("axle_hub_right", 17.95, -1), List.of(
-            new Tyre("tyre_right", 17.95, 28.95, true, true)));
-        writeTyres("rear_tyres_left", new AxleHub("axle_hub_left", 1.55, 1), List.of(
-            new Tyre("tyre_left_outer", -13.45, -6.45, true, false),
-            new Tyre("tyre_left_inner", -5.45, 1.55, false, true)));
-        writeTyres("rear_tyres_right", new AxleHub("axle_hub_right", 14.45, -1), List.of(
-            new Tyre("tyre_right_inner", 14.45, 21.45, true, false),
-            new Tyre("tyre_right_outer", 22.45, 29.45, false, true)));
+
+        for (Shape shape : SHAPES) {
+            writeTyres(shape, "front_tyre_left", new AxleHub("axle_hub_left", -1.95, 1), List.of(
+                new Tyre("tyre_left", -12.95, -1.95, true, true)));
+            writeTyres(shape, "front_tyre_right", new AxleHub("axle_hub_right", 17.95, -1), List.of(
+                new Tyre("tyre_right", 17.95, 28.95, true, true)));
+            writeTyres(shape, "rear_tyres_left", new AxleHub("axle_hub_left", 1.55, 1), List.of(
+                new Tyre("tyre_left_outer", -13.45, -6.45, true, false),
+                new Tyre("tyre_left_inner", -5.45, 1.55, false, true)));
+            writeTyres(shape, "rear_tyres_right", new AxleHub("axle_hub_right", 14.45, -1), List.of(
+                new Tyre("tyre_right_inner", 14.45, 21.45, true, false),
+                new Tyre("tyre_right_outer", 22.45, 29.45, false, true)));
+        }
     }
 
     private static void writeMaterials() throws IOException {
         String materials = """
-            # truck tyre: sidewall, tread and cogwheel rim, textures set in the block model
-            newmtl side
-            map_Kd #side
-
-            newmtl tread
-            map_Kd #tread
+            # truck tyre: rubber and cogwheel rim, textures set in the block model
+            newmtl rubber
+            map_Kd #rubber
 
             newmtl cog
             map_Kd #cog
@@ -86,254 +82,242 @@ public final class TruckTyreObj {
         Files.writeString(OUTPUT.resolve("truck_tyre.mtl"), materials);
     }
 
-    private static void writeTyres(String name, AxleHub axleHub, List<Tyre> tyres) throws IOException {
+    private static void writeTyres(Shape shape, String name, AxleHub axleHub, List<Tyre> tyres) throws IOException {
         Obj obj = new Obj();
 
-        obj.lines.add("# Generated by art/TruckTyreObj.java, do not edit: " + SEGMENTS + "-sided tyres, " + 2 * APOTHEM
+        obj.lines.add("# Generated by art/TruckTyreObj.java, do not edit: " + shape.sides + "-sided tyres, " + 2 * BLOCK_HEIGHT
             + " px across, centred on y " + CENTRE_Y + ", z " + CENTRE_Z + " px.");
         obj.lines.add("mtllib truck_tyre.mtl");
 
         for (Tyre tyre : tyres) {
             obj.lines.add("o " + tyre.name);
-            obj.lines.add("usemtl tread");
-            addTread(obj, tyre);
-            addSide(obj, tyre.cogLeft, tyre.fromX, -1);
-            addSide(obj, tyre.cogRight, tyre.toX, 1);
+            addTread(obj, shape, tyre);
+            addSidewall(obj, shape, tyre.fromX, -1, tyre.cogLeft);
+            addSidewall(obj, shape, tyre.toX, 1, tyre.cogRight);
         }
 
         obj.lines.add("o " + axleHub.name);
         obj.lines.add("usemtl cog");
-        addAxleHub(obj, axleHub);
+        addAxleHub(obj, shape, axleHub);
 
-        Files.writeString(OUTPUT.resolve(name + ".obj"), String.join("\n", obj.lines) + "\n");
+        Files.writeString(OUTPUT.resolve(shape.name + "_" + name + ".obj"), String.join("\n", obj.lines) + "\n");
     }
 
-    /** The groove floor with its shoulders, and a block per segment: left and right of the middle in turn. */
-    private static void addTread(Obj obj, Tyre tyre) {
-        double leftX = tyre.fromX + SHOULDER_WIDTH;
-        double rightX = tyre.toX - SHOULDER_WIDTH;
+    /** The floor of the tread, and on each side a block on the left and one on the right, behind each other. */
+    private static void addTread(Obj obj, Shape shape, Tyre tyre) {
+        double middleX = (tyre.fromX + tyre.toX) / 2;
+        double blockEnd = shape.halfSide(BLOCK_HEIGHT) - shape.cornerGap;
 
-        for (int segment = 0; segment < SEGMENTS; segment++) {
-            addBand(obj, segment, GROOVE_SPOT, leftX, GROOVE_RADIUS, rightX, GROOVE_RADIUS, radial(segment, 1));
-            addBand(obj, segment, SHOULDER_SPOT, tyre.fromX, LIP_RADIUS, leftX, GROOVE_RADIUS,
-                slope(segment, -1, LIP_RADIUS, GROOVE_RADIUS, SHOULDER_WIDTH));
-            addBand(obj, segment, SHOULDER_SPOT, tyre.toX, LIP_RADIUS, rightX, GROOVE_RADIUS,
-                slope(segment, 1, LIP_RADIUS, GROOVE_RADIUS, SHOULDER_WIDTH));
-            addBlock(obj, segment, leftX, rightX);
+        obj.lines.add("usemtl rubber");
+
+        for (int side = 0; side < shape.sides; side++) {
+            addBand(obj, shape, side, 1, FLOOR_HEIGHT, tyre.fromX, tyre.toX, FLOOR);
+            addBlock(obj, shape, side, -1, tyre.fromX, middleX + BLOCK_OVERLAP, -blockEnd, -BLOCK_MIDDLE_GAP / 2, LEFT_BLOCK);
+            addBlock(obj, shape, side, 1, tyre.toX, middleX - BLOCK_OVERLAP, BLOCK_MIDDLE_GAP / 2, blockEnd, RIGHT_BLOCK);
         }
     }
 
-    private static void addBlock(Obj obj, int segment, double leftX, double rightX) {
-        int facing = segment % 2 == 0 ? -1 : 1;
-        double outerX = facing < 0 ? leftX : rightX;
-        double topX = outerX - facing * BLOCK_SLOPE;
-        double innerX = (leftX + rightX) / 2 - facing * BLOCK_OVERLAP;
-        double topWidth = Math.abs(topX - innerX);
-        double topLength = 2 * APOTHEM * Math.tan(Math.PI / SEGMENTS);
-        double[] start = cornerPoint(segment, CIRCUMRADIUS);
-        double[] end = cornerPoint(segment + 1, CIRCUMRADIUS);
+    /** A block from the sidewall inward; at a corner of the tyre its foot stops where the floor does. */
+    private static void addBlock(Obj obj, Shape shape, int side, int facing, double outerX, double innerX, double from,
+            double to, Spot spot) {
+        double angle = shape.angleOf(side);
+        double floorEnd = shape.halfSide(FLOOR_HEIGHT);
+        double footFrom = Math.max(from, -floorEnd);
+        double footTo = Math.min(to, floorEnd);
+        double width = Math.abs(innerX - outerX);
+        double length = to - from;
+        double height = BLOCK_HEIGHT - FLOOR_HEIGHT;
 
-        obj.addQuad(radial(segment, 1),
-            treadCorner(topX, start, 0, 0),
-            treadCorner(innerX, start, topWidth, 0),
-            treadCorner(innerX, end, topWidth, topLength),
-            treadCorner(topX, end, 0, topLength));
-        addBand(obj, segment, SHOULDER_SPOT, outerX, GROOVE_RADIUS, topX, CIRCUMRADIUS,
-            slope(segment, facing, GROOVE_RADIUS, CIRCUMRADIUS, BLOCK_SLOPE));
-        addBand(obj, segment, BLOCK_SIDE_SPOT, innerX, GROOVE_RADIUS, innerX, CIRCUMRADIUS, new double[] {-facing, 0, 0});
-        addBlockSide(obj, segment, -1, outerX, topX, innerX);
-        addBlockSide(obj, segment + 1, 1, outerX, topX, innerX);
+        obj.addQuad(radial(angle),
+            corner(outerX, BLOCK_HEIGHT, from, angle, spot, 0, 0),
+            corner(innerX, BLOCK_HEIGHT, from, angle, spot, width, 0),
+            corner(innerX, BLOCK_HEIGHT, to, angle, spot, width, length),
+            corner(outerX, BLOCK_HEIGHT, to, angle, spot, 0, length));
+
+        for (double x : new double[] {outerX, innerX}) {
+            obj.addQuad(new double[] {x == outerX ? facing : -facing, 0, 0},
+                corner(x, BLOCK_HEIGHT, from, angle, BLOCK_SIDE, 0, 0),
+                corner(x, BLOCK_HEIGHT, to, angle, BLOCK_SIDE, length, 0),
+                corner(x, FLOOR_HEIGHT, footTo, angle, BLOCK_SIDE, footTo - from, height),
+                corner(x, FLOOR_HEIGHT, footFrom, angle, BLOCK_SIDE, footFrom - from, height));
+        }
+
+        addBlockEnd(obj, angle, -1, outerX, innerX, from, footFrom);
+        addBlockEnd(obj, angle, 1, outerX, innerX, to, footTo);
     }
 
-    /** The side of a block along a corner of the polygon, down to the groove floor. */
-    private static void addBlockSide(Obj obj, int corner, int turning, double outerX, double topX, double innerX) {
-        double[] floor = cornerPoint(corner, GROOVE_RADIUS);
-        double[] top = cornerPoint(corner, CIRCUMRADIUS);
+    /** The side of a block that looks along the tread; turning is 1 when it looks at the next side, -1 at the previous. */
+    private static void addBlockEnd(Obj obj, double angle, int turning, double outerX, double innerX, double along,
+            double footAlong) {
+        double width = Math.abs(innerX - outerX);
+        double height = BLOCK_HEIGHT - FLOOR_HEIGHT;
 
-        obj.addQuad(tangent(corner, turning),
-            treadCorner(outerX, floor, BLOCK_SIDE_SPOT[0], BLOCK_SIDE_SPOT[1]),
-            treadCorner(topX, top, BLOCK_SIDE_SPOT[0], BLOCK_SIDE_SPOT[1]),
-            treadCorner(innerX, top, BLOCK_SIDE_SPOT[0], BLOCK_SIDE_SPOT[1]),
-            treadCorner(innerX, floor, BLOCK_SIDE_SPOT[0], BLOCK_SIDE_SPOT[1]));
+        obj.addQuad(tangent(angle, turning),
+            corner(outerX, BLOCK_HEIGHT, along, angle, BLOCK_SIDE, 0, 0),
+            corner(innerX, BLOCK_HEIGHT, along, angle, BLOCK_SIDE, width, 0),
+            corner(innerX, FLOOR_HEIGHT, footAlong, angle, BLOCK_SIDE, width, height),
+            corner(outerX, FLOOR_HEIGHT, footAlong, angle, BLOCK_SIDE, 0, height));
     }
 
-    /** One segment of a band around the axle, from one x and corner radius to another, in one plain tread colour. */
-    private static void addBand(Obj obj, int segment, double[] spot, double fromX, double fromRadius, double toX, double toRadius,
-            double[] outward) {
-        obj.addQuad(outward,
-            treadCorner(fromX, cornerPoint(segment, fromRadius), spot[0], spot[1]),
-            treadCorner(toX, cornerPoint(segment, toRadius), spot[0], spot[1]),
-            treadCorner(toX, cornerPoint(segment + 1, toRadius), spot[0], spot[1]),
-            treadCorner(fromX, cornerPoint(segment + 1, fromRadius), spot[0], spot[1]));
+    /** One side of a band around the axle; looking is 1 when it looks away from the axle, -1 towards it. */
+    private static void addBand(Obj obj, Shape shape, int side, int looking, double height, double fromX, double toX, Spot spot) {
+        double angle = shape.angleOf(side);
+        double end = shape.halfSide(height);
+        double width = toX - fromX;
+
+        obj.addQuad(scaled(radial(angle), looking),
+            corner(fromX, height, -end, angle, spot, 0, -end),
+            corner(toX, height, -end, angle, spot, width, -end),
+            corner(toX, height, end, angle, spot, width, end),
+            corner(fromX, height, end, angle, spot, 0, end));
     }
 
-    /** The direction a slope looks in: it rises between these corner radii over the width. */
-    private static double[] slope(int segment, int facing, double fromRadius, double toRadius, double width) {
-        double rise = (toRadius - fromRadius) * Math.cos(Math.PI / SEGMENTS);
-        double length = Math.hypot(rise, width);
-        double[] radial = radial(segment, 1);
+    /** A band with its texture turned: the depth runs down in the texture, so it fits a low region. */
+    private static void addEdge(Obj obj, Shape shape, int side, int looking, double height, double fromX, double toX, Spot spot) {
+        double angle = shape.angleOf(side);
+        double end = shape.halfSide(height);
+        double depth = Math.abs(toX - fromX);
 
-        return new double[] {facing * rise / length, radial[1] * width / length, radial[2] * width / length};
+        obj.addQuad(scaled(radial(angle), looking),
+            corner(fromX, height, -end, angle, spot, -end, 0),
+            corner(fromX, height, end, angle, spot, end, 0),
+            corner(toX, height, end, angle, spot, end, depth),
+            corner(toX, height, -end, angle, spot, -end, depth));
     }
 
-    private static Corner treadCorner(double x, double[] point, double textureX, double textureY) {
-        return new Corner(x, point[0], point[1], textureX / TREAD_TEXTURE_SIZE, textureY / TREAD_TEXTURE_SIZE);
+    /** One side of a flat ring around the axle; an inner height of 0 makes it a full disc. */
+    private static void addRing(Obj obj, Shape shape, int side, int facing, double x, double outerHeight, double innerHeight, Spot spot) {
+        double angle = shape.angleOf(side);
+        double outerEnd = shape.halfSide(outerHeight);
+        double innerEnd = shape.halfSide(innerHeight);
+        double depth = outerHeight - innerHeight;
+
+        obj.addQuad(new double[] {facing, 0, 0},
+            corner(x, outerHeight, -outerEnd, angle, spot, -outerEnd, 0),
+            corner(x, outerHeight, outerEnd, angle, spot, outerEnd, 0),
+            corner(x, innerHeight, innerEnd, angle, spot, innerEnd, depth),
+            corner(x, innerHeight, -innerEnd, angle, spot, -innerEnd, depth));
     }
 
-    private static void addSide(Obj obj, boolean hasCog, double x, int facing) {
-        obj.lines.add("usemtl side");
+    private static void addSidewall(Obj obj, Shape shape, double x, int facing, boolean hasCog) {
+        obj.lines.add("usemtl rubber");
+
+        for (int side = 0; side < shape.sides; side++) {
+            addRing(obj, shape, side, facing, x, FLOOR_HEIGHT, hasCog ? WELL_HEIGHT : 0, SIDEWALL);
+        }
 
         if (!hasCog) {
-            addSidewall(obj, x, facing);
-
             return;
         }
 
-        addCogSide(obj, x, facing);
-    }
-
-    /** A rubber ring around a well with the cogwheel in it: a tooth on every even segment, a gap on every odd one. */
-    private static void addCogSide(Obj obj, double x, int facing) {
-        double[] outward = {facing, 0, 0};
         double cogX = x - facing * COG_DEPTH;
         double floorX = x - facing * WELL_DEPTH;
 
-        for (int segment = 0; segment < SEGMENTS; segment++) {
-            obj.addQuad(outward,
-                plainCorner(x, cornerPoint(segment, RIM_RADIUS), LIP_SPOT),
-                plainCorner(x, cornerPoint(segment, LIP_RADIUS), LIP_SPOT),
-                plainCorner(x, cornerPoint(segment + 1, LIP_RADIUS), LIP_SPOT),
-                plainCorner(x, cornerPoint(segment + 1, RIM_RADIUS), LIP_SPOT));
-        }
-
         obj.lines.add("usemtl cog");
+        addCogDisc(obj, shape, cogX, facing, COG_HEIGHT);
 
-        for (int segment = 0; segment < SEGMENTS; segment += 2) {
-            obj.addQuad(outward,
-                sideCorner(cogX, facing, CENTRE_Y, CENTRE_Z),
-                sideCorner(cogX, facing, cornerPoint(segment, COG_ROOT_RADIUS)),
-                sideCorner(cogX, facing, cornerPoint(segment + 1, COG_ROOT_RADIUS)),
-                sideCorner(cogX, facing, cornerPoint(segment + 2, COG_ROOT_RADIUS)));
-            addRingFace(obj, cogX, facing, segment, COG_ROOT_RADIUS, RIM_RADIUS);
-            addToothSide(obj, cogX, floorX, segment, -1);
-            addToothSide(obj, cogX, floorX, segment + 1, 1);
-        }
-
-        for (int segment = 1; segment < SEGMENTS; segment += 2) {
-            double[] start = cornerPoint(segment, COG_ROOT_RADIUS);
-            double[] end = cornerPoint(segment + 1, COG_ROOT_RADIUS);
-
-            addPlainQuad(obj, radial(segment, 1), TOOTH_SIDE_SPOT, cogX, floorX, start, end);
-            obj.addQuad(outward,
-                plainCorner(floorX, start, WELL_SPOT),
-                plainCorner(floorX, end, WELL_SPOT),
-                plainCorner(floorX, cornerPoint(segment + 1, RIM_RADIUS), WELL_SPOT),
-                plainCorner(floorX, cornerPoint(segment, RIM_RADIUS), WELL_SPOT));
-        }
-
-        for (int segment = 0; segment < SEGMENTS; segment++) {
-            addPlainQuad(obj, radial(segment, -1), WELL_SPOT, x, floorX,
-                cornerPoint(segment, RIM_RADIUS), cornerPoint(segment + 1, RIM_RADIUS));
+        for (int side = 0; side < shape.sides; side++) {
+            addRing(obj, shape, side, facing, floorX, WELL_HEIGHT, COG_HEIGHT, WELL);
+            addEdge(obj, shape, side, -1, WELL_HEIGHT, x, floorX, WELL);
+            addEdge(obj, shape, side, 1, COG_HEIGHT, cogX, floorX, METAL_EDGE);
+            addTooth(obj, shape, side, facing, cogX, floorX);
         }
     }
 
-    /** A round hub from the cogwheel's face to past the sidewall: the end of the axle housing disappears into it. */
-    private static void addAxleHub(Obj obj, AxleHub axleHub) {
-        int facing = axleHub.facing;
-        double cogX = axleHub.sidewallX - facing * COG_DEPTH;
-        double endX = axleHub.sidewallX + facing * AXLE_HUB_LENGTH;
+    /** A tooth in the middle of a side, from the cogwheel to the well wall. */
+    private static void addTooth(Obj obj, Shape shape, int side, int facing, double cogX, double floorX) {
+        double angle = shape.angleOf(side);
+        double end = shape.toothHalfWidth;
+        double height = WELL_HEIGHT - COG_HEIGHT;
 
-        for (int segment = 0; segment < SEGMENTS; segment++) {
-            addPlainQuad(obj, radial(segment, 1), TOOTH_SIDE_SPOT, cogX, endX,
-                cornerPoint(segment, AXLE_HUB_RADIUS), cornerPoint(segment + 1, AXLE_HUB_RADIUS));
-        }
-
-        for (int segment = 0; segment < SEGMENTS; segment += 2) {
-            obj.addQuad(new double[] {facing, 0, 0},
-                plainCorner(endX, new double[] {CENTRE_Y, CENTRE_Z}, TOOTH_SIDE_SPOT),
-                plainCorner(endX, cornerPoint(segment, AXLE_HUB_RADIUS), TOOTH_SIDE_SPOT),
-                plainCorner(endX, cornerPoint(segment + 1, AXLE_HUB_RADIUS), TOOTH_SIDE_SPOT),
-                plainCorner(endX, cornerPoint(segment + 2, AXLE_HUB_RADIUS), TOOTH_SIDE_SPOT));
-        }
-    }
-
-    /** One segment of a flat ring in the plane x, with the texture mapped 1:1. */
-    private static void addRingFace(Obj obj, double x, int facing, int segment, double innerRadius, double outerRadius) {
         obj.addQuad(new double[] {facing, 0, 0},
-            sideCorner(x, facing, cornerPoint(segment, innerRadius)),
-            sideCorner(x, facing, cornerPoint(segment, outerRadius)),
-            sideCorner(x, facing, cornerPoint(segment + 1, outerRadius)),
-            sideCorner(x, facing, cornerPoint(segment + 1, innerRadius)));
+            faceCorner(cogX, facing, COG_HEIGHT, -end, angle),
+            faceCorner(cogX, facing, WELL_HEIGHT, -end, angle),
+            faceCorner(cogX, facing, WELL_HEIGHT, end, angle),
+            faceCorner(cogX, facing, COG_HEIGHT, end, angle));
+
+        for (int turning : new int[] {-1, 1}) {
+            obj.addQuad(tangent(angle, turning),
+                corner(cogX, WELL_HEIGHT, turning * end, angle, METAL_EDGE, -height / 2, 0),
+                corner(cogX, COG_HEIGHT, turning * end, angle, METAL_EDGE, height / 2, 0),
+                corner(floorX, COG_HEIGHT, turning * end, angle, METAL_EDGE, height / 2, WELL_DEPTH - COG_DEPTH),
+                corner(floorX, WELL_HEIGHT, turning * end, angle, METAL_EDGE, -height / 2, WELL_DEPTH - COG_DEPTH));
+        }
     }
 
-    /** The side of a tooth along a corner of the polygon; turning is 1 when it looks at the next segment, -1 at the previous. */
-    private static void addToothSide(Obj obj, double cogX, double floorX, int corner, int turning) {
-        addPlainQuad(obj, tangent(corner, turning), TOOTH_SIDE_SPOT, cogX, floorX,
-            cornerPoint(corner, COG_ROOT_RADIUS), cornerPoint(corner, RIM_RADIUS));
+    /** A hub from the cogwheel's face to past the sidewall: the end of the axle housing disappears into it. */
+    private static void addAxleHub(Obj obj, Shape shape, AxleHub axleHub) {
+        double cogX = axleHub.sidewallX - axleHub.facing * COG_DEPTH;
+        double endX = axleHub.sidewallX + axleHub.facing * AXLE_HUB_LENGTH;
+
+        addCogDisc(obj, shape, endX, axleHub.facing, AXLE_HUB_HEIGHT);
+
+        for (int side = 0; side < shape.sides; side++) {
+            addEdge(obj, shape, side, 1, AXLE_HUB_HEIGHT, endX, cogX, METAL_EDGE);
+        }
     }
 
-    /** An upright face between two depths, in one plain colour of the cogwheel texture. */
-    private static void addPlainQuad(Obj obj, double[] outward, double[] spot, double fromX, double toX, double[] start, double[] end) {
-        obj.addQuad(outward,
-            plainCorner(fromX, start, spot),
-            plainCorner(toX, start, spot),
-            plainCorner(toX, end, spot),
-            plainCorner(fromX, end, spot));
+    /** A disc in the plane x with the middle of the cogwheel texture on it, as quads of two sides each. */
+    private static void addCogDisc(Obj obj, Shape shape, double x, int facing, double height) {
+        double end = shape.halfSide(height);
+
+        for (int side = 0; side < shape.sides; side += 2) {
+            obj.addQuad(new double[] {facing, 0, 0},
+                faceCorner(x, facing, 0, 0, 0),
+                faceCorner(x, facing, height, -end, shape.angleOf(side)),
+                faceCorner(x, facing, height, end, shape.angleOf(side)),
+                faceCorner(x, facing, height, end, shape.angleOf(side + 1)));
+        }
     }
 
-    private static Corner plainCorner(double x, double[] point, double[] spot) {
-        return new Corner(x, point[0], point[1], spot[0] / SIDE_TEXTURE_SIZE, spot[1] / SIDE_TEXTURE_SIZE);
+    /** The corner at this height above the axle and this far along the side, with its place in a texture region. */
+    private static Corner corner(double x, double height, double along, double angle, Spot spot, double textureX, double textureY) {
+        double[] point = pointAt(height, along, angle);
+
+        return new Corner(x, point[0], point[1], (spot.x + textureX) / TEXTURE_SIZE, (spot.y + textureY) / TEXTURE_SIZE);
     }
 
-    /** Square to the line through a corner of the polygon: towards the next segment (1) or the previous one (-1). */
-    private static double[] tangent(int corner, int turning) {
-        double angle = angleOf(corner) - Math.PI / SEGMENTS;
+    /** The same corner with the whole texture laid 1:1 around the axle, upright and unmirrored seen from outside. */
+    private static Corner faceCorner(double x, int facing, double height, double along, double angle) {
+        double[] point = pointAt(height, along, angle);
+        double textureX = TEXTURE_SIZE / 2 + facing * (point[1] - CENTRE_Z);
+        double textureY = TEXTURE_SIZE / 2 - (point[0] - CENTRE_Y);
 
+        return new Corner(x, point[0], point[1], textureX / TEXTURE_SIZE, textureY / TEXTURE_SIZE);
+    }
+
+    /** As {y, z}. */
+    private static double[] pointAt(double height, double along, double angle) {
+        return new double[] {
+            CENTRE_Y + height * Math.sin(angle) + along * Math.cos(angle),
+            CENTRE_Z + height * Math.cos(angle) - along * Math.sin(angle)
+        };
+    }
+
+    /** The direction from the axle to the middle of a side. */
+    private static double[] radial(double angle) {
+        return new double[] {0, Math.sin(angle), Math.cos(angle)};
+    }
+
+    /** Along a side: towards the next one (1) or the previous one (-1). */
+    private static double[] tangent(double angle, int turning) {
         return new double[] {0, turning * Math.cos(angle), -turning * Math.sin(angle)};
     }
 
-    /** The direction from the axle to the middle of a segment (1) or back (-1). */
-    private static double[] radial(int segment, int direction) {
-        return new double[] {0, direction * Math.sin(angleOf(segment)), direction * Math.cos(angleOf(segment))};
+    private static double[] scaled(double[] direction, int factor) {
+        return new double[] {direction[0] * factor, direction[1] * factor, direction[2] * factor};
     }
 
-    /** A disc in the plane x up to the lip radius, as a fan of quads from the centre; facing is -1 for a face looking at -x. */
-    private static void addSidewall(Obj obj, double x, int facing) {
-        double[] outward = {facing, 0, 0};
-
-        for (int segment = 0; segment < SEGMENTS; segment += 2) {
-            obj.addQuad(outward,
-                sideCorner(x, facing, CENTRE_Y, CENTRE_Z),
-                sideCorner(x, facing, cornerPoint(segment, LIP_RADIUS)),
-                sideCorner(x, facing, cornerPoint(segment + 1, LIP_RADIUS)),
-                sideCorner(x, facing, cornerPoint(segment + 2, LIP_RADIUS)));
+    /** cornerGap: how far the blocks stay away from the corners between two sides. */
+    private record Shape(String name, int sides, double cornerGap, double toothHalfWidth) {
+        double angleOf(int side) {
+            return 2 * Math.PI * side / sides;
         }
-    }
 
-    private static Corner sideCorner(double x, int facing, double[] point) {
-        return sideCorner(x, facing, point[0], point[1]);
-    }
-
-    /** Maps the disc 1:1 onto the middle of the sidewall texture, upright and unmirrored seen from outside. */
-    private static Corner sideCorner(double x, int facing, double y, double z) {
-        double u = (SIDE_TEXTURE_SIZE / 2 + facing * (z - CENTRE_Z)) / SIDE_TEXTURE_SIZE;
-        double v = (SIDE_TEXTURE_SIZE / 2 - (y - CENTRE_Y)) / SIDE_TEXTURE_SIZE;
-
-        return new Corner(x, y, z, u, v);
-    }
-
-    /**
-     * The point on the line from the centre through a corner of the polygon, at this distance, as {y, z}; corners sit
-     * half a segment off the flat faces at 0, 90, 180 and 270 degrees.
-     */
-    private static double[] cornerPoint(double corner, double radius) {
-        double angle = angleOf(corner) - Math.PI / SEGMENTS;
-
-        return new double[] {CENTRE_Y + radius * Math.sin(angle), CENTRE_Z + radius * Math.cos(angle)};
-    }
-
-    private static double angleOf(double segment) {
-        return 2 * Math.PI * segment / SEGMENTS;
+        /** From the middle of a side at this height to its corner. */
+        double halfSide(double height) {
+            return height * Math.tan(Math.PI / sides);
+        }
     }
 
     /** cogLeft and cogRight: whether the sides at fromX and toX have a cogwheel. */
@@ -342,6 +326,10 @@ public final class TruckTyreObj {
 
     /** On the sidewall that faces the axle, looking at -x (-1) or +x (1). */
     private record AxleHub(String name, double sidewallX, int facing) {
+    }
+
+    /** Where a region of a texture starts, in pixels. */
+    private record Spot(double x, double y) {
     }
 
     /** A quad corner in model pixels with its texture position (0..1, top left = 0, 0). */

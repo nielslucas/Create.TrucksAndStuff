@@ -38,8 +38,8 @@ public final class TruckBogeyVisual implements BogeyVisual {
     private void build(AxleAttributes attributes) {
         builtFor = attributes;
         frames = createInstances(TruckBogeyPartials.frame(attributes.twinTyres()), attributes.axles());
-        leftWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), true), attributes.axles());
-        rightWheels = createInstances(TruckBogeyPartials.wheel(attributes.twinTyres(), false), attributes.axles());
+        leftWheels = createInstances(TruckBogeyPartials.wheel(attributes, true), attributes.axles());
+        rightWheels = createInstances(TruckBogeyPartials.wheel(attributes, false), attributes.axles());
         shafts = createInstances(TruckBogeyPartials.DRIVE_SHAFT, attributes.axles() - 1);
         differentials = createInstances(TruckBogeyPartials.DIFFERENTIAL, attributes.driven() ? attributes.axles() : 0);
 

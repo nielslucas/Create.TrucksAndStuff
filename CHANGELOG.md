@@ -6,7 +6,7 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 
 - Truck Depot: a station for trucks, with a garage door. It works like the Train Station.
 - Truck Casing: put it on road track at a station in assembly mode to place a truck axle.
-- Right-click a truck axle with a wrench to set its axles, tyres and driven.
+- Right-click a truck axle with a wrench to set its axles, tyres, tyre shape and driven.
 - Truck axles stay straight under the truck in a bend. Set an axle to Steering or Fixed in the axle screen: on a steering axle the wheels turn.
 - Set the suspension of a truck axle to Independent in the axle screen: each axle then follows the road by itself.
 - Truck Saddle and Truck Kingpin: put the kingpin of a trailer on the saddle of a tractor and assemble both at the Truck Depot. The trailer turns around the saddle in a bend.
