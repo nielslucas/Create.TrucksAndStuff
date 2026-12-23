@@ -1,8 +1,8 @@
 package net.forshen.createtrucksandstuff.engine;
 
 /**
- * How the engine of one truck sounds right now. It starts when the truck drives off or someone takes the wheel, and
- * goes off a while after the truck was parked.
+ * How the engine of one truck sounds right now. It starts when the truck drives off or someone takes the wheel. It
+ * goes off when the driver lets go of the wheel, or a while after a truck on a schedule came to a stop.
  */
 public final class EngineTone {
     private static final double STANDING_STILL = 0.01;
@@ -20,6 +20,8 @@ public final class EngineTone {
     private int ticksInView;
     private int parkedTicks = TICKS_UNTIL_OFF;
     private int starterTicksLeft;
+    private boolean wasSteered;
+    private boolean wheelReleased;
     private boolean stopsNow;
     private float revs;
     private float volume;
@@ -30,8 +32,16 @@ public final class EngineTone {
         boolean wasRunning = isRunning();
 
         ticksInView = Math.min(ticksInView + 1, TICKS_IN_VIEW + 1);
+        wheelReleased = !steered && (wasSteered || wheelReleased);
+        wasSteered = steered;
         parkedTicks = inUse ? 0 : Math.min(parkedTicks + 1, TICKS_UNTIL_OFF);
         starterTicksLeft = Math.max(starterTicksLeft - 1, 0);
+
+        // a truck that still rolls goes off once it stands still
+        if (wheelReleased && !inUse) {
+            parkedTicks = TICKS_UNTIL_OFF;
+            wheelReleased = false;
+        }
 
         if (!wasRunning && isRunning() && ticksInView > TICKS_IN_VIEW) {
             starterTicksLeft = STARTER_TICKS;

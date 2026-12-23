@@ -113,7 +113,7 @@ class EngineToneTest {
     @Test
     void doesNotStartAgainWhileRunning() {
         tick(100, 0, TOP_SPEED, false);
-        tick(200, TOP_SPEED, TOP_SPEED, true);
+        tick(200, TOP_SPEED, TOP_SPEED, false);
         tick(150, 0, TOP_SPEED, false);
         tick(1, TOP_SPEED, TOP_SPEED, true);
 
@@ -145,7 +145,7 @@ class EngineToneTest {
 
     @Test
     void stopsOnceWhenItGoesOff() {
-        tick(100, TOP_SPEED, TOP_SPEED, true);
+        tick(100, TOP_SPEED, TOP_SPEED, false);
         tick(199, 0, TOP_SPEED, false);
 
         assertFalse(tone.stopsNow());
@@ -164,6 +164,38 @@ class EngineToneTest {
         tick(1, 0, TOP_SPEED, false);
 
         assertFalse(tone.stopsNow());
+    }
+
+    @Test
+    void stopsAsSoonAsTheWheelIsReleased() {
+        tick(100, 0, TOP_SPEED, true);
+        tick(1, 0, TOP_SPEED, false);
+
+        assertTrue(tone.stopsNow());
+        assertFalse(tone.isRunning());
+    }
+
+    @Test
+    void rollsOutBeforeItStops() {
+        tick(100, TOP_SPEED, TOP_SPEED, true);
+        tick(20, 0.5 * TOP_SPEED, TOP_SPEED, false);
+
+        assertTrue(tone.isRunning());
+
+        tick(1, 0, TOP_SPEED, false);
+
+        assertTrue(tone.stopsNow());
+    }
+
+    /** After a driver, a truck on a schedule waits at its depots with a running engine again. */
+    @Test
+    void onlyTheFirstStopAfterSteeringIsImmediate() {
+        tick(100, 0, TOP_SPEED, true);
+        tick(1, 0, TOP_SPEED, false);
+        tick(100, TOP_SPEED, TOP_SPEED, false);
+        tick(100, 0, TOP_SPEED, false);
+
+        assertTrue(tone.isRunning());
     }
 
     private void tick(int ticks, double speed, double topSpeed, boolean steered) {
