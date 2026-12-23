@@ -1,11 +1,20 @@
 package net.forshen.createtrucksandstuff.frame;
 
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Map;
+import net.createmod.catnip.placement.IPlacementHelper;
+import net.forshen.createtrucksandstuff.part.ExtendablePart;
+import net.forshen.createtrucksandstuff.part.PartPlacementHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -17,6 +26,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -25,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * slab. The planks run along the truck. Flatbeds side by side at the same height make one floor; only the open sides get
  * the steel side beam with its reflector stripe.
  */
-public class TruckFlatbedBlock extends Block {
+public class TruckFlatbedBlock extends Block implements ExtendablePart {
     public static final MapCodec<TruckFlatbedBlock> CODEC = simpleCodec(TruckFlatbedBlock::new);
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -65,15 +76,42 @@ public class TruckFlatbedBlock extends Block {
         BlockPos position = context.getClickedPos();
         BlockState state = defaultBlockState().setValue(HALF, placementHalf(context, position));
 
-        state = state.setValue(AXIS, placementAxis(context, position, state.getValue(HALF)));
+        return withJoins(state.setValue(AXIS, placementAxis(context, position, state.getValue(HALF))), context.getLevel(),
+            position);
+    }
+
+    private static BlockState withJoins(BlockState state, BlockGetter level, BlockPos position) {
+        BlockState joined = state;
 
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
+            BlockState neighbourState = level.getBlockState(position.relative(side));
 
-            state = state.setValue(JOINED.get(side), joins(state, neighbourState, side, context.getLevel(), position));
+            joined = joined.setValue(JOINED.get(side), joins(state, neighbourState, side, level, position));
         }
 
-        return state;
+        return joined;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos position,
+        Player player, InteractionHand hand, BlockHitResult hit) {
+        return PartPlacementHelper.extend(stack, state, level, position, player, hand, hit);
+    }
+
+    // only the edge the player points at: a floor that is shut in there must not grow somewhere else
+    @Override
+    public List<Direction> growSides(BlockState state, BlockPos position, Vec3 hit) {
+        return IPlacementHelper.orderedByDistanceExceptAxis(position, hit, Direction.Axis.Y).subList(0, 1);
+    }
+
+    @Override
+    public boolean inRow(BlockState clicked, BlockState other) {
+        return other.getBlock() instanceof TruckFlatbedBlock && other.getValue(HALF) == clicked.getValue(HALF);
+    }
+
+    @Override
+    public BlockState grownState(BlockState placed, BlockState clicked, BlockGetter level, BlockPos position) {
+        return withJoins(placed.setValue(HALF, clicked.getValue(HALF)).setValue(AXIS, clicked.getValue(AXIS)), level, position);
     }
 
     /** Like a slab: on a block's top in the bottom half, under a block in the top half, else the half that was hit. */

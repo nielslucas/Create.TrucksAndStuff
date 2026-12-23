@@ -3,10 +3,19 @@ package net.forshen.createtrucksandstuff.frame;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import net.createmod.catnip.placement.IPlacementHelper;
+import net.forshen.createtrucksandstuff.part.ExtendablePart;
+import net.forshen.createtrucksandstuff.part.PartPlacementHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
@@ -15,6 +24,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -24,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the end of the row and curves down from that fender past the tyre, the others are a flat plate. The Half Block and
  * Full Block shape their open ends inside the block itself.
  */
-public class TruckFenderBlock extends Block {
+public class TruckFenderBlock extends Block implements ExtendablePart {
     public static final MapCodec<TruckFenderBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.BOOL.fieldOf("end_pieces").forGetter(block -> block.endPieces), propertiesCodec())
         .apply(instance, (endPieces, properties) -> new TruckFenderBlock(properties, endPieces)));
@@ -64,14 +75,39 @@ public class TruckFenderBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos position = context.getClickedPos();
-        BlockState state = defaultBlockState().setValue(AXIS, placementAxis(context, position));
+
+        return withJoins(defaultBlockState().setValue(AXIS, placementAxis(context, position)), context.getLevel(), position);
+    }
+
+    private static BlockState withJoins(BlockState state, BlockGetter level, BlockPos position) {
         Direction modelNorth = AxisEnds.modelNorth(state.getValue(AXIS));
-        BlockState northNeighbour = context.getLevel().getBlockState(position.relative(modelNorth));
-        BlockState southNeighbour = context.getLevel().getBlockState(position.relative(modelNorth.getOpposite()));
+        BlockState northNeighbour = level.getBlockState(position.relative(modelNorth));
+        BlockState southNeighbour = level.getBlockState(position.relative(modelNorth.getOpposite()));
 
         return state
             .setValue(JOINED_NORTH, joins(state, northNeighbour))
             .setValue(JOINED_SOUTH, joins(state, southNeighbour));
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos position,
+        Player player, InteractionHand hand, BlockHitResult hit) {
+        return PartPlacementHelper.extend(stack, state, level, position, player, hand, hit);
+    }
+
+    @Override
+    public List<Direction> growSides(BlockState state, BlockPos position, Vec3 hit) {
+        return IPlacementHelper.orderedByDistanceOnlyAxis(position, hit, state.getValue(AXIS));
+    }
+
+    @Override
+    public boolean inRow(BlockState clicked, BlockState other) {
+        return joins(clicked, other);
+    }
+
+    @Override
+    public BlockState grownState(BlockState placed, BlockState clicked, BlockGetter level, BlockPos position) {
+        return withJoins(placed.setValue(AXIS, clicked.getValue(AXIS)), level, position);
     }
 
     /**

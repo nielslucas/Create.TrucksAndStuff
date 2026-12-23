@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.frame;
 
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.part.PartPlacementHelper;
 import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.part.TruckPartRegister;
 import net.minecraft.core.registries.Registries;
@@ -108,6 +109,14 @@ public final class TruckFrames {
             for (DeferredBlock<TruckFrameBlock> frame : TRUCK_FRAME.blocks()) {
                 MovementBehaviour.REGISTRY.register(frame.get(), new TruckFrameMovement());
             }
+
+            PartPlacementHelper.register(TRUCK_FRAME);
+            PartPlacementHelper.register(TRUCK_FENDER);
+            PartPlacementHelper.register(TRUCK_FENDER_HALF_BLOCK);
+            PartPlacementHelper.register(TRUCK_FENDER_FULL_BLOCK);
+            PartPlacementHelper.register(TRUCK_FUEL_TANK);
+            PartPlacementHelper.register(TRUCK_FLATBED);
+            PartPlacementHelper.register(TRUCK_STEEL_DECK);
         });
     }
 }
