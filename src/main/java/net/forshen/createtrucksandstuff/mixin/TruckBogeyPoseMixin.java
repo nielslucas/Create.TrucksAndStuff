@@ -9,7 +9,6 @@ import net.forshen.createtrucksandstuff.bogey.AxleRoad;
 import net.forshen.createtrucksandstuff.bogey.AxleRoadPoints;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
 import net.forshen.createtrucksandstuff.bogey.TruckSteering;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,7 +35,7 @@ public abstract class TruckBogeyPoseMixin {
 
         TruckSteering.offer(TruckSteering.steeringAngle(bogeyYaw, viewYRot));
 
-        if (roadPoints != null) {
+        if (!roadPoints.isEmpty()) {
             TruckSteering.offerAxles(AxleRoad.poses(roadPoints, poseYaw, viewYRot, -viewXRot));
         }
 
@@ -47,15 +46,14 @@ public abstract class TruckBogeyPoseMixin {
         target = "Lnet/createmod/catnip/animation/LerpedFloat;getValue(F)F", ordinal = 1))
     private static float createTrucksAndStuff$levelForIndependentAxles(float bogeyPitch,
         @Local(argsOnly = true) CarriageBogey bogey, @Local(argsOnly = true, ordinal = 2) float partialTicks) {
-        return createTrucksAndStuff$roadPoints(bogey, partialTicks) == null ? bogeyPitch : 0;
+        return createTrucksAndStuff$roadPoints(bogey, partialTicks).isEmpty() ? bogeyPitch : 0;
     }
 
-    /** The road under each axle of a truck bogey with independent suspension; null for every other bogey. */
+    /** The road under each axle of a truck bogey with independent suspension; none for every other bogey. */
     @Unique
-    @Nullable
     private static List<AxleRoad.Point> createTrucksAndStuff$roadPoints(CarriageBogey bogey, float partialTicks) {
         if (bogey.getStyle() != TruckBogeyStyles.TRUCK) {
-            return null;
+            return List.of();
         }
 
         return ((AxleRoadPoints.Holder) bogey).createTrucksAndStuff$roadPoints().at(partialTicks);

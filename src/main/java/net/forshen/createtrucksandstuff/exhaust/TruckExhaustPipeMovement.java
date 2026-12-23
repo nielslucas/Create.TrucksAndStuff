@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Puffs smoke out of the cut end of an exhaust pipe on a moving contraption, on the client: none while it stands, more
@@ -20,6 +21,7 @@ public final class TruckExhaustPipeMovement implements MovementBehaviour {
     private static final double RISING_SPEED = 0.05;
 
     @Override
+    @Nullable
     public ItemStack canBeDisabledVia(MovementContext context) {
         return null;
     }

@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.cargo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -40,12 +41,13 @@ public final class TowerFill {
             .thenComparingInt(index -> index));
 
         while (remaining > 0) {
-            Integer next = nextToFill(groups, order, shown);
+            OptionalInt found = nextToFill(groups, order, shown);
 
-            if (next == null) {
+            if (found.isEmpty()) {
                 break;
             }
 
+            int next = found.getAsInt();
             int given = Math.min(remaining, groups.get(next).capacity - shown[next]);
 
             shown[next] += given;
@@ -84,8 +86,8 @@ public final class TowerFill {
         }
     }
 
-    // the first group in order that has room and stands only on full groups; null when none does
-    private static Integer nextToFill(List<Group> groups, List<Integer> order, int[] shown) {
+    // the first group in order that has room and stands only on full groups; empty when none does
+    private static OptionalInt nextToFill(List<Group> groups, List<Integer> order, int[] shown) {
         for (int index : order) {
             Group group = groups.get(index);
 
@@ -96,10 +98,10 @@ public final class TowerFill {
             boolean standsOnFull = group.below.stream().allMatch(below -> shown[below] >= groups.get(below).capacity);
 
             if (standsOnFull) {
-                return index;
+                return OptionalInt.of(index);
             }
         }
 
-        return null;
+        return OptionalInt.empty();
     }
 }
