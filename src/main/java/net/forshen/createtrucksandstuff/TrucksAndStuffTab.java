@@ -6,6 +6,7 @@ import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.material.TruckMaterials;
+import net.forshen.createtrucksandstuff.part.TruckPartRegister;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.core.registries.Registries;
@@ -29,63 +30,17 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.GRAVEL_LAYERS_ITEM.get());
                 output.accept(TruckMaterials.STEEL_INGOT.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
-                output.accept(TruckFrames.TRUCK_FRAME_ITEM.get());
-                output.accept(TruckFrames.TRUCK_FENDER_ITEM.get());
-                output.accept(TruckFrames.TRUCK_FENDER_HALF_BLOCK_ITEM.get());
-                output.accept(TruckFrames.TRUCK_FENDER_FULL_BLOCK_ITEM.get());
-                output.accept(TruckFrames.TRUCK_FUEL_TANK_ITEM.get());
-                output.accept(TruckFrames.TRUCK_SADDLE_ITEM.get());
-                output.accept(TruckFrames.TRUCK_KINGPIN_ITEM.get());
-                output.accept(TruckFrames.TRUCK_GRILLE_ITEM.get());
-                output.accept(TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get());
-                output.accept(TruckFrames.TRUCK_BULL_BAR_ITEM.get());
-                output.accept(TruckFrames.TRUCK_FLATBED_ITEM.get());
-                output.accept(TruckFrames.TRUCK_STEEL_DECK_ITEM.get());
-                output.accept(TruckFrames.TRUCK_STEEL_DECK_CORNER_ITEM.get());
-                output.accept(TruckFrames.TRUCK_STEEL_DECK_STEP_ITEM.get());
-                output.accept(TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get());
+                acceptLight(output, TruckFrames.PARTS);
                 output.accept(CargoPallets.CARGO_PALLET_ITEM.get());
-                output.accept(TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get());
-                output.accept(TruckDepots.TRUCK_CASING_ITEM.get());
-                output.accept(TruckDepots.TRUCK_CASING_STAIRS_ITEM.get());
-                output.accept(TruckDepots.TRUCK_CASING_STAIRS_CONNECTED_ITEM.get());
-                output.accept(TruckDepots.TRUCK_CASING_SLAB_ITEM.get());
-                output.accept(TruckDepots.TRUCK_CASING_SLAB_CONNECTED_ITEM.get());
-                output.accept(TruckDepots.TRUCK_BODY_PANEL_ITEM.get());
-                output.accept(TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
-                output.accept(TruckDepots.TRUCK_GLASS_PANE_ITEM.get());
-                output.accept(TruckDepots.TRUCK_GLASS_EDGE_PANE_ITEM.get());
-                output.accept(TruckDepots.TRUCK_CAB_DOOR_ITEM.get());
-                output.accept(TruckDepots.TRUCK_DEPOT_ITEM.get());
-                output.accept(TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANE_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_GLASS_EDGE_PANE_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_CAB_DOOR_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FRAME_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FUEL_TANK_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_SADDLE_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_KINGPIN_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_BULL_BAR_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_FLATBED_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_STEP_ITEM.get());
-                output.accept(TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get());
-                output.accept(TruckExhausts.INDUSTRIAL_TRUCK_EXHAUST_PIPE_ITEM.get());
-                output.accept(TruckDepots.INDUSTRIAL_TRUCK_DEPOT_ITEM.get());
-                output.accept(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL_ITEM.get());
+                acceptLight(output, TruckExhausts.PARTS);
+                acceptLight(output, TruckDepots.BODY_PARTS);
+                acceptLight(output, TruckDepots.DEPOT_PARTS);
+                acceptLight(output, TruckSteeringWheels.PARTS);
+                acceptIndustrial(output, TruckDepots.BODY_PARTS);
+                acceptIndustrial(output, TruckFrames.PARTS);
+                acceptIndustrial(output, TruckExhausts.PARTS);
+                acceptIndustrial(output, TruckDepots.DEPOT_PARTS);
+                acceptIndustrial(output, TruckSteeringWheels.PARTS);
             })
             .build());
     }
@@ -95,5 +50,13 @@ public final class TrucksAndStuffTab {
 
     public static void register(IEventBus modEventBus) {
         TABS.register(modEventBus);
+    }
+
+    private static void acceptLight(CreativeModeTab.Output output, TruckPartRegister register) {
+        register.parts().forEach(part -> output.accept(part.lightItem().get()));
+    }
+
+    private static void acceptIndustrial(CreativeModeTab.Output output, TruckPartRegister register) {
+        register.parts().forEach(part -> output.accept(part.industrialItem().get()));
     }
 }

@@ -46,11 +46,11 @@ public final class TruckSteeringWheelPartials {
 
     /** The wheel that belongs to this steering wheel block: dark in an Industrial one. */
     public static PartialModel wheel(BlockState state) {
-        return state.is(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL.get()) ? INDUSTRIAL_WHEEL : WHEEL;
+        return state.is(TruckSteeringWheels.TRUCK_STEERING_WHEEL.industrial()) ? INDUSTRIAL_WHEEL : WHEEL;
     }
 
     public static PartialModel needle(BlockState state) {
-        return state.is(TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL.get()) ? INDUSTRIAL_NEEDLE : NEEDLE;
+        return state.is(TruckSteeringWheels.TRUCK_STEERING_WHEEL.industrial()) ? INDUSTRIAL_NEEDLE : NEEDLE;
     }
 
     private static PartialModel partial(String name) {

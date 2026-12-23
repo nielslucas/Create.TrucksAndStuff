@@ -26,15 +26,13 @@ import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
-import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
-import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GrassColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -67,11 +65,11 @@ public final class CreateTrucksAndStuffClient {
         // Panel joins on its outward face; connected stairs and slabs join the ones beside them, and the casing on their
         // full faces
         TruckCasingCTBehaviour lightCasings = new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED,
-            TruckDepots.TRUCK_CASING::get, TruckDepots.TRUCK_BODY_PANEL::get, TruckFrames.TRUCK_GRILLE_BLOCK::get,
-            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED::get, TruckDepots.TRUCK_CASING_SLAB_CONNECTED::get);
+            TruckDepots.TRUCK_CASING.light(), TruckDepots.TRUCK_BODY_PANEL.light(), TruckFrames.TRUCK_GRILLE_BLOCK.light(),
+            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED.light(), TruckDepots.TRUCK_CASING_SLAB_CONNECTED.light());
         TruckCasingCTBehaviour industrialCasings = new TruckCasingCTBehaviour(INDUSTRIAL_TRUCK_CASING_CONNECTED,
-            TruckDepots.INDUSTRIAL_TRUCK_CASING::get, TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL::get, TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK::get,
-            TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED::get, TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED::get);
+            TruckDepots.TRUCK_CASING.industrial(), TruckDepots.TRUCK_BODY_PANEL.industrial(), TruckFrames.TRUCK_GRILLE_BLOCK.industrial(),
+            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED.industrial(), TruckDepots.TRUCK_CASING_SLAB_CONNECTED.industrial());
 
         for (String casingBlock : List.of("truck_casing", "truck_grille_block", "truck_body_panel",
             "truck_casing_stairs_connected", "truck_casing_slab_connected")) {
@@ -108,38 +106,13 @@ public final class CreateTrucksAndStuffClient {
         event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);
     }
 
-    // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys
+    // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys; an item without them gets
+    // no tooltip
     private static void registerTooltips() {
-        for (Item item : List.of(TruckFrames.TRUCK_FRAME_ITEM.get(), TruckFrames.TRUCK_FENDER_ITEM.get(), TruckFrames.TRUCK_FENDER_HALF_BLOCK_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_FENDER_HALF_BLOCK_ITEM.get(), TruckFrames.TRUCK_FENDER_FULL_BLOCK_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_FENDER_FULL_BLOCK_ITEM.get(), TruckFrames.TRUCK_FUEL_TANK_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_FUEL_TANK_ITEM.get(),
-            TruckFrames.TRUCK_SADDLE_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_SADDLE_ITEM.get(),
-            TruckFrames.TRUCK_KINGPIN_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_KINGPIN_ITEM.get(),
-            TruckFrames.TRUCK_FLATBED_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_CORNER_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_STEP_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_STEP_ITEM.get(), TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_RAISED_STEP_ITEM.get(), TruckDepots.TRUCK_CASING_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get(),
-            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_STAIRS_CONNECTED_ITEM.get(),
-            TruckDepots.TRUCK_CASING_SLAB_CONNECTED_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CASING_SLAB_CONNECTED_ITEM.get(),
-            TruckDepots.TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.SMOOTH_TRUCK_BODY_PANEL_ITEM.get(),
-            TruckDepots.TRUCK_GLASS_EDGE_PANE_ITEM.get(), TruckDepots.TRUCK_GLASS_PANE_ITEM.get(),
-            TruckDepots.INDUSTRIAL_TRUCK_BODY_PANEL_ITEM.get(),
-            TruckDepots.INDUSTRIAL_SMOOTH_TRUCK_BODY_PANEL_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_GLASS_EDGE_PANE_ITEM.get(),
-            TruckDepots.INDUSTRIAL_TRUCK_GLASS_PANE_ITEM.get(),
-            TruckDepots.TRUCK_CAB_DOOR_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_CAB_DOOR_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_FRAME_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_FENDER_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_FLATBED_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_GRILLE_ITEM.get(),
-            TruckFrames.INDUSTRIAL_TRUCK_GRILLE_BLOCK_ITEM.get(), TruckFrames.INDUSTRIAL_TRUCK_BULL_BAR_ITEM.get(),
-            TruckExhausts.INDUSTRIAL_TRUCK_EXHAUST_PIPE_ITEM.get(), TruckDepots.INDUSTRIAL_TRUCK_DEPOT_ITEM.get(),
-            TruckSteeringWheels.INDUSTRIAL_TRUCK_STEERING_WHEEL_ITEM.get(),
-            TruckDepots.TRUCK_DEPOT_ITEM.get(),
-            TruckSteeringWheels.TRUCK_STEERING_WHEEL_ITEM.get(), TruckExhausts.TRUCK_EXHAUST_PIPE_ITEM.get(),
-            TruckFrames.TRUCK_GRILLE_ITEM.get(), TruckFrames.TRUCK_GRILLE_BLOCK_ITEM.get(),
-            TruckFrames.TRUCK_BULL_BAR_ITEM.get(), CargoPallets.CARGO_PALLET_ITEM.get())) {
-            TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
-        }
+        BuiltInRegistries.ITEM.stream()
+            .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(CreateTrucksAndStuff.MOD_ID))
+            .forEach(item -> TooltipModifier.REGISTRY.register(item,
+                new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)));
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

@@ -79,12 +79,12 @@ public final class TruckBogeyBlock extends AbstractBogeyBlock<TruckBogeyBlockEnt
 
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-        return TruckDepots.TRUCK_CASING_ITEM.toStack();
+        return TruckDepots.TRUCK_CASING.lightItem().toStack();
     }
 
     @Override
     public ItemRequirement getRequiredItems(BlockState state, BlockEntity blockEntity) {
-        return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, TruckDepots.TRUCK_CASING_ITEM.toStack());
+        return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, TruckDepots.TRUCK_CASING.lightItem().toStack());
     }
 
     @Override

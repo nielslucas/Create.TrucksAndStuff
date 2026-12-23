@@ -17,7 +17,7 @@ public final class TruckFramePartials {
 
     /** The drive shaft that belongs to this frame: dark in an Industrial frame. */
     public static PartialModel driveShaft(BlockState state) {
-        return state.is(TruckFrames.INDUSTRIAL_TRUCK_FRAME.get()) ? INDUSTRIAL_DRIVE_SHAFT : DRIVE_SHAFT;
+        return state.is(TruckFrames.TRUCK_FRAME.industrial()) ? INDUSTRIAL_DRIVE_SHAFT : DRIVE_SHAFT;
     }
 
     /** Loads this class, so Flywheel knows the model before Minecraft bakes it. */
