@@ -1,0 +1,89 @@
+package net.forshen.createtrucksandstuff.engine;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/** How the engine sounds: silent when parked, idling when steered, higher and louder with speed. */
+class EngineToneTest {
+    private static final double TOP_SPEED = 1.4;
+    private static final double TOLERANCE = 0.01;
+
+    private final EngineTone tone = new EngineTone();
+
+    @Test
+    void silentWhenParked() {
+        tick(100, 0, TOP_SPEED, false);
+
+        assertEquals(0, tone.volume());
+    }
+
+    @Test
+    void idlesWhenSteered() {
+        tick(100, 0, TOP_SPEED, true);
+
+        assertTrue(tone.volume() > 0);
+        assertEquals(1, tone.pitch(), TOLERANCE);
+    }
+
+    @Test
+    void higherAndLouderAtTopSpeed() {
+        tick(100, 0, TOP_SPEED, true);
+
+        float idleVolume = tone.volume();
+
+        tick(100, TOP_SPEED, TOP_SPEED, true);
+
+        assertEquals(1.35, tone.pitch(), TOLERANCE);
+        assertTrue(tone.volume() > idleVolume);
+    }
+
+    @Test
+    void backwardsSoundsTheSame() {
+        tick(100, -TOP_SPEED, TOP_SPEED, true);
+
+        assertEquals(1.35, tone.pitch(), TOLERANCE);
+    }
+
+    @Test
+    void staysInRange() {
+        tick(100, 3 * TOP_SPEED, TOP_SPEED, true);
+
+        assertEquals(1.35, tone.pitch(), TOLERANCE);
+
+        tick(100, 0, 0, true);
+
+        assertEquals(1, tone.pitch(), TOLERANCE);
+    }
+
+    @Test
+    void keepsRunningTenSeconds() {
+        tick(100, TOP_SPEED, TOP_SPEED, false);
+        tick(199, 0, TOP_SPEED, false);
+
+        assertTrue(tone.volume() > 0);
+
+        tick(100, 0, TOP_SPEED, false);
+
+        assertEquals(0, tone.volume());
+    }
+
+    @Test
+    void changesSmoothly() {
+        tick(100, 0, TOP_SPEED, true);
+
+        float idlePitch = tone.pitch();
+
+        tick(1, TOP_SPEED, TOP_SPEED, true);
+
+        assertTrue(tone.pitch() > idlePitch);
+        assertTrue(tone.pitch() - idlePitch < 0.1);
+    }
+
+    private void tick(int ticks, double speed, double topSpeed, boolean steered) {
+        for (int tick = 0; tick < ticks; tick++) {
+            tone.tick(speed, topSpeed, steered);
+        }
+    }
+}
