@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * A pane of glass that stands on a block edge. Panes side by side join into one seamless window; a rim of truck casing
@@ -25,22 +24,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
  */
 public class TruckGlassEdgePaneBlock extends TruckBodyPanelBlock implements IWrenchable {
     public static final MapCodec<TruckGlassEdgePaneBlock> CODEC = simpleCodec(TruckGlassEdgePaneBlock::new);
-    private static final BooleanProperty RIM_NORTH = BooleanProperty.create("rim_north");
-    private static final BooleanProperty RIM_EAST = BooleanProperty.create("rim_east");
-    private static final BooleanProperty RIM_SOUTH = BooleanProperty.create("rim_south");
-    private static final BooleanProperty RIM_WEST = BooleanProperty.create("rim_west");
-    private static final BooleanProperty RIM_UP = BooleanProperty.create("rim_up");
-    private static final BooleanProperty RIM_DOWN = BooleanProperty.create("rim_down");
 
     public TruckGlassEdgePaneBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        BlockState state = defaultBlockState();
-
-        for (Direction direction : DIRECTIONS) {
-            state = state.setValue(rim(direction), false);
-        }
-
-        registerDefaultState(state);
+        registerDefaultState(GlassRim.without(defaultBlockState()));
     }
 
     @Override
@@ -48,21 +35,10 @@ public class TruckGlassEdgePaneBlock extends TruckBodyPanelBlock implements IWre
         return (MapCodec<TruckBodyPanelBlock>) (MapCodec<?>) CODEC;
     }
 
-    private static BooleanProperty rim(Direction direction) {
-        return switch (direction) {
-            case NORTH -> RIM_NORTH;
-            case EAST -> RIM_EAST;
-            case SOUTH -> RIM_SOUTH;
-            case WEST -> RIM_WEST;
-            case UP -> RIM_UP;
-            case DOWN -> RIM_DOWN;
-        };
-    }
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(RIM_NORTH, RIM_EAST, RIM_SOUTH, RIM_WEST, RIM_UP, RIM_DOWN);
+        GlassRim.addTo(builder);
     }
 
     @Nullable
@@ -89,7 +65,7 @@ public class TruckGlassEdgePaneBlock extends TruckBodyPanelBlock implements IWre
         BlockState result = state;
 
         for (Direction direction : DIRECTIONS) {
-            result = result.setValue(rim(direction), isRim(result, direction, level.getBlockState(position.relative(direction))));
+            result = result.setValue(GlassRim.side(direction), isRim(result, direction, level.getBlockState(position.relative(direction))));
         }
 
         return result;
@@ -100,7 +76,7 @@ public class TruckGlassEdgePaneBlock extends TruckBodyPanelBlock implements IWre
         BlockPos position, BlockPos neighborPosition) {
         BlockState updated = super.updateShape(state, direction, neighborState, level, position, neighborPosition);
 
-        return updated.setValue(rim(direction), isRim(updated, direction, neighborState));
+        return updated.setValue(GlassRim.side(direction), isRim(updated, direction, neighborState));
     }
 
     // a pane gets a rim of casing on the side where the glass ends. It goes on without a rim into a pane on the same face

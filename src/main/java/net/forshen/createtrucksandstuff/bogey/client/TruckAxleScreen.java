@@ -90,9 +90,7 @@ public final class TruckAxleScreen extends Screen {
         }
 
         attributes = changed;
-        PacketDistributor.sendToServer(
-            new SetAxleAttributesPayload(position, attributes.axles(), attributes.twinTyres(), attributes.driven(),
-                attributes.steering(), attributes.independent()));
+        PacketDistributor.sendToServer(new SetAxleAttributesPayload(position, attributes));
     }
 
     @Override

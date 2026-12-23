@@ -1,11 +1,14 @@
 package net.forshen.createtrucksandstuff.bogey;
 
+import io.netty.buffer.ByteBuf;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
- * Reads and writes {@link AxleAttributes} in a bogey's data, next to Create's own keys. Create keeps that data with
- * the bogey block, carries it into an assembled carriage and back, and hands it to the renderer.
+ * Reads and writes {@link AxleAttributes} in a packet and in a bogey's data, there next to Create's own keys. Create
+ * keeps that data with the bogey block, carries it into an assembled carriage and back, and hands it to the renderer.
  */
 public final class AxleAttributesData {
     private static final String AXLES_KEY = CreateTrucksAndStuff.MOD_ID + ":axles";
@@ -13,6 +16,15 @@ public final class AxleAttributesData {
     private static final String DRIVEN_KEY = CreateTrucksAndStuff.MOD_ID + ":driven";
     private static final String STEERING_KEY = CreateTrucksAndStuff.MOD_ID + ":steering";
     private static final String INDEPENDENT_KEY = CreateTrucksAndStuff.MOD_ID + ":independent";
+
+    /** The attributes in a packet. They come out as sent, so the receiver still has to check them. */
+    public static final StreamCodec<ByteBuf, AxleAttributes> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.VAR_INT, AxleAttributes::axles,
+        ByteBufCodecs.BOOL, AxleAttributes::twinTyres,
+        ByteBufCodecs.BOOL, AxleAttributes::driven,
+        ByteBufCodecs.BOOL, AxleAttributes::steering,
+        ByteBufCodecs.BOOL, AxleAttributes::independent,
+        AxleAttributes::new);
 
     private AxleAttributesData() {
     }

@@ -32,6 +32,7 @@ public final class AxleAttributesNetwork {
     /** Changes nothing unless the player is near, the chunk is loaded, the block is a truck axle and the values are valid. */
     private static void apply(SetAxleAttributesPayload payload, Player player) {
         BlockPos position = payload.pos();
+        AxleAttributes attributes = payload.attributes();
 
         if (player.distanceToSqr(Vec3.atCenterOf(position)) > MAX_REACH_SQUARED) {
             return;
@@ -45,11 +46,8 @@ public final class AxleAttributesNetwork {
             return;
         }
 
-        AxleAttributes attributes = AxleAttributes.fromRequest(payload.axles(), payload.twinTyres(), payload.driven(),
-            payload.steering(), payload.independent())
-            .orElse(null);
-
-        if (attributes == null) {
+        // a request is never clamped: a wrong axle count is refused
+        if (!AxleAttributes.isValid(attributes.axles())) {
             return;
         }
 
