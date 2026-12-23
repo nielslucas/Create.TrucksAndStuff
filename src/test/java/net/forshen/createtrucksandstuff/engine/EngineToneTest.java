@@ -198,9 +198,50 @@ class EngineToneTest {
         assertTrue(tone.isRunning());
     }
 
+    @Test
+    void goesOffAtOnceAtADepotThatSwitchesOff() {
+        tick(100, TOP_SPEED, TOP_SPEED, false);
+        tickAtDepot(1, false, DepotEngineMode.SWITCH_OFF);
+
+        assertTrue(tone.stopsNow());
+    }
+
+    @Test
+    void keepsRunningAtADepotThatKeepsItOn() {
+        tick(100, TOP_SPEED, TOP_SPEED, false);
+        tickAtDepot(1000, false, DepotEngineMode.KEEP_RUNNING);
+
+        assertTrue(tone.isRunning());
+    }
+
+    @Test
+    void aDepotDoesNotSwitchOffUnderADriver() {
+        tickAtDepot(100, true, DepotEngineMode.SWITCH_OFF);
+
+        assertTrue(tone.isRunning());
+    }
+
+    @Test
+    void releasingTheWheelBeatsADepotThatKeepsItOn() {
+        tickAtDepot(100, true, DepotEngineMode.KEEP_RUNNING);
+        tickAtDepot(1, false, DepotEngineMode.KEEP_RUNNING);
+
+        assertTrue(tone.stopsNow());
+
+        tickAtDepot(100, false, DepotEngineMode.KEEP_RUNNING);
+
+        assertFalse(tone.isRunning());
+    }
+
     private void tick(int ticks, double speed, double topSpeed, boolean steered) {
         for (int tick = 0; tick < ticks; tick++) {
-            tone.tick(speed, topSpeed, steered);
+            tone.tick(speed, topSpeed, steered, null);
+        }
+    }
+
+    private void tickAtDepot(int ticks, boolean steered, DepotEngineMode depot) {
+        for (int tick = 0; tick < ticks; tick++) {
+            tone.tick(0, TOP_SPEED, steered, depot);
         }
     }
 }

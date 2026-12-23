@@ -1,8 +1,10 @@
 package net.forshen.createtrucksandstuff.engine;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * How the engine of one truck sounds right now. It starts when the truck drives off or someone takes the wheel. It
- * goes off when the driver lets go of the wheel, or a while after a truck on a schedule came to a stop.
+ * goes off when the driver lets go of the wheel, at a depot that says so, or a while after it came to a stop elsewhere.
  */
 public final class EngineTone {
     private static final double STANDING_STILL = 0.01;
@@ -20,28 +22,23 @@ public final class EngineTone {
     private int ticksInView;
     private int parkedTicks = TICKS_UNTIL_OFF;
     private int starterTicksLeft;
-    private boolean wasSteered;
-    private boolean wheelReleased;
+    // someone drove the truck to where it is now, so it does not do what the depot says
+    private boolean parkedByDriver;
+    private boolean stoodStill;
     private boolean stopsNow;
     private float revs;
     private float volume;
 
-    public void tick(double blocksPerTick, double topSpeed, boolean steered) {
+    /** The depot is the setting of the depot the truck stands at, null anywhere else. */
+    public void tick(double blocksPerTick, double topSpeed, boolean steered, @Nullable DepotEngineMode depot) {
         double speed = Math.abs(blocksPerTick);
-        boolean inUse = steered || speed > STANDING_STILL;
+        boolean standing = speed <= STANDING_STILL;
         boolean wasRunning = isRunning();
 
         ticksInView = Math.min(ticksInView + 1, TICKS_IN_VIEW + 1);
-        wheelReleased = !steered && (wasSteered || wheelReleased);
-        wasSteered = steered;
-        parkedTicks = inUse ? 0 : Math.min(parkedTicks + 1, TICKS_UNTIL_OFF);
+        rememberDriver(steered, standing);
+        parkedTicks = nextParkedTicks(steered, standing, depot);
         starterTicksLeft = Math.max(starterTicksLeft - 1, 0);
-
-        // a truck that still rolls goes off once it stands still
-        if (wheelReleased && !inUse) {
-            parkedTicks = TICKS_UNTIL_OFF;
-            wheelReleased = false;
-        }
 
         if (!wasRunning && isRunning() && ticksInView > TICKS_IN_VIEW) {
             starterTicksLeft = STARTER_TICKS;
@@ -59,6 +56,42 @@ public final class EngineTone {
         if (!loopRuns && volume < SILENT) {
             volume = 0;
         }
+    }
+
+    /** Until the truck stood still and drove off again without a driver. */
+    private void rememberDriver(boolean steered, boolean standing) {
+        if (steered) {
+            parkedByDriver = true;
+            stoodStill = false;
+
+            return;
+        }
+
+        if (standing) {
+            stoodStill = true;
+
+            return;
+        }
+
+        if (stoodStill) {
+            parkedByDriver = false;
+        }
+    }
+
+    private int nextParkedTicks(boolean steered, boolean standing, @Nullable DepotEngineMode depot) {
+        if (steered || !standing) {
+            return 0;
+        }
+
+        if (parkedByDriver || depot == DepotEngineMode.SWITCH_OFF) {
+            return TICKS_UNTIL_OFF;
+        }
+
+        if (depot == DepotEngineMode.KEEP_RUNNING) {
+            return 0;
+        }
+
+        return Math.min(parkedTicks + 1, TICKS_UNTIL_OFF);
     }
 
     public boolean isRunning() {

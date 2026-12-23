@@ -5,6 +5,7 @@ import net.forshen.createtrucksandstuff.bogey.RailBogeyWrench;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
+import net.forshen.createtrucksandstuff.depot.DepotEngineNetwork;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.engine.TruckEngines;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
@@ -32,6 +33,7 @@ public final class CreateTrucksAndStuff {
         TruckEngines.register(modEventBus);
         TruckBogeyStyles.init();
         modEventBus.addListener(AxleAttributesNetwork::register);
+        modEventBus.addListener(DepotEngineNetwork::register);
         RailBogeyWrench.register();
         RoadGround.register(modEventBus);
         TrucksAndStuffTab.register(modEventBus);

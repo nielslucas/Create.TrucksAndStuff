@@ -8,6 +8,8 @@ import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEnt
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.CarriageSounds;
 import net.forshen.createtrucksandstuff.TruckTopSpeed;
+import net.forshen.createtrucksandstuff.engine.DepotEngineMode;
+import net.forshen.createtrucksandstuff.engine.DepotStops;
 import net.forshen.createtrucksandstuff.engine.EngineTone;
 import net.forshen.createtrucksandstuff.engine.TruckEngines;
 import net.forshen.createtrucksandstuff.engine.client.TruckEngineSound;
@@ -17,6 +19,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -52,7 +55,8 @@ public abstract class CarriageSoundsMixin {
 
         double speed = entity.position().distanceTo(entity.getPrevPositionVec());
 
-        createTrucksAndStuff$tone.tick(speed, TruckTopSpeed.blocksPerTick(), createTrucksAndStuff$isSteered());
+        createTrucksAndStuff$tone.tick(speed, TruckTopSpeed.blocksPerTick(), createTrucksAndStuff$isSteered(),
+            createTrucksAndStuff$depotMode());
 
         Minecraft minecraft = Minecraft.getInstance();
         SoundManager soundManager = minecraft.getSoundManager();
@@ -142,6 +146,15 @@ public abstract class CarriageSoundsMixin {
     @Unique
     private boolean createTrucksAndStuff$isTruck() {
         return TruckEngines.isTruck(entity.getCarriage().train);
+    }
+
+    /** A depot only keeps the engine of a truck on a schedule running: any other truck may stand there forever. */
+    @Unique
+    @Nullable
+    private DepotEngineMode createTrucksAndStuff$depotMode() {
+        DepotEngineMode mode = DepotStops.CLIENT.modeFor(entity.getCarriage().train.id, entity.level().getGameTime());
+
+        return mode == DepotEngineMode.KEEP_RUNNING && !entity.hasSchedule() ? null : mode;
     }
 
     @Unique

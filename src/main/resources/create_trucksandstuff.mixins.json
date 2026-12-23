@@ -25,6 +25,7 @@
     "CarriageCouplingRendererMixin",
     "CarriageSoundsMixin",
     "SegmentAnglesMixin",
+    "StationScreenEngineMixin",
     "StationScreenTextsMixin",
     "TrackRendererMixin",
     "TrackVisualMixin",
