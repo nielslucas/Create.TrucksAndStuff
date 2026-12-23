@@ -1,5 +1,7 @@
 package net.forshen.createtrucksandstuff.frame;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -25,6 +27,17 @@ class TruckSaddleModelTest {
             assertTrue(boxes.stream().anyMatch(box -> box[1][1] == 8), model + ": no plate reaching y 8");
             assertTrue(boxes.stream().allMatch(box -> box[0][1] >= 0 && box[1][1] <= 8),
                 model + ": not inside the lower half of its block");
+        }
+    }
+
+    @Test
+    void lockFillsTheSlotBehindThePin() throws IOException {
+        for (String model : List.of("truck_saddle_lock", "industrial_truck_saddle_lock")) {
+            List<double[][]> boxes = TruckFrameModelTest.readBoxes(MODELS.resolve(model + ".json"));
+
+            assertEquals(1, boxes.size(), model);
+            // between the two rear plates, from the pin (z 6-10) to the rear edge, level with the plate
+            assertArrayEquals(new double[][] {{4, 5, 10}, {12, 8, 16}}, boxes.getFirst(), model);
         }
     }
 
@@ -76,7 +89,8 @@ class TruckSaddleModelTest {
         String kingpin = Files.readString(ASSETS.resolve("blockstates/truck_kingpin.json"));
 
         for (String facing : List.of("north", "east", "south", "west")) {
-            assertTrue(saddle.contains("\"facing=" + facing + "\""), "saddle has no " + facing);
+            assertTrue(saddle.contains("{\"facing\": \"" + facing + "\"}"), "saddle has no " + facing);
+            assertTrue(saddle.contains("{\"facing\": \"" + facing + "\", \"closed\": \"true\"}"), "saddle has no closed " + facing);
         }
 
         for (String axis : List.of("x", "z")) {

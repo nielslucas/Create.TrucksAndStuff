@@ -1,0 +1,7 @@
+{
+  "parent": "block/block",
+  "textures": {"t": "create_trucksandstuff:block/industrial_truck_saddle", "particle": "create_trucksandstuff:block/industrial_truck_saddle"},
+  "elements": [
+    {"name": "lock", "from": [4, 5, 10], "to": [12, 8, 16], "faces": {"north": {"uv": [4, 8, 12, 11], "texture": "#t"}, "south": {"uv": [4, 8, 12, 11], "texture": "#t"}, "up": {"uv": [4, 10, 12, 16], "texture": "#t"}, "down": {"uv": [4, 0, 12, 6], "texture": "#t"}}}
+  ]
+}
