@@ -56,7 +56,14 @@ public abstract class CarriageSoundsMixin {
             return;
         }
 
-        SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+        Minecraft minecraft = Minecraft.getInstance();
+        SoundManager soundManager = minecraft.getSoundManager();
+
+        // Minecraft drops a muted sound but may keep calling it active: let go of it, so a new one starts after unmuting
+        if (minecraft.options.getSoundSourceVolume(SoundSource.NEUTRAL) <= 0) {
+            createTrucksAndStuff$stopEngine();
+            return;
+        }
 
         // also starts it again after the sounds were reloaded
         if (createTrucksAndStuff$engine != null && soundManager.isActive(createTrucksAndStuff$engine)) {
@@ -90,10 +97,18 @@ public abstract class CarriageSoundsMixin {
     }
 
     @Inject(method = "stop", at = @At("HEAD"))
-    private void createTrucksAndStuff$stopEngine(CallbackInfo callback) {
-        if (createTrucksAndStuff$engine != null) {
-            Minecraft.getInstance().getSoundManager().stop(createTrucksAndStuff$engine);
+    private void createTrucksAndStuff$stopWithTrain(CallbackInfo callback) {
+        createTrucksAndStuff$stopEngine();
+    }
+
+    @Unique
+    private void createTrucksAndStuff$stopEngine() {
+        if (createTrucksAndStuff$engine == null) {
+            return;
         }
+
+        Minecraft.getInstance().getSoundManager().stop(createTrucksAndStuff$engine);
+        createTrucksAndStuff$engine = null;
     }
 
     @Unique
