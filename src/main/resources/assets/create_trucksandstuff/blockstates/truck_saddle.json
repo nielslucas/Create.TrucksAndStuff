@@ -1,8 +1,12 @@
 {
-  "variants": {
-    "facing=north": {"model": "create_trucksandstuff:block/truck_saddle"},
-    "facing=east": {"model": "create_trucksandstuff:block/truck_saddle", "y": 90},
-    "facing=south": {"model": "create_trucksandstuff:block/truck_saddle", "y": 180},
-    "facing=west": {"model": "create_trucksandstuff:block/truck_saddle", "y": 270}
-  }
+  "multipart": [
+    {"when": {"facing": "north"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle"}},
+    {"when": {"facing": "north", "closed": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle_lock"}},
+    {"when": {"facing": "east"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle", "y": 90}},
+    {"when": {"facing": "east", "closed": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle_lock", "y": 90}},
+    {"when": {"facing": "south"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle", "y": 180}},
+    {"when": {"facing": "south", "closed": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle_lock", "y": 180}},
+    {"when": {"facing": "west"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle", "y": 270}},
+    {"when": {"facing": "west", "closed": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_saddle_lock", "y": 270}}
+  ]
 }
