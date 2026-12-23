@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -110,10 +111,7 @@ public class ConnectedTruckCasingSlabBlock extends SlabBlock implements IWrencha
         BlockPos position = context.getClickedPos();
         BlockState turned = state.setValue(QUARTER, state.getValue(QUARTER).next());
 
-        level.setBlock(position, turned.setValue(SHAPE, cornerShape(turned, level, position)), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, turned.setValue(SHAPE, cornerShape(turned, level, position)));
     }
 
     // a truck turns its blocks with it, so the quarter turns too

@@ -8,9 +8,9 @@ import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointTyp
 import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.track.TrackTargetingBlockItem;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.part.Looks;
 import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.part.TruckPartRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
@@ -30,7 +30,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The truck casing (puts truck axles on road track at a station) and the truck depot (a station for trucks). */
 public final class TruckDepots {
-    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister<ArmInteractionPointType> ARM_POINT_TYPES =
@@ -70,19 +69,15 @@ public final class TruckDepots {
     public static final TruckPart<TruckGlassPaneBlock> TRUCK_GLASS_PANE =
         BODY_PARTS.register("truck_glass_pane", () -> new TruckGlassPaneBlock(glassProperties()));
     // the same panes after a wrench click, joining their neighbours like a vanilla glass pane; no item of their own
-    public static final DeferredBlock<TruckGlassPaneConnectedBlock> TRUCK_GLASS_PANE_CONNECTED =
-        BLOCKS.register("truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
-    public static final DeferredBlock<TruckGlassPaneConnectedBlock> INDUSTRIAL_TRUCK_GLASS_PANE_CONNECTED =
-        BLOCKS.register("industrial_truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
+    public static final Looks<DeferredBlock<TruckGlassPaneConnectedBlock>> TRUCK_GLASS_PANE_CONNECTED =
+        BODY_PARTS.registerBlocks("truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
 
     // a pane of glass that stands on a block edge, for the windshield and windows of a cab
     public static final TruckPart<TruckGlassEdgePaneBlock> TRUCK_GLASS_EDGE_PANE =
         BODY_PARTS.register("truck_glass_edge_pane", () -> new TruckGlassEdgePaneBlock(glassProperties()));
     // an Edge Pane after a wrench click: half its width, for a corner; no item of its own
-    public static final DeferredBlock<TruckGlassHalfEdgePaneBlock> TRUCK_GLASS_HALF_EDGE_PANE =
-        BLOCKS.register("truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
-    public static final DeferredBlock<TruckGlassHalfEdgePaneBlock> INDUSTRIAL_TRUCK_GLASS_HALF_EDGE_PANE =
-        BLOCKS.register("industrial_truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
+    public static final Looks<DeferredBlock<TruckGlassHalfEdgePaneBlock>> TRUCK_GLASS_HALF_EDGE_PANE =
+        BODY_PARTS.registerBlocks("truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
 
     // a hinged door for the cab wall, as thin as a body panel
     public static final TruckPart<TruckCabDoorBlock> TRUCK_CAB_DOOR = BODY_PARTS.register("truck_cab_door",
@@ -112,23 +107,24 @@ public final class TruckDepots {
     // the glass panes of the same kind (light or Industrial) as the given one: the wrench swaps between them, and only
     // panes of one kind join into one window
     static TruckGlassPaneBlock flatPane(Block sameKind) {
-        return isIndustrial(sameKind) ? TRUCK_GLASS_PANE.industrial().get() : TRUCK_GLASS_PANE.light().get();
+        return TRUCK_GLASS_PANE.look(isIndustrial(sameKind)).get();
     }
 
     static TruckGlassPaneConnectedBlock connectedPane(Block sameKind) {
-        return isIndustrial(sameKind) ? INDUSTRIAL_TRUCK_GLASS_PANE_CONNECTED.get() : TRUCK_GLASS_PANE_CONNECTED.get();
+        return TRUCK_GLASS_PANE_CONNECTED.pick(isIndustrial(sameKind)).get();
     }
 
     static TruckGlassEdgePaneBlock edgePane(Block sameKind) {
-        return isIndustrial(sameKind) ? TRUCK_GLASS_EDGE_PANE.industrial().get() : TRUCK_GLASS_EDGE_PANE.light().get();
+        return TRUCK_GLASS_EDGE_PANE.look(isIndustrial(sameKind)).get();
     }
 
     static TruckGlassHalfEdgePaneBlock halfEdgePane(Block sameKind) {
-        return isIndustrial(sameKind) ? INDUSTRIAL_TRUCK_GLASS_HALF_EDGE_PANE.get() : TRUCK_GLASS_HALF_EDGE_PANE.get();
+        return TRUCK_GLASS_HALF_EDGE_PANE.pick(isIndustrial(sameKind)).get();
     }
 
-    private static boolean isIndustrial(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block).getPath().startsWith("industrial_");
+    private static boolean isIndustrial(Block pane) {
+        return pane == TRUCK_GLASS_PANE.industrial().get() || pane == TRUCK_GLASS_PANE_CONNECTED.industrial().get()
+            || pane == TRUCK_GLASS_EDGE_PANE.industrial().get() || pane == TRUCK_GLASS_HALF_EDGE_PANE.industrial().get();
     }
 
     private static BlockBehaviour.Properties glassProperties() {
@@ -156,7 +152,6 @@ public final class TruckDepots {
     public static void register(IEventBus modEventBus) {
         BODY_PARTS.register(modEventBus);
         DEPOT_PARTS.register(modEventBus);
-        BLOCKS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         ARM_POINT_TYPES.register(modEventBus);
         modEventBus.addListener(TruckDepotBlockEntity::registerCapabilities);

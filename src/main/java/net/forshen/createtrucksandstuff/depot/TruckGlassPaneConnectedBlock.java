@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.depot;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -9,9 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -113,10 +114,7 @@ public class TruckGlassPaneConnectedBlock extends IronBarsBlock implements IWren
 
         TruckGlassPaneBlock flat = TruckDepots.flatPane(this);
 
-        level.setBlock(position, flat.placedState(level, position, axis, state.getValue(WATERLOGGED)), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, flat.placedState(level, position, axis, state.getValue(WATERLOGGED)));
     }
 
     @Override

@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.depot;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import javax.annotation.Nullable;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -152,10 +153,7 @@ public class TruckGlassPaneBlock extends Block implements SimpleWaterloggedBlock
         TruckGlassPaneConnectedBlock connected = TruckDepots.connectedPane(this);
         BlockState connectedState = connected.defaultBlockState().setValue(TruckGlassPaneConnectedBlock.WATERLOGGED, state.getValue(WATERLOGGED));
 
-        level.setBlock(position, connected.withNeighbours(connectedState, level, position), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, connected.withNeighbours(connectedState, level, position));
     }
 
     // a truck that turns takes its panes along: the axis and the rims turn with it

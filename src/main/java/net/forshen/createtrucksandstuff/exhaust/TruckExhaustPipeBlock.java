@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.exhaust;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -148,13 +149,7 @@ public class TruckExhaustPipeBlock extends Block implements IWrenchable {
     /** Switches to the next piece. Create's default would turn the clamps on a top or bottom click instead. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos position = context.getClickedPos();
-
-        level.setBlock(position, withPiece(state, piece(state).next()), UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, withPiece(state, piece(state).next()));
     }
 
     @Override

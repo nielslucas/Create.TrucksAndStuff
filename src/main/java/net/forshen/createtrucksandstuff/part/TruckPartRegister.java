@@ -19,8 +19,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * are registered in.
  */
 public final class TruckPartRegister {
-    private static final String INDUSTRIAL_PREFIX = "industrial_";
-
     private final DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private final DeferredRegister.Items items = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
     private final List<TruckPart<?>> parts = new ArrayList<>();
@@ -32,16 +30,23 @@ public final class TruckPartRegister {
 
     /** The part with an item of its own kind. Both functions are called once for each look. */
     public <B extends Block> TruckPart<B> register(String id, Supplier<B> block, Function<B, BlockItem> item) {
-        String industrialId = INDUSTRIAL_PREFIX + id;
-        DeferredBlock<B> light = blocks.register(id, block);
-        DeferredBlock<B> industrial = blocks.register(industrialId, block);
-        DeferredItem<BlockItem> lightItem = items.register(id, () -> item.apply(light.get()));
-        DeferredItem<BlockItem> industrialItem = items.register(industrialId, () -> item.apply(industrial.get()));
-        TruckPart<B> part = new TruckPart<>(light, industrial, lightItem, industrialItem);
+        Looks<DeferredBlock<B>> partBlocks = registerBlocks(id, block);
+        DeferredBlock<B> light = partBlocks.light();
+        DeferredBlock<B> industrial = partBlocks.industrial();
+        TruckPart<B> part = new TruckPart<>(light, industrial, registerItem(light, item), registerItem(industrial, item));
 
         parts.add(part);
 
         return part;
+    }
+
+    private <B extends Block> DeferredItem<BlockItem> registerItem(DeferredBlock<B> block, Function<B, BlockItem> item) {
+        return items.register(block.getId().getPath(), () -> item.apply(block.get()));
+    }
+
+    /** Only the blocks, without items: for a block that another part turns into. */
+    public <B extends Block> Looks<DeferredBlock<B>> registerBlocks(String id, Supplier<B> block) {
+        return Looks.of(id, name -> blocks.register(name, block));
     }
 
     /** The parts in the order they were registered in. */

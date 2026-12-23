@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.depot;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import javax.annotation.Nullable;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -140,10 +141,7 @@ public class TruckGlassEdgePaneBlock extends TruckBodyPanelBlock implements IWre
         TruckGlassHalfEdgePaneBlock half = TruckDepots.halfEdgePane(this);
         boolean waterlogged = state.getValue(BlockStateProperties.WATERLOGGED);
 
-        level.setBlock(position, half.placedState(level, position, facing, true, waterlogged), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, half.placedState(level, position, facing, true, waterlogged));
     }
 
     @Nullable

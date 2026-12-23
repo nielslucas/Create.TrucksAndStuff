@@ -6,6 +6,7 @@ import java.util.List;
 import net.createmod.catnip.placement.IPlacementHelper;
 import net.forshen.createtrucksandstuff.part.ExtendablePart;
 import net.forshen.createtrucksandstuff.part.PartPlacementHelper;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -37,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * on each side that has no tank next to it. The wrench switches a cover plate on top on and off: the Truck Fender's
  * plate, so it closes the gap up to the body and lines up with the fenders beside it.
  */
-public class TruckFuelTankBlock extends Block implements IWrenchable, ExtendablePart {
+public class TruckFuelTankBlock extends Block implements IWrenchable, ExtendablePart, AlongTruck {
     public static final MapCodec<TruckFuelTankBlock> CODEC = simpleCodec(TruckFuelTankBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     /** A tank joins on the model's north or south end; see {@link AxisEnds} for where that is in the world. */
@@ -72,7 +73,7 @@ public class TruckFuelTankBlock extends Block implements IWrenchable, Extendable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos position = context.getClickedPos();
 
-        return withJoins(defaultBlockState().setValue(AXIS, placementAxis(context, position)), context.getLevel(), position);
+        return withJoins(defaultBlockState().setValue(AXIS, AlongTruck.placementAxis(context)), context.getLevel(), position);
     }
 
     private static BlockState withJoins(BlockState state, BlockGetter level, BlockPos position) {
@@ -104,24 +105,6 @@ public class TruckFuelTankBlock extends Block implements IWrenchable, Extendable
     @Override
     public BlockState grownState(BlockState placed, BlockState clicked, BlockGetter level, BlockPos position) {
         return withJoins(placed.setValue(AXIS, clicked.getValue(AXIS)), level, position);
-    }
-
-    /**
-     * Along the truck: the axis of a truck frame, fender or tank next to it. With none, across the player's view, since a
-     * player places tanks standing beside the truck and looking at its side.
-     */
-    private static Direction.Axis placementAxis(BlockPlaceContext context, BlockPos position) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
-            Block neighbour = neighbourState.getBlock();
-
-            if (neighbour instanceof TruckFrameBlock || neighbour instanceof TruckFenderBlock
-                || neighbour instanceof TruckFuelTankBlock) {
-                return neighbourState.getValue(AXIS);
-            }
-        }
-
-        return context.getHorizontalDirection().getClockWise().getAxis();
     }
 
     @Override
@@ -159,13 +142,7 @@ public class TruckFuelTankBlock extends Block implements IWrenchable, Extendable
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos position = context.getClickedPos();
-
-        level.setBlock(position, state.cycle(PANEL), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, state.cycle(PANEL));
     }
 
     @Override
