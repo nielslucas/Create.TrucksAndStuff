@@ -92,8 +92,8 @@ public final class TruckBogeyRenderer implements BogeyRenderer {
         // always taken, so what is offered for this bogey never reaches another one
         List<AxlePose> axles = TruckSteering.takeAxles(attributes);
         PartialModel frame = TruckBogeyPartials.frame(attributes.twinTyres());
-        PartialModel leftWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), true);
-        PartialModel rightWheel = TruckBogeyPartials.wheel(attributes.twinTyres(), false);
+        PartialModel leftWheel = TruckBogeyPartials.wheel(attributes, true);
+        PartialModel rightWheel = TruckBogeyPartials.wheel(attributes, false);
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
 
         for (ShaftPose shaft : ShaftPose.between(axles, DRIVE_SHAFT_CENTRE_Y)) {

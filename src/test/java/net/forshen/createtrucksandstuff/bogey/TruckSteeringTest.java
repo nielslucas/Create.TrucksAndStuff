@@ -95,7 +95,7 @@ class TruckSteeringTest {
         assertEquals(25, TruckSteering.take(), TOLERANCE);
     }
 
-    private static final AxleAttributes STEERING = new AxleAttributes(2, false, false, true, true);
+    private static final AxleAttributes STEERING = new AxleAttributes(2, false, false, false, true, true);
     private static final AxleAttributes FIXED = STEERING.withSteering(false);
     private static final List<AxlePose> OFFERED = List.of(new AxlePose(1, 0.25f, 5, 10), new AxlePose(-1, 0, 0, 3));
 

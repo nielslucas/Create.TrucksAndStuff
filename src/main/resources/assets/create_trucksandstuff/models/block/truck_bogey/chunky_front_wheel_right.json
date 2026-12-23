@@ -1,0 +1,29 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "create_trucksandstuff:block/truck_tyre"
+  },
+  "children": {
+    "tyres": {
+      "loader": "neoforge:obj",
+      "model": "create_trucksandstuff:models/block/truck_bogey/chunky_front_tyre_right.obj",
+      "flip_v": true,
+      "ambientocclusion": false,
+      "textures": {
+        "rubber": "create_trucksandstuff:block/truck_tyre",
+        "cog": "create_trucksandstuff:block/truck_tyre_cog",
+        "particle": "create_trucksandstuff:block/truck_tyre"
+      }
+    },
+    "parts": {
+      "textures": {
+        "hub": "create_trucksandstuff:block/truck_tyre_hub",
+        "rim": "create:block/andesite_casing",
+        "particle": "create:block/andesite_casing"
+      },
+      "elements": [
+        {"name": "hub_right", "from": [28.45, 4, 4], "to": [29.95, 12, 12], "faces": {"north": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}, "east": {"uv": [0, 0, 8, 8], "texture": "#hub"}, "south": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}, "up": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}, "down": {"uv": [8, 0, 9.5, 8], "texture": "#hub"}}}
+      ]
+    }
+  }
+}
