@@ -20,6 +20,7 @@ public final class EngineTone {
     private int ticksInView;
     private int parkedTicks = TICKS_UNTIL_OFF;
     private int starterTicksLeft;
+    private boolean stopsNow;
     private float revs;
     private float volume;
 
@@ -35,6 +36,8 @@ public final class EngineTone {
         if (!wasRunning && isRunning() && ticksInView > TICKS_IN_VIEW) {
             starterTicksLeft = STARTER_TICKS;
         }
+
+        stopsNow = wasRunning && !isRunning();
 
         boolean loopRuns = isRunning() && starterTicksLeft == 0;
         float targetRevs = (float) Math.min(speed / Math.max(topSpeed, STANDING_STILL), 1);
@@ -55,6 +58,11 @@ public final class EngineTone {
     /** Only in the tick in which the engine starts. */
     public boolean startsNow() {
         return starterTicksLeft == STARTER_TICKS;
+    }
+
+    /** Only in the tick in which the engine goes off. */
+    public boolean stopsNow() {
+        return stopsNow;
     }
 
     public float pitch() {

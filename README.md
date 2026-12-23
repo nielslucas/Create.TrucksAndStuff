@@ -8,4 +8,4 @@ Roads for Create.
 
 ## Credits
 
-Truck engine sound: made from [FORD LTL 9000 engine start and idle](https://freesound.org/people/YellowJacketStudios/sounds/435656/) by YellowJacketStudios (CC0).
+Truck engine sounds: made from [FORD LTL 9000 engine start and idle](https://freesound.org/people/YellowJacketStudios/sounds/435656/) and [back up and engine shutdown](https://freesound.org/people/YellowJacketStudios/sounds/435667/) by YellowJacketStudios (CC0).

@@ -11,6 +11,12 @@
       {"name": "create_trucksandstuff:truck_engine_start", "attenuation_distance": 48}
     ]
   },
+  "truck_engine_stop": {
+    "subtitle": "subtitles.create_trucksandstuff.truck_engine_stop",
+    "sounds": [
+      {"name": "create_trucksandstuff:truck_engine_stop", "attenuation_distance": 48}
+    ]
+  },
   "truck_rumble": {
     "subtitle": "subtitles.create_trucksandstuff.truck_rumble",
     "sounds": [

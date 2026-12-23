@@ -36,7 +36,7 @@ public abstract class CarriageSoundsMixin {
     @Unique
     private EngineTone createTrucksAndStuff$tone;
     @Unique
-    private TruckEngineSound createTrucksAndStuff$starter;
+    private TruckEngineSound createTrucksAndStuff$startOrStop;
     @Unique
     private TruckEngineSound createTrucksAndStuff$engine;
 
@@ -64,8 +64,11 @@ public abstract class CarriageSoundsMixin {
         }
 
         if (createTrucksAndStuff$tone.startsNow()) {
-            createTrucksAndStuff$starter = TruckEngineSound.starter(entity, createTrucksAndStuff$tone);
-            soundManager.play(createTrucksAndStuff$starter);
+            createTrucksAndStuff$playOnce(TruckEngineSound.starter(entity, createTrucksAndStuff$tone));
+        }
+
+        if (createTrucksAndStuff$tone.stopsNow()) {
+            createTrucksAndStuff$playOnce(TruckEngineSound.shutdown(entity, createTrucksAndStuff$tone));
         }
 
         if (createTrucksAndStuff$tone.volume() == 0) {
@@ -108,13 +111,26 @@ public abstract class CarriageSoundsMixin {
         createTrucksAndStuff$stopEngine();
     }
 
+    /** Starting again while the engine still shudders to a stop cuts that off. */
+    @Unique
+    private void createTrucksAndStuff$playOnce(TruckEngineSound sound) {
+        SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+
+        if (createTrucksAndStuff$startOrStop != null) {
+            soundManager.stop(createTrucksAndStuff$startOrStop);
+        }
+
+        createTrucksAndStuff$startOrStop = sound;
+        soundManager.play(sound);
+    }
+
     @Unique
     private void createTrucksAndStuff$stopEngine() {
         SoundManager soundManager = Minecraft.getInstance().getSoundManager();
 
-        if (createTrucksAndStuff$starter != null) {
-            soundManager.stop(createTrucksAndStuff$starter);
-            createTrucksAndStuff$starter = null;
+        if (createTrucksAndStuff$startOrStop != null) {
+            soundManager.stop(createTrucksAndStuff$startOrStop);
+            createTrucksAndStuff$startOrStop = null;
         }
 
         if (createTrucksAndStuff$engine != null) {

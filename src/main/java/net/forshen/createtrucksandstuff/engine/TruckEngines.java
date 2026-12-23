@@ -16,6 +16,8 @@ public final class TruckEngines {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TRUCK_ENGINE_START =
         SOUND_EVENTS.register("truck_engine_start", SoundEvent::createVariableRangeEvent);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRUCK_ENGINE_STOP =
+        SOUND_EVENTS.register("truck_engine_stop", SoundEvent::createVariableRangeEvent);
     public static final DeferredHolder<SoundEvent, SoundEvent> TRUCK_ENGINE_IDLE =
         SOUND_EVENTS.register("truck_engine_idle", SoundEvent::createVariableRangeEvent);
 

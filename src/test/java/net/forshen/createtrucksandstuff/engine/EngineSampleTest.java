@@ -16,7 +16,7 @@ class EngineSampleTest {
     private static final int CHANNELS = 39;
 
     @ParameterizedTest
-    @ValueSource(strings = {"truck_engine_idle", "truck_engine_start"})
+    @ValueSource(strings = {"truck_engine_idle", "truck_engine_start", "truck_engine_stop"})
     void engineSoundIsMono(String sound) throws IOException {
         byte[] file = Files.readAllBytes(SOUNDS.resolve(sound + ".ogg"));
 

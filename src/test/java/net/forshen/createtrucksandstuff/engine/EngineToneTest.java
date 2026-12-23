@@ -143,6 +143,29 @@ class EngineToneTest {
         assertTrue(tone.volume() > 0);
     }
 
+    @Test
+    void stopsOnceWhenItGoesOff() {
+        tick(100, TOP_SPEED, TOP_SPEED, true);
+        tick(199, 0, TOP_SPEED, false);
+
+        assertFalse(tone.stopsNow());
+
+        tick(1, 0, TOP_SPEED, false);
+
+        assertTrue(tone.stopsNow());
+
+        tick(1, 0, TOP_SPEED, false);
+
+        assertFalse(tone.stopsNow());
+    }
+
+    @Test
+    void aParkedTruckThatComesIntoViewDoesNotStop() {
+        tick(1, 0, TOP_SPEED, false);
+
+        assertFalse(tone.stopsNow());
+    }
+
     private void tick(int ticks, double speed, double topSpeed, boolean steered) {
         for (int tick = 0; tick < ticks; tick++) {
             tone.tick(speed, topSpeed, steered);

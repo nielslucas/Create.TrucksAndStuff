@@ -215,5 +215,6 @@
   "itemGroup.create_trucksandstuff":"Create: Trucks and Stuff",
   "subtitles.create_trucksandstuff.truck_engine_idle": "Truck engine runs",
   "subtitles.create_trucksandstuff.truck_engine_start": "Truck engine starts",
+  "subtitles.create_trucksandstuff.truck_engine_stop": "Truck engine stops",
   "subtitles.create_trucksandstuff.truck_rumble": "Truck rumbles"
 }

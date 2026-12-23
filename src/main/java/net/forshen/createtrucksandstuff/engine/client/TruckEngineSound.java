@@ -10,11 +10,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 
-/** The engine of one truck, starting or running. It follows the truck's front carriage. */
+/** The engine of one truck, starting, running or going off. It follows the truck's front carriage. */
 public final class TruckEngineSound extends AbstractTickableSoundInstance {
     private static final float INSIDE_VOLUME = 0.7F;
-    // the recording of the start is 2.3 dB softer than the loop: this makes its end as loud as the idling loop
-    private static final float STARTER_VOLUME = 0.78F;
+    // the start and stop files are 2.3 dB softer than the loop: this makes them as loud as the idling loop
+    private static final float ONCE_VOLUME = 0.78F;
 
     private final CarriageContraptionEntity frontCarriage;
     private final EngineTone tone;
@@ -32,6 +32,11 @@ public final class TruckEngineSound extends AbstractTickableSoundInstance {
     /** Plays once: the starter motor, the engine catching and settling down. */
     public static TruckEngineSound starter(CarriageContraptionEntity frontCarriage, EngineTone tone) {
         return new TruckEngineSound(TruckEngines.TRUCK_ENGINE_START.get(), false, frontCarriage, tone);
+    }
+
+    /** Plays once: the engine shuddering to a stop. */
+    public static TruckEngineSound shutdown(CarriageContraptionEntity frontCarriage, EngineTone tone) {
+        return new TruckEngineSound(TruckEngines.TRUCK_ENGINE_STOP.get(), false, frontCarriage, tone);
     }
 
     /** Keeps playing and sounds like the truck's engine tone. */
@@ -59,7 +64,7 @@ public final class TruckEngineSound extends AbstractTickableSoundInstance {
     private void followTruck() {
         Entity camera = Minecraft.getInstance().cameraEntity;
         boolean inside = camera != null && camera.getVehicle() instanceof CarriageContraptionEntity;
-        float outsideVolume = looping ? tone.volume() : STARTER_VOLUME;
+        float outsideVolume = looping ? tone.volume() : ONCE_VOLUME;
 
         x = frontCarriage.getX();
         y = frontCarriage.getY();
