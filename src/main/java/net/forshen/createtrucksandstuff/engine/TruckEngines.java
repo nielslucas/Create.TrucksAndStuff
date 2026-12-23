@@ -1,5 +1,7 @@
 package net.forshen.createtrucksandstuff.engine;
 
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
@@ -26,6 +28,19 @@ public final class TruckEngines {
 
     public static void register(IEventBus modEventBus) {
         SOUND_EVENTS.register(modEventBus);
+    }
+
+    /** Someone is at the wheel, in any of its carriages. */
+    public static boolean isSteered(Train train) {
+        for (Carriage carriage : train.carriages) {
+            CarriageContraptionEntity entity = carriage.anyAvailableEntity();
+
+            if (entity != null && entity.getControllingPlayer().isPresent()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** The front axle decides for the whole train, so trailers belong to the truck that pulls them. */

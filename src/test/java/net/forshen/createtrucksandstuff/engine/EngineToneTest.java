@@ -233,6 +233,20 @@ class EngineToneTest {
         assertFalse(tone.isRunning());
     }
 
+    @Test
+    void soundsTheStarterBeforeATruckLeavesItsDepot() {
+        tickAtDepot(1, false, DepotEngineMode.SWITCH_OFF);
+        tone.start();
+        tickAtDepot(1, false, DepotEngineMode.SWITCH_OFF);
+
+        assertTrue(tone.startsNow());
+
+        tickAtDepot(EngineSwitch.WARM_UP_TICKS, false, DepotEngineMode.SWITCH_OFF);
+
+        assertTrue(tone.isRunning());
+        assertFalse(tone.startsNow());
+    }
+
     private void tick(int ticks, double speed, double topSpeed, boolean steered) {
         for (int tick = 0; tick < ticks; tick++) {
             tone.tick(speed, topSpeed, steered, null);

@@ -2,13 +2,8 @@ package net.forshen.createtrucksandstuff.engine;
 
 import org.jetbrains.annotations.Nullable;
 
-/**
- * How the engine of one truck sounds right now. It starts when the truck drives off or someone takes the wheel. It
- * goes off when the driver lets go of the wheel, at a depot that says so, or a while after it came to a stop elsewhere.
- */
+/** How the engine of one truck sounds right now. */
 public final class EngineTone {
-    private static final double STANDING_STILL = 0.01;
-    private static final int TICKS_UNTIL_OFF = 200;
     // the starter sound fades out from here on, so the loop fades in
     private static final int STARTER_TICKS = 108;
     // a truck in use this soon after it came into view was running already
@@ -19,12 +14,11 @@ public final class EngineTone {
     // the part of the difference made up each tick: most of it within half a second
     private static final float EASING = 0.15F;
 
+    private final EngineSwitch engine = new EngineSwitch();
     private int ticksInView;
-    private int parkedTicks = TICKS_UNTIL_OFF;
     private int starterTicksLeft;
-    // someone drove the truck to where it is now, so it does not do what the depot says
-    private boolean parkedByDriver;
-    private boolean stoodStill;
+    private boolean wasRunning;
+    private boolean startedToLeave;
     private boolean stopsNow;
     private float revs;
     private float volume;
@@ -32,22 +26,21 @@ public final class EngineTone {
     /** The depot is the setting of the depot the truck stands at, null anywhere else. */
     public void tick(double blocksPerTick, double topSpeed, boolean steered, @Nullable DepotEngineMode depot) {
         double speed = Math.abs(blocksPerTick);
-        boolean standing = speed <= STANDING_STILL;
-        boolean wasRunning = isRunning();
 
         ticksInView = Math.min(ticksInView + 1, TICKS_IN_VIEW + 1);
-        rememberDriver(steered, standing);
-        parkedTicks = nextParkedTicks(steered, standing, depot);
+        engine.tick(blocksPerTick, steered, depot);
         starterTicksLeft = Math.max(starterTicksLeft - 1, 0);
 
-        if (!wasRunning && isRunning() && ticksInView > TICKS_IN_VIEW) {
+        if (!wasRunning && isRunning() && (startedToLeave || ticksInView > TICKS_IN_VIEW)) {
             starterTicksLeft = STARTER_TICKS;
         }
 
         stopsNow = wasRunning && !isRunning();
+        wasRunning = isRunning();
+        startedToLeave = false;
 
         boolean loopRuns = isRunning() && starterTicksLeft == 0;
-        float targetRevs = (float) Math.min(speed / Math.max(topSpeed, STANDING_STILL), 1);
+        float targetRevs = (float) Math.min(speed / Math.max(topSpeed, EngineSwitch.STANDING_STILL), 1);
         float targetVolume = loopRuns ? IDLE_VOLUME + (1 - IDLE_VOLUME) * targetRevs : 0;
 
         revs += (targetRevs - revs) * EASING;
@@ -58,44 +51,14 @@ public final class EngineTone {
         }
     }
 
-    /** Until the truck stood still and drove off again without a driver. */
-    private void rememberDriver(boolean steered, boolean standing) {
-        if (steered) {
-            parkedByDriver = true;
-            stoodStill = false;
-
-            return;
-        }
-
-        if (standing) {
-            stoodStill = true;
-
-            return;
-        }
-
-        if (stoodStill) {
-            parkedByDriver = false;
-        }
-    }
-
-    private int nextParkedTicks(boolean steered, boolean standing, @Nullable DepotEngineMode depot) {
-        if (steered || !standing) {
-            return 0;
-        }
-
-        if (parkedByDriver || depot == DepotEngineMode.SWITCH_OFF) {
-            return TICKS_UNTIL_OFF;
-        }
-
-        if (depot == DepotEngineMode.KEEP_RUNNING) {
-            return 0;
-        }
-
-        return Math.min(parkedTicks + 1, TICKS_UNTIL_OFF);
+    /** The server starts the engine of a truck that is about to leave. */
+    public void start() {
+        engine.start();
+        startedToLeave = true;
     }
 
     public boolean isRunning() {
-        return parkedTicks < TICKS_UNTIL_OFF;
+        return engine.isRunning();
     }
 
     /** Only in the tick in which the engine starts. */
