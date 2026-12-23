@@ -213,5 +213,6 @@
   "item.create_trucksandstuff.steel_ingot": "Steel Ingot",
   "item.create_trucksandstuff.steel_sheet": "Steel Sheet",
   "itemGroup.create_trucksandstuff":"Create: Trucks and Stuff",
+  "subtitles.create_trucksandstuff.truck_engine_idle": "Truck engine runs",
   "subtitles.create_trucksandstuff.truck_rumble": "Truck rumbles"
 }
