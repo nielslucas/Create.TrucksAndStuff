@@ -9,11 +9,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The engine sound of trucks, and which of Create's trains are trucks. */
+/** The engine sounds of trucks, and which of Create's trains are trucks. */
 public final class TruckEngines {
     private static final DeferredRegister<SoundEvent> SOUND_EVENTS =
         DeferredRegister.create(Registries.SOUND_EVENT, CreateTrucksAndStuff.MOD_ID);
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRUCK_ENGINE_START =
+        SOUND_EVENTS.register("truck_engine_start", SoundEvent::createVariableRangeEvent);
     public static final DeferredHolder<SoundEvent, SoundEvent> TRUCK_ENGINE_IDLE =
         SOUND_EVENTS.register("truck_engine_idle", SoundEvent::createVariableRangeEvent);
 

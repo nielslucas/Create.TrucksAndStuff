@@ -5,6 +5,12 @@
       {"name": "create_trucksandstuff:truck_engine_idle", "attenuation_distance": 48}
     ]
   },
+  "truck_engine_start": {
+    "subtitle": "subtitles.create_trucksandstuff.truck_engine_start",
+    "sounds": [
+      {"name": "create_trucksandstuff:truck_engine_start", "attenuation_distance": 48}
+    ]
+  },
   "truck_rumble": {
     "subtitle": "subtitles.create_trucksandstuff.truck_rumble",
     "sounds": [

@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -81,7 +82,68 @@ class EngineToneTest {
         assertTrue(tone.pitch() - idlePitch < 0.1);
     }
 
-    private void tick(int ticks, double speed, double topSpeed, boolean steered) {
+@Test
+void startsWhenSomeoneTakesTheWheel() {
+    tick(100, 0, TOP_SPEED, false);
+
+    assertFalse(tone.startsNow());
+
+    tick(1, 0, TOP_SPEED, true);
+
+    assertTrue(tone.startsNow());
+
+    tick(1, 0, TOP_SPEED, true);
+
+    assertFalse(tone.startsNow());
+}
+
+@Test
+void loopWaitsForTheStarter() {
+    tick(100, 0, TOP_SPEED, false);
+    tick(100, 0, TOP_SPEED, true);
+
+    assertTrue(tone.isRunning());
+    assertEquals(0, tone.volume());
+
+    tick(60, 0, TOP_SPEED, true);
+
+    assertTrue(tone.volume() > 0.5);
+}
+
+@Test
+void doesNotStartAgainWhileRunning() {
+    tick(100, 0, TOP_SPEED, false);
+    tick(200, TOP_SPEED, TOP_SPEED, true);
+    tick(150, 0, TOP_SPEED, false);
+    tick(1, TOP_SPEED, TOP_SPEED, true);
+
+    assertFalse(tone.startsNow());
+    assertTrue(tone.volume() > 0);
+}
+
+@Test
+void startsAgainAfterItWentOff() {
+    tick(100, TOP_SPEED, TOP_SPEED, true);
+    tick(300, 0, TOP_SPEED, false);
+
+    assertFalse(tone.isRunning());
+
+    tick(1, 0, TOP_SPEED, true);
+
+    assertTrue(tone.startsNow());
+}
+
+/** A truck that drives into view has been running for a while, and its first ticks may not show a speed yet. */
+@Test
+void noStarterForATruckThatComesIntoView() {
+    tick(3, 0, TOP_SPEED, false);
+    tick(1, TOP_SPEED, TOP_SPEED, false);
+
+    assertFalse(tone.startsNow());
+    assertTrue(tone.volume() > 0);
+}
+
+private void tick(int ticks, double speed, double topSpeed, boolean steered) {
         for (int tick = 0; tick < ticks; tick++) {
             tone.tick(speed, topSpeed, steered);
         }

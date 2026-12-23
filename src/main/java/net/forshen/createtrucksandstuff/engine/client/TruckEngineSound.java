@@ -6,28 +6,42 @@ import net.forshen.createtrucksandstuff.engine.TruckEngines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 
-/** The running engine of one truck: follows its front carriage and sounds like the truck's engine tone. */
+/** The engine of one truck, starting or running. It follows the truck's front carriage. */
 public final class TruckEngineSound extends AbstractTickableSoundInstance {
     private static final float INSIDE_VOLUME = 0.7F;
+    // the recording of the start is 2.3 dB softer than the loop: this makes its end as loud as the idling loop
+    private static final float STARTER_VOLUME = 0.78F;
 
     private final CarriageContraptionEntity frontCarriage;
     private final EngineTone tone;
 
-    public TruckEngineSound(CarriageContraptionEntity frontCarriage, EngineTone tone) {
-        super(TruckEngines.TRUCK_ENGINE_IDLE.get(), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
+    private TruckEngineSound(SoundEvent sound, boolean looping, CarriageContraptionEntity frontCarriage,
+        EngineTone tone) {
+        super(sound, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.frontCarriage = frontCarriage;
         this.tone = tone;
-        looping = true;
+        this.looping = looping;
         delay = 0;
         followTruck();
     }
 
+    /** Plays once: the starter motor, the engine catching and settling down. */
+    public static TruckEngineSound starter(CarriageContraptionEntity frontCarriage, EngineTone tone) {
+        return new TruckEngineSound(TruckEngines.TRUCK_ENGINE_START.get(), false, frontCarriage, tone);
+    }
+
+    /** Keeps playing and sounds like the truck's engine tone. */
+    public static TruckEngineSound loop(CarriageContraptionEntity frontCarriage, EngineTone tone) {
+        return new TruckEngineSound(TruckEngines.TRUCK_ENGINE_IDLE.get(), true, frontCarriage, tone);
+    }
+
     @Override
     public void tick() {
-        if (frontCarriage.isRemoved() || tone.volume() == 0) {
+        if (frontCarriage.isRemoved() || looping && tone.volume() == 0) {
             stop();
 
             return;
@@ -36,7 +50,7 @@ public final class TruckEngineSound extends AbstractTickableSoundInstance {
         followTruck();
     }
 
-    /** The engine fades in from almost nothing, which Minecraft would otherwise not start at all. */
+    /** The loop fades in from almost nothing, which Minecraft would otherwise not start at all. */
     @Override
     public boolean canStartSilent() {
         return true;
@@ -45,11 +59,12 @@ public final class TruckEngineSound extends AbstractTickableSoundInstance {
     private void followTruck() {
         Entity camera = Minecraft.getInstance().cameraEntity;
         boolean inside = camera != null && camera.getVehicle() instanceof CarriageContraptionEntity;
+        float outsideVolume = looping ? tone.volume() : STARTER_VOLUME;
 
         x = frontCarriage.getX();
         y = frontCarriage.getY();
         z = frontCarriage.getZ();
-        pitch = tone.pitch();
-        volume = tone.volume() * (inside ? INSIDE_VOLUME : 1);
+        pitch = looping ? tone.pitch() : 1;
+        volume = outsideVolume * (inside ? INSIDE_VOLUME : 1);
     }
 }

@@ -36,6 +36,8 @@ public abstract class CarriageSoundsMixin {
     @Unique
     private EngineTone createTrucksAndStuff$tone;
     @Unique
+    private TruckEngineSound createTrucksAndStuff$starter;
+    @Unique
     private TruckEngineSound createTrucksAndStuff$engine;
 
     @Inject(method = "tick", at = @At("HEAD"))
@@ -52,10 +54,6 @@ public abstract class CarriageSoundsMixin {
 
         createTrucksAndStuff$tone.tick(speed, TruckTopSpeed.blocksPerTick(), createTrucksAndStuff$isSteered());
 
-        if (createTrucksAndStuff$tone.volume() == 0) {
-            return;
-        }
-
         Minecraft minecraft = Minecraft.getInstance();
         SoundManager soundManager = minecraft.getSoundManager();
 
@@ -65,12 +63,21 @@ public abstract class CarriageSoundsMixin {
             return;
         }
 
+        if (createTrucksAndStuff$tone.startsNow()) {
+            createTrucksAndStuff$starter = TruckEngineSound.starter(entity, createTrucksAndStuff$tone);
+            soundManager.play(createTrucksAndStuff$starter);
+        }
+
+        if (createTrucksAndStuff$tone.volume() == 0) {
+            return;
+        }
+
         // also starts it again after the sounds were reloaded
         if (createTrucksAndStuff$engine != null && soundManager.isActive(createTrucksAndStuff$engine)) {
             return;
         }
 
-        createTrucksAndStuff$engine = new TruckEngineSound(entity, createTrucksAndStuff$tone);
+        createTrucksAndStuff$engine = TruckEngineSound.loop(entity, createTrucksAndStuff$tone);
         soundManager.play(createTrucksAndStuff$engine);
     }
 
@@ -103,12 +110,17 @@ public abstract class CarriageSoundsMixin {
 
     @Unique
     private void createTrucksAndStuff$stopEngine() {
-        if (createTrucksAndStuff$engine == null) {
-            return;
+        SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+
+        if (createTrucksAndStuff$starter != null) {
+            soundManager.stop(createTrucksAndStuff$starter);
+            createTrucksAndStuff$starter = null;
         }
 
-        Minecraft.getInstance().getSoundManager().stop(createTrucksAndStuff$engine);
-        createTrucksAndStuff$engine = null;
+        if (createTrucksAndStuff$engine != null) {
+            soundManager.stop(createTrucksAndStuff$engine);
+            createTrucksAndStuff$engine = null;
+        }
     }
 
     @Unique
