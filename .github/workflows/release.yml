@@ -35,6 +35,9 @@ jobs:
       - name: Build and test
         run: ./gradlew build
 
+      - name: Check mixins
+        run: ./gradlew checkMixins
+
       - name: Release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"
