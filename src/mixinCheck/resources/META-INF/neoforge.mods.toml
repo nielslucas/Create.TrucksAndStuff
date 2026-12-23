@@ -1,0 +1,16 @@
+# only in the dev run checkMixins, never in the released jar
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="mixin_check"
+version="1"
+displayName="Mixin Check"
+
+[[dependencies.mixin_check]]
+modId="create_trucksandstuff"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

@@ -31,7 +31,7 @@ public final class TruckDepotPartials {
     }
 
     private static boolean isIndustrial(BlockState state) {
-        return state.is(TruckDepots.INDUSTRIAL_TRUCK_DEPOT.get());
+        return state.is(TruckDepots.TRUCK_DEPOT.industrial());
     }
 
     private static PartialModel partial(String name) {

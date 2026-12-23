@@ -28,7 +28,7 @@ public final class RoadTrackBlock extends TrackBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!stack.is(TruckDepots.TRUCK_CASING_ITEM.get()) && !stack.is(TruckDepots.INDUSTRIAL_TRUCK_CASING_ITEM.get())) {
+        if (!TruckDepots.TRUCK_CASING.is(stack)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         }
 

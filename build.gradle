@@ -9,12 +9,32 @@ base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    // a mod for the dev run checkMixins only; never in the jar
+    mixinCheck
+}
+
+def mixinCheckReport = layout.buildDirectory.file('mixin-check/report.txt')
+
 neoForge {
     version = neoforge_version
+
+    addModdingDependenciesTo(sourceSets.mixinCheck)
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+
+        mixin_check {
+            sourceSet sourceSets.mixinCheck
+        }
+    }
 
     runs {
         client {
             client()
+            loadedMods = [mods.named(mod_id).get()]
 
             // ./gradlew runClient -PquickPlayWorld="New World" opens that world straight away
             if (project.hasProperty('quickPlayWorld')) {
@@ -24,12 +44,16 @@ neoForge {
 
         server {
             server()
+            loadedMods = [mods.named(mod_id).get()]
         }
-    }
 
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
+        // a data run starts as a client without a window, so client mixins are checked too
+        mixinCheck {
+            data()
+            gameDirectory = file('run-mixin-check')
+            programArguments.addAll('--mod', 'mixin_check',
+                '--output', layout.buildDirectory.dir('mixin-check/generated').get().asFile.absolutePath)
+            systemProperty('mixin_check.report', mixinCheckReport.get().asFile.absolutePath)
         }
     }
 }
@@ -52,7 +76,7 @@ repositories {
 
 dependencies {
     // compiled against
-    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
     compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
     compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
     compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
@@ -93,5 +117,26 @@ tasks.named('processResources', ProcessResources) {
     inputs.properties props
     filesMatching('META-INF/neoforge.mods.toml') {
         expand props
+    }
+}
+
+tasks.named('runMixinCheck') {
+    def report = mixinCheckReport.get().asFile
+
+    // an old report must not make this run pass
+    doFirst { report.delete() }
+}
+
+tasks.register('checkMixins') {
+    group = 'verification'
+    description = 'Checks that every mixin still fits Create'
+    dependsOn 'runMixinCheck'
+
+    def report = mixinCheckReport.get().asFile
+
+    doLast {
+        if (!report.exists()) {
+            throw new GradleException('The mixin check did not run: no report')
+        }
     }
 }

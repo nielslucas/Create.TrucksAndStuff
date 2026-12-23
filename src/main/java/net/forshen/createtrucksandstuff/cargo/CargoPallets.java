@@ -46,17 +46,17 @@ public final class CargoPallets {
 
     // a deck in the bottom half with a Cargo Pallet in it; no items: a Cargo Pallet used on the deck makes one
     public static final DeferredBlock<PalletFlatbedBlock> TRUCK_FLATBED_WITH_CARGO_PALLET =
-        registerFlatbedTwin("truck_flatbed", TruckFrames.flatbedProperties(), TruckFrames.TRUCK_FLATBED);
+        registerFlatbedTwin("truck_flatbed", TruckFrames.flatbedProperties(), TruckFrames.TRUCK_FLATBED.light());
     public static final DeferredBlock<PalletFlatbedBlock> INDUSTRIAL_TRUCK_FLATBED_WITH_CARGO_PALLET =
-        registerFlatbedTwin("industrial_truck_flatbed", TruckFrames.flatbedProperties(), TruckFrames.INDUSTRIAL_TRUCK_FLATBED);
+        registerFlatbedTwin("industrial_truck_flatbed", TruckFrames.flatbedProperties(), TruckFrames.TRUCK_FLATBED.industrial());
     public static final DeferredBlock<PalletFlatbedBlock> TRUCK_STEEL_DECK_WITH_CARGO_PALLET =
-        registerFlatbedTwin("truck_steel_deck", TruckFrames.metalProperties(), TruckFrames.TRUCK_STEEL_DECK);
+        registerFlatbedTwin("truck_steel_deck", TruckFrames.metalProperties(), TruckFrames.TRUCK_STEEL_DECK.light());
     public static final DeferredBlock<PalletFlatbedBlock> INDUSTRIAL_TRUCK_STEEL_DECK_WITH_CARGO_PALLET =
-        registerFlatbedTwin("industrial_truck_steel_deck", TruckFrames.metalProperties(), TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK);
+        registerFlatbedTwin("industrial_truck_steel_deck", TruckFrames.metalProperties(), TruckFrames.TRUCK_STEEL_DECK.industrial());
     public static final DeferredBlock<PalletDeckCornerBlock> TRUCK_STEEL_DECK_CORNER_WITH_CARGO_PALLET =
-        registerCornerTwin("truck_steel_deck_corner", TruckFrames.TRUCK_STEEL_DECK_CORNER);
+        registerCornerTwin("truck_steel_deck_corner", TruckFrames.TRUCK_STEEL_DECK_CORNER.light());
     public static final DeferredBlock<PalletDeckCornerBlock> INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_WITH_CARGO_PALLET =
-        registerCornerTwin("industrial_truck_steel_deck_corner", TruckFrames.INDUSTRIAL_TRUCK_STEEL_DECK_CORNER);
+        registerCornerTwin("industrial_truck_steel_deck_corner", TruckFrames.TRUCK_STEEL_DECK_CORNER.industrial());
     private static final List<DeferredBlock<? extends Block>> TWINS = List.of(TRUCK_FLATBED_WITH_CARGO_PALLET,
         INDUSTRIAL_TRUCK_FLATBED_WITH_CARGO_PALLET, TRUCK_STEEL_DECK_WITH_CARGO_PALLET, INDUSTRIAL_TRUCK_STEEL_DECK_WITH_CARGO_PALLET,
         TRUCK_STEEL_DECK_CORNER_WITH_CARGO_PALLET, INDUSTRIAL_TRUCK_STEEL_DECK_CORNER_WITH_CARGO_PALLET);
