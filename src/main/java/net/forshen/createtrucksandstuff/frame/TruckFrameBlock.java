@@ -2,9 +2,17 @@ package net.forshen.createtrucksandstuff.frame;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import java.util.List;
+import net.createmod.catnip.placement.IPlacementHelper;
+import net.forshen.createtrucksandstuff.part.ExtendablePart;
+import net.forshen.createtrucksandstuff.part.PartPlacementHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -18,6 +26,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -32,7 +42,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The rails end at the block's edge: a truck bogey in the frame's row has the same rails in its top half, so they
  * run on through it.
  */
-public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock {
+public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock, ExtendablePart {
     public static final MapCodec<TruckFrameBlock> CODEC = simpleCodec(TruckFrameBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final BooleanProperty DRIVE_SHAFT = BooleanProperty.create("drive_shaft");
@@ -65,6 +75,27 @@ public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getAxis());
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos position,
+        Player player, InteractionHand hand, BlockHitResult hit) {
+        return PartPlacementHelper.extend(stack, state, level, position, player, hand, hit);
+    }
+
+    @Override
+    public List<Direction> growSides(BlockState state, BlockPos position, Vec3 hit) {
+        return IPlacementHelper.orderedByDistanceOnlyAxis(position, hit, state.getValue(AXIS));
+    }
+
+    @Override
+    public boolean inRow(BlockState clicked, BlockState other) {
+        return other.getBlock() instanceof TruckFrameBlock && other.getValue(AXIS) == clicked.getValue(AXIS);
+    }
+
+    @Override
+    public BlockState grownState(BlockState placed, BlockState clicked, BlockGetter level, BlockPos position) {
+        return placed.setValue(AXIS, clicked.getValue(AXIS));
     }
 
     @Override
