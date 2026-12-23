@@ -1,13 +1,23 @@
 package net.forshen.createtrucksandstuff.depot;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
@@ -17,14 +27,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A steel cab door with a window: a vanilla door, opened by hand, that is 2 px thick instead of 3 px so it lies flush
- * with the Truck Body Panels. It sounds like an iron door.
+ * with the Truck Body Panels. It sounds like an iron door. A wrench moves its hinges to the other side.
  */
-public class TruckCabDoorBlock extends DoorBlock {
+public class TruckCabDoorBlock extends DoorBlock implements IWrenchable {
     public static final MapCodec<TruckCabDoorBlock> CODEC = simpleCodec(TruckCabDoorBlock::new);
     public static final BlockSetType TRUCK_STEEL = BlockSetType.register(new BlockSetType(
         CreateTrucksAndStuff.MOD_ID + ":truck_steel",
@@ -56,7 +67,41 @@ public class TruckCabDoorBlock extends DoorBlock {
         return CODEC;
     }
 
-    // like a body panel the door needs nothing under it (on a fuel tank, a fender, in the air); the top half still
+// the door would open on any click; a wrench has to get past that to reach onWrenched
+@Override
+protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos position,
+    Player player, InteractionHand hand, BlockHitResult hit) {
+    if (AllItems.WRENCH.isIn(stack) && player.mayBuild()) {
+        return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    return super.useItemOn(stack, state, level, position, player, hand, hit);
+}
+
+// vanilla always hinges a door on the side with a full block, wherever you click, so the wrench picks the other side.
+// The other half of the door follows by itself (DoorBlock.updateShape)
+@Override
+public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+    return WrenchTurn.apply(context, state.cycle(HINGE));
+}
+
+// only the bottom half drops the door, so the wrench always picks up that half; the top half goes with it
+@Override
+public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+    BlockPos bottom = context.getClickedPos().below();
+    BlockState bottomState = context.getLevel().getBlockState(bottom);
+
+    if (state.getValue(HALF) == DoubleBlockHalf.LOWER || !bottomState.is(this)) {
+        return IWrenchable.super.onSneakWrenched(state, context);
+    }
+
+    BlockHitResult bottomHit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), bottom, context.isInside());
+
+    return IWrenchable.super.onSneakWrenched(bottomState,
+        new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(), bottomHit));
+}
+
+// like a body panel the door needs nothing under it (on a fuel tank, a fender, in the air); the top half still
     // needs the bottom half
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {
