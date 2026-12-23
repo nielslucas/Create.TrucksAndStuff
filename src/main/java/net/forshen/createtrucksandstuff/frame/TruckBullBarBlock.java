@@ -6,13 +6,13 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -105,13 +105,7 @@ public class TruckBullBarBlock extends TruckGrilleBlock implements IWrenchable {
     /** Switches this block, and only this one, to the next style. Sneak-wrench picks it up, Create's default. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos position = context.getClickedPos();
-
-        level.setBlock(position, withStyle(state, style(state).next()), UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, withStyle(state, style(state).next()));
     }
 
     /**

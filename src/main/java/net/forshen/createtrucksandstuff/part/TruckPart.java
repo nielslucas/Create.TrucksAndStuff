@@ -16,9 +16,17 @@ public record TruckPart<B extends Block>(DeferredBlock<B> light, DeferredBlock<B
         return List.of(light, industrial);
     }
 
+    public DeferredBlock<B> look(boolean pickIndustrial) {
+        return pickIndustrial ? industrial : light;
+    }
+
     /** Whether the state is this part, in either look. */
     public boolean is(BlockState state) {
         return state.is(light) || state.is(industrial);
+    }
+
+    public boolean isIndustrial(BlockState state) {
+        return state.is(industrial);
     }
 
     /** Whether the stack is this part, in either look. */

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The front of a trailer, right on top of the tractor's Truck Saddle: a flat plate with a pin poking out of its bottom
  * into the half-block saddle's slot. It runs along the truck, so its axis comes from the Truck Saddle below it or a
- * neighbouring frame or fender, else from the player's view. A Truck Steel Deck in the bottom half next to it is the
+ * neighbouring chassis part, else from the player's view. A Truck Steel Deck in the bottom half next to it is the
  * trailer's raised deck: it runs on into the plate, with no side beam there.
  */
 public class TruckKingpinBlock extends Block implements DeckJoint {
@@ -55,9 +55,7 @@ public class TruckKingpinBlock extends Block implements DeckJoint {
     }
 
     /**
-     * Along the truck: the axis of the Truck Saddle right below it (its facing), else of a truck frame or fender next to
-     * it. With none of them, across the player's view, like the fender, since a player places truck parts standing
-     * beside the truck.
+     * Along the truck: the axis of the Truck Saddle right below it (its facing), else that of the chassis part next to it.
      */
     private static Direction.Axis placementAxis(BlockPlaceContext context, BlockPos position) {
         BlockState saddleState = context.getLevel().getBlockState(position.below(TrailerHitch.KINGPIN_HEIGHT_ABOVE_SADDLE));
@@ -66,15 +64,7 @@ public class TruckKingpinBlock extends Block implements DeckJoint {
             return saddleState.getValue(TruckSaddleBlock.FACING).getAxis();
         }
 
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
-
-            if (neighbourState.getBlock() instanceof TruckFrameBlock || neighbourState.getBlock() instanceof TruckFenderBlock) {
-                return neighbourState.getValue(AXIS);
-            }
-        }
-
-        return context.getHorizontalDirection().getClockWise().getAxis();
+        return AlongTruck.placementAxis(context);
     }
 
     @Override

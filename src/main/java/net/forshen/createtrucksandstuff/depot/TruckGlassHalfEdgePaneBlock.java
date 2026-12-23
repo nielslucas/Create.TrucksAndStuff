@@ -2,15 +2,16 @@ package net.forshen.createtrucksandstuff.depot;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -148,10 +149,7 @@ public class TruckGlassHalfEdgePaneBlock extends Block implements SimpleWaterlog
             ? placedState(level, position, facing, false, waterlogged)
             : TruckDepots.edgePane(this).placedState(level, position, facing, waterlogged);
 
-        level.setBlock(position, next, Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, next);
     }
 
     // a truck that turns takes the pane along; the half it keeps turns with it

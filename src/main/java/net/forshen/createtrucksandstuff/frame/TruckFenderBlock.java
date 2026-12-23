@@ -35,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the end of the row and curves down from that fender past the tyre, the others are a flat plate. The Half Block and
  * Full Block shape their open ends inside the block itself.
  */
-public class TruckFenderBlock extends Block implements ExtendablePart {
+public class TruckFenderBlock extends Block implements ExtendablePart, AlongTruck {
     public static final MapCodec<TruckFenderBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.BOOL.fieldOf("end_pieces").forGetter(block -> block.endPieces), propertiesCodec())
         .apply(instance, (endPieces, properties) -> new TruckFenderBlock(properties, endPieces)));
@@ -76,7 +76,7 @@ public class TruckFenderBlock extends Block implements ExtendablePart {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos position = context.getClickedPos();
 
-        return withJoins(defaultBlockState().setValue(AXIS, placementAxis(context, position)), context.getLevel(), position);
+        return withJoins(defaultBlockState().setValue(AXIS, AlongTruck.placementAxis(context)), context.getLevel(), position);
     }
 
     private static BlockState withJoins(BlockState state, BlockGetter level, BlockPos position) {
@@ -108,22 +108,6 @@ public class TruckFenderBlock extends Block implements ExtendablePart {
     @Override
     public BlockState grownState(BlockState placed, BlockState clicked, BlockGetter level, BlockPos position) {
         return withJoins(placed.setValue(AXIS, clicked.getValue(AXIS)), level, position);
-    }
-
-    /**
-     * Along the truck: the axis of a truck frame or fender next to it. With neither, across the player's view, since a
-     * player places fenders standing beside the truck and looking at its side.
-     */
-    private static Direction.Axis placementAxis(BlockPlaceContext context, BlockPos position) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockState neighbourState = context.getLevel().getBlockState(position.relative(side));
-
-            if (neighbourState.getBlock() instanceof TruckFrameBlock || neighbourState.getBlock() instanceof TruckFenderBlock) {
-                return neighbourState.getValue(AXIS);
-            }
-        }
-
-        return context.getHorizontalDirection().getClockWise().getAxis();
     }
 
     @Override

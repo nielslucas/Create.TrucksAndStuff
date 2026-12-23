@@ -6,6 +6,7 @@ import java.util.List;
 import net.createmod.catnip.placement.IPlacementHelper;
 import net.forshen.createtrucksandstuff.part.ExtendablePart;
 import net.forshen.createtrucksandstuff.part.PartPlacementHelper;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -42,7 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The rails end at the block's edge: a truck bogey in the frame's row has the same rails in its top half, so they
  * run on through it.
  */
-public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock, ExtendablePart {
+public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock, ExtendablePart, AlongTruck {
     public static final MapCodec<TruckFrameBlock> CODEC = simpleCodec(TruckFrameBlock::new);
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final BooleanProperty DRIVE_SHAFT = BooleanProperty.create("drive_shaft");
@@ -111,13 +112,7 @@ public class TruckFrameBlock extends Block implements IWrenchable, EntityBlock, 
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos position = context.getClickedPos();
-
-        level.setBlock(position, state.cycle(DRIVE_SHAFT), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, state.cycle(DRIVE_SHAFT));
     }
 
     @Override

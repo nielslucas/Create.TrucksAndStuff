@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import java.util.EnumMap;
 import java.util.Map;
+import net.forshen.createtrucksandstuff.part.WrenchTurn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -130,10 +131,7 @@ public class TruckSteelDeckStepBlock extends Block implements IWrenchable, DeckJ
         BlockPos position = context.getClickedPos();
         BlockState turned = state.setValue(FACING, state.getValue(FACING).getClockWise());
 
-        level.setBlock(position, withSides(turned, level, position), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, position);
-
-        return InteractionResult.SUCCESS;
+        return WrenchTurn.apply(context, withSides(turned, level, position));
     }
 
     @Override
