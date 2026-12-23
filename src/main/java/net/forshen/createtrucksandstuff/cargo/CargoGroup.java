@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A group of Cargo Pallets that draws its load as one stack: a full rectangle of at most 3×3, found by following the
@@ -139,6 +140,7 @@ public record CargoGroup(int minX, int minZ, int width, int depth) {
     }
 
     // the group these cells fill completely, or null when they are no rectangle of at most 3×3
+    @Nullable
     private static CargoGroup rectangle(Set<Cell> cells) {
         int minX = cells.stream().mapToInt(Cell::x).min().orElseThrow();
         int maxX = cells.stream().mapToInt(Cell::x).max().orElseThrow();

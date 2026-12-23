@@ -35,10 +35,9 @@ public final class AxleRoadPoints {
         AxleRoadPoints createTrucksAndStuff$roadPoints();
     }
 
-    /** The points for this frame, front first, relative to the middle of the bogey; null when it is drawn as rigid. */
-    @Nullable
+    /** The points for this frame, front first, relative to the middle of the bogey; none when it is drawn as rigid. */
     public List<Point> at(float partialTicks) {
-        return current.isEmpty() ? null : AxleRoad.blend(previous, current, partialTicks);
+        return current.isEmpty() ? List.of() : AxleRoad.blend(previous, current, partialTicks);
     }
 
     public void tick(CarriageBogey bogey, CarriageContraptionEntity entity) {

@@ -16,6 +16,7 @@ import net.forshen.createtrucksandstuff.hitch.TrailerHitch.HitchBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Finds the carriage whose Truck Saddle a trailer carriage rests on. The answer is cached per carriage once it is
@@ -29,28 +30,27 @@ public final class TrailerLinks {
     private record CachedLink(int tractorOffset, boolean kingpinAhead, double saddleAhead) {
     }
 
-    private static final Optional<CachedLink> NO_LINK = Optional.empty();
+    /** The answer for a carriage that surely rests on no saddle. A real link never has offset 0. */
+    private static final CachedLink NO_LINK = new CachedLink(0, false, 0);
     // client and server threads share it in single player
-    private static final Map<Carriage, Optional<CachedLink>> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Carriage, CachedLink> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private TrailerLinks() {
     }
 
     public static Optional<TrailerLink> find(Carriage trailer) {
-        Optional<CachedLink> cached = CACHE.get(trailer);
+        CachedLink cached = CACHE.get(trailer);
 
-        if (cached == null) {
-            cached = compute(trailer);
-
-            if (cached == null) {
-                return Optional.empty();
-            }
-
-            // client and server may both compute and put between get and put: harmless, same answer
-            CACHE.put(trailer, cached);
+        if (cached != null) {
+            return toLink(trailer, cached);
         }
 
-        return cached.flatMap(link -> toLink(trailer, link));
+        Optional<CachedLink> computed = compute(trailer);
+
+        // client and server may both compute and put between get and put: harmless, same answer
+        computed.ifPresent(link -> CACHE.put(trailer, link));
+
+        return computed.flatMap(link -> toLink(trailer, link));
     }
 
     /** Whether one of the two neighbouring carriages rests on the other's Truck Saddle. */
@@ -61,6 +61,10 @@ public final class TrailerLinks {
     }
 
     private static Optional<TrailerLink> toLink(Carriage trailer, CachedLink link) {
+        if (link.equals(NO_LINK)) {
+            return Optional.empty();
+        }
+
         List<Carriage> carriages = trailer.train.carriages;
         int tractorIndex = carriages.indexOf(trailer) + link.tractorOffset();
 
@@ -72,18 +76,18 @@ public final class TrailerLinks {
     }
 
     /**
-     * The answer to cache, or null when it is not known yet. A link needs a Truck Kingpin of the trailer right on top
-     * of a Truck Saddle of the neighbouring carriage on the kingpin's side.
+     * The answer to cache: a link or {@link #NO_LINK}, or empty when it is not known yet. A link needs a Truck Kingpin of
+     * the trailer right on top of a Truck Saddle of the neighbouring carriage on the kingpin's side.
      */
     private static Optional<CachedLink> compute(Carriage trailer) {
         if (trailer.isOnTwoBogeys()) {
-            return NO_LINK;
+            return Optional.of(NO_LINK);
         }
 
         CarriageContraption trailerContraption = contraptionOf(trailer);
 
         if (trailerContraption == null) {
-            return null;
+            return Optional.empty();
         }
 
         List<HitchBlock> kingpins = hitchBlocks(trailerContraption, block -> block instanceof TruckKingpinBlock);
@@ -91,15 +95,15 @@ public final class TrailerLinks {
         for (boolean kingpinAhead : new boolean[] {true, false}) {
             Optional<CachedLink> link = linkTowards(trailer, kingpins, kingpinAhead);
 
-            if (link == null || link.isPresent()) {
+            if (link.isEmpty() || !link.get().equals(NO_LINK)) {
                 return link;
             }
         }
 
-        return NO_LINK;
+        return Optional.of(NO_LINK);
     }
 
-    /** The link to the neighbour on one side of the trailer's axle, or null when it is not known yet. */
+    /** The link to the neighbour on one side of the trailer's axle or {@link #NO_LINK}, or empty when it is not known yet. */
     private static Optional<CachedLink> linkTowards(Carriage trailer, List<HitchBlock> kingpins, boolean kingpinAhead) {
         List<HitchBlock> sideKingpins = kingpins.stream()
             .filter(kingpin -> kingpin.ahead() > 0 == kingpinAhead)
@@ -110,13 +114,13 @@ public final class TrailerLinks {
         int tractorIndex = trailerIndex + tractorOffset;
 
         if (sideKingpins.isEmpty() || tractorIndex < 0 || tractorIndex >= carriages.size()) {
-            return NO_LINK;
+            return Optional.of(NO_LINK);
         }
 
         CarriageContraption tractorContraption = contraptionOf(carriages.get(tractorIndex));
 
         if (tractorContraption == null) {
-            return null;
+            return Optional.empty();
         }
 
         int frontIndex = Math.min(trailerIndex, tractorIndex);
@@ -130,9 +134,10 @@ public final class TrailerLinks {
             }
         }
 
-        return NO_LINK;
+        return Optional.of(NO_LINK);
     }
 
+    @Nullable
     private static CarriageContraption contraptionOf(Carriage carriage) {
         CarriageContraptionEntity entity = carriage.anyAvailableEntity();
 

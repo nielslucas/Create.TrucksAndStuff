@@ -22,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Moves with the truck like Create's Train Controls: letting go of the block when the contraption stops. On a truck
@@ -40,6 +41,7 @@ public final class TruckSteeringWheelMovement implements MovementBehaviour {
     }
 
     @Override
+    @Nullable
     public ItemStack canBeDisabledVia(MovementContext context) {
         return null;
     }

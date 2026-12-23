@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageCouplingRenderer;
 import net.forshen.createtrucksandstuff.hitch.TrailerLinks;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CarriageCouplingRendererMixin {
     @ModifyExpressionValue(method = "renderAll", at = @At(value = "INVOKE",
         target = "Lnet/createmod/catnip/data/Couple;getSecond()Ljava/lang/Object;"))
+    @Nullable
     private static Object createTrucksAndStuff$noBarOnSaddle(Object anchor,
         @Local(ordinal = 0) Carriage carriage, @Local(ordinal = 1) Carriage nextCarriage) {
         if (TrailerLinks.isSaddleCoupled(carriage, nextCarriage)) {
