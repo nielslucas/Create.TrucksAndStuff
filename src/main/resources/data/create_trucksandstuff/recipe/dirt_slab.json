@@ -6,11 +6,11 @@
   ],
   "key": {
     "D": {
-      "item": "minecraft:grass_block"
+      "item": "minecraft:dirt"
     }
   },
   "result": {
-    "id": "create_trucksandstuff:grass_layers",
+    "id": "create_trucksandstuff:dirt_slab",
     "count": 6
   }
 }

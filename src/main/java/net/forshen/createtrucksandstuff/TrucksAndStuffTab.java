@@ -25,9 +25,9 @@ public final class TrucksAndStuffTab {
             .icon(() -> RoadTracks.DIRT_WHEEL_RUTS_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(RoadTracks.DIRT_WHEEL_RUTS_ITEM.get());
-                output.accept(RoadGround.GRASS_LAYERS_ITEM.get());
-                output.accept(RoadGround.DIRT_LAYERS_ITEM.get());
-                output.accept(RoadGround.GRAVEL_LAYERS_ITEM.get());
+                output.accept(RoadGround.GRASS_SLAB_ITEM.get());
+                output.accept(RoadGround.DIRT_SLAB_ITEM.get());
+                output.accept(RoadGround.GRAVEL_SLAB_ITEM.get());
                 output.accept(TruckMaterials.STEEL_INGOT.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
                 acceptLight(output, TruckFrames.PARTS);

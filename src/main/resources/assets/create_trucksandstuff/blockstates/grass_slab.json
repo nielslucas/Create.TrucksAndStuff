@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": {"model": "create_trucksandstuff:block/grass_slab"},
+    "type=double": {"model": "create_trucksandstuff:block/grass_slab_double"},
+    "type=top": {"model": "create_trucksandstuff:block/grass_slab_top"}
+  }
+}

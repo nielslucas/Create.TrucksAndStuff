@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "create_trucksandstuff:dirt_slab",
+    "create_trucksandstuff:grass_slab",
+    "create_trucksandstuff:gravel_slab",
     "create_trucksandstuff:truck_casing_slab",
     "create_trucksandstuff:truck_casing_slab_connected",
     "create_trucksandstuff:industrial_truck_casing_slab",

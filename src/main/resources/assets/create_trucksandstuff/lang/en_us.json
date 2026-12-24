@@ -1,8 +1,8 @@
 {
-  "block.create_trucksandstuff.dirt_layers": "Dirt Layers",
+  "block.create_trucksandstuff.dirt_slab": "Dirt Slab",
   "block.create_trucksandstuff.dirt_wheel_ruts": "Wheel Dirt Ruts",
-  "block.create_trucksandstuff.grass_layers": "Grass Layers",
-  "block.create_trucksandstuff.gravel_layers": "Gravel Layers",
+  "block.create_trucksandstuff.grass_slab": "Grass Slab",
+  "block.create_trucksandstuff.gravel_slab": "Gravel Slab",
   "block.create_trucksandstuff.smooth_truck_body_panel": "Smooth Truck Body Panel",
   "block.create_trucksandstuff.smooth_truck_body_panel.tooltip.summary": "A thin sheet of _plain steel_, smooth on both sides. Put several in one block for the _walls and corners_ of a cab.",
   "block.create_trucksandstuff.industrial_smooth_truck_body_panel": "Industrial Smooth Truck Body Panel",
