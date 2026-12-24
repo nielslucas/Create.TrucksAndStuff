@@ -45,7 +45,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = CreateTrucksAndStuff.MOD_ID, dist = Dist.CLIENT)
 public final class CreateTrucksAndStuffClient {
-    // tint index 0 is grass: the grass of Grass Layers and of the earth wedge under a steep road slope
+    // tint index 0 is grass: the grass of the Grass Slab and of the earth wedge under a steep road slope
     private static final int GRASS_TINT = 0;
     // truck casings next to each other join into one steel panel, like Create's Train Casing; the sheet is made by
     // art/TruckCasingConnected.java
@@ -141,11 +141,11 @@ public final class CreateTrucksAndStuffClient {
             }
 
             return BiomeColors.getAverageGrassColor(level, position);
-        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_LAYERS.get());
+        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get());
     }
 
     private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> tintIndex == GRASS_TINT ? GrassColor.getDefaultColor() : -1,
-            RoadGround.GRASS_LAYERS_ITEM.get());
+            RoadGround.GRASS_SLAB_ITEM.get());
     }
 }

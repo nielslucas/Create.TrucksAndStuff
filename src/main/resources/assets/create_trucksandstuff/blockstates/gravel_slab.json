@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": {"model": "create_trucksandstuff:block/gravel_slab"},
+    "type=double": {"model": "minecraft:block/gravel"},
+    "type=top": {"model": "create_trucksandstuff:block/gravel_slab_top"}
+  }
+}
