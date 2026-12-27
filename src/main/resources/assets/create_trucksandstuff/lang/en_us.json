@@ -466,5 +466,18 @@
   "create_trucksandstuff.ponder.cargo/truck.text_5": "Click the Truck Depot with a Postbox and place it nearby",
   "create_trucksandstuff.ponder.cargo/truck.text_6": "It loads its packages onto a truck that stops there, unless they are addressed to this Postbox",
   "create_trucksandstuff.ponder.cargo/truck.text_7": "Stacked pallets ride as one tower of crates",
-  "create_trucksandstuff.ponder.cargo/truck.text_8": "Where the truck stops next, a Postbox takes off the packages with its address"
+  "create_trucksandstuff.ponder.cargo/truck.text_8": "Where the truck stops next, a Postbox takes off the packages with its address",
+  "create_trucksandstuff.ponder.truck/schedule.header": "Trucks on a Schedule",
+  "create_trucksandstuff.ponder.truck/schedule.text_1": "With a Schedule, trucks drive by themselves from one Truck Depot to the next",
+  "create_trucksandstuff.ponder.truck/schedule.text_2": "Right-click with the Schedule in hand to fill in the names of the Depots",
+  "create_trucksandstuff.ponder.truck/schedule.text_3": "Any mob in the seat at the steering wheel can drive, and so can a Blaze Burner in its place",
+  "create_trucksandstuff.ponder.truck/schedule.text_4": "Give the Schedule to the driver",
+  "create_trucksandstuff.ponder.truck/schedule.text_5": "A truck can only drive up to a Depot in the direction shown on the road",
+  "create_trucksandstuff.ponder.truck/schedule.text_6": "You can also drop a Schedule on the Depot itself, or bring it there with a belt",
+  "create_trucksandstuff.ponder.truck/schedule.text_7": "Every truck that stops there gets a copy, and the Schedule stays on the Depot",
+  "create_trucksandstuff.ponder.truck/engine.header": "The Engine of a Waiting Truck",
+  "create_trucksandstuff.ponder.truck/engine.text_1": "While a truck on a schedule waits at a Truck Depot, its engine keeps running",
+  "create_trucksandstuff.ponder.truck/engine.text_2": "Open the Depot to choose if the engine should keep running or switch off",
+  "create_trucksandstuff.ponder.truck/engine.text_3": "When the engine is off, the truck starts it first and then drives away",
+  "create_trucksandstuff.ponder.truck/engine.text_4": "If you drive a truck yourself, its engine goes off when you let go of the steering wheel"
 }

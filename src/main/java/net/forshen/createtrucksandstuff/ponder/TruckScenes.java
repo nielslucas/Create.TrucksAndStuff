@@ -26,14 +26,14 @@ import net.minecraft.world.phys.Vec3;
 
 /** Both scenes use the same structure: a finished truck on a road, its front to the east, with a depot beside it. */
 final class TruckScenes {
-    private static final BlockPos DEPOT = new BlockPos(12, 1, 3);
+    static final BlockPos DEPOT = new BlockPos(12, 1, 3);
     /** The road the depot aims at: the first axle goes right behind it. */
-    private static final BlockPos DEPOT_ROAD = new BlockPos(12, 1, 6);
-    private static final BlockPos FRONT_AXLE = new BlockPos(11, 2, 6);
-    private static final BlockPos REAR_AXLE = new BlockPos(6, 2, 6);
+    static final BlockPos DEPOT_ROAD = new BlockPos(12, 1, 6);
+    static final BlockPos FRONT_AXLE = new BlockPos(11, 2, 6);
+    static final BlockPos REAR_AXLE = new BlockPos(6, 2, 6);
     private static final BlockPos STEERING_WHEEL = new BlockPos(10, 3, 6);
-    private static final BlockPos SEAT = new BlockPos(9, 3, 6);
-    private static final int DRIVE_DISTANCE = 18;
+    static final BlockPos SEAT = new BlockPos(9, 3, 6);
+    static final int DRIVE_DISTANCE = 18;
     private static final int DRIVE_TICKS = 70;
 
     private TruckScenes() {
@@ -212,7 +212,7 @@ final class TruckScenes {
         scene.markAsFinished();
     }
 
-    private static void setUp(CreateSceneBuilder scene, SceneBuildingUtil util) {
+    static void setUp(CreateSceneBuilder scene, SceneBuildingUtil util) {
         scene.configureBasePlate(1, 0, 13);
         scene.scaleSceneView(0.65F);
         scene.setSceneOffsetY(-1);
@@ -267,8 +267,8 @@ final class TruckScenes {
         scene.world().showSectionAndMerge(util.select().fromTo(8, 5, 5, 11, 5, 7), Direction.DOWN, truck);
     }
 
-    private static void driveOff(CreateSceneBuilder scene, SceneBuildingUtil util,
-                                 ElementLink<WorldSectionElement> truck, ElementLink<ParrotElement> driver) {
+    static void driveOff(CreateSceneBuilder scene, SceneBuildingUtil util,
+                         ElementLink<WorldSectionElement> truck, ElementLink<ParrotElement> driver) {
         Vec3 distance = util.vector().of(DRIVE_DISTANCE, 0, 0);
 
         scene.world().animateTrainStation(DEPOT, false);
