@@ -40,7 +40,7 @@ public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock
     public PalletFlatbedBlock(Properties properties, Supplier<? extends Block> deck) {
         super(properties);
         this.deck = deck;
-        registerDefaultState(CargoPalletLogic.unlinked(defaultBlockState()));
+        registerDefaultState(CargoPalletLogic.unlinked(defaultBlockState()).setValue(CargoPalletLogic.PALLET_HIDDEN, false));
     }
 
     @Override
@@ -51,6 +51,7 @@ public class PalletFlatbedBlock extends TruckFlatbedBlock implements EntityBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
+        builder.add(CargoPalletLogic.PALLET_HIDDEN);
 
         for (Side side : Side.values()) {
             builder.add(CargoPalletLogic.linked(side));

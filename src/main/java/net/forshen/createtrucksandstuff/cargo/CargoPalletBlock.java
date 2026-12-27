@@ -39,12 +39,14 @@ public class CargoPalletBlock extends Block implements EntityBlock, IWrenchable,
 
     public CargoPalletBlock(Properties properties) {
         super(properties);
-        registerDefaultState(CargoPalletLogic.unlinked(stateDefinition.any()).setValue(STACKED, false));
+        registerDefaultState(CargoPalletLogic.unlinked(stateDefinition.any())
+            .setValue(STACKED, false)
+            .setValue(CargoPalletLogic.PALLET_HIDDEN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(STACKED);
+        builder.add(STACKED, CargoPalletLogic.PALLET_HIDDEN);
 
         for (Side side : Side.values()) {
             builder.add(CargoPalletLogic.linked(side));
