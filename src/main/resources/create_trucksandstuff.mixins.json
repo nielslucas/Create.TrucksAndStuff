@@ -32,6 +32,7 @@
     "StationScreenEngineMixin",
     "StationScreenTextsMixin",
     "StationScreenTruckIconMixin",
+    "TrackPonderScenesMixin",
     "TrackRendererMixin",
     "TrackVisualMixin",
     "TruckBogeyPoseMixin"
