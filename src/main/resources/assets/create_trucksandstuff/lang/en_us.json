@@ -236,12 +236,12 @@
   "create_trucksandstuff.ponder.waterjet/cutting.text_2": "A Fluid Tank on top becomes one with it and holds the water",
   "create_trucksandstuff.ponder.waterjet/cutting.text_3": "Use a Mechanical Pump to fill it from the top or the sides",
   "create_trucksandstuff.ponder.waterjet/cutting.text_4": "A Cogwheel next to the Waterjet powers it",
-  "create_trucksandstuff.ponder.waterjet/cutting.text_5": "Put a Truck Casing on a Depot below it",
-  "create_trucksandstuff.ponder.waterjet/cutting.text_6": "Each cut makes the next part, one step closer to a Truck Fender",
-  "create_trucksandstuff.ponder.waterjet/cutting.text_7": "Take the part off and put it back to cut it one step further",
+  "create_trucksandstuff.ponder.waterjet/cutting.text_5": "Put a part on a Depot below it",
+  "create_trucksandstuff.ponder.waterjet/cutting.text_6": "Each cut turns it into the next part",
+  "create_trucksandstuff.ponder.waterjet/cutting.text_7": "Some parts can be cut further: take it off and put it back",
   "create_trucksandstuff.ponder.waterjet/filter.header": "Using the Waterjet above a Belt",
   "create_trucksandstuff.ponder.waterjet/filter.text_1": "Above a belt, the Waterjet stops each part and cuts it one step",
   "create_trucksandstuff.ponder.waterjet/filter.text_2": "Put a part in the filter to cut straight to that part",
   "create_trucksandstuff.ponder.waterjet/filter.text_3": "This takes as much time and water as the separate cuts together",
-  "create_trucksandstuff.ponder.waterjet/filter.text_4": "Without a filter, three Waterjets in a row also turn a Truck Casing into a Truck Fender"
+  "create_trucksandstuff.ponder.waterjet/filter.text_4": "Without a filter, each Waterjet along the belt cuts one step further"
 }

@@ -116,10 +116,9 @@ final class WaterjetScenes {
         ItemStack casing = TruckDepots.TRUCK_CASING.light().toStack();
         ItemStack fullBlock = TruckFrames.TRUCK_FENDER_FULL_BLOCK.light().toStack();
         ItemStack halfBlock = TruckFrames.TRUCK_FENDER_HALF_BLOCK.light().toStack();
-        ItemStack fender = TruckFrames.TRUCK_FENDER.light().toStack();
 
         scene.overlay().showText(60)
-            .text("Put a Truck Casing on a Depot below it")
+            .text("Put a part on a Depot below it")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(util.vector().blockSurface(depot, Direction.WEST));
@@ -131,23 +130,19 @@ final class WaterjetScenes {
         cut(scene, waterjet, depot, casing, fullBlock);
         scene.overlay().showControls(depotTop, Pointing.RIGHT, 60).withItem(fullBlock);
         scene.overlay().showText(70)
-            .text("Each cut makes the next part, one step closer to a Truck Fender")
+            .text("Each cut turns it into the next part")
             .attachKeyFrame()
             .independent(20);
         scene.idle(80);
 
         scene.overlay().showText(70)
-            .text("Take the part off and put it back to cut it one step further")
+            .text("Some parts can be cut further: take it off and put it back")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(util.vector().blockSurface(depot, Direction.WEST));
         putBack(scene, depot, depotTop, fullBlock);
         cut(scene, waterjet, depot, fullBlock, halfBlock);
-        scene.overlay().showControls(depotTop, Pointing.RIGHT, 30).withItem(halfBlock);
-        scene.idle(40);
-        putBack(scene, depot, depotTop, halfBlock);
-        cut(scene, waterjet, depot, halfBlock, fender);
-        scene.overlay().showControls(depotTop, Pointing.RIGHT, 60).withItem(fender);
+        scene.overlay().showControls(depotTop, Pointing.RIGHT, 60).withItem(halfBlock);
         scene.idle(70);
         scene.markAsFinished();
     }
@@ -209,7 +204,7 @@ final class WaterjetScenes {
         scene.idle(60);
 
         scene.overlay().showText(90)
-            .text("Without a filter, three Waterjets in a row also turn a Truck Casing into a Truck Fender")
+            .text("Without a filter, each Waterjet along the belt cuts one step further")
             .colored(PonderPalette.BLUE)
             .attachKeyFrame()
             .independent(20);
