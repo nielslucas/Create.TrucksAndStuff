@@ -1,0 +1,35 @@
+# a belt and a funnel that load a pallet on a casing
+out ../../src/main/resources/assets/create_trucksandstuff/ponder/cargo/loading.nbt
+size 5 3 5
+palette
+  a minecraft:white_concrete
+  b minecraft:snow_block
+  c create:andesite_casing
+  d create:belt[casing=false,waterlogged=false,part=end,facing=west,slope=horizontal]
+  e create:belt[casing=false,waterlogged=false,part=middle,facing=west,slope=horizontal]
+  f create:belt[casing=false,waterlogged=false,part=start,facing=west,slope=horizontal]
+  g create:shaft[axis=z,waterlogged=false]
+  h create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=false,linked_east=false,linked_south=false,linked_west=false]
+  i create:andesite_belt_funnel[waterlogged=false,powered=false,shape=retracted,facing=east]
+end
+layer 0
+ababa
+babab
+ababa
+babab
+ababa
+end
+layer 1
+.....
+.....
+.cdef
+....g
+....g
+end
+layer 2
+.....
+.....
+.hi..
+.....
+.....
+end

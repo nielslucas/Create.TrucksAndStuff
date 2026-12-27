@@ -1,0 +1,38 @@
+# nine loose pallets, and on top the connected layer that the scene lays on them
+out ../../src/main/resources/assets/create_trucksandstuff/ponder/cargo/groups.nbt
+size 5 3 5
+palette
+  a minecraft:white_concrete
+  b minecraft:snow_block
+  c create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=false,linked_east=false,linked_south=false,linked_west=false]
+  d create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=false,linked_east=true,linked_south=true,linked_west=false]
+  e create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=false,linked_east=true,linked_south=true,linked_west=true]
+  f create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=false,linked_east=false,linked_south=true,linked_west=true]
+  g create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=true,linked_east=true,linked_south=true,linked_west=false]
+  h create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=true,linked_east=true,linked_south=true,linked_west=true]
+  i create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=true,linked_east=false,linked_south=true,linked_west=true]
+  j create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=true,linked_east=true,linked_south=false,linked_west=false]
+  k create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=true,linked_east=true,linked_south=false,linked_west=true]
+  l create_trucksandstuff:cargo_pallet[stacked=false,pallet_hidden=false,linked_north=true,linked_east=false,linked_south=false,linked_west=true]
+end
+layer 0
+ababa
+babab
+ababa
+babab
+ababa
+end
+layer 1
+.....
+.ccc.
+.ccc.
+.ccc.
+.....
+end
+layer 2
+.....
+.def.
+.ghi.
+.jkl.
+.....
+end

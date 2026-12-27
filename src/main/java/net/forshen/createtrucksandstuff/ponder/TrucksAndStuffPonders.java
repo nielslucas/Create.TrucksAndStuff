@@ -7,6 +7,7 @@ import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.part.TruckPart;
@@ -54,6 +55,11 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(bothLooks(TruckFrames.TRUCK_STEEL_DECK_STEP, TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP))
             .addStoryBoard("deck/steps", DeckScenes::steps)
             .addStoryBoard("deck/floor", DeckScenes::floor);
+
+        helper.forComponents(CargoPallets.CARGO_PALLET_ITEM.getId())
+            .addStoryBoard("cargo/loading", CargoScenes::loading)
+            .addStoryBoard("cargo/groups", CargoScenes::groups)
+            .addStoryBoard("cargo/truck", CargoScenes::truck);
     }
 
     @Override
