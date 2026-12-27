@@ -20,7 +20,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Finds the carriage whose Truck Saddle a trailer carriage rests on. The answer is cached per carriage once it is
- * known; it is not known while a carriage it depends on has no loaded entity.
+ * known, until the carriage gets other neighbours: other mods can uncouple a train and couple it again. It is not
+ * known while a carriage it depends on has no loaded entity.
  */
 public final class TrailerLinks {
     /**
@@ -30,25 +31,38 @@ public final class TrailerLinks {
     private record CachedLink(int tractorOffset, boolean kingpinAhead, double saddleAhead) {
     }
 
+    /** An answer, and the neighbours it holds for. */
+    private record CachedAnswer(CachedLink link, Neighbours<Carriage> neighbours) {
+    }
+
     /** The answer for a carriage that surely rests on no saddle. A real link never has offset 0. */
     private static final CachedLink NO_LINK = new CachedLink(0, false, 0);
     // client and server threads share it in single player
-    private static final Map<Carriage, CachedLink> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Carriage, CachedAnswer> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private TrailerLinks() {
     }
 
     public static Optional<TrailerLink> find(Carriage trailer) {
-        CachedLink cached = CACHE.get(trailer);
+        List<Carriage> carriages = trailer.train.carriages;
+        int trailerIndex = carriages.indexOf(trailer);
 
-        if (cached != null) {
-            return toLink(trailer, cached);
+        // taken off its train, and not on another one yet
+        if (trailerIndex < 0) {
+            return Optional.empty();
         }
 
+        CachedAnswer cached = CACHE.get(trailer);
+
+        if (cached != null && cached.neighbours().stillAround(carriages, trailerIndex)) {
+            return toLink(trailer, cached.link());
+        }
+
+        Neighbours<Carriage> neighbours = Neighbours.of(carriages, trailerIndex);
         Optional<CachedLink> computed = compute(trailer);
 
         // client and server may both compute and put between get and put: harmless, same answer
-        computed.ifPresent(link -> CACHE.put(trailer, link));
+        computed.ifPresent(link -> CACHE.put(trailer, new CachedAnswer(link, neighbours)));
 
         return computed.flatMap(link -> toLink(trailer, link));
     }
