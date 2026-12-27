@@ -1,10 +1,10 @@
-package net.forshen.createtrucksandstuff.waterjet;
+package net.forshen.createtrucksandstuff.machine;
 
-/** Where the cutting head is at some share of a cut: it goes down, cuts to and fro, and goes back up. */
+/** Where the head of a machine is at some share of a job: it goes down, works to and fro, and goes back up. */
 public final class HeadStroke {
     private static final float DOWN_FROM = 0.2F;
     private static final float DOWN_UNTIL = 0.8F;
-    private static final int SLIDES_PER_CUT = 2;
+    private static final int SLIDES_PER_JOB = 2;
 
     private HeadStroke() {
     }
@@ -29,10 +29,10 @@ public final class HeadStroke {
 
         float way = (share - DOWN_FROM) / (DOWN_UNTIL - DOWN_FROM);
 
-        return (float) Math.sin(way * SLIDES_PER_CUT * 2 * Math.PI);
+        return (float) Math.sin(way * SLIDES_PER_JOB * 2 * Math.PI);
     }
 
-    /** Whether the head is all the way down: only then the water runs. */
+    /** Whether the head is all the way down: only then it works. */
     public static boolean isDown(float share) {
         return share >= DOWN_FROM && share <= DOWN_UNTIL;
     }

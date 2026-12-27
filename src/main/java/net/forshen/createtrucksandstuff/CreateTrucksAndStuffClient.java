@@ -37,6 +37,10 @@ import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
+import net.forshen.createtrucksandstuff.welder.Welders;
+import net.forshen.createtrucksandstuff.welder.client.WelderPartials;
+import net.forshen.createtrucksandstuff.welder.client.WelderRenderer;
+import net.forshen.createtrucksandstuff.welder.client.WeldingTableRenderer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -97,6 +101,7 @@ public final class CreateTrucksAndStuffClient {
         TruckSteeringWheelPartials.init();
         CargoPalletPartials.init();
         WaterjetPartials.init();
+        WelderPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
@@ -113,6 +118,10 @@ public final class CreateTrucksAndStuffClient {
             .apply());
         // Flywheel draws only the cogwheel; the renderer always draws the head, the water and the jet
         event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(Waterjets.WATERJET_ENTITY.get())
+            .factory(SingleAxisRotatingVisual.of(AllPartialModels.SHAFTLESS_COGWHEEL))
+            .skipVanillaRender(blockEntity -> false)
+            .apply());
+        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(Welders.WELDER_ENTITY.get())
             .factory(SingleAxisRotatingVisual.of(AllPartialModels.SHAFTLESS_COGWHEEL))
             .skipVanillaRender(blockEntity -> false)
             .apply());
@@ -135,6 +144,8 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
         event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
         event.registerBlockEntityRenderer(Waterjets.WATERJET_ENTITY.get(), WaterjetRenderer::new);
+        event.registerBlockEntityRenderer(Welders.WELDER_ENTITY.get(), WelderRenderer::new);
+        event.registerBlockEntityRenderer(Welders.WELDING_TABLE_ENTITY.get(), WeldingTableRenderer::new);
     }
 
     private static ResourceLocation modResource(String path) {

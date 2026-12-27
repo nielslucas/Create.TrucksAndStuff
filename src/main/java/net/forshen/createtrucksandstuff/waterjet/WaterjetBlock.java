@@ -4,6 +4,7 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
+import net.forshen.createtrucksandstuff.machine.MachineTankBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Hangs above a belt or Depot, one block of air in between, and cuts steel with water. A cogwheel beside it drives it,
  * like Create's Mechanical Mixer. The filter is on its front and back. It takes its water from the
- * tank above it; a single Fluid Tank becomes one whole with it, see {@link WaterjetTankBlock}.
+ * tank above it; a single Fluid Tank becomes one whole with it, see {@link MachineTankBlock}.
  */
 public class WaterjetBlock extends HorizontalKineticBlock implements IBE<WaterjetBlockEntity>, ICogWheel {
     public WaterjetBlock(Properties properties) {
@@ -38,14 +39,14 @@ public class WaterjetBlock extends HorizontalKineticBlock implements IBE<Waterje
     @Override
     public void onPlace(BlockState state, Level level, BlockPos position, BlockState oldState, boolean isMoving) {
         super.onPlace(state, level, position, oldState, isMoving);
-        WaterjetTankBlock.checkSoon(level, position, this);
+        MachineTankBlock.checkSoon(level, position, this);
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level,
                                      BlockPos position, BlockPos neighbourPosition) {
         if (side == Direction.UP) {
-            WaterjetTankBlock.checkSoon(level, position, this);
+            MachineTankBlock.checkSoon(level, position, this);
         }
 
         return super.updateShape(state, side, neighbour, level, position, neighbourPosition);
@@ -53,7 +54,7 @@ public class WaterjetBlock extends HorizontalKineticBlock implements IBE<Waterje
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos position, RandomSource random) {
-        WaterjetTankBlock.merge(level, position.above());
+        Waterjets.WATERJET_TANK.get().merge(level, position.above());
     }
 
     @Override

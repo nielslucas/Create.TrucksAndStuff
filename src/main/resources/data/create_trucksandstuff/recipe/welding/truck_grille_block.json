@@ -1,0 +1,25 @@
+{
+  "type": "create_trucksandstuff:welding",
+  "ingredients": [
+    {
+      "tag": "c:plates/steel"
+    },
+    {
+      "tag": "c:plates/steel"
+    },
+    {
+      "item": "minecraft:iron_bars"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "minecraft:lava"
+    }
+  ],
+  "processing_time": 240,
+  "results": [
+    {
+      "id": "create_trucksandstuff:truck_grille_block"
+    }
+  ]
+}

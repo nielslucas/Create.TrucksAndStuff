@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G",
+    "C",
+    "P"
+  ],
+  "key": {
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "C": {
+      "item": "create_trucksandstuff:truck_casing"
+    },
+    "P": {
+      "tag": "c:plates/copper"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:welder",
+    "count": 1
+  }
+}

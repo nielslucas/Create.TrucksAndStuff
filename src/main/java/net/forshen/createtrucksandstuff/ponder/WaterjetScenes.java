@@ -14,13 +14,14 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.machine.MachineTankBlockEntity;
 import net.forshen.createtrucksandstuff.waterjet.WaterjetBlockEntity;
-import net.forshen.createtrucksandstuff.waterjet.WaterjetTankBlockEntity;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -57,7 +58,7 @@ final class WaterjetScenes {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.world().setBlock(tank, looseTank(), false);
-        fill(scene, waterSource);
+        fill(scene, waterSource, Fluids.WATER);
         scene.idle(10);
         scene.world().showSection(util.select().position(depot), Direction.DOWN);
         scene.idle(5);
@@ -92,7 +93,7 @@ final class WaterjetScenes {
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(3, 1, 2, 3, 3, 2), Direction.WEST);
         scene.idle(10);
-        turnCuttingGears(scene, util);
+        turnMachineGears(scene, util);
         scene.world().propagatePipeChange(pump);
         scene.effects().indicateSuccess(waterjet);
         scene.overlay().showText(70)
@@ -103,7 +104,7 @@ final class WaterjetScenes {
 
         for (int fill = 0; fill < TANK_FILLS; fill++) {
             scene.idle(10);
-            scene.world().modifyBlockEntity(tank, WaterjetTankBlockEntity.class, waterjetTank -> waterjetTank.tank()
+            scene.world().modifyBlockEntity(tank, MachineTankBlockEntity.class, waterjetTank -> waterjetTank.tank()
                 .getPrimaryHandler().fill(new FluidStack(Fluids.WATER, WATER_PER_FILL), FluidAction.EXECUTE));
         }
 
@@ -161,7 +162,7 @@ final class WaterjetScenes {
         scene.title("waterjet/filter", "Using the Waterjet above a Belt");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
-        scene.world().modifyBlockEntity(waterjet.above(), WaterjetTankBlockEntity.class, tank -> tank.tank()
+        scene.world().modifyBlockEntity(waterjet.above(), MachineTankBlockEntity.class, tank -> tank.tank()
             .getPrimaryHandler().fill(new FluidStack(Fluids.WATER, TANK_FILLS * WATER_PER_FILL), FluidAction.EXECUTE));
         layBelt(scene, beltStart);
         turnBeltGears(scene, util);
@@ -225,8 +226,8 @@ final class WaterjetScenes {
         }
     }
 
-    // the directions are those of the real machine
-    private static void turnCuttingGears(CreateSceneBuilder scene, SceneBuildingUtil util) {
+    // the directions are those of the real machine; the Welder stands among the same gears
+    static void turnMachineGears(CreateSceneBuilder scene, SceneBuildingUtil util) {
         scene.world().setKineticSpeed(util.select().position(4, 0, 5), SPEED / 2);
         scene.world().setKineticSpeed(util.select().fromTo(3, 1, 2, 3, 1, 5), -SPEED);
         scene.world().setKineticSpeed(util.select().fromTo(3, 2, 2, 3, 2, 3), SPEED);
@@ -246,16 +247,16 @@ final class WaterjetScenes {
         scene.world().setKineticSpeed(util.select().position(2, 3, 2), SPEED);
     }
 
-    private static BlockState looseTank() {
+    static BlockState looseTank() {
         return AllBlocks.FLUID_TANK.getDefaultState()
             .setValue(FluidTankBlock.TOP, true)
             .setValue(FluidTankBlock.BOTTOM, true)
             .setValue(FluidTankBlock.SHAPE, FluidTankBlock.Shape.WINDOW);
     }
 
-    private static void fill(CreateSceneBuilder scene, BlockPos position) {
+    static void fill(CreateSceneBuilder scene, BlockPos position, Fluid fluid) {
         scene.world().modifyBlockEntity(position, FluidTankBlockEntity.class, tank -> tank.getTankInventory()
-            .fill(new FluidStack(Fluids.WATER, tank.getTankInventory().getCapacity()), FluidAction.EXECUTE));
+            .fill(new FluidStack(fluid, tank.getTankInventory().getCapacity()), FluidAction.EXECUTE));
     }
 
     private static void cut(CreateSceneBuilder scene, BlockPos waterjet, BlockPos depot, ItemStack item, ItemStack part) {

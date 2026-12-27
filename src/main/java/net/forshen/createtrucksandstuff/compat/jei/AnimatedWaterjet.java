@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import net.createmod.catnip.animation.AnimationTickHolder;
-import net.forshen.createtrucksandstuff.waterjet.HeadStroke;
+import net.forshen.createtrucksandstuff.machine.HeadStroke;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.minecraft.client.gui.GuiGraphics;

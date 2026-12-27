@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "particle": "create_trucksandstuff:block/truck_casing",
+    "hot": "minecraft:block/snow"
+  },
+  "elements": [
+    {"name": "arc", "from": [7,-9,7], "to": [9,-7.8,9], "faces": {"up": {"uv": [4,4,6,6], "texture": "#hot"}, "down": {"uv": [4,4,6,6], "texture": "#hot"}, "north": {"uv": [4,4,6,6], "texture": "#hot"}, "south": {"uv": [4,4,6,6], "texture": "#hot"}, "east": {"uv": [4,4,6,6], "texture": "#hot"}, "west": {"uv": [4,4,6,6], "texture": "#hot"}}}
+  ]
+}

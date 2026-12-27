@@ -1,4 +1,4 @@
-package net.forshen.createtrucksandstuff.waterjet;
+package net.forshen.createtrucksandstuff.machine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,16 +8,16 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class CutProgressTest {
-    private final CutProgress progress = new CutProgress();
+class WorkProgressTest {
+    private final WorkProgress progress = new WorkProgress();
 
     @Test
     void speedIsThatOfTheMechanicalPress() {
-        assertEquals(0, CutProgress.ticksPerTick(0));
-        assertEquals(1, CutProgress.ticksPerTick(1));
-        assertEquals(30, CutProgress.ticksPerTick(256));
-        assertEquals(30, CutProgress.ticksPerTick(-256));
-        assertEquals(60, CutProgress.ticksPerTick(512));
+        assertEquals(0, WorkProgress.ticksPerTick(0));
+        assertEquals(1, WorkProgress.ticksPerTick(1));
+        assertEquals(30, WorkProgress.ticksPerTick(256));
+        assertEquals(30, WorkProgress.ticksPerTick(-256));
+        assertEquals(60, WorkProgress.ticksPerTick(512));
     }
 
     @Test
@@ -75,7 +75,7 @@ class CutProgressTest {
         assertTrue(progress.isRunning());
     }
 
-    // how a client takes over the cut of the server
+    // how a client takes over the job of the server
     @Test
     void goesOnFromTheGivenProgress() {
         progress.resume("item", 240, 200);

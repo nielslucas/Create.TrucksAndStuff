@@ -1,13 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "building",
+  "category": "misc",
   "pattern": [
-    "I I",
-    "IAI",
-    "I I"
+    "SSS",
+    "A A"
   ],
   "key": {
-    "I": {
+    "S": {
       "tag": "c:plates/steel"
     },
     "A": {
@@ -15,7 +14,7 @@
     }
   },
   "result": {
-    "id": "create_trucksandstuff:truck_frame",
-    "count": 4
+    "id": "create_trucksandstuff:welding_table",
+    "count": 1
   }
 }

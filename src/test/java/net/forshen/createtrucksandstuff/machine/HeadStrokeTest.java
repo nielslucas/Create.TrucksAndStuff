@@ -1,4 +1,4 @@
-package net.forshen.createtrucksandstuff.waterjet;
+package net.forshen.createtrucksandstuff.machine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

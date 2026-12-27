@@ -55,7 +55,7 @@ class OneItemRecipesTest {
         }
     }
 
-    // the Grille Block is crafted; the thin Truck Grille is only cut from it, never back
+    // the Grille Block is welded (see WeldingRecipesDataTest); the thin Truck Grille is only cut from it, never back
     @Test
     void stonecutterCutsTheGrilleFromTheBlock() throws IOException {
         for (String prefix : List.of("", "industrial_")) {
@@ -64,11 +64,6 @@ class OneItemRecipesTest {
                 prefix + "truck_grille_block from the grille");
         }
 
-        String crafted = read(RECIPES.resolve("truck_grille_block.json"));
-
-        assertTrue(crafted.contains("\"type\":\"minecraft:crafting_shaped\""), "grille block crafted");
-        assertTrue(crafted.contains("\"result\":{\"id\":\"create_trucksandstuff:truck_grille_block\",\"count\":1}"),
-            "one grille block");
         assertFalse(Files.exists(RECIPES.resolve("truck_grille.json")), "truck grille crafted");
     }
 
