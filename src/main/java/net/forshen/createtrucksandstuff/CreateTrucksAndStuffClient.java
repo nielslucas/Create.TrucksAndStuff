@@ -16,6 +16,7 @@ import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
+import net.createmod.ponder.foundation.PonderIndex;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
@@ -30,6 +31,7 @@ import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
@@ -115,6 +117,7 @@ public final class CreateTrucksAndStuffClient {
             .skipVanillaRender(blockEntity -> false)
             .apply());
         event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);
+        event.enqueueWork(() -> PonderIndex.addPlugin(new TrucksAndStuffPonders()));
     }
 
     // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys; an item without them gets

@@ -72,6 +72,12 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         behaviours.add(new BeltProcessingBehaviour(this).whenItemEnters(this::process).whileItemHeld(this::process));
     }
 
+    /** Shows a cut of this item without a recipe, for a ponder. */
+    public void playCut(ItemStack item, int duration) {
+        cutItem = item;
+        progress.start(item, duration);
+    }
+
     public boolean isCutting() {
         return progress.isRunning();
     }

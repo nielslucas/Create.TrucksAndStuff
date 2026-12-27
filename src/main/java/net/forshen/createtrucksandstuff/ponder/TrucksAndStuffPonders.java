@@ -1,0 +1,29 @@
+package net.forshen.createtrucksandstuff.ponder;
+
+import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
+import net.createmod.ponder.api.registration.PonderPlugin;
+import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
+import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.waterjet.Waterjets;
+import net.minecraft.resources.ResourceLocation;
+
+/** The mod's ponders. Their structures are made from art/ponder. */
+public final class TrucksAndStuffPonders implements PonderPlugin {
+    @Override
+    public String getModId() {
+        return CreateTrucksAndStuff.MOD_ID;
+    }
+
+    @Override
+    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        helper.forComponents(Waterjets.WATERJET_ITEM.getId())
+            .addStoryBoard("waterjet/cutting", WaterjetScenes::cutting, AllCreatePonderTags.KINETIC_APPLIANCES)
+            .addStoryBoard("waterjet/filter", WaterjetScenes::filter);
+    }
+
+    @Override
+    public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
+        helper.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(Waterjets.WATERJET_ITEM.getId());
+    }
+}

@@ -1,0 +1,60 @@
+# the Waterjet above a Depot, with a pump on its tank; one line of cogwheels drives both
+out ../../src/main/resources/assets/create_trucksandstuff/ponder/waterjet/cutting.nbt
+size 5 5 6
+palette
+  a minecraft:white_concrete
+  b minecraft:snow_block
+  L create:large_cogwheel[axis=z,waterlogged=false]
+  c create:cogwheel[axis=z,waterlogged=false]
+  k create:cogwheel[axis=y,waterlogged=false]
+  s create:shaft[axis=z,waterlogged=false]
+  v create:shaft[axis=y,waterlogged=false]
+  g create:gearbox[axis=x]
+  w create_trucksandstuff:waterjet[facing=north]
+  T create_trucksandstuff:waterjet_tank
+  d create:depot
+  t create:fluid_tank[shape=window,top=true,bottom=true]
+  p create:fluid_pipe[east=false,west=false,north=false,south=false,up=true,down=true,waterlogged=false]
+  q create:fluid_pipe[east=false,west=false,north=true,south=false,up=false,down=true,waterlogged=false]
+  P create:mechanical_pump[facing=north,waterlogged=false]
+end
+layer 0
+ababa
+babab
+ababa
+babab
+ababa
+....L
+end
+layer 1
+.....
+.....
+..dg.
+...c.
+..ts.
+...c.
+end
+layer 2
+.....
+.....
+...v.
+...c.
+..p..
+.....
+end
+layer 3
+.....
+.....
+..wk.
+...c.
+..p..
+.....
+end
+layer 4
+.....
+.....
+..T..
+..Pc.
+..q..
+.....
+end
