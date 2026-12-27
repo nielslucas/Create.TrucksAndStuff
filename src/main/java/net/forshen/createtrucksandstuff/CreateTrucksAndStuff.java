@@ -15,6 +15,7 @@ import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.material.TruckMaterials;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.waterjet.WaterjetRecipes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 
@@ -38,6 +39,7 @@ public final class CreateTrucksAndStuff {
         modEventBus.addListener(EngineStartNetwork::register);
         RailBogeyWrench.register();
         RoadGround.register(modEventBus);
+        WaterjetRecipes.register(modEventBus);
         TrucksAndStuffTab.register(modEventBus);
     }
 }

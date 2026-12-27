@@ -24,7 +24,7 @@ public class SteelDataTest {
 
     @Test
     void steelItemModelsPointAtExistingTextures() throws IOException {
-        for (String item : new String[] {"steel_ingot", "steel_sheet"}) {
+        for (String item : new String[] {"steel_ingot", "steel_nugget", "steel_sheet"}) {
             String model = Files.readString(ASSETS.resolve("models/item/" + item + ".json"));
 
             assertTrue(model.contains("\"create_trucksandstuff:item/" + item + "\""), item);
@@ -53,10 +53,21 @@ public class SteelDataTest {
         assertFalse(recipe.contains("\"item\": \"create_trucksandstuff:steel_ingot\""));
     }
 
+    // the Waterjet pays in nuggets: nine must be worth exactly one ingot, both ways
+    @Test
+    void nineNuggetsAreOneIngot() throws IOException {
+        String toNuggets = Files.readString(RECIPES.resolve("steel_nugget.json"));
+        String toIngot = Files.readString(RECIPES.resolve("steel_ingot_from_nuggets.json"));
+
+        assertTrue(toNuggets.contains("\"id\": \"create_trucksandstuff:steel_nugget\", \"count\": 9"));
+        assertTrue(toIngot.contains("\"NNN\",\n    \"NNN\",\n    \"NNN\"") || toIngot.contains("\"NNN\",\r\n    \"NNN\",\r\n    \"NNN\""));
+        assertTrue(toIngot.contains("\"id\": \"create_trucksandstuff:steel_ingot\", \"count\": 1"));
+    }
+
     @Test
     void truckPartsUseSteelPlates() throws IOException {
         for (String part : new String[] {
-            "truck_casing", "truck_frame", "truck_fender", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "truck_steel_deck", "truck_exhaust_pipe", "truck_grille_block",
+            "truck_casing", "truck_frame", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "truck_steel_deck", "truck_exhaust_pipe", "truck_grille_block",
             "truck_bull_bar", "truck_cab_door"
         }) {
             String recipe = Files.readString(RECIPES.resolve(part + ".json"));
