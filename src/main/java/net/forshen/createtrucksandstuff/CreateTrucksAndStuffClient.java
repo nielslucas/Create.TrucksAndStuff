@@ -1,7 +1,8 @@
 package net.forshen.createtrucksandstuff;
 
+import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.CreateClient;
-import com.simibubi.create.content.kinetics.base.ShaftVisual;
+import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
@@ -108,9 +109,9 @@ public final class CreateTrucksAndStuffClient {
             .factory(BogeyBlockEntityVisual::new)
             .skipVanillaRender(blockEntity -> true)
             .apply());
-        // Flywheel draws only the shaft; the renderer always draws the head, the water and the jet
+        // Flywheel draws only the cogwheel; the renderer always draws the head, the water and the jet
         event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(Waterjets.WATERJET_ENTITY.get())
-            .factory(ShaftVisual::new)
+            .factory(SingleAxisRotatingVisual.of(AllPartialModels.SHAFTLESS_COGWHEEL))
             .skipVanillaRender(blockEntity -> false)
             .apply());
         event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);

@@ -5,14 +5,20 @@ import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.resources.ResourceLocation;
 
 public final class WaterjetPartials {
-    /** The cutting head, drawn in the middle of its rail. */
-    public static final PartialModel HEAD = PartialModel.of(
-        ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "block/waterjet/head"));
+    /** Slides under the machine and holds the nozzle. */
+    public static final PartialModel CARRIAGE = partial("carriage");
+    /** The nozzle with its diamond tip, pulled in like at rest. */
+    public static final PartialModel NOZZLE = partial("nozzle");
 
     private WaterjetPartials() {
     }
 
     /** Loads this class, so Flywheel knows the model before Minecraft bakes it. */
     public static void init() {
+    }
+
+    private static PartialModel partial(String name) {
+        return PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, "block/waterjet/" + name));
     }
 }

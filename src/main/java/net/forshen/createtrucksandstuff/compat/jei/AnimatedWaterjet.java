@@ -4,16 +4,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import net.createmod.catnip.animation.AnimationTickHolder;
+import net.forshen.createtrucksandstuff.waterjet.HeadStroke;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.Direction;
 
-/** The Waterjet with a turning shaft and a sliding head, for its recipe page. */
+/** The Waterjet with a turning cogwheel and a cutting head that goes down and back up, for its recipe page. */
 class AnimatedWaterjet extends AnimatedKinetics {
     private static final int SCALE = 24;
-    private static final double HEAD_REACH = 3 / 16.0;
-    private static final double HEAD_SPEED = 0.15;
+    private static final double HEAD_REACH = 2 / 16.0;
+    private static final double HEAD_DROP = 5 / 16.0;
+    private static final int TICKS_PER_CUT = 80;
 
     @Override
     public void draw(GuiGraphics graphics, int offsetX, int offsetY) {
@@ -24,12 +25,14 @@ class AnimatedWaterjet extends AnimatedKinetics {
         poseStack.mulPose(Axis.XP.rotationDegrees(-15.5F));
         poseStack.mulPose(Axis.YP.rotationDegrees(22.5F));
 
-        // the machine stands in its default direction: the shaft along north and south
-        blockElement(shaft(Direction.Axis.Z)).rotateBlock(0, 0, getCurrentAngle()).scale(SCALE).render(graphics);
+        float share = AnimationTickHolder.getRenderTime() % TICKS_PER_CUT / TICKS_PER_CUT;
+        double slide = HeadStroke.slide(share) * HEAD_REACH;
+
+        blockElement(cogwheel()).rotateBlock(0, getCurrentAngle() * 2, 0).scale(SCALE).render(graphics);
         blockElement(Waterjets.WATERJET.get().defaultBlockState()).scale(SCALE).render(graphics);
-        blockElement(WaterjetPartials.HEAD)
-            .atLocal(0, 0, Math.sin(AnimationTickHolder.getRenderTime() * HEAD_SPEED) * HEAD_REACH)
-            .scale(SCALE)
+        blockElement(WaterjetPartials.CARRIAGE).atLocal(slide, 0, 0).scale(SCALE).render(graphics);
+        // down is positive on a screen
+        blockElement(WaterjetPartials.NOZZLE).atLocal(slide, HeadStroke.drop(share) * HEAD_DROP, 0).scale(SCALE)
             .render(graphics);
 
         poseStack.popPose();

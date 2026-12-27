@@ -1,86 +1,163 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The Waterjet: the steel of the truck casing (its plate, lip and frame colours), with a bearing for the shaft, a rail
-# for the cutting head, and a diamond nozzle.
+# The Waterjet, in the copper and andesite of Create's Spout (its colours), with a diamond nozzle. One sheet; the models
+# in models/block/waterjet take their parts from it. Coordinates below are pixels on the 32x32 sheet.
 palette
-  a 656f79
-  b 616b75
-  c 6c7680
-  d 727d87
-  n 77828c
-  i 58626c
-  h 535d67
-  k 4e5862
-  f a9b3bb
-  l d4dbe0
-  v eaeef1
-  o 262c34
-  p 363d46
-  q 48515a
+  a d67b5b
+  b 9a5038
+  c b26247
+  d c87456
+  e c26b4c
+  f e3826c
+  g a75a40
+  h 707570
+  i 828784
+  j 60635f
+  k 904931
+  l b4c1b8
+  m 505351
+  n 9aa49d
+  o a8b3ab
+  p 8bc1cd
+  q d0eae9
+  r 8f9691
+  s 404543
+  A 322e28
+  B 3a352d
+  D 2c2924
+  F 403b30
+  G 50493c
+  H 55202b
+  X 4fd6cc
   x 3aa6a0
-  y 6fe3da
-  z c2fbf4
+  Y a8f0e8
 end
 
-# the two sides with the shaft: a casing plate with a dark bearing around the middle
-image block/waterjet_shaft.png
-grid
-ffffffffffffffff
-flllllllllllllll
-flhhhhhhhhhhhhkf
-flhivaabaadvnhkf
-flhikabaaadknhkf
-flhiaoooooodnhkf
-flhiaopppponnhkf
-flhiaopqqponnhkf
-flhiaopqqponnhkf
-flhiaopppponnhkf
-flhiaoooooodnhkf
-flhiaadddaabnhkf
-flhivddaabcvnhkf
-flhiknnnnnnknhkf
-flkkkkkkkkkkkkkf
-fkkkkkkkkkkkkkkf
+image block/waterjet.png
+size 32 32
+# side of the tank, with a window
+stamp 0 0
+irnololllonnri
+mjhiiiiiiiihjm
+caaffppppffaac
+bcedap..qadecb
+gcedap..qaeecg
+bccdap..qadegb
+bcedap..qddecb
+kbggcqqqqcggbk
 end
-
-# the underside: a rail along the shaft for the head
-image block/waterjet_bottom.png
-grid
-hhhhhhhhhhhhhhhh
-habaabkkkkcabadh
-habvabkppkcavadh
-haaaabkpokcabbdh
-haabaakpokcaaadh
-habaabkpokcabadh
-haaabakpokcaaadh
-habaabkpokcadadh
-haaaabkpokdaabdh
-haabaakpokcaaadh
-habaabkpokcabadh
-haaabakpokcaaadh
-habaabkpokcadadh
-habvabkppkcavadh
-haddddkkkkdddddh
-hhhhhhhhhhhhhhhh
+# corner post beside the cogwheel
+stamp 14 0
+fa
+ec
+dg
+ec
+dc
+eg
+dc
+gb
 end
-
-# the cutting head: carriage (top left 8x8), its underside (top right), nozzle (bottom left), diamond tip (bottom right)
-image block/waterjet_head.png
-grid
-llllllllhhhhhhhh
-lfnnnnfkhiiiiiih
-lnvddvnkhivccvih
-lnddddakhiccccih
-lnddddakhiccccih
-lnvaavakhivccvih
-lfaaaafkhiiiiiih
-kkkkkkkkhhhhhhhh
-flllfkkkzyyxzyyx
-flfnnikkyyxxyyxx
-flfnnikkyxxxyxxx
-flfnnikkxxxxxxxx
-ppppppppzyyxzyyx
-qqqqqqqqyyxxyyxx
-ppppppppyxxxyxxx
-ooooooooxxxxxxxx
+# top of the tank
+stamp 16 0
+edaaffffaade
+dbgggggggggd
+acdaffffadca
+acakddeekaca
+fcfddeecgfcf
+fcfdeecgcfcf
+fcfeccgcefcf
+fcfccgceefcf
+acakcceekaca
+acdaffffadga
+dgggggggggbd
+edaaffffaade
+end
+# rim of the lid
+stamp 0 8
+edaaffffaade
+kkbbbbbbbbkk
+end
+# andesite band
+stamp 0 10
+jirnolollolnonij
+mjhiiihiiiihijhm
+end
+# drum behind the cogwheel
+stamp 0 12
+kkbbbbbbkk
+gcedaadecg
+bcedffdecb
+bcedaadegb
+gcedffdecb
+bcedaaeecb
+bcddffdecg
+kkbbbbbbkk
+end
+# plate of the filter
+stamp 10 12
+onllno
+nsmmsj
+imssmj
+hsmmsj
+hjjjjm
+end
+# nozzle: side, tube, end; diamond
+stamp 0 20
+ecce
+bccb
+cffc
+end
+stamp 4 20
+ac
+db
+ac
+db
+end
+stamp 6 20
+YX
+Xx
+end
+stamp 8 20
+eaae
+aHHc
+aHHc
+eccb
+end
+# carriage: side and underside; its base on the machine
+stamp 0 24
+DABBAD
+BFGGFB
+end
+stamp 0 26
+DABAABAD
+FGFFGFGF
+end
+stamp 8 24
+DAAAAAAD
+ADABBADA
+AAAAAAAA
+ABAAAABA
+ABAAAABA
+AAAAAAAA
+ADABBADA
+DAAAAAAD
+end
+# andesite plate: top and underside of the bands
+stamp 16 16
+mjjjjhjjjjhjjjjm
+jnninnoinnnionhj
+jnihihhihihhihhj
+jihjhhjhhhjhhjij
+jnhhjhhhjhhhhhhj
+jihhhhjhhhhjhhij
+hohjhhhhhjhhhjhj
+jnhhhjhhhhhhhhij
+jihhhhhhjhhjhhhj
+jnhjhhjhhhhhhjij
+hihhhhhhhjhhhhhj
+jnhhjhhhhhhjhhij
+jihhhhjhhjhhhhhj
+johjhhhhhhhhjhij
+jhihhihihhihihij
+mjjjhjjjjjjhjjjm
 end

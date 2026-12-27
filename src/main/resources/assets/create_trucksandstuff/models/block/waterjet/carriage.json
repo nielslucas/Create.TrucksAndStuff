@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "sheet": "create_trucksandstuff:block/waterjet",
+    "particle": "create:block/copper_casing"
+  },
+  "elements": [
+    {
+      "name": "carriage",
+      "from": [5, -4, 5],
+      "to": [11, -2, 11],
+      "faces": {
+        "north": {"uv": [0, 12, 3, 13], "texture": "#sheet"},
+        "south": {"uv": [0, 12, 3, 13], "texture": "#sheet"},
+        "east": {"uv": [0, 12, 3, 13], "texture": "#sheet"},
+        "west": {"uv": [0, 12, 3, 13], "texture": "#sheet"},
+        "up": {"uv": [4.5, 12.5, 7.5, 15.5], "texture": "#sheet"},
+        "down": {"uv": [4.5, 12.5, 7.5, 15.5], "texture": "#sheet"}
+      }
+    }
+  ]
+}

@@ -41,10 +41,11 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     // how far past the middle of a belt block a belt sees an item as passed, like in Create's BeltInventory
     private static final float PAST_THE_MIDDLE = 1 / 512F;
 
-    private static final double HEAD_REACH = 3 / 16.0;
-    private static final int SLIDES_PER_CUT = 2;
+    private static final double HEAD_REACH = 2 / 16.0;
+    // any lower and the tip touches a block on the belt
+    private static final double HEAD_DROP = 5 / 16.0;
     // the top of a block on the belt, seen from the bottom of the machine
-    private static final double HIT_HEIGHT = -0.7;
+    private static final double HIT_HEIGHT = -0.68;
     private static final double CHIP_SPEED = 0.125;
     private static final int TICKS_PER_SOUND = 20;
     private static final float SOUND_VOLUME = 0.5F;
@@ -64,7 +65,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
 
     static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, Waterjets.WATERJET_ENTITY.get(),
-            (waterjet, side) -> waterjet.takesWaterFrom(side) ? waterjet.tank.getCapability() : null);
+            (waterjet, side) -> side == null || side == Direction.UP ? waterjet.tank.getCapability() : null);
     }
 
     @Override
@@ -85,13 +86,23 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         return progress.isRunning();
     }
 
-    /** How far the cutting head is off its middle: it slides along the shaft, twice to and fro in one cut. */
+    /** Whether the water runs: only while the cutting head is down. */
+    public boolean isJetOn(float partialTicks) {
+        return isCutting() && HeadStroke.isDown(cutShare(partialTicks));
+    }
+
+    /** How far the cutting head is from its place at rest: down, and to the left or right seen from the front. */
     public Vec3 headOffset(float partialTicks) {
-        float share = progress.share(partialTicks * CutProgress.ticksPerTick(getSpeed()));
-        double offset = Math.sin(share * SLIDES_PER_CUT * 2 * Math.PI) * HEAD_REACH;
+        float share = cutShare(partialTicks);
+        double drop = -HeadStroke.drop(share) * HEAD_DROP;
+        double slide = HeadStroke.slide(share) * HEAD_REACH;
 
         return getBlockState().getValue(WaterjetBlock.HORIZONTAL_FACING).getAxis() == Direction.Axis.X
-            ? new Vec3(offset, 0, 0) : new Vec3(0, 0, offset);
+            ? new Vec3(0, drop, slide) : new Vec3(slide, drop, 0);
+    }
+
+    private float cutShare(float partialTicks) {
+        return progress.share(partialTicks * CutProgress.ticksPerTick(getSpeed()));
     }
 
     public SmartFluidTankBehaviour tank() {
@@ -130,7 +141,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
 
     @Override
     protected AABB createRenderBoundingBox() {
-        return new AABB(worldPosition).expandTowards(0, -2, 0);
+        return new AABB(worldPosition).expandTowards(0, -2, 0).expandTowards(0, 1, 0);
     }
 
     @Override
@@ -180,11 +191,12 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     private void showCut() {
         ticksToSound--;
 
-        if (!isCutting() || progress.isDone()) {
+        if (!isJetOn(0)) {
             return;
         }
 
-        Vec3 hit = Vec3.atBottomCenterOf(worldPosition).add(headOffset(0)).add(0, HIT_HEIGHT, 0);
+        Vec3 head = headOffset(0);
+        Vec3 hit = Vec3.atBottomCenterOf(worldPosition).add(head.x, HIT_HEIGHT, head.z);
         RandomSource random = level.random;
 
         level.addParticle(ParticleTypes.SPLASH, hit.x, hit.y, hit.z, 0, 0, 0);
@@ -199,10 +211,6 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
             ticksToSound = TICKS_PER_SOUND;
             AllSoundEvents.SPOUTING.playAt(level, worldPosition, SOUND_VOLUME, SOUND_PITCH, false);
         }
-    }
-
-    private boolean takesWaterFrom(Direction side) {
-        return side == null || side == Direction.UP || WaterjetBlock.isOpenSide(getBlockState(), side);
     }
 
     private void onFilterChanged() {

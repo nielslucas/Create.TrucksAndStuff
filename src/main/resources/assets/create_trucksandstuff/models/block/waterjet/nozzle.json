@@ -1,0 +1,44 @@
+{
+  "textures": {
+    "sheet": "create_trucksandstuff:block/waterjet",
+    "particle": "create:block/copper_casing"
+  },
+  "elements": [
+    {
+      "name": "tube",
+      "from": [7, -1, 7],
+      "to": [9, 2, 9],
+      "faces": {
+        "north": {"uv": [2, 10, 3, 11.5], "texture": "#sheet"},
+        "south": {"uv": [2, 10, 3, 11.5], "texture": "#sheet"},
+        "east": {"uv": [2, 10, 3, 11.5], "texture": "#sheet"},
+        "west": {"uv": [2, 10, 3, 11.5], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "nozzle",
+      "from": [6, -4.05, 6],
+      "to": [10, -1.05, 10],
+      "faces": {
+        "north": {"uv": [0, 10, 2, 11.5], "texture": "#sheet"},
+        "south": {"uv": [0, 10, 2, 11.5], "texture": "#sheet"},
+        "east": {"uv": [0, 10, 2, 11.5], "texture": "#sheet"},
+        "west": {"uv": [0, 10, 2, 11.5], "texture": "#sheet"},
+        "up": {"uv": [4, 10, 6, 12], "texture": "#sheet"},
+        "down": {"uv": [4, 10, 6, 12], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "diamond",
+      "from": [7, -5, 7],
+      "to": [9, -4, 9],
+      "faces": {
+        "north": {"uv": [3, 10, 4, 10.5], "texture": "#sheet"},
+        "south": {"uv": [3, 10, 4, 10.5], "texture": "#sheet"},
+        "east": {"uv": [3, 10, 4, 10.5], "texture": "#sheet"},
+        "west": {"uv": [3, 10, 4, 10.5], "texture": "#sheet"},
+        "down": {"uv": [3, 10, 4, 11], "texture": "#sheet"}
+      }
+    }
+  ]
+}
