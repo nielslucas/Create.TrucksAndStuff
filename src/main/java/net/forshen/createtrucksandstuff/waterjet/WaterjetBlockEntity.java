@@ -1,0 +1,324 @@
+package net.forshen.createtrucksandstuff.waterjet;
+
+import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
+import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
+import com.simibubi.create.foundation.item.ItemHelper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+
+public class WaterjetBlockEntity extends KineticBlockEntity {
+    private static final int TANK_SIZE = 1000;
+    // how far past the middle of a belt block a belt sees an item as passed, like in Create's BeltInventory
+    private static final float PAST_THE_MIDDLE = 1 / 512F;
+
+    private static final double HEAD_REACH = 3 / 16.0;
+    private static final int SLIDES_PER_CUT = 2;
+    // the top of a block on the belt, seen from the bottom of the machine
+    private static final double HIT_HEIGHT = -0.7;
+    private static final double CHIP_SPEED = 0.125;
+    private static final int TICKS_PER_SOUND = 20;
+    private static final float SOUND_VOLUME = 0.5F;
+    private static final float SOUND_PITCH = 1.6F;
+
+    private final CutProgress progress = new CutProgress();
+    private final FinishedPart finished = new FinishedPart();
+    private ItemStack finishedStack = ItemStack.EMPTY;
+    private ItemStack cutItem = ItemStack.EMPTY;
+    private SmartFluidTankBehaviour tank;
+    private FilteringBehaviour filter;
+
+    public WaterjetBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
+        super(type, position, state);
+    }
+
+    static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, Waterjets.WATERJET_ENTITY.get(),
+            (waterjet, side) -> waterjet.takesWaterFrom(side) ? waterjet.tank.getCapability() : null);
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        super.addBehaviours(behaviours);
+
+        tank = SmartFluidTankBehaviour.single(this, TANK_SIZE);
+        tank.getPrimaryHandler().setValidator(fluid -> fluid.is(FluidTags.WATER));
+        filter = new FilteringBehaviour(this, new WaterjetFilterSlot()).forRecipes()
+            .withCallback(newFilter -> onFilterChanged());
+
+        behaviours.add(tank);
+        behaviours.add(filter);
+        behaviours.add(new BeltProcessingBehaviour(this).whenItemEnters(this::process).whileItemHeld(this::process));
+    }
+
+    public boolean isCutting() {
+        return progress.isRunning();
+    }
+
+    /** How far the cutting head is off its middle: it slides along the shaft, twice to and fro in one cut. */
+    public Vec3 headOffset(float partialTicks) {
+        float share = progress.share(partialTicks * CutProgress.ticksPerTick(getSpeed()));
+        double offset = Math.sin(share * SLIDES_PER_CUT * 2 * Math.PI) * HEAD_REACH;
+
+        return getBlockState().getValue(WaterjetBlock.HORIZONTAL_FACING).getAxis() == Direction.Axis.X
+            ? new Vec3(offset, 0, 0) : new Vec3(0, 0, offset);
+    }
+
+    public SmartFluidTankBehaviour tank() {
+        return tank;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        // only the server knows whether the item is still there; it tells the client when a cut ends
+        if (level.isClientSide) {
+            progress.visited();
+            progress.tick(getSpeed());
+
+            return;
+        }
+
+        boolean wasCutting = isCutting();
+
+        progress.tick(getSpeed());
+        finished.tick();
+
+        if (wasCutting && !isCutting()) {
+            sendData();
+        }
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        boolean hasStress = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+
+        return containedFluidTooltip(tooltip, isPlayerSneaking, tank.getCapability()) || hasStress;
+    }
+
+    @Override
+    protected AABB createRenderBoundingBox() {
+        return new AABB(worldPosition).expandTowards(0, -2, 0);
+    }
+
+    @Override
+    protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(compound, registries, clientPacket);
+
+        if (clientPacket) {
+            compound.putBoolean("Cutting", isCutting());
+            compound.putInt("CutDuration", progress.duration());
+            compound.putInt("CutProgress", progress.progress());
+            compound.put("CutItem", cutItem.saveOptional(registries));
+
+            return;
+        }
+
+        if (finished.isKnown()) {
+            compound.put("FinishedPart", finishedStack.saveOptional(registries));
+        }
+    }
+
+    @Override
+    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(compound, registries, clientPacket);
+
+        if (clientPacket) {
+            readCut(compound, registries);
+
+            return;
+        }
+
+        finishedStack = ItemStack.parseOptional(registries, compound.getCompound("FinishedPart"));
+
+        if (!finishedStack.isEmpty()) {
+            finished.awaitAfterLoading();
+        }
+    }
+
+    private void readCut(CompoundTag compound, HolderLookup.Provider registries) {
+        cutItem = ItemStack.parseOptional(registries, compound.getCompound("CutItem"));
+        progress.stop();
+
+        if (compound.getBoolean("Cutting")) {
+            progress.resume(cutItem, compound.getInt("CutDuration"), compound.getInt("CutProgress"));
+        }
+    }
+
+    private void showCut() {
+        if (!isCutting() || progress.isDone()) {
+            return;
+        }
+
+        Vec3 hit = Vec3.atBottomCenterOf(worldPosition).add(headOffset(0)).add(0, HIT_HEIGHT, 0);
+        RandomSource random = level.random;
+
+        level.addParticle(ParticleTypes.SPLASH, hit.x, hit.y, hit.z, 0, 0, 0);
+
+        if (random.nextBoolean()) {
+            level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, cutItem), hit.x, hit.y, hit.z,
+                (random.nextFloat() - 0.5) * CHIP_SPEED, CHIP_SPEED, (random.nextFloat() - 0.5) * CHIP_SPEED);
+        }
+
+        if (level.getGameTime() % TICKS_PER_SOUND == 0) {
+            AllSoundEvents.SPOUTING.playAt(level, worldPosition, SOUND_VOLUME, SOUND_PITCH, false);
+        }
+    }
+
+    private boolean takesWaterFrom(Direction side) {
+        return side == null || side == Direction.UP || WaterjetBlock.isOpenSide(getBlockState(), side);
+    }
+
+    private void onFilterChanged() {
+        progress.stop();
+        finished.forget();
+    }
+
+    // called every tick for the item under the machine, and once for every item that passes on a belt
+    private ProcessingResult process(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler) {
+        boolean looksFinished = ItemStack.isSameItemSameComponents(transported.stack, finishedStack);
+
+        if (finished.isIt(transported, looksFinished) || getSpeed() == 0) {
+            return ProcessingResult.PASS;
+        }
+
+        Optional<CutPlan<Item, WaterjetCuttingRecipe>> plan = plan(transported.stack.getItem());
+
+        if (plan.isEmpty()) {
+            return ProcessingResult.PASS;
+        }
+
+        if (tank.getPrimaryHandler().getFluidAmount() < plan.get().water()) {
+            return ProcessingResult.HOLD;
+        }
+
+        if (!progress.isFor(transported)) {
+            progress.start(transported, plan.get().duration());
+            cutItem = transported.stack.copyWithCount(1);
+            sendData();
+
+            return ProcessingResult.HOLD;
+        }
+
+        progress.visited();
+
+        if (progress.isDone()) {
+            finish(plan.get(), transported, handler);
+        }
+
+        return ProcessingResult.HOLD;
+    }
+
+    private Optional<CutPlan<Item, WaterjetCuttingRecipe>> plan(Item item) {
+        Function<Item, List<Cut<Item, WaterjetCuttingRecipe>>> cutsOf = reached -> WaterjetRecipes.cutsOf(level, reached);
+
+        if (filter.getFilter().isEmpty()) {
+            return CutPlanner.oneStep(item, cutsOf, TANK_SIZE);
+        }
+
+        return CutPlanner.towards(item, cutsOf, part -> filter.test(new ItemStack(part)), TANK_SIZE);
+    }
+
+    private void finish(CutPlan<Item, WaterjetCuttingRecipe> plan, TransportedItemStack transported,
+                        TransportedItemStackHandlerBehaviour handler) {
+        boolean onBelt = handler.blockEntity instanceof BeltBlockEntity;
+        List<TransportedItemStack> outputs = new ArrayList<>();
+
+        for (ItemStack result : results(plan)) {
+            TransportedItemStack output = transported.copy();
+
+            output.stack = result;
+            output.locked = false;
+            output.clearFanProcessingData();
+
+            if (onBelt) {
+                movePastTheMiddle(output, (BeltBlockEntity) handler.blockEntity);
+            }
+
+            outputs.add(output);
+        }
+
+        progress.stop();
+        tank.getPrimaryHandler().drain(plan.water(), FluidAction.EXECUTE);
+
+        if (transported.stack.getCount() > 1) {
+            TransportedItemStack rest = transported.copy();
+
+            rest.stack.shrink(1);
+            handler.handleProcessingOnItem(transported, TransportedResult.convertToAndLeaveHeld(outputs, rest));
+            sendData();
+
+            return;
+        }
+
+        // a Depot keeps the first output in its middle
+        if (!onBelt && !outputs.isEmpty() && filter.getFilter().isEmpty()) {
+            finished.remember(outputs.getFirst());
+            finishedStack = outputs.getFirst().stack.copy();
+        }
+
+        handler.handleProcessingOnItem(transported, TransportedResult.convertTo(outputs));
+        sendData();
+    }
+
+    // the part of the last cut, then the by-products of all cuts
+    private List<ItemStack> results(CutPlan<Item, WaterjetCuttingRecipe> plan) {
+        List<ItemStack> results = new ArrayList<>();
+        List<ItemStack> byProducts = new ArrayList<>();
+        ItemStack part = plan.cuts().getLast().recipe().getRollableResults().getFirst().rollOutput(level.random);
+
+        for (Cut<Item, WaterjetCuttingRecipe> cut : plan.cuts()) {
+            List<ProcessingOutput> outputs = cut.recipe().getRollableResults();
+
+            cut.recipe().rollResults(outputs.subList(1, outputs.size()), level.random)
+                .forEach(byProduct -> ItemHelper.addToList(byProduct, byProducts));
+        }
+
+        if (!part.isEmpty()) {
+            results.add(part);
+        }
+
+        results.addAll(byProducts);
+
+        return results;
+    }
+
+    // the rest of a stack lies just before the middle: the belt would offer its part to this machine again
+    private static void movePastTheMiddle(TransportedItemStack output, BeltBlockEntity belt) {
+        float middle = (int) output.beltPosition + 0.5F;
+        boolean forwards = belt.getDirectionAwareBeltMovementSpeed() > 0;
+
+        output.beltPosition = forwards ? middle + PAST_THE_MIDDLE : middle - PAST_THE_MIDDLE;
+        output.prevBeltPosition = output.beltPosition;
+    }
+}

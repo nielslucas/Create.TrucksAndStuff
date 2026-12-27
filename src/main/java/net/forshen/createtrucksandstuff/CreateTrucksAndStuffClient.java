@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff;
 
 import com.simibubi.create.CreateClient;
+import com.simibubi.create.content.kinetics.base.ShaftVisual;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
@@ -30,6 +31,9 @@ import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.waterjet.Waterjets;
+import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
+import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -89,6 +93,7 @@ public final class CreateTrucksAndStuffClient {
         TruckDepotPartials.init();
         TruckSteeringWheelPartials.init();
         CargoPalletPartials.init();
+        WaterjetPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
@@ -102,6 +107,11 @@ public final class CreateTrucksAndStuffClient {
         event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(TruckBogeys.TRUCK_BOGEY_ENTITY.get())
             .factory(BogeyBlockEntityVisual::new)
             .skipVanillaRender(blockEntity -> true)
+            .apply());
+        // Flywheel draws only the shaft; the renderer always draws the head, the water and the jet
+        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(Waterjets.WATERJET_ENTITY.get())
+            .factory(ShaftVisual::new)
+            .skipVanillaRender(blockEntity -> false)
             .apply());
         event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);
     }
@@ -120,6 +130,7 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
         event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
+        event.registerBlockEntityRenderer(Waterjets.WATERJET_ENTITY.get(), WaterjetRenderer::new);
     }
 
     private static ResourceLocation modResource(String path) {

@@ -44,7 +44,10 @@ public final class CutPlanner {
             T reached = way.isEmpty() ? item : way.getLast().part();
 
             for (Cut<T, R> cut : cutsOf.apply(reached)) {
-                if (!seen.add(cut.part())) {
+                boolean isWanted = wanted.test(cut.part());
+
+                // cutting on from one of several parts would lose the others
+                if (!isWanted && (cut.count() != 1 || !seen.add(cut.part()))) {
                     continue;
                 }
 
@@ -52,7 +55,7 @@ public final class CutPlanner {
 
                 longerWay.add(cut);
 
-                if (!wanted.test(cut.part())) {
+                if (!isWanted) {
                     ways.add(longerWay);
                     continue;
                 }

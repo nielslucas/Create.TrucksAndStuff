@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S ",
+    "CP",
+    "D "
+  ],
+  "key": {
+    "S": {"item": "create:shaft"},
+    "C": {"item": "create_trucksandstuff:truck_casing"},
+    "P": {"item": "create:fluid_pipe"},
+    "D": {"item": "minecraft:diamond"}
+  },
+  "result": {"id": "create_trucksandstuff:waterjet", "count": 1}
+}

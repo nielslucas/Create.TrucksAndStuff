@@ -77,8 +77,17 @@ class CutPlannerTest {
         assertTrue(oneStep("casing", 200).isEmpty());
     }
 
+    // the parts it does not cut on would be lost
+    @Test
+    void towardsNeverCutsOnFromSeveralParts() {
+        cuts.put("casing", List.of(new Cut<>("full", 8, 250, 240, "casing to panels")));
+
+        assertEquals(1, towards("casing", "full", TANK_SIZE).orElseThrow().cuts().size());
+        assertTrue(towards("casing", "half", TANK_SIZE).isEmpty());
+    }
+
     private void addCut(String item, String part) {
-        cuts.computeIfAbsent(item, key -> new ArrayList<>()).add(new Cut<>(part, 250, 240, item + " to " + part));
+        cuts.computeIfAbsent(item, key -> new ArrayList<>()).add(new Cut<>(part, 1, 250, 240, item + " to " + part));
     }
 
     private List<Cut<String, String>> cutsOf(String item) {

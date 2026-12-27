@@ -75,8 +75,8 @@ public final class WaterjetRecipes {
     }
 
     private static Cut<Item, WaterjetCuttingRecipe> cut(WaterjetCuttingRecipe recipe) {
-        Item part = recipe.getRollableResults().getFirst().getStack().getItem();
+        ItemStack part = recipe.getRollableResults().getFirst().getStack();
 
-        return new Cut<>(part, recipe.getRequiredFluid().amount(), recipe.getProcessingDuration(), recipe);
+        return new Cut<>(part.getItem(), part.getCount(), recipe.getRequiredFluid().amount(), recipe.getProcessingDuration(), recipe);
     }
 }

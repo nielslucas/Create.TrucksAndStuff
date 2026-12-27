@@ -1,0 +1,86 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Waterjet: the steel of the truck casing (its plate, lip and frame colours), with a bearing for the shaft, a rail
+# for the cutting head, and a diamond nozzle.
+palette
+  a 656f79
+  b 616b75
+  c 6c7680
+  d 727d87
+  n 77828c
+  i 58626c
+  h 535d67
+  k 4e5862
+  f a9b3bb
+  l d4dbe0
+  v eaeef1
+  o 262c34
+  p 363d46
+  q 48515a
+  x 3aa6a0
+  y 6fe3da
+  z c2fbf4
+end
+
+# the two sides with the shaft: a casing plate with a dark bearing around the middle
+image block/waterjet_shaft.png
+grid
+ffffffffffffffff
+flllllllllllllll
+flhhhhhhhhhhhhkf
+flhivaabaadvnhkf
+flhikabaaadknhkf
+flhiaoooooodnhkf
+flhiaopppponnhkf
+flhiaopqqponnhkf
+flhiaopqqponnhkf
+flhiaopppponnhkf
+flhiaoooooodnhkf
+flhiaadddaabnhkf
+flhivddaabcvnhkf
+flhiknnnnnnknhkf
+flkkkkkkkkkkkkkf
+fkkkkkkkkkkkkkkf
+end
+
+# the underside: a rail along the shaft for the head
+image block/waterjet_bottom.png
+grid
+hhhhhhhhhhhhhhhh
+habaabkkkkcabadh
+habvabkppkcavadh
+haaaabkpokcabbdh
+haabaakpokcaaadh
+habaabkpokcabadh
+haaabakpokcaaadh
+habaabkpokcadadh
+haaaabkpokdaabdh
+haabaakpokcaaadh
+habaabkpokcabadh
+haaabakpokcaaadh
+habaabkpokcadadh
+habvabkppkcavadh
+haddddkkkkdddddh
+hhhhhhhhhhhhhhhh
+end
+
+# the cutting head: carriage (top left 8x8), its underside (top right), nozzle (bottom left), diamond tip (bottom right)
+image block/waterjet_head.png
+grid
+llllllllhhhhhhhh
+lfnnnnfkhiiiiiih
+lnvddvnkhivccvih
+lnddddakhiccccih
+lnddddakhiccccih
+lnvaavakhivccvih
+lfaaaafkhiiiiiih
+kkkkkkkkhhhhhhhh
+flllfkkkzyyxzyyx
+flfnnikkyyxxyyxx
+flfnnikkyxxxyxxx
+flfnnikkxxxxxxxx
+ppppppppzyyxzyyx
+qqqqqqqqyyxxyyxx
+ppppppppyxxxyxxx
+ooooooooxxxxxxxx
+end

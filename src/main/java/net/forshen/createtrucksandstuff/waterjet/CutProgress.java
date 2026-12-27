@@ -24,9 +24,14 @@ public final class CutProgress {
     }
 
     public void start(Object item, int duration) {
+        resume(item, duration, 0);
+    }
+
+    /** Starts a cut that is already this far. */
+    public void resume(Object item, int duration, int progress) {
         this.item = item;
         this.duration = duration;
-        progress = 0;
+        this.progress = progress;
         ticksSinceVisit = 0;
     }
 
@@ -68,8 +73,16 @@ public final class CutProgress {
         return isRunning() && progress >= duration;
     }
 
-    /** From 0 at the start to 1 when done. */
-    public float share() {
-        return isRunning() && duration > 0 ? (float) progress / duration : 0;
+    public int duration() {
+        return duration;
+    }
+
+    public int progress() {
+        return progress;
+    }
+
+    /** How far the cut is after this much more progress: from 0 at the start to 1 when done. */
+    public float share(float moreProgress) {
+        return isRunning() && duration > 0 ? Math.min((progress + moreProgress) / duration, 1) : 0;
     }
 }

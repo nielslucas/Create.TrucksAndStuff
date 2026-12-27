@@ -9,6 +9,7 @@ import net.forshen.createtrucksandstuff.material.TruckMaterials;
 import net.forshen.createtrucksandstuff.part.TruckPartRegister;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -31,6 +32,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckMaterials.STEEL_INGOT.get());
                 output.accept(TruckMaterials.STEEL_NUGGET.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
+                output.accept(Waterjets.WATERJET_ITEM.get());
                 acceptLight(output, TruckFrames.PARTS);
                 output.accept(CargoPallets.CARGO_PALLET_ITEM.get());
                 acceptLight(output, TruckExhausts.PARTS);

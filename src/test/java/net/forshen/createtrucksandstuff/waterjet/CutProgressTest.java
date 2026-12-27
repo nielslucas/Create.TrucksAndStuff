@@ -30,7 +30,7 @@ class CutProgressTest {
         cut(512, 1);
 
         assertTrue(progress.isDone());
-        assertEquals(1, progress.share());
+        assertEquals(1, progress.share(0));
     }
 
     @Test
@@ -73,6 +73,18 @@ class CutProgressTest {
         cut(64, 10);
 
         assertTrue(progress.isRunning());
+    }
+
+    // how a client takes over the cut of the server
+    @Test
+    void goesOnFromTheGivenProgress() {
+        progress.resume("item", 240, 200);
+
+        assertEquals(200, progress.progress());
+
+        cut(512, 1);
+
+        assertTrue(progress.isDone());
     }
 
     private void cut(float speed, int ticks) {
