@@ -217,6 +217,7 @@
   "create_trucksandstuff.truck.unnamed": "Unnamed Truck",
   "create_trucksandstuff.truck_assembly.axle_created": "Truck axle created",
   "item.create_trucksandstuff.steel_ingot": "Steel Ingot",
+  "item.create_trucksandstuff.steel_nugget": "Steel Nugget",
   "item.create_trucksandstuff.steel_sheet": "Steel Sheet",
   "itemGroup.create_trucksandstuff":"Create: Trucks and Stuff",
   "subtitles.create_trucksandstuff.truck_engine_idle": "Truck engine runs",

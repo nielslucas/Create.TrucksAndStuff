@@ -11,3 +11,8 @@ gradient 262c34 4a535d 7a858f a9b3bb d4dbe0
 image item/steel_sheet.png
 base create:item/iron_sheet
 gradient 2c323a 56606a 8a949d b4bdc4 d4dbe0
+
+# the vanilla iron nugget in the colours of the steel ingot
+image item/steel_nugget.png
+base vanilla:item/iron_nugget
+gradient 262c34 48515a 848f99 aab4bc d4dbe0
