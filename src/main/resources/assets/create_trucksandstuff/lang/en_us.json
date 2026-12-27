@@ -433,5 +433,17 @@
   "create_trucksandstuff.ponder.truck/trailer.text_7": "Assemble them together at the Truck Depot",
   "create_trucksandstuff.ponder.truck/trailer_bend.header": "Driving with a Trailer",
   "create_trucksandstuff.ponder.truck/trailer_bend.text_1": "In a bend the trailer turns on its Kingpin and follows the truck",
-  "create_trucksandstuff.ponder.truck/trailer_bend.text_2": "A trailer has just one axle, but that axle can have up to four rows of wheels"
+  "create_trucksandstuff.ponder.truck/trailer_bend.text_2": "A trailer has just one axle, but that axle can have up to four rows of wheels",
+  "create_trucksandstuff.ponder.deck/floor.header": "Laying a Load Floor",
+  "create_trucksandstuff.ponder.deck/floor.text_1": "The load floor of a truck goes on its Truck Frame",
+  "create_trucksandstuff.ponder.deck/floor.text_2": "Click the edge of the floor with the same block to make it bigger",
+  "create_trucksandstuff.ponder.deck/floor.text_3": "Only the open sides get a side beam",
+  "create_trucksandstuff.ponder.deck/floor.text_4": "The Truck Steel Deck works the same, and both join into one floor",
+  "create_trucksandstuff.ponder.deck/floor.text_5": "The Truck Steel Deck Corner has its cut side toward the open sides of the floor",
+  "create_trucksandstuff.ponder.deck/floor.text_6": "Like slabs, all of these can lie in the bottom or the top half of a block",
+  "create_trucksandstuff.ponder.deck/steps.header": "Floors at Two Heights",
+  "create_trucksandstuff.ponder.deck/steps.text_1": "A Truck Steel Deck Step goes from a floor in the top half of a block to one in the bottom half",
+  "create_trucksandstuff.ponder.deck/steps.text_2": "A Truck Steel Deck Raised Step goes down a whole block",
+  "create_trucksandstuff.ponder.deck/steps.text_3": "Place them while looking down the slope, or turn them with the Wrench",
+  "create_trucksandstuff.ponder.deck/steps.text_4": "Steps side by side make one wide slope"
 }
