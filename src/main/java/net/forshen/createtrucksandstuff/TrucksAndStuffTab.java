@@ -30,7 +30,6 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.DIRT_SLAB_ITEM.get());
                 output.accept(RoadGround.GRAVEL_SLAB_ITEM.get());
                 output.accept(TruckMaterials.STEEL_INGOT.get());
-                output.accept(TruckMaterials.STEEL_NUGGET.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
                 output.accept(Waterjets.WATERJET_ITEM.get());
                 acceptLight(output, TruckFrames.PARTS);

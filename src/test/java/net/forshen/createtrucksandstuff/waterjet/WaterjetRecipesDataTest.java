@@ -26,7 +26,7 @@ class WaterjetRecipesDataTest {
         Pattern.compile("\"ingredients\":\\[\\{\"item\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"}]");
 
     @Test
-    void everyCutTakesTwoNuggetsOff() throws IOException {
+    void everyCutGivesOnlyItsPart() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
         assertEquals(6, cuts.size());
@@ -38,8 +38,7 @@ class WaterjetRecipesDataTest {
             assertTrue(text.contains("{\"type\":\"neoforge:single\",\"amount\":250,\"fluid\":\"minecraft:water\"}"),
                 cut + " water");
             assertTrue(text.contains("\"processing_time\":240"), cut + " time");
-            assertTrue(text.endsWith("\"},{\"id\":\"create_trucksandstuff:steel_nugget\",\"count\":2}]}"),
-                cut + " nuggets");
+            assertTrue(text.matches(".*\"results\":\\[\\{\"id\":\"[^\"]+\"}]}"), cut + " results");
         }
     }
 

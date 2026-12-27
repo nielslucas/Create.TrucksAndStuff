@@ -6,7 +6,6 @@
   ],
   "processing_time": 240,
   "results": [
-    {"id": "create_trucksandstuff:truck_fender"},
-    {"id": "create_trucksandstuff:steel_nugget", "count": 2}
+    {"id": "create_trucksandstuff:truck_fender"}
   ]
 }

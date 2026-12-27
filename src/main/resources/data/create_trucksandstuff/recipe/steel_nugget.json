@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {"tag": "c:ingots/steel"}
-  ],
-  "result": {"id": "create_trucksandstuff:steel_nugget", "count": 9}
-}
