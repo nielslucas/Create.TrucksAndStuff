@@ -3,7 +3,8 @@
   "render_type": "minecraft:cutout_mipped",
   "textures": {
     "sheet": "create_trucksandstuff:block/waterjet",
-    "particle": "create:block/copper_casing"
+    "particle": "create:block/copper_casing",
+    "tank": "create_trucksandstuff:block/waterjet_tank"
   },
   "elements": [
     {
@@ -87,7 +88,7 @@
       }
     },
     {
-      "name": "upper band",
+      "name": "middle band",
       "from": [0, 12, 0],
       "to": [16, 14, 16],
       "faces": {
@@ -100,71 +101,15 @@
       }
     },
     {
-      "name": "tank",
+      "name": "tank foot",
       "from": [1, 14, 1],
-      "to": [15, 22, 15],
+      "to": [15, 16, 15],
       "faces": {
-        "north": {"uv": [0, 0, 7, 4], "texture": "#sheet"},
-        "south": {"uv": [0, 0, 7, 4], "texture": "#sheet"},
-        "east": {"uv": [0, 0, 7, 4], "texture": "#sheet"},
-        "west": {"uv": [0, 0, 7, 4], "texture": "#sheet"},
+        "north": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "south": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "east": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "west": {"uv": [0, 12, 14, 14], "texture": "#tank"},
         "up": {"uv": [8.5, 8.5, 15.5, 15.5], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "tank corner",
-      "from": [1.05, 14, 1.05],
-      "to": [5.95, 20, 5.95],
-      "faces": {
-        "south": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"},
-        "east": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "tank corner",
-      "from": [1.05, 14, 10.05],
-      "to": [5.95, 20, 14.95],
-      "faces": {
-        "north": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"},
-        "east": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "tank corner",
-      "from": [10.05, 14, 1.05],
-      "to": [14.95, 20, 5.95],
-      "faces": {
-        "south": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"},
-        "west": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "tank corner",
-      "from": [10.05, 14, 10.05],
-      "to": [14.95, 20, 14.95],
-      "faces": {
-        "north": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"},
-        "west": {"uv": [0, 1, 2.5, 4], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "tank ceiling",
-      "from": [1.05, 20, 1.05],
-      "to": [14.95, 21.9, 14.95],
-      "faces": {
-        "down": {"uv": [8.5, 8.5, 15.5, 15.5], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "lid",
-      "from": [2, 22, 2],
-      "to": [14, 24, 14],
-      "faces": {
-        "north": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
-        "south": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
-        "east": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
-        "west": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
-        "up": {"uv": [8, 0, 14, 6], "texture": "#sheet"}
       }
     },
     {

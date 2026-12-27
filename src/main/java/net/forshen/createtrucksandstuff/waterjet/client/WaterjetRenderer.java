@@ -20,9 +20,10 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Draws the moving head, the water in the tank and the jet. The cogwheel is Flywheel's when that is on. */
 public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEntity> {
     private static final float PIXEL = 1 / 16F;
+    // the tank is the block above, drawn from here
     private static final float WATER_SIDE = 1.6F * PIXEL;
-    private static final float WATER_BOTTOM = 14.1F * PIXEL;
-    private static final float WATER_HEIGHT = 5.8F * PIXEL;
+    private static final float WATER_BOTTOM = 17.95F * PIXEL;
+    private static final float WATER_HEIGHT = 9.85F * PIXEL;
     private static final float JET_RADIUS = 0.4F * PIXEL;
     // the end of the tip at rest
     private static final float TIP = -5 * PIXEL;

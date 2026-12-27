@@ -1,0 +1,91 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "sheet": "create_trucksandstuff:block/waterjet",
+    "particle": "create:block/copper_casing",
+    "tank": "create_trucksandstuff:block/waterjet_tank"
+  },
+  "elements": [
+    {
+      "name": "tank",
+      "from": [1, 0, 1],
+      "to": [15, 12, 15],
+      "faces": {
+        "north": {"uv": [0, 0, 14, 12], "texture": "#tank"},
+        "south": {"uv": [0, 0, 14, 12], "texture": "#tank"},
+        "east": {"uv": [0, 0, 14, 12], "texture": "#tank"},
+        "west": {"uv": [0, 0, 14, 12], "texture": "#tank"}
+      }
+    },
+    {
+      "name": "tank floor",
+      "from": [1.05, 0, 1.05],
+      "to": [14.95, 1.9, 14.95],
+      "faces": {
+        "up": {"uv": [8.5, 8.5, 15.5, 15.5], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "tank corner",
+      "from": [1.05, 0, 1.05],
+      "to": [5.95, 12, 5.95],
+      "faces": {
+        "south": {"uv": [0, 0, 5, 12], "texture": "#tank"},
+        "east": {"uv": [0, 0, 5, 12], "texture": "#tank"}
+      }
+    },
+    {
+      "name": "tank corner",
+      "from": [1.05, 0, 10.05],
+      "to": [5.95, 12, 14.95],
+      "faces": {
+        "north": {"uv": [0, 0, 5, 12], "texture": "#tank"},
+        "east": {"uv": [0, 0, 5, 12], "texture": "#tank"}
+      }
+    },
+    {
+      "name": "tank corner",
+      "from": [10.05, 0, 1.05],
+      "to": [14.95, 12, 5.95],
+      "faces": {
+        "south": {"uv": [0, 0, 5, 12], "texture": "#tank"},
+        "west": {"uv": [0, 0, 5, 12], "texture": "#tank"}
+      }
+    },
+    {
+      "name": "tank corner",
+      "from": [10.05, 0, 10.05],
+      "to": [14.95, 12, 14.95],
+      "faces": {
+        "north": {"uv": [0, 0, 5, 12], "texture": "#tank"},
+        "west": {"uv": [0, 0, 5, 12], "texture": "#tank"}
+      }
+    },
+    {
+      "name": "upper band",
+      "from": [0, 12, 0],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "south": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "east": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "west": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "up": {"uv": [8, 8, 16, 16], "texture": "#sheet"},
+        "down": {"uv": [8, 8, 16, 16], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "lid",
+      "from": [2, 14, 2],
+      "to": [14, 16, 14],
+      "faces": {
+        "north": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "south": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "east": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "west": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "up": {"uv": [8, 0, 14, 6], "texture": "#sheet"}
+      }
+    }
+  ]
+}

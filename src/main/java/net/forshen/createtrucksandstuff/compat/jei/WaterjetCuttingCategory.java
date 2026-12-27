@@ -44,6 +44,6 @@ class WaterjetCuttingCategory extends CreateRecipeCategory<WaterjetCuttingRecipe
                         double mouseY) {
         AllGuiTextures.JEI_SHADOW.render(graphics, 61, 41);
         AllGuiTextures.JEI_LONG_ARROW.render(graphics, 52, 54);
-        waterjet.draw(graphics, getBackground().getWidth() / 2 - 17, 22);
+        waterjet.draw(graphics, getBackground().getWidth() / 2 - 12, 37);
     }
 }

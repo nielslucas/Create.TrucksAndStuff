@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 
 /** The Waterjet with a turning cogwheel and a cutting head that goes down and back up, for its recipe page. */
 class AnimatedWaterjet extends AnimatedKinetics {
-    private static final int SCALE = 24;
+    private static final int SCALE = 17;
     private static final double HEAD_REACH = 2 / 16.0;
     private static final double HEAD_DROP = 5 / 16.0;
     private static final int TICKS_PER_CUT = 80;
@@ -30,6 +30,7 @@ class AnimatedWaterjet extends AnimatedKinetics {
 
         blockElement(cogwheel()).rotateBlock(0, getCurrentAngle() * 2, 0).scale(SCALE).render(graphics);
         blockElement(Waterjets.WATERJET.get().defaultBlockState()).scale(SCALE).render(graphics);
+        blockElement(Waterjets.WATERJET_TANK.get().defaultBlockState()).atLocal(0, -1, 0).scale(SCALE).render(graphics);
         blockElement(WaterjetPartials.CARRIAGE).atLocal(slide, 0, 0).scale(SCALE).render(graphics);
         // down is positive on a screen
         blockElement(WaterjetPartials.NOZZLE).atLocal(slide, HeadStroke.drop(share) * HEAD_DROP, 0).scale(SCALE)

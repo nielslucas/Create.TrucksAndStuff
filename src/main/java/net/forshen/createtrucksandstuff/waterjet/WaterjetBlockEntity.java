@@ -32,12 +32,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class WaterjetBlockEntity extends KineticBlockEntity {
-    private static final int TANK_SIZE = 1000;
+    private static final int TANK_SIZE = 2000;
     // how far past the middle of a belt block a belt sees an item as passed, like in Create's BeltInventory
     private static final float PAST_THE_MIDDLE = 1 / 512F;
 
@@ -61,11 +59,6 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
 
     public WaterjetBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
         super(type, position, state);
-    }
-
-    static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, Waterjets.WATERJET_ENTITY.get(),
-            (waterjet, side) -> side == null || side == Direction.UP ? waterjet.tank.getCapability() : null);
     }
 
     @Override
@@ -103,6 +96,13 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
 
     private float cutShare(float partialTicks) {
         return progress.share(partialTicks * CutProgress.ticksPerTick(getSpeed()));
+    }
+
+    // a pump may have looked at the tank block before this machine was there
+    @Override
+    public void initialize() {
+        super.initialize();
+        level.invalidateCapabilities(worldPosition.above());
     }
 
     public SmartFluidTankBehaviour tank() {

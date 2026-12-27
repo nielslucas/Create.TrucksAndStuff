@@ -35,17 +35,6 @@ end
 
 image block/waterjet.png
 size 32 32
-# side of the tank, with a window
-stamp 0 0
-irnololllonnri
-mjhiiiiiiiihjm
-caaffppppffaac
-bcedap..qadecb
-gcedap..qaeecg
-bccdap..qadegb
-bcedap..qddecb
-kbggcqqqqcggbk
-end
 # corner post beside the cogwheel
 stamp 14 0
 fa
@@ -160,4 +149,24 @@ jihhhhjhhjhhhhhj
 johjhhhhhhhhjhij
 jhihhihihhihihij
 mjjjhjjjjjjhjjjm
+end
+
+# side of the tank: the upper 12 rows on the tank block, the lower 2 on the machine
+image block/waterjet_tank.png
+size 16 16
+stamp 0 0
+caaffppppffaac
+bcedap..qadecb
+gcedap..qaeecg
+bccdap..qadegb
+bcedap..qddecb
+bcedap..qadecb
+gcedap..qaeecg
+bccdap..qadegb
+bcedap..qddecb
+bcedap..qadecb
+kcggcqqqqcggck
+bcedaafaaadecb
+gcedaafaaeaecg
+kbgggccccgggbk
 end
