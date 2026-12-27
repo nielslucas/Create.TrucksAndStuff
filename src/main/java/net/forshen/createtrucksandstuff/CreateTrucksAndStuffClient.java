@@ -1,6 +1,8 @@
 package net.forshen.createtrucksandstuff;
 
+import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.CreateClient;
+import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
@@ -14,6 +16,7 @@ import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
+import net.createmod.ponder.foundation.PonderIndex;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
@@ -28,8 +31,12 @@ import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.waterjet.Waterjets;
+import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
+import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -89,6 +96,7 @@ public final class CreateTrucksAndStuffClient {
         TruckDepotPartials.init();
         TruckSteeringWheelPartials.init();
         CargoPalletPartials.init();
+        WaterjetPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
@@ -103,7 +111,13 @@ public final class CreateTrucksAndStuffClient {
             .factory(BogeyBlockEntityVisual::new)
             .skipVanillaRender(blockEntity -> true)
             .apply());
+        // Flywheel draws only the cogwheel; the renderer always draws the head, the water and the jet
+        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(Waterjets.WATERJET_ENTITY.get())
+            .factory(SingleAxisRotatingVisual.of(AllPartialModels.SHAFTLESS_COGWHEEL))
+            .skipVanillaRender(blockEntity -> false)
+            .apply());
         event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);
+        event.enqueueWork(() -> PonderIndex.addPlugin(new TrucksAndStuffPonders()));
     }
 
     // Create's "Hold [Shift] for Summary" tooltip, filled from the <item>.tooltip.* lang keys; an item without them gets
@@ -120,6 +134,7 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
         event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
+        event.registerBlockEntityRenderer(Waterjets.WATERJET_ENTITY.get(), WaterjetRenderer::new);
     }
 
     private static ResourceLocation modResource(String path) {

@@ -1,0 +1,152 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "sheet": "create_trucksandstuff:block/waterjet",
+    "particle": "create:block/copper_casing",
+    "tank": "create_trucksandstuff:block/waterjet_tank"
+  },
+  "elements": [
+    {
+      "name": "lid below",
+      "from": [2, 0, 2],
+      "to": [14, 2, 14],
+      "faces": {
+        "north": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "south": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "east": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "west": {"uv": [0, 4, 6, 5], "texture": "#sheet"},
+        "down": {"uv": [8, 0, 14, 6], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "lower band",
+      "from": [0, 2, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "north": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "south": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "east": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "west": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "up": {"uv": [8, 8, 16, 16], "texture": "#sheet"},
+        "down": {"uv": [8, 8, 16, 16], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "drum",
+      "from": [3, 4, 3],
+      "to": [13, 12, 13],
+      "faces": {
+        "north": {"uv": [0, 6, 5, 10], "texture": "#sheet"},
+        "south": {"uv": [0, 6, 5, 10], "texture": "#sheet"},
+        "east": {"uv": [0, 6, 5, 10], "texture": "#sheet"},
+        "west": {"uv": [0, 6, 5, 10], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "post",
+      "from": [0, 4, 0],
+      "to": [1.6, 12, 1.6],
+      "faces": {
+        "north": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "south": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "east": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "west": {"uv": [7, 0, 8, 4], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "post",
+      "from": [0, 4, 14.4],
+      "to": [1.6, 12, 16],
+      "faces": {
+        "north": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "south": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "east": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "west": {"uv": [7, 0, 8, 4], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "post",
+      "from": [14.4, 4, 0],
+      "to": [16, 12, 1.6],
+      "faces": {
+        "north": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "south": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "east": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "west": {"uv": [7, 0, 8, 4], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "post",
+      "from": [14.4, 4, 14.4],
+      "to": [16, 12, 16],
+      "faces": {
+        "north": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "south": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "east": {"uv": [7, 0, 8, 4], "texture": "#sheet"},
+        "west": {"uv": [7, 0, 8, 4], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "middle band",
+      "from": [0, 12, 0],
+      "to": [16, 14, 16],
+      "faces": {
+        "north": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "south": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "east": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "west": {"uv": [0, 5, 8, 6], "texture": "#sheet"},
+        "up": {"uv": [8, 8, 16, 16], "texture": "#sheet"},
+        "down": {"uv": [8, 8, 16, 16], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "tank foot",
+      "from": [1, 14, 1],
+      "to": [15, 16, 15],
+      "faces": {
+        "north": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "south": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "east": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "west": {"uv": [0, 12, 14, 14], "texture": "#tank"},
+        "up": {"uv": [8.5, 8.5, 15.5, 15.5], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "filter plate",
+      "from": [5, 10, -0.2],
+      "to": [11, 15, 2],
+      "faces": {
+        "north": {"uv": [5, 6, 8, 8.5], "texture": "#sheet"},
+        "up": {"uv": [5, 6, 8, 6.5], "texture": "#sheet"},
+        "down": {"uv": [5, 8, 8, 8.5], "texture": "#sheet"},
+        "east": {"uv": [7.5, 6, 8, 8.5], "texture": "#sheet"},
+        "west": {"uv": [5, 6, 5.5, 8.5], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "filter plate",
+      "from": [5, 10, 14],
+      "to": [11, 15, 16.2],
+      "faces": {
+        "south": {"uv": [5, 6, 8, 8.5], "texture": "#sheet"},
+        "up": {"uv": [5, 6, 8, 6.5], "texture": "#sheet"},
+        "down": {"uv": [5, 8, 8, 8.5], "texture": "#sheet"},
+        "east": {"uv": [5, 6, 5.5, 8.5], "texture": "#sheet"},
+        "west": {"uv": [7.5, 6, 8, 8.5], "texture": "#sheet"}
+      }
+    },
+    {
+      "name": "carriage base",
+      "from": [4, -2, 4],
+      "to": [12, 0, 12],
+      "faces": {
+        "north": {"uv": [0, 13, 4, 14], "texture": "#sheet"},
+        "south": {"uv": [0, 13, 4, 14], "texture": "#sheet"},
+        "east": {"uv": [0, 13, 4, 14], "texture": "#sheet"},
+        "west": {"uv": [0, 13, 4, 14], "texture": "#sheet"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#sheet"}
+      }
+    }
+  ]
+}

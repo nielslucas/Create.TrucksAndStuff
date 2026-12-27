@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G ",
+    "CP",
+    "D "
+  ],
+  "key": {
+    "G": {"item": "create:cogwheel"},
+    "C": {"item": "create:copper_casing"},
+    "P": {"item": "create:fluid_pipe"},
+    "D": {"item": "minecraft:diamond"}
+  },
+  "result": {"id": "create_trucksandstuff:waterjet", "count": 1}
+}

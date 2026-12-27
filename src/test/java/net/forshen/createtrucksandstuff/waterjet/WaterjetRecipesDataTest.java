@@ -1,0 +1,97 @@
+package net.forshen.createtrucksandstuff.waterjet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/** The Waterjet is the only way to a fender: every cut takes steel off, so no steel comes from nothing. */
+class WaterjetRecipesDataTest {
+    private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
+    private static final Path CUTS = RECIPES.resolve("waterjet_cutting");
+    private static final List<String> PREFIXES = List.of("", "industrial_");
+    // from the whole block to the smallest part
+    private static final List<String> SHAPES =
+        List.of("truck_casing", "truck_fender_full_block", "truck_fender_half_block", "truck_fender");
+    private static final Pattern MAKES_FENDER =
+        Pattern.compile("\"id\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"");
+    private static final Pattern FROM_TWIN =
+        Pattern.compile("\"ingredients\":\\[\\{\"item\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"}]");
+
+    @Test
+    void everyCutGivesOnlyItsPart() throws IOException {
+        List<Path> cuts = recipesIn(CUTS);
+
+        assertEquals(6, cuts.size());
+
+        for (Path cut : cuts) {
+            String text = read(cut);
+
+            assertTrue(text.contains("\"type\":\"create_trucksandstuff:waterjet_cutting\""), cut.toString());
+            assertTrue(text.contains("{\"type\":\"neoforge:single\",\"amount\":250,\"fluid\":\"minecraft:water\"}"),
+                cut + " water");
+            assertTrue(text.contains("\"processing_time\":240"), cut + " time");
+            assertTrue(text.matches(".*\"results\":\\[\\{\"id\":\"[^\"]+\"}]}"), cut + " results");
+        }
+    }
+
+    @Test
+    void cutsRunFromCasingToFender() throws IOException {
+        for (String prefix : PREFIXES) {
+            for (int step = 1; step < SHAPES.size(); step++) {
+                String part = prefix + SHAPES.get(step);
+                String text = read(CUTS.resolve(part + ".json"));
+
+                assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + SHAPES.get(step - 1) + "\"}"),
+                    part + " ingredient");
+                assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part + "\"}"), part + " result");
+            }
+        }
+    }
+
+    // a recipe outside the Waterjet may only turn a fender into its light or Industrial twin
+    @Test
+    void noFenderComesFromElsewhere() throws IOException {
+        int twins = 0;
+
+        for (Path recipe : recipesIn(RECIPES)) {
+            String text = read(recipe);
+            Matcher fender = MAKES_FENDER.matcher(text);
+
+            if (!fender.find()) {
+                continue;
+            }
+
+            Matcher twin = FROM_TWIN.matcher(text);
+
+            assertTrue(twin.find(), recipe + " makes a fender");
+            assertEquals(withoutPrefix(fender.group(1)), withoutPrefix(twin.group(1)), recipe.toString());
+
+            twins++;
+        }
+
+        assertEquals(6, twins);
+    }
+
+    private static String withoutPrefix(String id) {
+        return id.replace("industrial_", "");
+    }
+
+    private static List<Path> recipesIn(Path folder) throws IOException {
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.filter(path -> path.toString().endsWith(".json")).sorted().toList();
+        }
+    }
+
+    // the file without whitespace, so the checks do not depend on formatting
+    private static String read(Path path) throws IOException {
+        return Files.readString(path).replaceAll("\\s+", "");
+    }
+}

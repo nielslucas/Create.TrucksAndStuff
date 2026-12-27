@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs and slabs into
  * connected ones). The grid can only show one result for one item, so no two of them may start from the same item. Other
- * shape changes (fender, grille) go through the stonecutter.
+ * shape changes (grille) go through the stonecutter.
  */
 class OneItemRecipesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
@@ -52,25 +52,6 @@ class OneItemRecipesTest {
 
             assertTurnsInto(RECIPES.resolve(connected + ".json"), plain, connected);
             assertTurnsInto(RECIPES.resolve(plain + "_from_connected.json"), connected, plain);
-        }
-    }
-
-    // the fender shapes are cut into each other in the stonecutter, so the one-item crafting recipe of each stays free
-    // for its light <-> Industrial twin
-    @Test
-    void stonecutterTurnsEveryFenderShapeIntoTheOthers() throws IOException {
-        List<String> fenders = List.of("truck_fender", "truck_fender_half_block", "truck_fender_full_block");
-
-        for (String prefix : List.of("", "industrial_")) {
-            for (String result : fenders) {
-                for (String ingredient : fenders) {
-                    if (result.equals(ingredient)) {
-                        continue;
-                    }
-
-                    assertCut(prefix + ingredient, prefix + result);
-                }
-            }
         }
     }
 
