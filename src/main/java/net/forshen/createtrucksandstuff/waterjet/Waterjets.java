@@ -1,10 +1,10 @@
 package net.forshen.createtrucksandstuff.waterjet;
 
 import com.simibubi.create.api.stress.BlockStressValues;
+import com.simibubi.create.content.processing.AssemblyOperatorBlockItem;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -32,7 +32,9 @@ public final class Waterjets {
             .strength(1.5F, 6.0F)
             .sound(SoundType.NETHERITE_BLOCK)
             .noOcclusion());
-    public static final DeferredItem<BlockItem> WATERJET_ITEM = ITEMS.registerSimpleBlockItem(WATERJET);
+    // on a belt or Depot it places itself one block higher, like Create's Mechanical Press
+    public static final DeferredItem<AssemblyOperatorBlockItem> WATERJET_ITEM = ITEMS.registerItem("waterjet",
+        properties -> new AssemblyOperatorBlockItem(WATERJET.get(), properties));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterjetBlockEntity>> WATERJET_ENTITY =
         BLOCK_ENTITY_TYPES.register("waterjet", () -> BlockEntityType.Builder.of(Waterjets::createEntity,
             WATERJET.get()).build(null));
