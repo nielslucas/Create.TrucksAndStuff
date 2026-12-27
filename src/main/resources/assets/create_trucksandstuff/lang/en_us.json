@@ -217,6 +217,7 @@
   "create_trucksandstuff.truck.unnamed": "Unnamed Truck",
   "create_trucksandstuff.truck_assembly.axle_created": "Truck axle created",
   "block.create_trucksandstuff.waterjet": "Waterjet",
+  "create_trucksandstuff.recipe.waterjet_cutting": "Waterjet Cutting",
   "item.create_trucksandstuff.steel_ingot": "Steel Ingot",
   "item.create_trucksandstuff.steel_nugget": "Steel Nugget",
   "item.create_trucksandstuff.steel_sheet": "Steel Sheet",
