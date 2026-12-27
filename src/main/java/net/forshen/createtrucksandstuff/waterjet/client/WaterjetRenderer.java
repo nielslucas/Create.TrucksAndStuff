@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.waterjet.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.createmod.catnip.render.CachedBuffers;
 import net.forshen.createtrucksandstuff.waterjet.WaterjetBlockEntity;
@@ -36,6 +37,7 @@ public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEn
     protected void renderSafe(WaterjetBlockEntity waterjet, float partialTicks, PoseStack poseStack,
                               MultiBufferSource buffer, int light, int overlay) {
         super.renderSafe(waterjet, partialTicks, poseStack, buffer, light, overlay);
+        FilteringRenderer.renderOnBlockEntity(waterjet, partialTicks, poseStack, buffer, light, overlay);
 
         Vec3 head = waterjet.headOffset(partialTicks);
 

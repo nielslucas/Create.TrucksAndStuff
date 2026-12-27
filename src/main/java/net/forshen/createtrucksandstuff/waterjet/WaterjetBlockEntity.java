@@ -56,6 +56,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     private ItemStack cutItem = ItemStack.EMPTY;
     private SmartFluidTankBehaviour tank;
     private FilteringBehaviour filter;
+    private int ticksToSound;
 
     public WaterjetBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
         super(type, position, state);
@@ -105,6 +106,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         if (level.isClientSide) {
             progress.visited();
             progress.tick(getSpeed());
+            showCut();
 
             return;
         }
@@ -176,6 +178,8 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     }
 
     private void showCut() {
+        ticksToSound--;
+
         if (!isCutting() || progress.isDone()) {
             return;
         }
@@ -190,7 +194,9 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
                 (random.nextFloat() - 0.5) * CHIP_SPEED, CHIP_SPEED, (random.nextFloat() - 0.5) * CHIP_SPEED);
         }
 
-        if (level.getGameTime() % TICKS_PER_SOUND == 0) {
+        // a fast cut takes only a few ticks: it sounds at once, but quick cuts in a row don't pile up
+        if (ticksToSound <= 0) {
+            ticksToSound = TICKS_PER_SOUND;
             AllSoundEvents.SPOUTING.playAt(level, worldPosition, SOUND_VOLUME, SOUND_PITCH, false);
         }
     }
