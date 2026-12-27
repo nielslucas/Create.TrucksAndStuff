@@ -34,6 +34,7 @@ final class TrailerScenes {
     private static final BlockPos TRAILER_AXLE = new BlockPos(3, 2, 8);
     private static final BlockPos SADDLE = new BlockPos(9, 3, 8);
     private static final BlockPos KINGPIN = SADDLE.above();
+    private static final double TRAILER_LIFT = 2;
     private static final int DRIVE_DISTANCE = 20;
     private static final int DRIVE_TICKS = 80;
 
@@ -126,13 +127,27 @@ final class TrailerScenes {
             Direction.DOWN, trailer);
         scene.idle(65);
 
+        // lifted, so the saddle below it can be seen
+        scene.world().moveSection(trailer, util.vector().of(0, TRAILER_LIFT, 0), 15);
+        scene.idle(20);
         scene.overlay().showText(80)
-            .text("Glue the truck and the trailer separately, not to each other")
+            .text("Glue the Truck Saddle to the truck...")
             .attachKeyFrame()
             .placeNearTarget()
-            .pointAt(util.vector().of(9.5, 4.2, 7));
+            .pointAt(saddleTop);
         scene.idle(10);
-        showGlue(scene, util, truck, trailer);
+        showTruckGlue(scene, util);
+        scene.idle(80);
+        scene.overlay().showText(80)
+            .text("...and the Truck Kingpin to the trailer, not to the Saddle")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(kingpinTop.add(0, TRAILER_LIFT, 0));
+        scene.idle(10);
+        showTrailerGlue(scene, util);
+        scene.idle(80);
+        scene.world().moveSection(trailer, util.vector().of(0, -TRAILER_LIFT, 0), 15);
+        scene.idle(20);
 
         scene.overlay().showText(70)
             .text("Assemble them together at the Truck Depot")
@@ -215,25 +230,25 @@ final class TrailerScenes {
         TruckWheelScenes.set(scene, REAR_AXLE, AxleAttributes.DEFAULT.withSteering(false).withDriven(true));
     }
 
-    private static void showGlue(CreateSceneBuilder scene, SceneBuildingUtil util,
-                                 ElementLink<WorldSectionElement> truck, ElementLink<WorldSectionElement> trailer) {
-        AABB truckBox = new AABB(9, 2, 7, 17, 3.5, 10);
-        AABB cabBox = new AABB(12, 3.5, 7, 16, 5.5, 10);
-        AABB trailerBox = new AABB(1, 2, 7, 8, 4, 10);
-        AABB trailerFrontBox = new AABB(8, 4, 7, 11, 4.5, 10);
-        String cabSlot = "cab";
-        String trailerFrontSlot = "trailer front";
+    // the saddle gets a box of its own inside that of the truck
+    private static void showTruckGlue(CreateSceneBuilder scene, SceneBuildingUtil util) {
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, "truck", new AABB(9, 2, 7, 17, 3.5, 10), 70);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, "cab", new AABB(12, 3.5, 7, 16, 5.5, 10), 70);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.WHITE, "saddle", new AABB(9, 3, 8, 10, 3.5, 9), 70);
+        scene.overlay().showControls(util.vector().of(14, 5.5, 8.5), Pointing.DOWN, 60)
+            .withItem(AllItems.SUPER_GLUE.asStack());
+    }
 
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, truck, truckBox, 70);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, cabSlot, cabBox, 70);
-        scene.overlay().showControls(util.vector().of(14, 5.5, 8.5), Pointing.DOWN, 25)
+    private static void showTrailerGlue(CreateSceneBuilder scene, SceneBuildingUtil util) {
+        AABB deck = new AABB(1, 2, 7, 8, 4, 10).move(0, TRAILER_LIFT, 0);
+        AABB front = new AABB(8, 4, 7, 11, 4.5, 10).move(0, TRAILER_LIFT, 0);
+        AABB kingpin = new AABB(9, 4, 8, 10, 4.5, 9).move(0, TRAILER_LIFT, 0);
+
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.BLUE, "trailer", deck, 70);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.BLUE, "trailer front", front, 70);
+        scene.overlay().chaseBoundingBoxOutline(PonderPalette.WHITE, "kingpin", kingpin, 70);
+        scene.overlay().showControls(util.vector().of(4, 4 + TRAILER_LIFT, 8.5), Pointing.DOWN, 60)
             .withItem(AllItems.SUPER_GLUE.asStack());
-        scene.idle(30);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.BLUE, trailer, trailerBox, 40);
-        scene.overlay().chaseBoundingBoxOutline(PonderPalette.BLUE, trailerFrontSlot, trailerFrontBox, 40);
-        scene.overlay().showControls(util.vector().of(4, 4, 8.5), Pointing.DOWN, 25)
-            .withItem(AllItems.SUPER_GLUE.asStack());
-        scene.idle(50);
     }
 
     private static void driveOff(CreateSceneBuilder scene, SceneBuildingUtil util,
