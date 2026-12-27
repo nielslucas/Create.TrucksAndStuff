@@ -3,11 +3,13 @@ package net.forshen.createtrucksandstuff.frame;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -43,12 +45,30 @@ public class TruckFenderBlock extends JoinedRowBlock {
         return CODEC;
     }
 
+    private boolean isEndPiece(BlockState state) {
+        return endPieces && state.getValue(JOINED_NORTH) != state.getValue(JOINED_SOUTH);
+    }
+
+    // an end piece only fills the half next to the fender it joins, so the nearest side would nearly always be that
+    // fender's: its open end goes first
+    @Override
+    public List<Direction> growSides(BlockState state, BlockPos position, Vec3 hit) {
+        if (!isEndPiece(state)) {
+            return super.growSides(state, position, hit);
+        }
+
+        Direction modelNorth = AxisEnds.modelNorth(state.getValue(AXIS));
+        Direction openEnd = state.getValue(JOINED_NORTH) ? modelNorth.getOpposite() : modelNorth;
+
+        return List.of(openEnd, openEnd.getOpposite());
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
         boolean axisX = state.getValue(AXIS) == Direction.Axis.X;
         boolean joinedNorth = state.getValue(JOINED_NORTH);
 
-        if (!endPieces || joinedNorth == state.getValue(JOINED_SOUTH)) {
+        if (!isEndPiece(state)) {
             return axisX ? PLATE_X : PLATE_Z;
         }
 
