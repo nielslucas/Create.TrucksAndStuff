@@ -27,6 +27,30 @@ public record AxlePose(float forward, float height, float slope, float steeringA
         return poses;
     }
 
+    /** The poses between the previous and the current tick; without a previous pose for each axle, the current ones. */
+    public static List<AxlePose> blend(List<AxlePose> previous, List<AxlePose> current, float partialTicks) {
+        if (previous.size() != current.size()) {
+            return current;
+        }
+
+        List<AxlePose> poses = new ArrayList<>();
+
+        for (int index = 0; index < current.size(); index++) {
+            AxlePose from = previous.get(index);
+            AxlePose to = current.get(index);
+
+            poses.add(new AxlePose(blend(from.forward, to.forward, partialTicks),
+                blend(from.height, to.height, partialTicks), blend(from.slope, to.slope, partialTicks),
+                blend(from.steeringAngle, to.steeringAngle, partialTicks)));
+        }
+
+        return poses;
+    }
+
+    private static float blend(float from, float to, float partialTicks) {
+        return from + (to - from) * partialTicks;
+    }
+
     public AxlePose withSteeringAngle(float steeringAngle) {
         return new AxlePose(forward, height, slope, steeringAngle);
     }
