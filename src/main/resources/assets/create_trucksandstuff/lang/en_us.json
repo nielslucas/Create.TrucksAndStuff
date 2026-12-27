@@ -393,5 +393,18 @@
   "create_trucksandstuff.ponder.waterjet/filter.text_1": "Above a belt, the Waterjet stops each part and cuts it one step",
   "create_trucksandstuff.ponder.waterjet/filter.text_2": "Put a part in the filter to cut straight to that part",
   "create_trucksandstuff.ponder.waterjet/filter.text_3": "This takes as much time and water as the separate cuts together",
-  "create_trucksandstuff.ponder.waterjet/filter.text_4": "Without a filter, each Waterjet along the belt cuts one step further"
+  "create_trucksandstuff.ponder.waterjet/filter.text_4": "Without a filter, each Waterjet along the belt cuts one step further",
+  "create_trucksandstuff.ponder.road/laying.header": "Laying a Road",
+  "create_trucksandstuff.ponder.road/laying.text_1": "Wheel ruts make a road for trucks",
+  "create_trucksandstuff.ponder.road/laying.text_2": "To lay a longer stretch, click a piece of road...",
+  "create_trucksandstuff.ponder.road/laying.text_3": "...and then the spot where it should end",
+  "create_trucksandstuff.ponder.road/laying.text_4": "Click a spot to the side and the road makes a bend",
+  "create_trucksandstuff.ponder.road/laying.text_5": "Hold the sprint key to get the widest bend that fits",
+  "create_trucksandstuff.ponder.road/laying.text_6": "Trucks only drive on roads, and trains only on train tracks",
+  "create_trucksandstuff.ponder.road/slope.header": "Taking a Road up a Hill",
+  "create_trucksandstuff.ponder.road/slope.text_1": "To go up a hill, click the road at the bottom and then a spot at the top",
+  "create_trucksandstuff.ponder.road/slope.text_2": "The sprint key makes the slope as gentle as the space allows",
+  "create_trucksandstuff.ponder.road/slope.text_3": "The road climbs in steps, to lie on blocks and slabs",
+  "create_trucksandstuff.ponder.road/slope.text_4": "Fill the ground below it with blocks and slabs",
+  "create_trucksandstuff.ponder.road/slope.text_5": "The higher the hill, the longer the slope has to be"
 }

@@ -5,6 +5,7 @@ import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.minecraft.resources.ResourceLocation;
 
@@ -20,6 +21,10 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(Waterjets.WATERJET_ITEM.getId())
             .addStoryBoard("waterjet/cutting", WaterjetScenes::cutting, AllCreatePonderTags.KINETIC_APPLIANCES)
             .addStoryBoard("waterjet/filter", WaterjetScenes::filter);
+
+        helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
+            .addStoryBoard("road/laying", RoadScenes::laying)
+            .addStoryBoard("road/slope", RoadScenes::slope);
     }
 
     @Override
