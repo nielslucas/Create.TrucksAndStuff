@@ -1,0 +1,61 @@
+# two floors with a slope to the west: in front a Step (z 1-3), behind it a Raised Step (z 5-7)
+out ../../src/main/resources/assets/create_trucksandstuff/ponder/deck/steps.nbt
+size 9 3 9
+palette
+  a minecraft:white_concrete
+  b minecraft:snow_block
+  c create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=false,east=true,south=true,west=false]
+  d create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=false,east=true,south=true,west=true]
+  e create_trucksandstuff:truck_steel_deck_step[facing=west,left=true,right=false]
+  f create_trucksandstuff:truck_steel_deck[axis=x,half=top,north=false,east=true,south=true,west=true]
+  g create_trucksandstuff:truck_steel_deck[axis=x,half=top,north=false,east=false,south=true,west=true]
+  h create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=true,east=true,south=true,west=false]
+  i create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=true,east=true,south=true,west=true]
+  j create_trucksandstuff:truck_steel_deck_step[facing=west,left=true,right=true]
+  k create_trucksandstuff:truck_steel_deck[axis=x,half=top,north=true,east=true,south=true,west=true]
+  l create_trucksandstuff:truck_steel_deck[axis=x,half=top,north=true,east=false,south=true,west=true]
+  m create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=true,east=true,south=false,west=false]
+  n create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=true,east=true,south=false,west=true]
+  o create_trucksandstuff:truck_steel_deck_step[facing=west,left=false,right=true]
+  p create_trucksandstuff:truck_steel_deck[axis=x,half=top,north=true,east=true,south=false,west=true]
+  q create_trucksandstuff:truck_steel_deck[axis=x,half=top,north=true,east=false,south=false,west=true]
+  r create_trucksandstuff:truck_steel_deck_raised_step[facing=west,left=true,right=false]
+  s create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=false,east=false,south=true,west=true]
+  t create_trucksandstuff:truck_steel_deck_raised_step[facing=west,left=true,right=true]
+  u create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=true,east=false,south=true,west=true]
+  v create_trucksandstuff:truck_steel_deck_raised_step[facing=west,left=false,right=true]
+  w create_trucksandstuff:truck_steel_deck[axis=x,half=bottom,north=true,east=false,south=false,west=true]
+end
+layer 0
+ababababa
+babababab
+ababababa
+babababab
+ababababa
+babababab
+ababababa
+babababab
+ababababa
+end
+layer 1
+.........
+.cddeffg.
+.hiijkkl.
+.mnnoppq.
+.........
+.cddr....
+.hiit....
+.mnnv....
+.........
+end
+layer 2
+.........
+.........
+.........
+.........
+.........
+.....dds.
+.....iiu.
+.....nnw.
+.........
+end

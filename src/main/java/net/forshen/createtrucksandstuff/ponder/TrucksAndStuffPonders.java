@@ -45,6 +45,15 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(bothLooks(TruckFrames.TRUCK_SADDLE, TruckFrames.TRUCK_KINGPIN))
             .addStoryBoard("truck/trailer", TrailerScenes::building)
             .addStoryBoard("truck/trailer_bend", TrailerScenes::bend);
+
+        helper.forComponents(bothLooks(TruckFrames.TRUCK_FLATBED, TruckFrames.TRUCK_STEEL_DECK,
+                TruckFrames.TRUCK_STEEL_DECK_CORNER))
+            .addStoryBoard("deck/floor", DeckScenes::floor)
+            .addStoryBoard("deck/steps", DeckScenes::steps);
+
+        helper.forComponents(bothLooks(TruckFrames.TRUCK_STEEL_DECK_STEP, TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP))
+            .addStoryBoard("deck/steps", DeckScenes::steps)
+            .addStoryBoard("deck/floor", DeckScenes::floor);
     }
 
     @Override
