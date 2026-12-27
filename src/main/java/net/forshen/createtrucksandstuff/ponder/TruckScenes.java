@@ -212,17 +212,11 @@ final class TruckScenes {
         scene.markAsFinished();
     }
 
-    // the structure holds no block entity data, so the depot is told here which road it aims at: the truck stands to
-    // the west of it
     private static void setUp(CreateSceneBuilder scene, SceneBuildingUtil util) {
         scene.configureBasePlate(1, 0, 13);
         scene.scaleSceneView(0.65F);
         scene.setSceneOffsetY(-1);
-        scene.world().modifyBlockEntityNBT(util.select().position(DEPOT), TruckDepotBlockEntity.class, tag -> {
-            tag.put("TargetTrack", NbtUtils.writeBlockPos(DEPOT_ROAD.subtract(DEPOT)));
-            tag.putBoolean("TargetDirection", false);
-            tag.putBoolean("Ortho", true);
-        });
+        aimDepot(scene, util, DEPOT, DEPOT_ROAD);
         scene.showBasePlate();
         scene.idle(5);
 
@@ -234,7 +228,19 @@ final class TruckScenes {
         scene.idle(10);
     }
 
-    private static void placeAxle(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos axle, ItemStack casing) {
+    /**
+     * A structure holds no block entity data, so this tells the depot which road it aims at. The truck stands to the
+     * west of it.
+     */
+    static void aimDepot(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos depot, BlockPos road) {
+        scene.world().modifyBlockEntityNBT(util.select().position(depot), TruckDepotBlockEntity.class, tag -> {
+            tag.put("TargetTrack", NbtUtils.writeBlockPos(road.subtract(depot)));
+            tag.putBoolean("TargetDirection", false);
+            tag.putBoolean("Ortho", true);
+        });
+    }
+
+    static void placeAxle(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos axle, ItemStack casing) {
         scene.overlay().showControls(util.vector().topOf(axle.below(2)), Pointing.DOWN, 25).rightClick()
             .withItem(casing);
         scene.idle(10);
