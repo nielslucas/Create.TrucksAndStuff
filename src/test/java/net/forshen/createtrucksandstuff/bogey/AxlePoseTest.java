@@ -56,6 +56,21 @@ class AxlePoseTest {
         assertTrue(ShaftPose.between(AxlePose.rigid(new float[] {0}, 0), SHAFT_HEIGHT).isEmpty());
     }
 
+    @Test
+    void blendIsBetweenTheTwoTicks() {
+        List<AxlePose> previous = List.of(new AxlePose(1, 0, 4, -10));
+        List<AxlePose> current = List.of(new AxlePose(3, 1, 8, 10));
+
+        assertEquals(List.of(new AxlePose(1.5f, 0.25f, 5, -5)), AxlePose.blend(previous, current, 0.25f));
+    }
+
+    @Test
+    void blendWithAnotherNumberOfAxlesGivesTheCurrentOnes() {
+        List<AxlePose> current = AxlePose.rigid(new float[] {-1, 1}, 0);
+
+        assertEquals(current, AxlePose.blend(List.of(), current, 0.5f));
+    }
+
     private static void assertShaft(float y, float z, float slope, float length, ShaftPose shaft) {
         assertEquals(y, shaft.y(), TOLERANCE, "y");
         assertEquals(z, shaft.z(), TOLERANCE, "z");

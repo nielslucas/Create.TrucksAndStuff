@@ -3,7 +3,6 @@ package net.forshen.createtrucksandstuff;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
-import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackModel;
@@ -18,6 +17,7 @@ import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
+import net.forshen.createtrucksandstuff.bogey.TruckBogeyBlockEntityRenderer;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.cargo.client.CargoPalletEdgeIndicator;
@@ -130,7 +130,7 @@ public final class CreateTrucksAndStuffClient {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), BogeyBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(TruckBogeys.TRUCK_BOGEY_ENTITY.get(), TruckBogeyBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(TruckFrames.TRUCK_FRAME_ENTITY.get(), TruckFrameRenderer::new);
         event.registerBlockEntityRenderer(TruckDepots.TRUCK_DEPOT_ENTITY.get(), TruckDepotRenderer::new);
         event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
