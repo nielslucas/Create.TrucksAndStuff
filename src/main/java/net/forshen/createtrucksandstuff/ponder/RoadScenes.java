@@ -188,8 +188,8 @@ final class RoadScenes {
     }
 
     // like Create places it: from the edge of the first piece to the edge of the last, each heading into the curve
-    private static void curve(CreateSceneBuilder scene, BlockPos first, Direction fromFirst, BlockPos last,
-                              Direction fromLast) {
+    static void curve(CreateSceneBuilder scene, BlockPos first, Direction fromFirst, BlockPos last,
+                      Direction fromLast) {
         BezierConnection connection = new BezierConnection(
             Couple.create(first, last),
             Couple.create(edge(first, fromFirst), edge(last, fromLast)),

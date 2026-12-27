@@ -142,7 +142,11 @@ final class TruckWheelScenes {
     }
 
     private static void set(CreateSceneBuilder scene, AxleAttributes attributes) {
-        scene.world().modifyBlockEntity(AXLE, TruckBogeyBlockEntity.class, axle -> {
+        set(scene, AXLE, attributes);
+    }
+
+    static void set(CreateSceneBuilder scene, BlockPos position, AxleAttributes attributes) {
+        scene.world().modifyBlockEntity(position, TruckBogeyBlockEntity.class, axle -> {
             CompoundTag data = axle.getBogeyData();
 
             AxleAttributesData.write(data, attributes);
