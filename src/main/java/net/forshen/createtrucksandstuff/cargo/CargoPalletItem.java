@@ -1,7 +1,11 @@
 package net.forshen.createtrucksandstuff.cargo;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +24,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 /**
  * The Cargo Pallet's item. Used on a deck in the bottom half of its block, or right above one, the pallet goes into that
  * deck instead of becoming a block of its own; a sneak-wrench takes it out again. Right above another pallet it stands
- * on that pallet's load.
+ * on that pallet's load, and on a group it fills the whole layer, like Create's Fluid Tank.
  */
 public class CargoPalletItem extends BlockItem {
     public CargoPalletItem(Block block, Properties properties) {
@@ -59,6 +63,85 @@ public class CargoPalletItem extends BlockItem {
         context.getItemInHand().consume(1, context.getPlayer());
 
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public InteractionResult place(BlockPlaceContext context) {
+        InteractionResult result = super.place(context);
+
+        if (result.consumesAction()) {
+            fillLayer(context);
+        }
+
+        return result;
+    }
+
+    /**
+     * After a pallet went on top of a group: pallets over the rest of that group, all linked. Only when the whole layer
+     * fits and the player has enough pallets; sneaking places just the one.
+     */
+    private void fillLayer(BlockPlaceContext context) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
+        BlockPos placed = context.getClickedPos();
+        int y = placed.getY();
+
+        if (player == null || player.isShiftKeyDown() || context.getClickedFace() != Direction.UP) {
+            return;
+        }
+
+        if (!(level.getBlockState(placed.below()).getBlock() instanceof CargoPalletHolder)) {
+            return;
+        }
+
+        CargoGroup group = CargoGroup.of(new Cell(placed.getX(), placed.getZ()), CargoPalletLogic.links(level, y - 1));
+        CargoGroup.Links layer = CargoPalletLogic.links(level, y);
+        List<BlockPos> missing = new ArrayList<>();
+
+        // a Corner carries no pallet, so its group never gets a whole layer
+        if (group.pallets() == 1 || CargoPalletLogic.cutsCrates(level, group, y - 1) || !group.separate(layer)) {
+            return;
+        }
+
+        for (Cell cell : group.cells()) {
+            BlockPos position = new BlockPos(cell.x(), y, cell.z());
+
+            if (layer.isPallet(cell)) {
+                continue;
+            }
+
+            if (!level.getBlockState(position).canBeReplaced()) {
+                return;
+            }
+
+            missing.add(position);
+        }
+
+        ItemStack stack = context.getItemInHand();
+
+        if (!player.hasInfiniteMaterials() && stack.getCount() < missing.size()) {
+            return;
+        }
+
+        for (BlockPos position : missing) {
+            BlockPlaceContext next = BlockPlaceContext.at(context, position, Direction.UP);
+            BlockState state = getPlacementState(next);
+
+            // something in the way, such as the player
+            if (state == null || !placeBlock(next, state)) {
+                continue;
+            }
+
+            stack.consume(1, player);
+        }
+
+        if (level.isClientSide) {
+            return;
+        }
+
+        List<Cell> pallets = group.cells().stream().filter(layer::isPallet).toList();
+
+        CargoPalletLogic.setLinked(level, y, CargoGroup.seamsWithin(pallets), true);
     }
 
     /** The deck the pallet goes into: the one clicked, else the one under where the pallet would be placed. */

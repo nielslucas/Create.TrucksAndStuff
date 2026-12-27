@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Cell;
+import net.forshen.createtrucksandstuff.cargo.CargoGroup.Seam;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Side;
 import net.forshen.createtrucksandstuff.cargo.CratePlan.Crate;
 import net.minecraft.core.BlockPos;
@@ -145,15 +146,17 @@ public final class CargoPalletLogic {
     }
 
     /**
-     * A side face links toward that side, the top or bottom face toward the edge nearest the click; the wrench unlinks
-     * two linked holders, and links them when the linked holders stay within 3×3.
+     * A side face links toward that side, the top or bottom face toward the edge nearest the click. Like Create's
+     * Mechanical Crafter, one click joins the two whole groups when they stay within 3×3, or splits a group along the
+     * line clicked.
      */
     public static InteractionResult wrenchLink(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos position = context.getClickedPos();
         Side side = clickedSide(context.getClickedFace(), context.getClickLocation(), position);
-        BlockPos neighbourPosition = position.relative(direction(side));
-        BlockState neighbour = level.getBlockState(neighbourPosition);
+        BlockState neighbour = level.getBlockState(position.relative(direction(side)));
+        Cell cell = new Cell(position.getX(), position.getZ());
+        CargoGroup.Links links = links(level, position.getY());
 
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
@@ -161,14 +164,13 @@ public final class CargoPalletLogic {
 
         if (neighbour.getBlock() instanceof CargoPalletHolder && state.getValue(linked(side))
             && neighbour.getValue(linked(side.opposite()))) {
-            level.setBlock(position, state.setValue(linked(side), false), Block.UPDATE_ALL);
-            level.setBlock(neighbourPosition, neighbour.setValue(linked(side.opposite()), false), Block.UPDATE_ALL);
+            setLinked(level, position.getY(), CargoGroup.seamsToUnlink(cell, side, links), false);
             IWrenchable.playRotateSound(level, position);
 
             return InteractionResult.SUCCESS;
         }
 
-        if (!CargoGroup.canLink(new Cell(position.getX(), position.getZ()), side, links(level, position.getY()))) {
+        if (!CargoGroup.canLink(cell, side, links)) {
             Player player = context.getPlayer();
 
             if (player != null) {
@@ -178,11 +180,24 @@ public final class CargoPalletLogic {
             return InteractionResult.FAIL;
         }
 
-        level.setBlock(position, state.setValue(linked(side), true), Block.UPDATE_ALL);
-        level.setBlock(neighbourPosition, neighbour.setValue(linked(side.opposite()), true), Block.UPDATE_ALL);
+        setLinked(level, position.getY(), CargoGroup.seamsToLink(cell, side, links), true);
         IWrenchable.playRotateSound(level, position);
 
         return InteractionResult.SUCCESS;
+    }
+
+    /** Sets the link flags of the holders at height {@code y} on both sides of each seam. */
+    static void setLinked(Level level, int y, Set<Seam> seams, boolean linked) {
+        for (Seam seam : seams) {
+            setLinked(level, y, seam.cell(), seam.side(), linked);
+            setLinked(level, y, seam.cell().step(seam.side()), seam.side().opposite(), linked);
+        }
+    }
+
+    private static void setLinked(Level level, int y, Cell cell, Side side, boolean linked) {
+        BlockPos position = new BlockPos(cell.x(), y, cell.z());
+
+        level.setBlock(position, level.getBlockState(position).setValue(linked(side), linked), Block.UPDATE_ALL);
     }
 
     /** The side a wrench click on {@code face} at {@code location} links toward; the edge indicator shows the same. */

@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.cargo;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +37,10 @@ public record CargoGroup(int minX, int minZ, int width, int depth) {
         public Cell step(Side side) {
             return new Cell(x + side.offsetX, z + side.offsetZ);
         }
+    }
+
+    /** The edge between the pallet at {@code cell} and its neighbour on {@code side}. */
+    public record Seam(Cell cell, Side side) {
     }
 
     /** Where the pallets are and which sides each one flags as linked. */
@@ -98,6 +103,67 @@ public record CargoGroup(int minX, int minZ, int width, int depth) {
         };
 
         return fitsMaxSize(component(cell, withLink));
+    }
+
+    /**
+     * Every seam to link when the pallet at {@code cell} joins the one on {@code side}: all those within the two groups
+     * together, so two rows close along their whole length. Only for a link {@link #canLink} allows.
+     */
+    public static Set<Seam> seamsToLink(Cell cell, Side side, Links links) {
+        Set<Cell> joined = new HashSet<>(component(cell, links));
+
+        joined.addAll(component(cell.step(side), links));
+
+        return seamsWithin(joined);
+    }
+
+    /** Every seam between two of {@code cells}. */
+    public static Set<Seam> seamsWithin(Collection<Cell> cells) {
+        Set<Seam> seams = new HashSet<>();
+
+        for (Cell cell : cells) {
+            for (Side side : List.of(Side.EAST, Side.SOUTH)) {
+                if (cells.contains(cell.step(side))) {
+                    seams.add(new Seam(cell, side));
+                }
+            }
+        }
+
+        return seams;
+    }
+
+    /** Whether none of the pallets on this group's cells is linked to one outside them, by the links of another layer. */
+    public boolean separate(Links links) {
+        List<Cell> cells = cells();
+
+        for (Cell cell : cells) {
+            for (Side side : Side.values()) {
+                if (!cells.contains(cell.step(side)) && mutual(cell, side, links)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Every seam to unlink when the pallet at {@code cell} lets go of the one on {@code side}: the straight line through
+     * the whole group, so a rectangle falls apart into two rectangles.
+     */
+    public static Set<Seam> seamsToUnlink(Cell cell, Side side, Links links) {
+        Set<Cell> group = component(cell, links);
+        Set<Seam> seams = new HashSet<>();
+
+        for (Cell member : group) {
+            boolean onLine = side.offsetX != 0 ? member.x == cell.x : member.z == cell.z;
+
+            if (onLine && group.contains(member.step(side))) {
+                seams.add(new Seam(member, side));
+            }
+        }
+
+        return seams;
     }
 
     private static boolean fitsMaxSize(Set<Cell> cells) {
