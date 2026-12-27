@@ -21,13 +21,16 @@
     "GlobalStationSettleLoadMixin"
   ],
   "client": [
+    "AssemblyScreenButtonIconMixin",
     "CarriageBogeyAccessor",
     "CarriageBogeyRoadMixin",
     "CarriageCouplingRendererMixin",
     "CarriageSoundsMixin",
     "SegmentAnglesMixin",
+    "StationScreenButtonIconsMixin",
     "StationScreenEngineMixin",
     "StationScreenTextsMixin",
+    "StationScreenTruckIconMixin",
     "TrackRendererMixin",
     "TrackVisualMixin",
     "TruckBogeyPoseMixin"

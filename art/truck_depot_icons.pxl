@@ -1,0 +1,95 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The icons of the Truck Depot's screens, in the white and grey of Create's train icons.
+# Top row, 10 high, for the truck in the depot: tractor, semitrailer, short trailer, long trailer.
+# Second row, 24x16, for the wide buttons: new truck, disassemble, assemble.
+# TruckDepotIcons.java has the same positions.
+palette
+  b ffffff
+  c cccccc
+end
+
+define @tractor
+.........b.........
+.........b.bbbbb...
+.........bbb..bb...
+.........bbb...bb..
+.........bbbbbbbbbb
+.........bbbbbbbbbb
+bbbbbbbbbbbbbbbbbbb
+.ccc.ccc.....ccc.bb
+.ccc.ccc.....ccc...
+end
+
+image gui/truck_depot_icons.png
+size 256 256
+stamp 0 0 @tractor
+stamp 20 0
+...................
+bbbbbbbbbbbbbbbbbbb
+bbcbbcbbcbbcbbcbbcb
+bbcbbcbbcbbcbbcbbcb
+bbcbbcbbcbbcbbcbbcb
+bbbbbbbbbbbbbbbbbbb
+cccccccccc....cc...
+.ccc.ccc...........
+.ccc.ccc...........
+end
+stamp 40 0
+.............
+bbbbbbbbbbbbb
+bbcbbcbbcbbcb
+bbcbbcbbcbbcb
+bbcbbcbbcbbcb
+bbbbbbbbbbbbb
+ccccccccccccc
+.ccc.....ccc.
+.ccc.....ccc.
+end
+stamp 54 0
+...................
+bbbbbbbbbbbbbbbbbbb
+bbcbbcbbcbbcbbcbbcb
+bbcbbcbbcbbcbbcbbcb
+bbcbbcbbcbbcbbcbbcb
+bbbbbbbbbbbbbbbbbbb
+ccccccccccccccccccc
+.ccc.ccc.......ccc.
+.ccc.ccc.......ccc.
+end
+
+stamp 3 19 @tractor
+stamp 5 19
+..b..
+..b..
+bbbbb
+..b..
+..b..
+end
+stamp 3 29
+bbb.bbb.bbb.bbb.bbb
+end
+
+stamp 27 19 @tractor
+stamp 29 19
+.bbb.
+.bbb.
+bbbbb
+.bbb.
+..b..
+end
+stamp 27 29
+bbb.bbb.bbb.bbb.bbb
+end
+
+stamp 51 19 @tractor
+stamp 53 19
+..b..
+.bbb.
+bbbbb
+.bbb.
+.bbb.
+end
+stamp 51 29
+bbb.bbb.bbb.bbb.bbb
+end
