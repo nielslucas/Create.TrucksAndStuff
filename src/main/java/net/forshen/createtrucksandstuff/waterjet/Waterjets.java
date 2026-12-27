@@ -31,9 +31,9 @@ public final class Waterjets {
 
     public static final DeferredBlock<WaterjetBlock> WATERJET =
         BLOCKS.registerBlock("waterjet", WaterjetBlock::new, properties());
-    // no item: it comes with the Waterjet
+    // no item: a Fluid Tank turns into it above a Waterjet
     public static final DeferredBlock<WaterjetTankBlock> WATERJET_TANK =
-        BLOCKS.registerBlock("waterjet_tank", WaterjetTankBlock::new, properties().noLootTable());
+        BLOCKS.registerBlock("waterjet_tank", WaterjetTankBlock::new, properties());
     // on a belt or Depot it places itself one block higher, like Create's Mechanical Press
     public static final DeferredItem<AssemblyOperatorBlockItem> WATERJET_ITEM = ITEMS.registerItem("waterjet",
         properties -> new AssemblyOperatorBlockItem(WATERJET.get(), properties));
@@ -52,7 +52,7 @@ public final class Waterjets {
         ITEMS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
         WaterjetRecipes.register(modEventBus);
-        modEventBus.addListener(WaterjetTankBlock::registerCapabilities);
+        modEventBus.addListener(WaterjetTankBlockEntity::registerCapabilities);
         modEventBus.addListener(Waterjets::onCommonSetup);
     }
 

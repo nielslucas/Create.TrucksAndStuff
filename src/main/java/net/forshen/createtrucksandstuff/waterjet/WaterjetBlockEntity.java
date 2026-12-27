@@ -11,7 +11,6 @@ import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,10 +31,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public class WaterjetBlockEntity extends KineticBlockEntity {
-    private static final int TANK_SIZE = 2000;
     // how far past the middle of a belt block a belt sees an item as passed, like in Create's BeltInventory
     private static final float PAST_THE_MIDDLE = 1 / 512F;
 
@@ -53,7 +54,6 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     private final FinishedPart finished = new FinishedPart();
     private ItemStack finishedStack = ItemStack.EMPTY;
     private ItemStack cutItem = ItemStack.EMPTY;
-    private SmartFluidTankBehaviour tank;
     private FilteringBehaviour filter;
     private int ticksToSound;
 
@@ -65,12 +65,9 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         super.addBehaviours(behaviours);
 
-        tank = SmartFluidTankBehaviour.single(this, TANK_SIZE);
-        tank.getPrimaryHandler().setValidator(fluid -> fluid.is(FluidTags.WATER));
         filter = new FilteringBehaviour(this, new WaterjetFilterSlot()).forRecipes()
             .withCallback(newFilter -> onFilterChanged());
 
-        behaviours.add(tank);
         behaviours.add(filter);
         behaviours.add(new BeltProcessingBehaviour(this).whenItemEnters(this::process).whileItemHeld(this::process));
     }
@@ -96,17 +93,6 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
 
     private float cutShare(float partialTicks) {
         return progress.share(partialTicks * CutProgress.ticksPerTick(getSpeed()));
-    }
-
-    // a pump may have looked at the tank block before this machine was there
-    @Override
-    public void initialize() {
-        super.initialize();
-        level.invalidateCapabilities(worldPosition.above());
-    }
-
-    public SmartFluidTankBehaviour tank() {
-        return tank;
     }
 
     @Override
@@ -136,7 +122,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean hasStress = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 
-        return containedFluidTooltip(tooltip, isPlayerSneaking, tank.getCapability()) || hasStress;
+        return containedFluidTooltip(tooltip, isPlayerSneaking, tankAbove()) || hasStress;
     }
 
     @Override
@@ -232,7 +218,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
             return ProcessingResult.PASS;
         }
 
-        if (tank.getPrimaryHandler().getFluidAmount() < plan.get().water()) {
+        if (!hasWater(plan.get().water())) {
             return ProcessingResult.HOLD;
         }
 
@@ -257,10 +243,28 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         Function<Item, List<Cut<Item, WaterjetCuttingRecipe>>> cutsOf = reached -> WaterjetRecipes.cutsOf(level, reached);
 
         if (filter.getFilter().isEmpty()) {
-            return CutPlanner.oneStep(item, cutsOf, TANK_SIZE);
+            return CutPlanner.oneStep(item, cutsOf, WaterjetTankBlockEntity.capacity());
         }
 
-        return CutPlanner.towards(item, cutsOf, part -> filter.test(new ItemStack(part)), TANK_SIZE);
+        return CutPlanner.towards(item, cutsOf, part -> filter.test(new ItemStack(part)),
+            WaterjetTankBlockEntity.capacity());
+    }
+
+    private boolean hasWater(int amount) {
+        IFluidHandler tank = tankAbove();
+
+        if (tank == null) {
+            return false;
+        }
+
+        FluidStack water = tank.drain(amount, FluidAction.SIMULATE);
+
+        return water.is(FluidTags.WATER) && water.getAmount() >= amount;
+    }
+
+    // its own tank, or a Fluid Tank that is too big to become one whole with it; null without a tank
+    private IFluidHandler tankAbove() {
+        return level.getCapability(Capabilities.FluidHandler.BLOCK, worldPosition.above(), Direction.DOWN);
     }
 
     private void finish(CutPlan<Item, WaterjetCuttingRecipe> plan, TransportedItemStack transported,
@@ -283,7 +287,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         }
 
         progress.stop();
-        tank.getPrimaryHandler().drain(plan.water(), FluidAction.EXECUTE);
+        tankAbove().drain(plan.water(), FluidAction.EXECUTE);
 
         if (transported.stack.getCount() > 1) {
             TransportedItemStack rest = transported.copy();

@@ -4,18 +4,15 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -25,8 +22,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Hangs above a belt or Depot, one block of air in between, and cuts steel with water. A cogwheel beside it drives it,
- * like Create's Mechanical Mixer. The filter is on its front and back. Its tank is the block above it, a
- * {@link WaterjetTankBlock}: the two are placed and broken together.
+ * like Create's Mechanical Mixer. The filter is on its front and back. It takes its water from the
+ * tank above it; a single Fluid Tank becomes one whole with it, see {@link WaterjetTankBlock}.
  */
 public class WaterjetBlock extends HorizontalKineticBlock implements IBE<WaterjetBlockEntity>, ICogWheel {
     public WaterjetBlock(Properties properties) {
@@ -39,31 +36,24 @@ public class WaterjetBlock extends HorizontalKineticBlock implements IBE<Waterje
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Level level = context.getLevel();
-        BlockPos tank = context.getClickedPos().above();
-        boolean hasRoom = !level.isOutsideBuildHeight(tank) && level.getBlockState(tank).canBeReplaced(context);
-
-        return hasRoom ? super.getStateForPlacement(context) : null;
-    }
-
-    @Override
-    public void setPlacedBy(Level level, BlockPos position, BlockState state, LivingEntity placer, ItemStack stack) {
-        super.setPlacedBy(level, position, state, placer, stack);
-        level.setBlockAndUpdate(position.above(), Waterjets.WATERJET_TANK.get().defaultBlockState());
+    public void onPlace(BlockState state, Level level, BlockPos position, BlockState oldState, boolean isMoving) {
+        super.onPlace(state, level, position, oldState, isMoving);
+        WaterjetTankBlock.checkSoon(level, position, this);
     }
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level,
                                      BlockPos position, BlockPos neighbourPosition) {
-        // a contraption asks this before it sets the halves down, one by one: then nothing may be missing yet
-        boolean isPlaced = level.getBlockState(position).is(this);
-
-        if (isPlaced && side == Direction.UP && !neighbour.is(Waterjets.WATERJET_TANK)) {
-            return Blocks.AIR.defaultBlockState();
+        if (side == Direction.UP) {
+            WaterjetTankBlock.checkSoon(level, position, this);
         }
 
         return super.updateShape(state, side, neighbour, level, position, neighbourPosition);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos position, RandomSource random) {
+        WaterjetTankBlock.merge(level, position.above());
     }
 
     @Override
@@ -83,16 +73,6 @@ public class WaterjetBlock extends HorizontalKineticBlock implements IBE<Waterje
             && entityContext.getEntity() instanceof Player;
 
         return isPlayer ? AllShapes.CASING_14PX.get(Direction.DOWN) : AllShapes.MECHANICAL_PROCESSOR_SHAPE;
-    }
-
-    @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
-        return true;
-    }
-
-    @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos position) {
-        return ComparatorUtil.levelOfSmartFluidTank(level, position);
     }
 
     @Override
