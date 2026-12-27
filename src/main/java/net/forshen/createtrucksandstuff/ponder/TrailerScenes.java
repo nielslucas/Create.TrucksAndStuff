@@ -126,6 +126,12 @@ final class TrailerScenes {
             Direction.DOWN, trailer);
         scene.idle(65);
 
+        scene.overlay().showText(80)
+            .text("Glue the truck and the trailer separately, not to each other")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(9.5, 4.2, 7));
+        scene.idle(10);
         showGlue(scene, util, truck, trailer);
 
         scene.overlay().showText(70)
@@ -218,12 +224,6 @@ final class TrailerScenes {
         String cabSlot = "cab";
         String trailerFrontSlot = "trailer front";
 
-        scene.overlay().showText(80)
-            .text("Glue the truck and the trailer separately, not to each other")
-            .attachKeyFrame()
-            .placeNearTarget()
-            .pointAt(util.vector().of(9.5, 4.2, 7));
-        scene.idle(10);
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, truck, truckBox, 70);
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.GREEN, cabSlot, cabBox, 70);
         scene.overlay().showControls(util.vector().of(14, 5.5, 8.5), Pointing.DOWN, 25)
