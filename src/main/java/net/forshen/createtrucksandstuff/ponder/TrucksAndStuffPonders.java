@@ -1,10 +1,16 @@
 package net.forshen.createtrucksandstuff.ponder;
 
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
+import java.util.List;
+import java.util.stream.Stream;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.depot.TruckDepots;
+import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.part.TruckPart;
+import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.minecraft.resources.ResourceLocation;
@@ -25,10 +31,21 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
             .addStoryBoard("road/laying", RoadScenes::laying)
             .addStoryBoard("road/slope", RoadScenes::slope);
+
+        helper.forComponents(bothLooks(TruckDepots.TRUCK_DEPOT, TruckDepots.TRUCK_CASING, TruckFrames.TRUCK_FRAME,
+                TruckSteeringWheels.TRUCK_STEERING_WHEEL))
+            .addStoryBoard("truck/building", TruckScenes::axles)
+            .addStoryBoard("truck/building", TruckScenes::building);
     }
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
         helper.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(Waterjets.WATERJET_ITEM.getId());
+    }
+
+    private static List<ResourceLocation> bothLooks(TruckPart<?>... parts) {
+        return Stream.of(parts)
+            .flatMap(part -> Stream.of(part.lightItem().getId(), part.industrialItem().getId()))
+            .toList();
     }
 }
