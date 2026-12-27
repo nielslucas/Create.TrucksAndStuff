@@ -26,6 +26,7 @@
     "CarriageBogeyRoadMixin",
     "CarriageCouplingRendererMixin",
     "CarriageSoundsMixin",
+    "MountedStorageEmptyPalletMixin",
     "SegmentAnglesMixin",
     "StationScreenButtonIconsMixin",
     "StationScreenEngineMixin",

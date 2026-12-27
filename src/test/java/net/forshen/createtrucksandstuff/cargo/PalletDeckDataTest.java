@@ -1,10 +1,12 @@
 package net.forshen.createtrucksandstuff.cargo;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -55,6 +57,21 @@ class PalletDeckDataTest {
     void twinNamesInLang() throws IOException {
         for (String deck : FLAT_DECKS) {
             assertNamed(deck);
+        }
+    }
+
+    // on a truck an empty pallet is hidden: every part of the pallet, and nothing of the deck
+    @Test
+    void hiddenPalletLeavesOnlyTheDeck() throws IOException {
+        List<String> blockstates = new ArrayList<>(List.of("cargo_pallet"));
+
+        FLAT_DECKS.forEach(deck -> blockstates.add(deck + "_with_cargo_pallet"));
+        CORNER_DECKS.forEach(deck -> blockstates.add(deck + "_with_cargo_pallet"));
+
+        for (String blockstate : blockstates) {
+            for (String line : Files.readAllLines(ASSETS.resolve("blockstates/" + blockstate + ".json"))) {
+                assertEquals(line.contains("block/cargo_pallet"), line.contains("\"pallet_hidden\": \"false\""), blockstate + ": " + line);
+            }
         }
     }
 

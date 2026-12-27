@@ -13,4 +13,4 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 - Truck Steel Deck, with a Corner and a Step: steel floors for trailers, with cut-off front corners and a drop from a raised deck to a low deck.
 - Truck Steel Deck Raised Step: drops the deck next to a Truck Kingpin in one slope to a deck one block lower.
 - Click a Truck Frame, Truck Fender, Truck Fuel Tank, Truck Flatbed or Truck Steel Deck with the same part in hand to make the row longer. A ghost shows where the block goes; sneak to place it the normal way.
-- Cargo Pallet: holds 27 Create packages and shows them as stacked wooden crates, also on a moving truck or train. Wrench pallets together into groups of up to 3×3.
+- Cargo Pallet: holds 27 Create packages and shows them as stacked wooden crates, also on a moving truck or train, where empty pallets are hidden. Wrench pallets together into groups of up to 3×3.

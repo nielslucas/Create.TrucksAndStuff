@@ -40,6 +40,11 @@ public final class CargoPalletLogic {
     public static final BooleanProperty LINKED_EAST = BooleanProperty.create("linked_east");
     public static final BooleanProperty LINKED_SOUTH = BooleanProperty.create("linked_south");
     public static final BooleanProperty LINKED_WEST = BooleanProperty.create("linked_west");
+    /**
+     * Set only on the client's copy of a truck, while nothing is loaded on the pallet's group: the pallet is not drawn
+     * then. See {@link EmptyPallets}; never in the world.
+     */
+    public static final BooleanProperty PALLET_HIDDEN = BooleanProperty.create("pallet_hidden");
     private static final Map<Side, BooleanProperty> LINKED =
         Map.of(Side.NORTH, LINKED_NORTH, Side.EAST, LINKED_EAST, Side.SOUTH, LINKED_SOUTH, Side.WEST, LINKED_WEST);
     private static final String CANNOT_CONNECT = "create_trucksandstuff.cargo_pallet.cannot_connect";

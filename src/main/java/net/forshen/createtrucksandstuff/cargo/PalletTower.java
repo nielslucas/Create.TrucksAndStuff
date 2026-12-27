@@ -21,6 +21,16 @@ import org.jetbrains.annotations.Nullable;
  * groups they stand on. Its packages are drawn as one load, handed out per group by {@link TowerFill}.
  */
 public final class PalletTower {
+    /** What is known about the pallets themselves, next to their blocks. */
+    public interface Loads {
+        /** The packages on the pallet at {@code position}; 0 without a pallet. */
+        int count(BlockPos position);
+
+        /** The assembly direction of the truck the pallet rides on; null off a truck. */
+        @Nullable
+        Direction assemblyDirection(BlockPos position);
+    }
+
     // one group of the tower, at its block height
     private record Floor(int y, CargoGroup group) {
     }
@@ -33,10 +43,42 @@ public final class PalletTower {
      * else the packages of its own holders.
      */
     public static int count(BlockGetter level, CargoGroup group, int y) {
-        Floor start = new Floor(y, group);
+        return count(level, blockEntityLoads(level), new Floor(y, group));
+    }
 
+    /**
+     * Whether anything lies on the group of the pallet at {@code position}: crates it draws, or packages on a Corner,
+     * which show nowhere.
+     */
+    public static boolean loaded(BlockGetter level, Loads loads, BlockPos position) {
+        Floor floor = groupAt(level, position);
+
+        if (count(level, loads, floor) > 0) {
+            return true;
+        }
+
+        return positions(floor).stream()
+            .anyMatch(member -> !holdsCrates(level.getBlockState(member)) && loads.count(member) > 0);
+    }
+
+    private static Loads blockEntityLoads(BlockGetter level) {
+        return new Loads() {
+            @Override
+            public int count(BlockPos position) {
+                return level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet ? pallet.count() : 0;
+            }
+
+            @Override
+            @Nullable
+            public Direction assemblyDirection(BlockPos position) {
+                return level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet ? pallet.assemblyDirection : null;
+            }
+        };
+    }
+
+    private static int count(BlockGetter level, Loads loads, Floor start) {
         if (!inTower(level, start)) {
-            return ownCount(level, start);
+            return ownCount(loads, start);
         }
 
         List<Floor> tower = sorted(collect(level, start));
@@ -44,13 +86,11 @@ public final class PalletTower {
 
         for (Floor member : tower) {
             for (BlockPos position : cratePositions(level, member)) {
-                if (level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet) {
-                    total += pallet.count();
-                }
+                total += loads.count(position);
             }
         }
 
-        return TowerFill.shown(fillGroups(level, tower, front(level, tower)), total)[tower.indexOf(start)];
+        return TowerFill.shown(fillGroups(level, tower, front(loads, tower)), total)[tower.indexOf(start)];
     }
 
     /**
@@ -145,13 +185,11 @@ public final class PalletTower {
         return false;
     }
 
-    private static int ownCount(BlockGetter level, Floor member) {
+    private static int ownCount(Loads loads, Floor member) {
         int count = 0;
 
         for (BlockPos position : positions(member)) {
-            if (level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet) {
-                count += pallet.count();
-            }
+            count += loads.count(position);
         }
 
         return count;
@@ -214,11 +252,13 @@ public final class PalletTower {
 
     // the truck's front, from the assembly direction every pallet on it was given; null off a truck
     @Nullable
-    private static Direction front(BlockGetter level, List<Floor> tower) {
+    private static Direction front(Loads loads, List<Floor> tower) {
         for (Floor member : tower) {
             for (BlockPos position : positions(member)) {
-                if (level.getBlockEntity(position) instanceof CargoPalletBlockEntity pallet && pallet.assemblyDirection != null) {
-                    return pallet.assemblyDirection.getOpposite();
+                Direction assemblyDirection = loads.assemblyDirection(position);
+
+                if (assemblyDirection != null) {
+                    return assemblyDirection.getOpposite();
                 }
             }
         }

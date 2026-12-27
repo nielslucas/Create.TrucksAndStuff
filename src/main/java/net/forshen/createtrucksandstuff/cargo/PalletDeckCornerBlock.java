@@ -44,7 +44,7 @@ public class PalletDeckCornerBlock extends TruckSteelDeckCornerBlock implements 
     public PalletDeckCornerBlock(Properties properties, Supplier<? extends Block> deck) {
         super(properties);
         this.deck = deck;
-        registerDefaultState(CargoPalletLogic.unlinked(defaultBlockState()));
+        registerDefaultState(CargoPalletLogic.unlinked(defaultBlockState()).setValue(CargoPalletLogic.PALLET_HIDDEN, false));
 
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             VoxelShape plate = super.getShape(defaultBlockState().setValue(FACING, facing), null, null, null);
@@ -66,6 +66,7 @@ public class PalletDeckCornerBlock extends TruckSteelDeckCornerBlock implements 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
+        builder.add(CargoPalletLogic.PALLET_HIDDEN);
 
         for (Side side : Side.values()) {
             builder.add(CargoPalletLogic.linked(side));

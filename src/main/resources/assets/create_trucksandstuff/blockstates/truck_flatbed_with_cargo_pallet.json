@@ -34,14 +34,14 @@
     {"when": {"half": "bottom", "axis": "x", "west": "true", "south": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_flatbed/bottom/corner_south_east_joined", "y": 90}},
     {"when": {"OR": [{"half": "bottom", "axis": "x", "west": "false"}, {"half": "bottom", "axis": "x", "north": "false"}]}, "apply": {"model": "create_trucksandstuff:block/truck_flatbed/bottom/corner_south_west_open", "y": 90}},
     {"when": {"half": "bottom", "axis": "x", "west": "true", "north": "true"}, "apply": {"model": "create_trucksandstuff:block/truck_flatbed/bottom/corner_south_west_joined", "y": 90}},
-    {"apply": {"model": "create_trucksandstuff:block/cargo_pallet_on_deck"}},
-    {"when": {"linked_north": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 0, "uvlock": true}},
-    {"when": {"linked_east": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 90, "uvlock": true}},
-    {"when": {"linked_south": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 180, "uvlock": true}},
-    {"when": {"linked_west": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 270, "uvlock": true}},
-    {"when": {"linked_north": "true", "linked_east": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 0, "uvlock": true}},
-    {"when": {"linked_east": "true", "linked_south": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 90, "uvlock": true}},
-    {"when": {"linked_south": "true", "linked_west": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 180, "uvlock": true}},
-    {"when": {"linked_west": "true", "linked_north": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 270, "uvlock": true}}
+    {"when": {"pallet_hidden": "false"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_on_deck"}},
+    {"when": {"pallet_hidden": "false", "linked_north": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 0, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_east": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 90, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_south": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 180, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_west": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_on_deck", "y": 270, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_north": "true", "linked_east": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 0, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_east": "true", "linked_south": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 90, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_south": "true", "linked_west": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 180, "uvlock": true}},
+    {"when": {"pallet_hidden": "false", "linked_west": "true", "linked_north": "true"}, "apply": {"model": "create_trucksandstuff:block/cargo_pallet_link_corner_on_deck", "y": 270, "uvlock": true}}
   ]
 }
