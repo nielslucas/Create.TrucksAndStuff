@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import net.forshen.createtrucksandstuff.machine.BeltExit;
 import net.forshen.createtrucksandstuff.machine.HeadStroke;
 import net.forshen.createtrucksandstuff.machine.MachineTankBlock;
 import net.forshen.createtrucksandstuff.machine.MachineTankBlockEntity;
@@ -38,11 +39,16 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.items.IItemHandler;
 
 public class WaterjetBlockEntity extends KineticBlockEntity {
     // how far past the middle of a belt block a belt sees an item as passed, like in Create's BeltInventory
     private static final float PAST_THE_MIDDLE = 1 / 512F;
+
+    // of a Depot; the parts from the middle go to the slots after it
+    private static final int MIDDLE_SLOT = 0;
 
     private static final double HEAD_REACH = 2 / 16.0;
     // any lower and the tip touches a block on the belt
@@ -125,6 +131,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
 
         progress.tick(getSpeed());
         finished.tick();
+        passPartsOn();
 
         if (wasCutting && !isCutting()) {
             sendData();
@@ -257,7 +264,11 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     private ProcessingResult process(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler) {
         boolean looksFinished = ItemStack.isSameItemSameComponents(transported.stack, finishedStack);
 
-        if (finished.isIt(transported, looksFinished) || getSpeed() == 0) {
+        if (finished.isIt(transported, looksFinished)) {
+            return passOn(transported, handler);
+        }
+
+        if (getSpeed() == 0) {
             return ProcessingResult.PASS;
         }
 
@@ -265,7 +276,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
             isOrdered(handler));
 
         if (plan.isEmpty()) {
-            return ProcessingResult.PASS;
+            return passOn(transported, handler);
         }
 
         if (!MachineTankBlock.holdsAbove(level, worldPosition, FluidTags.WATER, plan.get().water())) {
@@ -287,6 +298,42 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         }
 
         return ProcessingResult.HOLD;
+    }
+
+    // what it is done with, and what it can't cut, leaves a Depot over a belt; on a belt it just moves on
+    private ProcessingResult passOn(TransportedItemStack transported, TransportedItemStackHandlerBehaviour handler) {
+        if (!(handler.blockEntity instanceof DepotBlockEntity depot)) {
+            return ProcessingResult.PASS;
+        }
+
+        transported.stack = BeltExit.insert(level, depot.getBlockPos(), transported.stack);
+
+        return transported.stack.isEmpty() ? ProcessingResult.REMOVE : ProcessingResult.PASS;
+    }
+
+    // the parts that lie around the middle of the Depot
+    private void passPartsOn() {
+        BlockPos position = worldPosition.below(2);
+
+        if (!(level.getBlockEntity(position) instanceof DepotBlockEntity)) {
+            return;
+        }
+
+        IItemHandler depot = level.getCapability(Capabilities.ItemHandler.BLOCK, position, null);
+
+        for (int slot = MIDDLE_SLOT + 1; slot < depot.getSlots(); slot++) {
+            ItemStack part = depot.getStackInSlot(slot);
+
+            if (part.isEmpty()) {
+                continue;
+            }
+
+            int passed = part.getCount() - BeltExit.insert(level, position, part).getCount();
+
+            if (passed > 0) {
+                depot.extractItem(slot, passed, false);
+            }
+        }
     }
 
     // an order is for the Depot it was unpacked onto, not for a belt that took its place

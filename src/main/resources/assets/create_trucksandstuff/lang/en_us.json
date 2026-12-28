@@ -360,7 +360,7 @@
   "block.create_trucksandstuff.waterjet_tank": "Waterjet Tank",
   "block.create_trucksandstuff.waterjet.tooltip.summary": "Cuts _steel_ with a jet of _water_.",
   "block.create_trucksandstuff.waterjet.tooltip.condition1": "When Placed",
-  "block.create_trucksandstuff.waterjet.tooltip.behaviour1": "Goes above a _belt_ or _Depot_, with a _Fluid Tank_ on top.",
+  "block.create_trucksandstuff.waterjet.tooltip.behaviour1": "Goes above a _belt_ or _Depot_, with a _Fluid Tank_ on top. A _belt_ that runs away from the Depot takes the finished parts along.",
   "block.create_trucksandstuff.waterjet.tooltip.condition2": "When Powered by Kinetics",
   "block.create_trucksandstuff.waterjet.tooltip.behaviour2": "Cuts the item below it _one step_ further. Needs _water_ in the tank on top.",
   "block.create_trucksandstuff.waterjet.tooltip.condition3": "When Filter Set",
