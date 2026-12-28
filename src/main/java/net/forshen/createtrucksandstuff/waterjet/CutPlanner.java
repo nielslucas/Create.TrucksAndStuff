@@ -26,6 +26,29 @@ public final class CutPlanner {
             .map(cut -> new CutPlan<>(List.of(cut)));
     }
 
+    /** Every part that cuts can make of the item, the ones with the fewest cuts first and always in the same order. */
+    public static <T, R> List<T> partsOf(T item, Function<T, List<Cut<T, R>>> cutsOf) {
+        List<T> parts = new ArrayList<>();
+        Queue<T> toCut = new ArrayDeque<>(List.of(item));
+
+        while (!toCut.isEmpty()) {
+            for (Cut<T, R> cut : cutsOf.apply(toCut.remove())) {
+                if (cut.part().equals(item) || parts.contains(cut.part())) {
+                    continue;
+                }
+
+                parts.add(cut.part());
+
+                // cutting on from one of several parts would lose the others
+                if (cut.count() == 1) {
+                    toCut.add(cut.part());
+                }
+            }
+        }
+
+        return parts;
+    }
+
     /** The fewest cuts from the item to a wanted part; none when the item is wanted itself or no cut leads there. */
     public static <T, R> Optional<CutPlan<T, R>> towards(T item, Function<T, List<Cut<T, R>>> cutsOf,
                                                          Predicate<T> wanted, int tankSize) {

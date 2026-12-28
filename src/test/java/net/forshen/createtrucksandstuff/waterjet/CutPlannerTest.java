@@ -86,6 +86,22 @@ class CutPlannerTest {
         assertTrue(towards("casing", "half", TANK_SIZE).isEmpty());
     }
 
+    @Test
+    void partsOfListsEveryPartOnceNearestFirst() {
+        addCut("casing", "saddle");
+        addCut("fender", "casing");
+
+        assertEquals(List.of("full", "saddle", "half", "fender"), CutPlanner.partsOf("casing", this::cutsOf));
+        assertEquals(List.of(), CutPlanner.partsOf("stone", this::cutsOf));
+    }
+
+    @Test
+    void partsOfNeverCutsOnFromSeveralParts() {
+        cuts.put("casing", List.of(new Cut<>("full", 8, 250, 240, "casing to panels")));
+
+        assertEquals(List.of("full"), CutPlanner.partsOf("casing", this::cutsOf));
+    }
+
     private void addCut(String item, String part) {
         cuts.computeIfAbsent(item, key -> new ArrayList<>()).add(new Cut<>(part, 1, 250, 240, item + " to " + part));
     }

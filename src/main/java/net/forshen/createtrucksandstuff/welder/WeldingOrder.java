@@ -6,23 +6,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.forshen.createtrucksandstuff.machine.MachineOrder;
+import net.forshen.createtrucksandstuff.machine.OrderPattern;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 
-/**
- * A weld as something Create can order. Create only sends crafting recipes along in a package, so the Stock Keeper and
- * the Factory Gauge get the weld in the shape of one. It is never registered: nobody can craft it.
- */
-public final class WeldingOrder extends ShapelessRecipe {
+/** One weld. The variant of its pattern tells welds with the same ingredients apart. */
+public final class WeldingOrder extends MachineOrder {
     private final WeldingRecipe weld;
 
     public WeldingOrder(WeldingRecipe weld) {
-        super("", CraftingBookCategory.MISC, weld.part(), weld.getIngredients());
+        super("welding", weld.part(), weld.getIngredients());
 
         this.weld = weld;
     }
@@ -36,7 +33,7 @@ public final class WeldingOrder extends ShapelessRecipe {
             .map(WeldingOrder::new);
     }
 
-    /** The ingredients as they go into the package's recipe, taken from the items that are ordered. */
+    @Override
     public List<BigItemStack> pattern(Level level, List<BigItemStack> ordered, boolean respectAmounts) {
         List<BigItemStack> left = BigItemStack.duplicateWrappers(ordered);
         List<ItemStack> ingredients = new ArrayList<>();
@@ -60,14 +57,14 @@ public final class WeldingOrder extends ShapelessRecipe {
         List<WeldingRecipe> sameIngredients = weldsOf(level, ingredients).stream().map(RecipeHolder::value).toList();
         int variant = Math.max(sameIngredients.indexOf(weld), 0);
 
-        return new WeldPattern<>(ingredients, variant).slots(ItemStack.EMPTY).stream().map(BigItemStack::new).toList();
+        return slots(new OrderPattern<>(ingredients, variant));
     }
 
     /** The weld in a package's recipe, if it is one. */
     static Optional<RecipeHolder<WeldingRecipe>> read(Level level, List<BigItemStack> pattern) {
         List<ItemStack> slots = pattern.stream().map(slot -> slot.stack).toList();
 
-        return WeldPattern.read(slots, ItemStack::isEmpty)
+        return OrderPattern.read(slots, ItemStack::isEmpty)
             .flatMap(found -> weldsOf(level, found.ingredients()).stream().skip(found.variant()).findFirst());
     }
 

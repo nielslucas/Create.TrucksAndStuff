@@ -8,14 +8,12 @@ import java.util.stream.Stream;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.createmod.catnip.data.Pair;
 import net.forshen.createtrucksandstuff.welder.WeldingRecipe;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 /** Laid out like Create's own mixing page: equal ingredients in one slot, with the lava after them. */
@@ -51,13 +49,8 @@ class WeldingCategory extends CreateRecipeCategory<WeldingRecipe> {
                 .addItemStacks(stacks);
         }
 
-        SizedFluidIngredient lava = recipe.getRequiredFluid();
-
-        // not an input: a Stock Keeper would look for it among its items and refuse the order
-        builder.addSlot(RecipeIngredientRole.CATALYST, slotX(firstX, ingredients.size()), slotY(ingredients.size()))
-            .setBackground(getRenderedSlot(), -1, -1)
-            .addIngredients(NeoForgeTypes.FLUID_STACK, List.of(lava.getFluids()))
-            .setFluidRenderer(lava.amount(), false, 16, 16);
+        MachineFluidSlot.add(builder, slotX(firstX, ingredients.size()), slotY(ingredients.size()),
+            recipe.getRequiredFluid());
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, SLOT_Y)
             .setBackground(getRenderedSlot(), -1, -1)

@@ -27,7 +27,6 @@ class WeldingRecipesDataTest {
         "truck_exhaust_pipe", new Weld(1, "", 0, 1),
         "truck_cab_door", new Weld(4, "create_trucksandstuff:truck_glass_pane", 2, 3),
         "truck_kingpin", new Weld(4, "", 0, 1),
-        "truck_saddle", new Weld(7, "", 0, 1),
         "truck_bull_bar", new Weld(2, "", 0, 1),
         "truck_grille_block", new Weld(0, "create_trucksandstuff:truck_grille", 1, 1));
 

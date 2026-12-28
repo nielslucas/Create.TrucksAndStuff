@@ -8,6 +8,7 @@ import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehavio
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
@@ -25,12 +26,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -56,6 +60,9 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     private ItemStack finishedStack = ItemStack.EMPTY;
     private ItemStack cutItem = ItemStack.EMPTY;
     private FilteringBehaviour filter;
+    // the part a package was ordered for, and how many items are left to cut into it; it goes before the filter
+    private Item orderedPart = Items.AIR;
+    private int cutsLeft;
     private int ticksToSound;
 
     public WaterjetBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
@@ -125,6 +132,34 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         }
     }
 
+    // someone may take the items of an order off the Depot: the next package must not wait for it forever
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+
+        if (level.isClientSide || !hasOrder()) {
+            return;
+        }
+
+        if (!(level.getBlockEntity(worldPosition.below(2)) instanceof DepotBlockEntity depot)
+            || plan(depot.getHeldItem().getItem(), true).isEmpty()) {
+            cutsLeft = 0;
+        }
+    }
+
+    boolean hasOrder() {
+        return cutsLeft > 0;
+    }
+
+    /** From now on it cuts the items on the Depot into this part, whatever the filter says, until so many are done. */
+    void order(Item part, int items) {
+        progress.stop();
+        finished.forget();
+        orderedPart = part;
+        cutsLeft = items;
+        setChanged();
+    }
+
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         boolean hasStress = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
@@ -151,6 +186,11 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
             return;
         }
 
+        if (hasOrder()) {
+            compound.putString("OrderedPart", BuiltInRegistries.ITEM.getKey(orderedPart).toString());
+            compound.putInt("CutsLeft", cutsLeft);
+        }
+
         if (finished.isKnown()) {
             compound.put("FinishedPart", finishedStack.saveOptional(registries));
         }
@@ -166,6 +206,8 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
             return;
         }
 
+        orderedPart = BuiltInRegistries.ITEM.get(ResourceLocation.parse(compound.getString("OrderedPart")));
+        cutsLeft = compound.getInt("CutsLeft");
         finishedStack = ItemStack.parseOptional(registries, compound.getCompound("FinishedPart"));
 
         if (!finishedStack.isEmpty()) {
@@ -220,7 +262,8 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
             return ProcessingResult.PASS;
         }
 
-        Optional<CutPlan<Item, WaterjetCuttingRecipe>> plan = plan(transported.stack.getItem());
+        Optional<CutPlan<Item, WaterjetCuttingRecipe>> plan = plan(transported.stack.getItem(),
+            isOrdered(handler));
 
         if (plan.isEmpty()) {
             return ProcessingResult.PASS;
@@ -247,8 +290,18 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         return ProcessingResult.HOLD;
     }
 
-    private Optional<CutPlan<Item, WaterjetCuttingRecipe>> plan(Item item) {
-        Function<Item, List<Cut<Item, WaterjetCuttingRecipe>>> cutsOf = reached -> WaterjetRecipes.cutsOf(level, reached);
+    // an order is for the Depot it was unpacked onto, not for a belt that took its place
+    private boolean isOrdered(TransportedItemStackHandlerBehaviour handler) {
+        return hasOrder() && handler.blockEntity instanceof DepotBlockEntity;
+    }
+
+    private Optional<CutPlan<Item, WaterjetCuttingRecipe>> plan(Item item, boolean isOrdered) {
+        Function<Item, List<Cut<Item, WaterjetCuttingRecipe>>> cutsOf =
+            reached -> WaterjetRecipes.cutsOf(level, reached);
+
+        if (isOrdered) {
+            return CutPlanner.towards(item, cutsOf, orderedPart::equals, MachineTankBlockEntity.capacity());
+        }
 
         if (filter.getFilter().isEmpty()) {
             return CutPlanner.oneStep(item, cutsOf, MachineTankBlockEntity.capacity());
@@ -261,6 +314,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
     private void finish(CutPlan<Item, WaterjetCuttingRecipe> plan, TransportedItemStack transported,
                         TransportedItemStackHandlerBehaviour handler) {
         boolean onBelt = handler.blockEntity instanceof BeltBlockEntity;
+        boolean isOrdered = isOrdered(handler);
         List<TransportedItemStack> outputs = new ArrayList<>();
 
         for (ItemStack result : results(plan)) {
@@ -280,6 +334,10 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         progress.stop();
         MachineTankBlock.above(level, worldPosition).drain(plan.water(), FluidAction.EXECUTE);
 
+        if (isOrdered) {
+            cutsLeft--;
+        }
+
         if (transported.stack.getCount() > 1) {
             TransportedItemStack rest = transported.copy();
 
@@ -291,7 +349,7 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         }
 
         // a Depot keeps the first output in its middle
-        if (!onBelt && !outputs.isEmpty() && filter.getFilter().isEmpty()) {
+        if (!onBelt && !outputs.isEmpty() && (isOrdered || filter.getFilter().isEmpty())) {
             finished.remember(outputs.getFirst());
             finishedStack = outputs.getFirst().stack.copy();
         }

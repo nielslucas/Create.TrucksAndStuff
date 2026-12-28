@@ -1,5 +1,7 @@
 package net.forshen.createtrucksandstuff.waterjet;
 
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.api.packager.unpacking.UnpackingHandler;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.processing.AssemblyOperatorBlockItem;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
@@ -75,6 +77,7 @@ public final class Waterjets {
         event.enqueueWork(() -> {
             BlockStressValues.IMPACTS.register(WATERJET.get(), () -> STRESS_IMPACT);
             WATERJET_TANK.get().moveWithMachine();
+            UnpackingHandler.REGISTRY.register(AllBlocks.DEPOT.get(), DepotUnpacker.INSTANCE);
         });
     }
 

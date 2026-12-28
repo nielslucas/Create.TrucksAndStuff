@@ -25,7 +25,7 @@ class WaterjetCuttingCategory extends CreateRecipeCategory<WaterjetCuttingRecipe
         builder.addSlot(RecipeIngredientRole.INPUT, 27, 51)
             .setBackground(getRenderedSlot(), -1, -1)
             .addIngredients(recipe.getIngredients().getFirst());
-        addFluidSlot(builder, 27, 32, recipe.getRequiredFluid());
+        MachineFluidSlot.add(builder, 27, 32, recipe.getRequiredFluid());
 
         int slotX = 131;
 

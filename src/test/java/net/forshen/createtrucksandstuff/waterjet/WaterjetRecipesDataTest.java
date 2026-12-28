@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff.waterjet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -29,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutGivesOnlyItsPart() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(7, cuts.size());
+        assertEquals(8, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -62,6 +63,17 @@ class WaterjetRecipesDataTest {
 
         assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
         assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_grille\"}]"));
+    }
+
+    // without a filter the Waterjet does the first cut by name: a Truck Casing must still become a fender
+    @Test
+    void theSaddleIsCutFromACasingAfterTheFender() throws IOException {
+        String text = read(CUTS.resolve("truck_saddle.json"));
+
+        assertTrue(text.contains("{\"item\":\"create_trucksandstuff:truck_casing\"}"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_saddle\"}]"));
+        assertTrue("truck_fender_full_block".compareTo("truck_saddle") < 0);
+        assertFalse(Files.exists(RECIPES.resolve("welding/truck_saddle.json")));
     }
 
     // a recipe outside the Waterjet may only turn a fender into its light or Industrial twin
