@@ -13,6 +13,6 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 - Truck Steel Deck, with a Corner and a Step: steel floors for trailers, with cut-off front corners and a drop from a raised deck to a low deck.
 - Truck Steel Deck Raised Step: drops the deck next to a Truck Kingpin in one slope to a deck one block lower.
 - Click a Truck Frame, Truck Fender, Truck Fuel Tank, Truck Flatbed or Truck Steel Deck with the same part in hand to make the row longer. A ghost shows where the block goes; sneak to place it the normal way.
-- Waterjet: cuts Truck Casing into fenders with water. Put a Fluid Tank on top for the water. Put a part in its filter to cut straight to that part.
+- Waterjet: cuts Truck Casing into fenders and Steel Sheets into Truck Grilles with water. Put a Fluid Tank on top for the water. Put a part in its filter to cut straight to that part.
 - Welder and Welding Table: throw steel and other parts on the table and put the part you want in its filter, or leave the filter empty for a random one. The Welder above it welds them together. Put a Fluid Tank on top for the lava. Packages can bring the weld along, ordered at a Stock Keeper or a Factory Gauge.
 - Cargo Pallet: holds 27 Create packages and shows them as stacked wooden crates, also on a moving truck or train, where empty pallets are hidden. Wrench pallets together into groups of up to 3×3.

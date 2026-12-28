@@ -29,7 +29,7 @@ class WeldingRecipesDataTest {
         "truck_kingpin", new Weld(4, "", 0, 1),
         "truck_saddle", new Weld(7, "", 0, 1),
         "truck_bull_bar", new Weld(2, "", 0, 1),
-        "truck_grille_block", new Weld(2, "minecraft:iron_bars", 1, 1));
+        "truck_grille_block", new Weld(0, "create_trucksandstuff:truck_grille", 1, 1));
 
     @Test
     void everyPartIsWeldedFromItsOwnSheets() throws IOException {
@@ -52,6 +52,13 @@ class WeldingRecipesDataTest {
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part.getKey() + "\"" + count + "}]"),
                 part.getKey() + " result");
         }
+    }
+
+    @Test
+    void theGrilleGoesOnACasing() throws IOException {
+        String text = read(WELDS.resolve("truck_grille_block.json"));
+
+        assertEquals(1, count(text, "{\"item\":\"create_trucksandstuff:truck_casing\"}"));
     }
 
     @Test

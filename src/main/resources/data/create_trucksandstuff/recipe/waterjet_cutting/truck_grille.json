@@ -1,0 +1,11 @@
+{
+  "type": "create_trucksandstuff:waterjet_cutting",
+  "ingredients": [
+    {"tag": "c:plates/steel"},
+    {"type": "neoforge:single", "amount": 250, "fluid": "minecraft:water"}
+  ],
+  "processing_time": 240,
+  "results": [
+    {"id": "create_trucksandstuff:truck_grille"}
+  ]
+}

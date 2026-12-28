@@ -2,13 +2,10 @@
   "type": "create_trucksandstuff:welding",
   "ingredients": [
     {
-      "tag": "c:plates/steel"
+      "item": "create_trucksandstuff:truck_casing"
     },
     {
-      "tag": "c:plates/steel"
-    },
-    {
-      "item": "minecraft:iron_bars"
+      "item": "create_trucksandstuff:truck_grille"
     },
     {
       "type": "neoforge:single",

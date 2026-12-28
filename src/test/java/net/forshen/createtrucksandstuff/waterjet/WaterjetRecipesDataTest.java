@@ -29,7 +29,7 @@ class WaterjetRecipesDataTest {
     void everyCutGivesOnlyItsPart() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(6, cuts.size());
+        assertEquals(7, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -54,6 +54,14 @@ class WaterjetRecipesDataTest {
                 assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part + "\"}"), part + " result");
             }
         }
+    }
+
+    @Test
+    void theGrilleIsCutFromASteelSheet() throws IOException {
+        String text = read(CUTS.resolve("truck_grille.json"));
+
+        assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_grille\"}]"));
     }
 
     // a recipe outside the Waterjet may only turn a fender into its light or Industrial twin

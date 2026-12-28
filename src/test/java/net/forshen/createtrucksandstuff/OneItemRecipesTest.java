@@ -18,8 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs and slabs into
- * connected ones). The grid can only show one result for one item, so no two of them may start from the same item. Other
- * shape changes (grille) go through the stonecutter.
+ * connected ones). The grid can only show one result for one item, so no two of them may start from the same item.
  */
 class OneItemRecipesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
@@ -55,26 +54,16 @@ class OneItemRecipesTest {
         }
     }
 
-    // the Grille Block is welded (see WeldingRecipesDataTest); the thin Truck Grille is only cut from it, never back
+    // the grille comes first and goes into the block (see WaterjetRecipesDataTest and WeldingRecipesDataTest)
     @Test
-    void stonecutterCutsTheGrilleFromTheBlock() throws IOException {
+    void noGrilleComesOutOfItsBlock() {
         for (String prefix : List.of("", "industrial_")) {
-            assertCut(prefix + "truck_grille_block", prefix + "truck_grille");
-            assertFalse(Files.exists(RECIPES.resolve(prefix + "truck_grille_block_from_" + prefix + "truck_grille.json")),
-                prefix + "truck_grille_block from the grille");
+            String grille = prefix + "truck_grille";
+
+            assertFalse(Files.exists(RECIPES.resolve(grille + "_from_" + grille + "_block.json")), grille);
         }
 
         assertFalse(Files.exists(RECIPES.resolve("truck_grille.json")), "truck grille crafted");
-    }
-
-    private static void assertCut(String ingredient, String result) throws IOException {
-        Path recipe = RECIPES.resolve(result + "_from_" + ingredient + ".json");
-        String text = read(recipe);
-
-        assertTrue(text.contains("\"type\":\"minecraft:stonecutting\""), recipe.toString());
-        assertTrue(text.contains("\"ingredient\":{\"item\":\"create_trucksandstuff:" + ingredient + "\"}"), recipe.toString());
-        assertTrue(text.contains("\"result\":{\"id\":\"create_trucksandstuff:" + result + "\",\"count\":1}"),
-            recipe.toString());
     }
 
     private static void assertTurnsInto(Path recipe, String ingredient, String result) throws IOException {
