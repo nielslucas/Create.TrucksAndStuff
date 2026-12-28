@@ -6,6 +6,7 @@
   ],
   "processing_time": 240,
   "results": [
-    {"id": "create_trucksandstuff:truck_saddle"}
+    {"id": "create_trucksandstuff:truck_saddle"},
+    {"id": "create_trucksandstuff:truck_kingpin"}
   ]
 }

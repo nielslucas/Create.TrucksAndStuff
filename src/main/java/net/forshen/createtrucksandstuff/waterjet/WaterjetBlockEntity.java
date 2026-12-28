@@ -9,7 +9,6 @@ import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackH
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
-import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.item.ItemHelper;
@@ -358,21 +357,25 @@ public class WaterjetBlockEntity extends KineticBlockEntity {
         sendData();
     }
 
-    // the part of the last cut, then the by-products of all cuts
+    // the part the plan is for, then whatever else the cuts leave
     private List<ItemStack> results(CutPlan<Item, WaterjetCuttingRecipe> plan) {
         List<ItemStack> results = new ArrayList<>();
         List<ItemStack> byProducts = new ArrayList<>();
-        ItemStack part = plan.cuts().getLast().recipe().getRollableResults().getFirst().rollOutput(level.random);
 
         for (Cut<Item, WaterjetCuttingRecipe> cut : plan.cuts()) {
-            List<ProcessingOutput> outputs = cut.recipe().getRollableResults();
+            for (ItemStack result : cut.recipe().rollResults(level.random)) {
+                boolean isPart = result.is(cut.part());
 
-            cut.recipe().rollResults(outputs.subList(1, outputs.size()), level.random)
-                .forEach(byProduct -> ItemHelper.addToList(byProduct, byProducts));
-        }
+                if (!isPart) {
+                    ItemHelper.addToList(result, byProducts);
+                    continue;
+                }
 
-        if (!part.isEmpty()) {
-            results.add(part);
+                // the parts of the cuts before the last one are cut on
+                if (cut == plan.cuts().getLast()) {
+                    results.add(result);
+                }
+            }
         }
 
         results.addAll(byProducts);

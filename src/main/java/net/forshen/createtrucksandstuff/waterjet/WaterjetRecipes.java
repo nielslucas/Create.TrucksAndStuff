@@ -1,9 +1,11 @@
 package net.forshen.createtrucksandstuff.waterjet;
 
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -63,20 +65,23 @@ public final class WaterjetRecipes {
         SERIALIZERS.register(modEventBus);
     }
 
-    /** Every cut the Waterjet can do on this item, always in the same order. */
+    /** Every cut the Waterjet can do on this item, one for each part it leaves, always in the same order. */
     public static List<Cut<Item, WaterjetCuttingRecipe>> cutsOf(Level level, Item item) {
         SingleRecipeInput input = new SingleRecipeInput(new ItemStack(item));
 
         return level.getRecipeManager().getAllRecipesFor(TYPE.get()).stream()
             .filter(holder -> holder.value().matches(input, level))
             .sorted(Comparator.comparing(RecipeHolder::id))
-            .map(holder -> cut(holder.value()))
+            .flatMap(holder -> cuts(holder.value()))
             .toList();
     }
 
-    private static Cut<Item, WaterjetCuttingRecipe> cut(WaterjetCuttingRecipe recipe) {
-        ItemStack part = recipe.getRollableResults().getFirst().getStack();
+    private static Stream<Cut<Item, WaterjetCuttingRecipe>> cuts(WaterjetCuttingRecipe recipe) {
+        int water = recipe.getRequiredFluid().amount();
+        int duration = recipe.getProcessingDuration();
 
-        return new Cut<>(part.getItem(), part.getCount(), recipe.getRequiredFluid().amount(), recipe.getProcessingDuration(), recipe);
+        return recipe.getRollableResults().stream()
+            .map(ProcessingOutput::getStack)
+            .map(part -> new Cut<>(part.getItem(), part.getCount(), water, duration, recipe));
     }
 }

@@ -27,7 +27,7 @@ class WaterjetRecipesDataTest {
         Pattern.compile("\"ingredients\":\\[\\{\"item\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"}]");
 
     @Test
-    void everyCutGivesOnlyItsPart() throws IOException {
+    void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
         assertEquals(8, cuts.size());
@@ -39,7 +39,6 @@ class WaterjetRecipesDataTest {
             assertTrue(text.contains("{\"type\":\"neoforge:single\",\"amount\":250,\"fluid\":\"minecraft:water\"}"),
                 cut + " water");
             assertTrue(text.contains("\"processing_time\":240"), cut + " time");
-            assertTrue(text.matches(".*\"results\":\\[\\{\"id\":\"[^\"]+\"}]}"), cut + " results");
         }
     }
 
@@ -52,7 +51,7 @@ class WaterjetRecipesDataTest {
 
                 assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + SHAPES.get(step - 1) + "\"}"),
                     part + " ingredient");
-                assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part + "\"}"), part + " result");
+                assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part + "\"}]"), part + " result");
             }
         }
     }
@@ -67,13 +66,15 @@ class WaterjetRecipesDataTest {
 
     // without a filter the Waterjet does the first cut by name: a Truck Casing must still become a fender
     @Test
-    void theSaddleIsCutFromACasingAfterTheFender() throws IOException {
+    void theSaddleAndItsKingpinAreCutFromOneCasing() throws IOException {
         String text = read(CUTS.resolve("truck_saddle.json"));
 
         assertTrue(text.contains("{\"item\":\"create_trucksandstuff:truck_casing\"}"));
-        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_saddle\"}]"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_saddle\"},"
+            + "{\"id\":\"create_trucksandstuff:truck_kingpin\"}]"));
         assertTrue("truck_fender_full_block".compareTo("truck_saddle") < 0);
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_saddle.json")));
+        assertFalse(Files.exists(RECIPES.resolve("welding/truck_kingpin.json")));
     }
 
     // a recipe outside the Waterjet may only turn a fender into its light or Industrial twin
