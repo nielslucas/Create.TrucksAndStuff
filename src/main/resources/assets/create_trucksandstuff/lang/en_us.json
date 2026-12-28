@@ -376,7 +376,7 @@
   "block.create_trucksandstuff.welding_table": "Welding Table",
   "block.create_trucksandstuff.welding_table.tooltip.summary": "A _steel table_ that holds parts for the _Welder_.",
   "block.create_trucksandstuff.welding_table.tooltip.condition1": "When Items are Dropped on It",
-  "block.create_trucksandstuff.welding_table.tooltip.behaviour1": "_Holds_ them side by side. _Funnels_ can bring items too, and take the _finished parts_ away.",
+  "block.create_trucksandstuff.welding_table.tooltip.behaviour1": "_Holds_ them side by side. _Funnels_ and _belts_ can bring items too, and take the _finished parts_ away.",
   "block.create_trucksandstuff.welding_table.tooltip.condition2": "When Filter Set",
   "block.create_trucksandstuff.welding_table.tooltip.behaviour2": "The Welder makes the _item in the filter_. Without a filter it makes nothing.",
   "block.create_trucksandstuff.welding_table.tooltip.condition3": "When Right-Clicked with an Empty Hand",
@@ -503,6 +503,6 @@
   "create_trucksandstuff.ponder.welder/welding.text_3": "A Cogwheel next to the Welder powers it, and a Mechanical Pump can fill its tank",
   "create_trucksandstuff.ponder.welder/welding.text_4": "Throw the parts on the table, or bring them with a funnel",
   "create_trucksandstuff.ponder.welder/welding.text_5": "Put the item you want to make in the filter",
-  "create_trucksandstuff.ponder.welder/welding.text_6": "The finished part stays on the table until you or a funnel takes it",
+  "create_trucksandstuff.ponder.welder/welding.text_6": "The finished part stays on the table until you, a funnel or a belt takes it",
   "create_trucksandstuff.ponder.welder/welding.text_7": "Without a filter, nothing is welded"
 }

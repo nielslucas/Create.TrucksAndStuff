@@ -136,7 +136,7 @@ final class WelderScenes {
         scene.idle(10);
         scene.overlay().showControls(tableTop, Pointing.RIGHT, 60).withItem(frames);
         scene.overlay().showText(80)
-            .text("The finished part stays on the table until you or a funnel takes it")
+            .text("The finished part stays on the table until you, a funnel or a belt takes it")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(tableSide);

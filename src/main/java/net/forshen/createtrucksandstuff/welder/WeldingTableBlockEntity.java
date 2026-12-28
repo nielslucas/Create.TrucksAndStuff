@@ -1,5 +1,7 @@
 package net.forshen.createtrucksandstuff.welder;
 
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
@@ -10,6 +12,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -57,6 +60,53 @@ public class WeldingTableBlockEntity extends BasinBlockEntity {
     public void clearContent() {
         super.clearContent();
         filter.setFilter(ItemStack.EMPTY);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (level.isClientSide) {
+            return;
+        }
+
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            passPartsOn(side);
+        }
+    }
+
+    // a belt that runs away from the table takes the finished parts along, like behind a Mechanical Saw
+    private void passPartsOn(Direction side) {
+        BlockPos next = worldPosition.relative(side);
+
+        if (outputInventory.isEmpty() || !(level.getBlockEntity(next) instanceof BeltBlockEntity belt)
+            || belt.getSpeed() == 0 || belt.getMovementFacing() != side) {
+            return;
+        }
+
+        DirectBeltInputBehaviour input = BlockEntityBehaviour.get(belt, DirectBeltInputBehaviour.TYPE);
+
+        if (input == null || !input.canInsertFromSide(side)) {
+            return;
+        }
+
+        for (int slot = 0; slot < outputInventory.getSlots(); slot++) {
+            ItemStack part = outputInventory.getStackInSlot(slot);
+
+            if (part.isEmpty()) {
+                continue;
+            }
+
+            ItemStack rest = input.handleInsertion(part.copy(), side, false);
+
+            if (rest.getCount() == part.getCount()) {
+                return;
+            }
+
+            outputInventory.setStackInSlot(slot, rest);
+            notifyChangeOfContents();
+            notifyUpdate();
+        }
     }
 
     /** Whether the filter asks for this part. Without a filter it asks for nothing. */
