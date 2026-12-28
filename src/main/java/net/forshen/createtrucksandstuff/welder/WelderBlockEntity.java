@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -177,6 +178,7 @@ public class WelderBlockEntity extends KineticBlockEntity {
         }
 
         Optional<WeldingRecipe> weld = WeldingRecipes.all(level).stream()
+            .map(RecipeHolder::value)
             .filter(found -> canWeld(table.get(), found))
             .findFirst();
 

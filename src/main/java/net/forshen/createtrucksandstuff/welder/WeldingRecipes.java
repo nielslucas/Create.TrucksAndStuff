@@ -61,12 +61,11 @@ public final class WeldingRecipes {
     }
 
     /** Every weld, the ones with the most ingredients first and always in the same order. */
-    static List<WeldingRecipe> all(Level level) {
+    static List<RecipeHolder<WeldingRecipe>> all(Level level) {
         return level.getRecipeManager().getAllRecipesFor(TYPE.get()).stream()
             .sorted(Comparator
                 .comparing((RecipeHolder<WeldingRecipe> holder) -> -holder.value().getIngredients().size())
                 .thenComparing(RecipeHolder::id))
-            .map(RecipeHolder::value)
             .toList();
     }
 }

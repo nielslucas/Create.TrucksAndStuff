@@ -27,6 +27,26 @@ final class IngredientPicker {
         return Optional.of(taken);
     }
 
+    /** How many times all ingredients can be picked from the slots. */
+    static <T> int times(List<? extends Predicate<T>> ingredients, List<T> slots, IntUnaryOperator countIn) {
+        int[] used = new int[slots.size()];
+        int times = 0;
+
+        while (true) {
+            Optional<int[]> taken = pick(ingredients, slots, slot -> countIn.applyAsInt(slot) - used[slot]);
+
+            if (taken.isEmpty()) {
+                return times;
+            }
+
+            for (int slot = 0; slot < used.length; slot++) {
+                used[slot] += taken.get()[slot];
+            }
+
+            times++;
+        }
+    }
+
     private static <T> int firstSlot(Predicate<T> ingredient, List<T> slots, IntUnaryOperator countIn, int[] taken) {
         for (int slot = 0; slot < taken.length; slot++) {
             if (taken[slot] < countIn.applyAsInt(slot) && ingredient.test(slots.get(slot))) {

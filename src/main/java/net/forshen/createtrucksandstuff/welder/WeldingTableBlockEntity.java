@@ -13,8 +13,12 @@ import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -31,6 +35,9 @@ public class WeldingTableBlockEntity extends BasinBlockEntity {
 
     private final IItemHandlerModifiable automation = new PartsOutOnly();
     private FilteringBehaviour filter;
+    // the weld that came along in a package, and how many of it are left to do; it goes before the filter
+    private ResourceLocation orderedWeld;
+    private int weldsLeft;
 
     public WeldingTableBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
         super(type, position, state);
@@ -59,6 +66,7 @@ public class WeldingTableBlockEntity extends BasinBlockEntity {
     @Override
     public void clearContent() {
         super.clearContent();
+        weldsLeft = 0;
         filter.setFilter(ItemStack.EMPTY);
     }
 
@@ -109,14 +117,70 @@ public class WeldingTableBlockEntity extends BasinBlockEntity {
         }
     }
 
-    /** Whether the filter asks for this part. Without a filter it asks for nothing. */
-    boolean wants(ItemStack part) {
-        return !filter.getFilter().isEmpty() && filter.test(part);
+    // someone may take the ingredients of an order off the table: the next package must not wait for it forever
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+
+        if (level.isClientSide || !hasOrder()) {
+            return;
+        }
+
+        if (orderedRecipe().flatMap(this::ingredientsOf).isEmpty()) {
+            weldsLeft = 0;
+            notifyChangeOfContents();
+        }
+    }
+
+    boolean hasOrder() {
+        return weldsLeft > 0;
+    }
+
+    /** From now on the Welder makes this, whatever the filter says, until it has done it this many times. */
+    void order(RecipeHolder<WeldingRecipe> weld, int times) {
+        orderedWeld = weld.id();
+        weldsLeft = times;
+        notifyChangeOfContents();
+        setChanged();
+    }
+
+    private Optional<WeldingRecipe> orderedRecipe() {
+        return level.getRecipeManager().byKey(orderedWeld).map(RecipeHolder::value)
+            .filter(WeldingRecipe.class::isInstance).map(WeldingRecipe.class::cast);
+    }
+
+    // without an order and without a filter it asks for nothing
+    private boolean asksFor(WeldingRecipe recipe) {
+        if (hasOrder()) {
+            return orderedRecipe().filter(ordered -> ordered == recipe).isPresent();
+        }
+
+        return !filter.getFilter().isEmpty() && filter.test(recipe.part());
+    }
+
+    @Override
+    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(compound, registries, clientPacket);
+
+        if (!hasOrder()) {
+            return;
+        }
+
+        compound.putString("OrderedWeld", orderedWeld.toString());
+        compound.putInt("WeldsLeft", weldsLeft);
+    }
+
+    @Override
+    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(compound, registries, clientPacket);
+
+        orderedWeld = ResourceLocation.tryParse(compound.getString("OrderedWeld"));
+        weldsLeft = orderedWeld == null ? 0 : compound.getInt("WeldsLeft");
     }
 
     /** Whether everything for this weld lies on the table and there is room for the part. */
     boolean isReadyFor(WeldingRecipe recipe) {
-        return wants(recipe.part()) && canContinueProcessing() && ingredientsOf(recipe).isPresent()
+        return asksFor(recipe) && canContinueProcessing() && ingredientsOf(recipe).isPresent()
             && acceptOutputs(List.of(recipe.part()), List.of(), true);
     }
 
@@ -126,6 +190,10 @@ public class WeldingTableBlockEntity extends BasinBlockEntity {
 
         for (int slot = 0; slot < taken.length; slot++) {
             inputInventory.extractItem(slot, taken[slot], false);
+        }
+
+        if (hasOrder()) {
+            weldsLeft--;
         }
 
         acceptOutputs(recipe.rollResults(level.random), List.of(), false);

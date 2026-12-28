@@ -1,6 +1,7 @@
 package net.forshen.createtrucksandstuff.welder;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
@@ -31,6 +32,14 @@ class IngredientPickerTest {
     void findsNothingWhenAnItemIsShort() {
         assertTrue(IngredientPicker.pick(Collections.nCopies(3, SHEET), List.of("sheet"), slot -> 2).isEmpty());
         assertTrue(IngredientPicker.pick(List.of(SHEET, PANE), List.of("sheet"), slot -> 64).isEmpty());
+    }
+
+    @Test
+    void countsHowOftenAllIngredientsAreThere() {
+        List<Predicate<String>> door = List.of(SHEET, SHEET, PANE);
+
+        assertEquals(2, IngredientPicker.times(door, List.of("sheet", "pane"), slot -> slot == 0 ? 5 : 2));
+        assertEquals(0, IngredientPicker.times(door, List.of("sheet"), slot -> 64));
     }
 
     private static int[] pick(List<Predicate<String>> ingredients, List<String> slots, int countPerSlot) {

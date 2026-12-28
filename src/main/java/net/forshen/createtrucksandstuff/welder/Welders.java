@@ -3,7 +3,6 @@ package net.forshen.createtrucksandstuff.welder;
 import com.simibubi.create.api.packager.unpacking.UnpackingHandler;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.processing.AssemblyOperatorBlockItem;
-import com.simibubi.create.impl.unpacking.BasinUnpackingHandler;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.forshen.createtrucksandstuff.machine.MachineTankBlock;
 import net.forshen.createtrucksandstuff.machine.MachineTankBlockEntity;
@@ -89,8 +88,7 @@ public final class Welders {
         event.enqueueWork(() -> {
             BlockStressValues.IMPACTS.register(WELDER.get(), () -> STRESS_IMPACT);
             WELDER_TANK.get().moveWithMachine();
-            // a Packager unpacks onto the table like into a Basin
-            UnpackingHandler.REGISTRY.register(WELDING_TABLE.get(), BasinUnpackingHandler.INSTANCE);
+            UnpackingHandler.REGISTRY.register(WELDING_TABLE.get(), WeldingTableUnpacker.INSTANCE);
         });
     }
 
