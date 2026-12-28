@@ -113,30 +113,6 @@
       }
     },
     {
-      "name": "filter plate",
-      "from": [5, 10, -0.2],
-      "to": [11, 15, 2],
-      "faces": {
-        "north": {"uv": [5, 6, 8, 8.5], "texture": "#sheet"},
-        "up": {"uv": [5, 6, 8, 6.5], "texture": "#sheet"},
-        "down": {"uv": [5, 8, 8, 8.5], "texture": "#sheet"},
-        "east": {"uv": [7.5, 6, 8, 8.5], "texture": "#sheet"},
-        "west": {"uv": [5, 6, 5.5, 8.5], "texture": "#sheet"}
-      }
-    },
-    {
-      "name": "filter plate",
-      "from": [5, 10, 14],
-      "to": [11, 15, 16.2],
-      "faces": {
-        "south": {"uv": [5, 6, 8, 8.5], "texture": "#sheet"},
-        "up": {"uv": [5, 6, 8, 6.5], "texture": "#sheet"},
-        "down": {"uv": [5, 8, 8, 8.5], "texture": "#sheet"},
-        "east": {"uv": [5, 6, 5.5, 8.5], "texture": "#sheet"},
-        "west": {"uv": [7.5, 6, 8, 8.5], "texture": "#sheet"}
-      }
-    },
-    {
       "name": "carriage base",
       "from": [4, -2, 4],
       "to": [12, 0, 12],

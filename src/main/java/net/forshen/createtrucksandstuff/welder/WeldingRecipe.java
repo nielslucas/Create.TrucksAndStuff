@@ -3,13 +3,14 @@ package net.forshen.createtrucksandstuff.welder;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import java.util.List;
+import net.forshen.createtrucksandstuff.machine.TableWork;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /** One weld of the Welder: the items on the Welding Table and lava in, one part out. */
-public class WeldingRecipe extends StandardProcessingRecipe<RecipeInput> {
+public class WeldingRecipe extends StandardProcessingRecipe<RecipeInput> implements TableWork {
     // as many as a Basin recipe
     private static final int MAX_INGREDIENTS = 64;
 
@@ -19,6 +20,16 @@ public class WeldingRecipe extends StandardProcessingRecipe<RecipeInput> {
 
     public SizedFluidIngredient getRequiredFluid() {
         return fluidIngredients.getFirst();
+    }
+
+    @Override
+    public int fluid() {
+        return getRequiredFluid().amount();
+    }
+
+    @Override
+    public int duration() {
+        return getProcessingDuration();
     }
 
     public ItemStack part() {

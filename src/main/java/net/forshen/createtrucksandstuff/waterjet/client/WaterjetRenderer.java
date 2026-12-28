@@ -3,7 +3,6 @@ package net.forshen.createtrucksandstuff.waterjet.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.createmod.catnip.render.CachedBuffers;
@@ -25,7 +24,7 @@ public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEn
     private static final float JET_RADIUS = 0.4F * PIXEL;
     // the end of the tip at rest
     private static final float TIP = -5 * PIXEL;
-    // the top of a belt or Depot, two blocks below
+    // the top of a Cutting Table, two blocks below
     private static final float JET_BOTTOM = -1.17F;
 
     public WaterjetRenderer(BlockEntityRendererProvider.Context context) {
@@ -41,7 +40,6 @@ public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEn
     protected void renderSafe(WaterjetBlockEntity waterjet, float partialTicks, PoseStack poseStack,
                               MultiBufferSource buffer, int light, int overlay) {
         super.renderSafe(waterjet, partialTicks, poseStack, buffer, light, overlay);
-        FilteringRenderer.renderOnBlockEntity(waterjet, partialTicks, poseStack, buffer, light, overlay);
 
         Vec3 head = waterjet.headOffset(partialTicks);
 
@@ -50,7 +48,7 @@ public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEn
 
         MachineTankRenderer.render(waterjet, partialTicks, poseStack, buffer, light);
 
-        if (!waterjet.isJetOn(partialTicks)) {
+        if (!waterjet.isHeadDown(partialTicks)) {
             return;
         }
 

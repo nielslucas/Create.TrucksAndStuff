@@ -1,6 +1,6 @@
-package net.forshen.createtrucksandstuff.welder;
+package net.forshen.createtrucksandstuff.machine;
 
-/** Where the items lie on the Welding Table: in rows around the middle, smaller when there are more. */
+/** Where the items lie on a machine's table: in rows around the middle, smaller when there are more. */
 public record TableLayout(int columns, int rows, float scale) {
     // how much of the table's top the items share
     private static final double SPREAD = 0.84;

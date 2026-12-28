@@ -33,6 +33,7 @@ public final class TrucksAndStuffTab {
                 output.accept(TruckMaterials.STEEL_INGOT.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
                 output.accept(Waterjets.WATERJET_ITEM.get());
+                output.accept(Waterjets.CUTTING_TABLE_ITEM.get());
                 output.accept(Welders.WELDER_ITEM.get());
                 output.accept(Welders.WELDING_TABLE_ITEM.get());
                 acceptLight(output, TruckFrames.PARTS);

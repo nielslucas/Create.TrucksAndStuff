@@ -1,236 +1,71 @@
 package net.forshen.createtrucksandstuff.welder;
 
-import com.simibubi.create.content.processing.basin.BasinBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
-import com.simibubi.create.foundation.utility.CreateLang;
-import java.util.ArrayList;
+import com.simibubi.create.content.logistics.BigItemStack;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
-import net.minecraft.ChatFormatting;
-import net.forshen.createtrucksandstuff.machine.BeltExit;
+import net.forshen.createtrucksandstuff.machine.MachineTableBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
 
-/**
- * The items on the table. It has no fluid capability, and Create's Mechanical Mixer and Press only work on a Basin that
- * has one, so they do nothing here.
- */
-public class WeldingTableBlockEntity extends BasinBlockEntity {
-    private static final String CONTENTS = "create_trucksandstuff.gui.goggles.welding_table_contents";
-
-    private final IItemHandlerModifiable automation = new PartsOutOnly();
-    private FilteringBehaviour filter;
-    // the weld that came along in a package, and how many of it are left to do; it goes before the filter
-    private ResourceLocation orderedWeld;
-    private int weldsLeft;
-
+/** The parts for the Welder. An order is for one weld. */
+public class WeldingTableBlockEntity extends MachineTableBlockEntity<WeldingRecipe> {
     public WeldingTableBlockEntity(BlockEntityType<?> type, BlockPos position, BlockState state) {
         super(type, position, state);
     }
 
-    static void registerTableCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Welders.WELDING_TABLE_ENTITY.get(),
-            (table, side) -> table.automation);
-    }
-
-    // the Basin's own filter slot sits too high for the table
     @Override
-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        super.addBehaviours(behaviours);
-        behaviours.removeIf(FilteringBehaviour.class::isInstance);
-
-        filter = new FilteringBehaviour(this, new WeldingTableFilterSlot()).forRecipes();
-        behaviours.add(filter);
+    protected List<WeldingRecipe> possibleWork() {
+        return WeldingRecipes.all(level).stream().map(RecipeHolder::value).filter(this::isReadyFor).toList();
     }
 
     @Override
-    public FilteringBehaviour getFilter() {
-        return filter;
+    protected boolean isReadyFor(WeldingRecipe weld) {
+        return asksFor(weld) && canContinueProcessing() && ingredientsOf(weld).isPresent()
+            && acceptOutputs(List.of(weld.part()), List.of(), true);
     }
 
     @Override
-    public void clearContent() {
-        super.clearContent();
-        weldsLeft = 0;
-        filter.setFilter(ItemStack.EMPTY);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-
-        if (!level.isClientSide) {
-            passPartsOn();
-        }
-    }
-
-    private void passPartsOn() {
-        for (int slot = 0; slot < outputInventory.getSlots(); slot++) {
-            ItemStack part = outputInventory.getStackInSlot(slot);
-
-            if (part.isEmpty()) {
-                continue;
-            }
-
-            ItemStack rest = BeltExit.insert(level, worldPosition, part);
-
-            if (rest.getCount() == part.getCount()) {
-                continue;
-            }
-
-            outputInventory.setStackInSlot(slot, rest);
-            notifyChangeOfContents();
-            notifyUpdate();
-        }
-    }
-
-    // someone may take the ingredients of an order off the table: the next package must not wait for it forever
-    @Override
-    public void lazyTick() {
-        super.lazyTick();
-
-        if (level.isClientSide || !hasOrder()) {
-            return;
-        }
-
-        if (orderedRecipe().flatMap(this::ingredientsOf).isEmpty()) {
-            weldsLeft = 0;
-            notifyChangeOfContents();
-        }
-    }
-
-    boolean hasOrder() {
-        return weldsLeft > 0;
-    }
-
-    /** From now on the Welder makes this, whatever the filter says, until it has done it this many times. */
-    void order(RecipeHolder<WeldingRecipe> weld, int times) {
-        orderedWeld = weld.id();
-        weldsLeft = times;
-        notifyChangeOfContents();
-        setChanged();
-    }
-
-    private Optional<WeldingRecipe> orderedRecipe() {
-        return level.getRecipeManager().byKey(orderedWeld).map(RecipeHolder::value)
-            .filter(WeldingRecipe.class::isInstance).map(WeldingRecipe.class::cast);
-    }
-
-    // without an order and without a filter anything will do
-    private boolean asksFor(WeldingRecipe recipe) {
-        if (hasOrder()) {
-            return orderedRecipe().filter(ordered -> ordered == recipe).isPresent();
-        }
-
-        return filter.test(recipe.part());
-    }
-
-    @Override
-    public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
-
-        if (!hasOrder()) {
-            return;
-        }
-
-        compound.putString("OrderedWeld", orderedWeld.toString());
-        compound.putInt("WeldsLeft", weldsLeft);
-    }
-
-    @Override
-    protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
-
-        orderedWeld = ResourceLocation.tryParse(compound.getString("OrderedWeld"));
-        weldsLeft = orderedWeld == null ? 0 : compound.getInt("WeldsLeft");
-    }
-
-    /** Whether everything for this weld lies on the table and there is room for the part. */
-    boolean isReadyFor(WeldingRecipe recipe) {
-        return asksFor(recipe) && canContinueProcessing() && ingredientsOf(recipe).isPresent()
-            && acceptOutputs(List.of(recipe.part()), List.of(), true);
-    }
-
-    /** Turns the ingredients on the table into the part. */
-    void weld(WeldingRecipe recipe) {
-        int[] taken = ingredientsOf(recipe).orElseThrow();
+    protected void doWork(WeldingRecipe weld) {
+        int[] taken = ingredientsOf(weld).orElseThrow();
 
         for (int slot = 0; slot < taken.length; slot++) {
             inputInventory.extractItem(slot, taken[slot], false);
         }
 
-        if (hasOrder()) {
-            weldsLeft--;
-        }
-
-        acceptOutputs(recipe.rollResults(level.random), List.of(), false);
-        notifyChangeOfContents();
-        notifyUpdate();
-    }
-
-    private Optional<int[]> ingredientsOf(WeldingRecipe recipe) {
-        List<ItemStack> stacks = IntStream.range(0, inputInventory.getSlots()).mapToObj(inputInventory::getStackInSlot)
-            .toList();
-
-        return IngredientPicker.pick(recipe.getIngredients(), stacks, slot -> stacks.get(slot).getCount());
-    }
-
-    /** Every stack on the table: first the ingredients, then the finished parts. */
-    public List<ItemStack> itemsOnTop() {
-        List<ItemStack> items = new ArrayList<>();
-
-        for (int slot = 0; slot < itemCapability.getSlots(); slot++) {
-            ItemStack stack = itemCapability.getStackInSlot(slot);
-
-            if (!stack.isEmpty()) {
-                items.add(stack);
-            }
-        }
-
-        return items;
+        finishWork(weld.rollResults(level.random));
     }
 
     @Override
-    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
-        List<ItemStack> items = itemsOnTop();
-
-        if (items.isEmpty()) {
-            return false;
-        }
-
-        CreateLang.builder().add(Component.translatable(CONTENTS)).forGoggles(tooltip);
-
-        for (ItemStack stack : items) {
-            CreateLang.builder().add(stack.getHoverName().copy().withStyle(ChatFormatting.GRAY))
-                .add(CreateLang.text(" x" + stack.getCount()).style(ChatFormatting.GREEN))
-                .forGoggles(tooltip, 1);
-        }
-
-        return true;
+    protected void readOrder(List<BigItemStack> pattern, List<ItemStack> unpacked) {
+        WeldingOrder.read(level, pattern).ifPresent(weld -> order(weld.id(),
+            IngredientPicker.times(weld.value().getIngredients(), unpacked, slot -> unpacked.get(slot).getCount())));
     }
 
-    /** What funnels and arms see: they put ingredients on the table and only take finished parts off it. */
-    private class PartsOutOnly extends CombinedInvWrapper {
-        PartsOutOnly() {
-            super(inputInventory, outputInventory);
+    @Override
+    protected boolean hasItemsForOrder() {
+        return orderedWeld().flatMap(this::ingredientsOf).isPresent();
+    }
+
+    private Optional<WeldingRecipe> orderedWeld() {
+        return level.getRecipeManager().byKey(ordered()).map(RecipeHolder::value)
+            .filter(WeldingRecipe.class::isInstance).map(WeldingRecipe.class::cast);
+    }
+
+    // without an order and without a filter anything will do
+    private boolean asksFor(WeldingRecipe weld) {
+        if (hasOrder()) {
+            return orderedWeld().filter(ordered -> ordered == weld).isPresent();
         }
 
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return slot < inputInventory.getSlots() ? ItemStack.EMPTY : super.extractItem(slot, amount, simulate);
-        }
+        return getFilter().test(weld.part());
+    }
+
+    private Optional<int[]> ingredientsOf(WeldingRecipe weld) {
+        List<ItemStack> stacks = ingredients();
+
+        return IngredientPicker.pick(weld.getIngredients(), stacks, slot -> stacks.get(slot).getCount());
     }
 }

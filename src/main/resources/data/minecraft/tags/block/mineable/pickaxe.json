@@ -3,6 +3,7 @@
     "create_trucksandstuff:truck_bogey",
     "create_trucksandstuff:waterjet",
     "create_trucksandstuff:waterjet_tank",
+    "create_trucksandstuff:cutting_table",
     "create_trucksandstuff:welder",
     "create_trucksandstuff:welder_tank",
     "create_trucksandstuff:welding_table",

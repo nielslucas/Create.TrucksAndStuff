@@ -1,27 +1,25 @@
-package net.forshen.createtrucksandstuff.welder;
+package net.forshen.createtrucksandstuff.machine;
 
 import com.simibubi.create.api.packager.unpacking.UnpackingHandler;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import com.simibubi.create.impl.unpacking.BasinUnpackingHandler;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Unpacks like into a Basin, and tells the table which weld the package was ordered for. */
-enum WeldingTableUnpacker implements UnpackingHandler {
+/** Unpacks like into a Basin, and tells the table what the package was ordered for. */
+public enum MachineTableUnpacker implements UnpackingHandler {
     INSTANCE;
 
     @Override
     public boolean unpack(Level level, BlockPos position, BlockState state, Direction side, List<ItemStack> items,
                           @Nullable PackageOrderWithCrafts order, boolean simulate) {
-        // the next package waits until the last one is welded
-        if (!(level.getBlockEntity(position) instanceof WeldingTableBlockEntity table) || table.hasOrder()) {
+        // the next package waits until the work of the last one is done
+        if (!(level.getBlockEntity(position) instanceof MachineTableBlockEntity<?> table) || table.hasOrder()) {
             return false;
         }
 
@@ -32,14 +30,9 @@ enum WeldingTableUnpacker implements UnpackingHandler {
             return false;
         }
 
-        if (simulate || !PackageOrderWithCrafts.hasCraftingInformation(order)) {
-            return true;
+        if (!simulate && PackageOrderWithCrafts.hasCraftingInformation(order)) {
+            table.readOrder(order.getCraftingInformation(), unpacked);
         }
-
-        Optional<RecipeHolder<WeldingRecipe>> weld = WeldingOrder.read(level, order.getCraftingInformation());
-
-        weld.ifPresent(found -> table.order(found, IngredientPicker.times(found.value().getIngredients(), unpacked,
-            slot -> unpacked.get(slot).getCount())));
 
         return true;
     }

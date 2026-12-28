@@ -20,8 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 @JeiPlugin
 public class MachinesJeiPlugin implements IModPlugin {
     private static final int WIDTH = 177;
-    private static final int CUTTING_HEIGHT = 72;
-    private static final int WELDING_HEIGHT = 85;
+    private static final int HEIGHT = 85;
 
     private List<CreateRecipeCategory<?>> categories = List.of();
 
@@ -36,15 +35,16 @@ public class MachinesJeiPlugin implements IModPlugin {
             new CreateRecipeCategory.Builder<>(WaterjetCuttingRecipe.class)
                 .addTypedRecipes(WaterjetRecipes.TYPE_INFO)
                 .catalyst(Waterjets.WATERJET_ITEM::get)
+                .catalyst(Waterjets.CUTTING_TABLE_ITEM::get)
                 .itemIcon(Waterjets.WATERJET_ITEM.get())
-                .emptyBackground(WIDTH, CUTTING_HEIGHT)
+                .emptyBackground(WIDTH, HEIGHT)
                 .build(WaterjetRecipes.TYPE_INFO.getId(), WaterjetCuttingCategory::new),
             new CreateRecipeCategory.Builder<>(WeldingRecipe.class)
                 .addTypedRecipes(WeldingRecipes.TYPE_INFO)
                 .catalyst(Welders.WELDER_ITEM::get)
                 .catalyst(Welders.WELDING_TABLE_ITEM::get)
                 .itemIcon(Welders.WELDER_ITEM.get())
-                .emptyBackground(WIDTH, WELDING_HEIGHT)
+                .emptyBackground(WIDTH, HEIGHT)
                 .build(WeldingRecipes.TYPE_INFO.getId(), WeldingCategory::new));
 
         categories.forEach(registration::addRecipeCategories);

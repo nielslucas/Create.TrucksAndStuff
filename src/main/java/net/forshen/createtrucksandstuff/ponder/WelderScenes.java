@@ -107,11 +107,11 @@ final class WelderScenes {
         scene.idle(10);
         scene.overlay().showControls(tableTop, Pointing.RIGHT, 25).withItem(sheets);
         scene.idle(10);
-        layDown(scene, table, 0, sheets);
+        WaterjetScenes.layDown(scene, table, 0, sheets);
         scene.idle(25);
         scene.overlay().showControls(tableTop, Pointing.RIGHT, 25).withItem(alloy);
         scene.idle(10);
-        layDown(scene, table, 1, alloy);
+        WaterjetScenes.layDown(scene, table, 1, alloy);
         scene.idle(35);
 
         scene.overlay().showText(80)
@@ -127,11 +127,9 @@ final class WelderScenes {
             frames.copyWithCount(1));
         scene.idle(60);
 
-        scene.world().modifyBlockEntity(welder, WelderBlockEntity.class, machine -> machine.playWeld(WELD_PROGRESS));
+        scene.world().modifyBlockEntity(welder, WelderBlockEntity.class, machine -> machine.playWork(WELD_PROGRESS));
         scene.idle(WELD_TICKS);
-        scene.world().modifyBlockEntity(table, WeldingTableBlockEntity.class, WelderScenes::clearIngredients);
-        scene.world().modifyBlockEntity(table, WeldingTableBlockEntity.class,
-            welded -> welded.getOutputInventory().setStackInSlot(0, frames.copy()));
+        WaterjetScenes.finishOnTable(scene, table, frames);
         scene.idle(10);
         scene.overlay().showControls(tableTop, Pointing.RIGHT, 60).withItem(frames);
         scene.overlay().showText(80)
@@ -148,16 +146,5 @@ final class WelderScenes {
             .pointAt(filterSlot);
         scene.idle(80);
         scene.markAsFinished();
-    }
-
-    private static void layDown(CreateSceneBuilder scene, BlockPos table, int slot, ItemStack stack) {
-        scene.world().modifyBlockEntity(table, WeldingTableBlockEntity.class,
-            holder -> holder.getInputInventory().setStackInSlot(slot, stack.copy()));
-    }
-
-    private static void clearIngredients(WeldingTableBlockEntity table) {
-        for (int slot = 0; slot < table.getInputInventory().getSlots(); slot++) {
-            table.getInputInventory().setStackInSlot(slot, ItemStack.EMPTY);
-        }
     }
 }

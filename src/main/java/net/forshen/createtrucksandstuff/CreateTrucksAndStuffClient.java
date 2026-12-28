@@ -34,13 +34,13 @@ import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.machine.client.MachineTableRenderer;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
 import net.forshen.createtrucksandstuff.welder.Welders;
 import net.forshen.createtrucksandstuff.welder.client.WelderPartials;
 import net.forshen.createtrucksandstuff.welder.client.WelderRenderer;
-import net.forshen.createtrucksandstuff.welder.client.WeldingTableRenderer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -145,7 +145,8 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(CargoPallets.CARGO_PALLET_ENTITY.get(), CargoPalletRenderer::new);
         event.registerBlockEntityRenderer(Waterjets.WATERJET_ENTITY.get(), WaterjetRenderer::new);
         event.registerBlockEntityRenderer(Welders.WELDER_ENTITY.get(), WelderRenderer::new);
-        event.registerBlockEntityRenderer(Welders.WELDING_TABLE_ENTITY.get(), WeldingTableRenderer::new);
+        event.registerBlockEntityRenderer(Welders.WELDING_TABLE_ENTITY.get(), MachineTableRenderer::new);
+        event.registerBlockEntityRenderer(Waterjets.CUTTING_TABLE_ENTITY.get(), MachineTableRenderer::new);
     }
 
     private static ResourceLocation modResource(String path) {

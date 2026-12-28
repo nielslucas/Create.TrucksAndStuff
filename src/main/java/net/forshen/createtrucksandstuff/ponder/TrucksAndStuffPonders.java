@@ -26,9 +26,9 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        helper.forComponents(Waterjets.WATERJET_ITEM.getId())
+        helper.forComponents(Waterjets.WATERJET_ITEM.getId(), Waterjets.CUTTING_TABLE_ITEM.getId())
             .addStoryBoard("waterjet/cutting", WaterjetScenes::cutting, AllCreatePonderTags.KINETIC_APPLIANCES)
-            .addStoryBoard("waterjet/filter", WaterjetScenes::filter);
+            .addStoryBoard("waterjet/belts", WaterjetScenes::belts);
 
         helper.forComponents(Welders.WELDER_ITEM.getId(), Welders.WELDING_TABLE_ITEM.getId())
             .addStoryBoard("welder/welding", WelderScenes::welding, AllCreatePonderTags.KINETIC_APPLIANCES);

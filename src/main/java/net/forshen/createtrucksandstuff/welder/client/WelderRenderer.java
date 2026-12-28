@@ -41,7 +41,7 @@ public class WelderRenderer extends KineticBlockEntityRenderer<WelderBlockEntity
             .light(light)
             .renderInto(poseStack, buffer.getBuffer(RenderType.solid()));
 
-        if (!welder.isArcOn(partialTicks) || AnimationTickHolder.getTicks() % FLICKER_TICKS == 0) {
+        if (!welder.isHeadDown(partialTicks) || AnimationTickHolder.getTicks() % FLICKER_TICKS == 0) {
             return;
         }
 
