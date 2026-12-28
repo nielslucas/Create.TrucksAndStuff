@@ -149,13 +149,13 @@ public class WeldingTableBlockEntity extends BasinBlockEntity {
             .filter(WeldingRecipe.class::isInstance).map(WeldingRecipe.class::cast);
     }
 
-    // without an order and without a filter it asks for nothing
+    // without an order and without a filter anything will do
     private boolean asksFor(WeldingRecipe recipe) {
         if (hasOrder()) {
             return orderedRecipe().filter(ordered -> ordered == recipe).isPresent();
         }
 
-        return !filter.getFilter().isEmpty() && filter.test(recipe.part());
+        return filter.test(recipe.part());
     }
 
     @Override

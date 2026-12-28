@@ -177,14 +177,19 @@ public class WelderBlockEntity extends KineticBlockEntity {
             return false;
         }
 
-        Optional<WeldingRecipe> weld = WeldingRecipes.all(level).stream()
+        List<WeldingRecipe> welds = WeldingRecipes.all(level).stream()
             .map(RecipeHolder::value)
             .filter(found -> canWeld(table.get(), found))
-            .findFirst();
+            .toList();
 
-        weld.ifPresent(this::start);
+        if (welds.isEmpty()) {
+            return false;
+        }
 
-        return weld.isPresent();
+        // without a filter it makes whatever it can, like a Mechanical Saw
+        start(welds.get(level.random.nextInt(welds.size())));
+
+        return true;
     }
 
     private void start(WeldingRecipe weld) {

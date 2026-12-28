@@ -3,7 +3,6 @@ package net.forshen.createtrucksandstuff.ponder;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
@@ -143,8 +142,7 @@ final class WelderScenes {
         scene.idle(90);
 
         scene.overlay().showText(70)
-            .text("Without a filter, nothing is welded")
-            .colored(PonderPalette.RED)
+            .text("Without a filter, the Welder picks a random part it can make")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(filterSlot);
