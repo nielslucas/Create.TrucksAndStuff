@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponder - Trucks &amp; Stuff Recipe Book</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<nav>
+  <a class="home" href="index.html">Trucks &amp; Stuff<small>Recipe Book</small></a>
+  <input id="search" type="search" placeholder="Search for an item" aria-label="Search for an item">
+  <div id="menu"><details><summary>Materials</summary><ul><li><a href="materials.html#steel_ingot">Steel Ingot</a></li><li><a href="materials.html#steel_sheet">Steel Sheet</a></li><li><a href="materials.html#truck_casing">Truck Casing</a></li><li><a href="materials.html#truck_casing_stairs">Truck Casing Stairs</a></li><li><a href="materials.html#truck_casing_stairs_connected">Connected Truck Casing Stairs</a></li><li><a href="materials.html#truck_casing_slab">Truck Casing Slab</a></li><li><a href="materials.html#truck_casing_slab_connected">Connected Truck Casing Slab</a></li></ul></details><details><summary>Machines</summary><ul><li><a href="machines.html#waterjet">Waterjet</a></li><li><a href="machines.html#cutting_table">Cutting Table</a></li><li><a href="machines.html#welder">Welder</a></li><li><a href="machines.html#welding_table">Welding Table</a></li></ul></details><details><summary>Road</summary><ul><li><a href="road.html#dirt_wheel_ruts">Wheel Dirt Ruts</a></li><li><a href="road.html#dirt_slab">Dirt Slab</a></li><li><a href="road.html#grass_slab">Grass Slab</a></li><li><a href="road.html#gravel_slab">Gravel Slab</a></li></ul></details><details><summary>Chassis</summary><ul><li><a href="chassis.html#truck_frame">Truck Frame</a></li><li><a href="chassis.html#truck_fender_full_block">Truck Fender Full Block</a></li><li><a href="chassis.html#truck_fender_half_block">Truck Fender Half Block</a></li><li><a href="chassis.html#truck_fender">Truck Fender</a></li><li><a href="chassis.html#truck_fuel_tank">Truck Fuel Tank</a></li><li><a href="chassis.html#truck_saddle">Truck Saddle</a></li><li><a href="chassis.html#truck_kingpin">Truck Kingpin</a></li></ul></details><details><summary>Load Floor</summary><ul><li><a href="load-floor.html#truck_flatbed">Truck Flatbed</a></li><li><a href="load-floor.html#truck_steel_deck">Truck Steel Deck</a></li><li><a href="load-floor.html#truck_steel_deck_corner">Truck Steel Deck Corner</a></li><li><a href="load-floor.html#truck_steel_deck_step">Truck Steel Deck Step</a></li><li><a href="load-floor.html#truck_steel_deck_raised_step">Truck Steel Deck Raised Step</a></li><li><a href="load-floor.html#cargo_pallet">Cargo Pallet</a></li></ul></details><details><summary>Cab</summary><ul><li><a href="cab.html#truck_body_panel">Truck Body Panel</a></li><li><a href="cab.html#smooth_truck_body_panel">Smooth Truck Body Panel</a></li><li><a href="cab.html#truck_cab_door">Truck Cab Door</a></li><li><a href="cab.html#truck_glass_pane">Truck Glass Pane</a></li><li><a href="cab.html#truck_glass_edge_pane">Truck Glass Edge Pane</a></li><li><a href="cab.html#truck_steering_wheel">Truck Steering Wheel</a></li></ul></details><details><summary>Front and Exhaust</summary><ul><li><a href="front-and-exhaust.html#truck_grille">Truck Grille</a></li><li><a href="front-and-exhaust.html#truck_grille_block">Truck Grille Block</a></li><li><a href="front-and-exhaust.html#truck_bull_bar">Truck Bull Bar</a></li><li><a href="front-and-exhaust.html#truck_exhaust_pipe">Truck Exhaust Pipe</a></li></ul></details><details><summary>Depot</summary><ul><li><a href="depot.html#truck_depot">Truck Depot</a></li></ul></details><details open><summary>Ponder</summary><ul><li><a href="ponder.html#waterjet-cutting">Cutting Steel with the Waterjet</a></li><li><a href="ponder.html#waterjet-belts">Using the Waterjet between Belts</a></li><li><a href="ponder.html#welder-welding">Welding Parts with the Welder</a></li><li><a href="ponder.html#road-laying">Laying a Road</a></li><li><a href="ponder.html#road-slope">Taking a Road up a Hill</a></li><li><a href="ponder.html#truck-axles">Placing the Axles of a Truck</a></li><li><a href="ponder.html#truck-wheels">Setting the Wheels of a Truck</a></li><li><a href="ponder.html#truck-building">Building and Driving a Truck</a></li><li><a href="ponder.html#truck-schedule">Trucks on a Schedule</a></li><li><a href="ponder.html#truck-engine">The Engine of a Waiting Truck</a></li><li><a href="ponder.html#truck-trailer">Building a Trailer</a></li><li><a href="ponder.html#truck-trailer_bend">Driving with a Trailer</a></li><li><a href="ponder.html#deck-floor">Laying a Load Floor</a></li><li><a href="ponder.html#deck-steps">Floors at Two Heights</a></li><li><a href="ponder.html#cargo-loading">Loading a Cargo Pallet</a></li><li><a href="ponder.html#cargo-groups">Connecting and Stacking Cargo Pallets</a></li><li><a href="ponder.html#cargo-truck">Cargo Pallets on a Truck</a></li></ul></details></div>
+  <p id="nothing" hidden>Nothing found.</p>
+</nav>
+<main>
+<h1>Ponder</h1>
+<section class="item scene" id="waterjet-cutting">
+  <h2>Cutting Steel with the Waterjet</h2>
+  <img class="stage" src="images/waterjet_cutting.png" alt="The scene of this ponder">
+  <ol><li>The Waterjet cuts the items on a Cutting Table beneath it</li><li>A Fluid Tank on top becomes one with it and holds the water it needs</li><li>Use a Mechanical Pump to fill it from the top or the sides</li><li>A Cogwheel next to the Waterjet powers it</li><li>Throw the items on the table, or bring them with a funnel</li><li>Put the part you want to cut in the filter</li><li>The finished part stays on the table until you, a funnel or a belt takes it</li><li>Without a filter, the Waterjet cuts a random part it can make</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="machines.html#waterjet"><img src="images/create_trucksandstuff_waterjet.png" alt="">Waterjet</a></li><li><a href="machines.html#cutting_table"><img src="images/create_trucksandstuff_cutting_table.png" alt="">Cutting Table</a></li></ul>
+</section>
+<section class="item scene" id="waterjet-belts">
+  <h2>Using the Waterjet between Belts</h2>
+  <img class="stage" src="images/waterjet_belts.png" alt="The scene of this ponder">
+  <ol><li>A belt that runs into the Cutting Table brings its items</li><li>Several cuts in one go take as much time and water as the separate cuts together</li><li>A belt that runs away from the table takes the finished parts along</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="machines.html#waterjet"><img src="images/create_trucksandstuff_waterjet.png" alt="">Waterjet</a></li><li><a href="machines.html#cutting_table"><img src="images/create_trucksandstuff_cutting_table.png" alt="">Cutting Table</a></li></ul>
+</section>
+<section class="item scene" id="welder-welding">
+  <h2>Welding Parts with the Welder</h2>
+  <img class="stage" src="images/welder_welding.png" alt="The scene of this ponder">
+  <ol><li>The Welder joins the parts on a Welding Table beneath it</li><li>A Fluid Tank on top becomes one with it and holds the lava it needs</li><li>A Cogwheel next to the Welder powers it, and a Mechanical Pump can fill its tank</li><li>Throw the parts on the table, or bring them with a funnel</li><li>Put the item you want to make in the filter</li><li>The finished part stays on the table until you, a funnel or a belt takes it</li><li>Without a filter, the Welder picks a random part it can make</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="machines.html#welder"><img src="images/create_trucksandstuff_welder.png" alt="">Welder</a></li><li><a href="machines.html#welding_table"><img src="images/create_trucksandstuff_welding_table.png" alt="">Welding Table</a></li></ul>
+</section>
+<section class="item scene" id="road-laying">
+  <h2>Laying a Road</h2>
+  <img class="stage" src="images/road_laying.png" alt="The scene of this ponder">
+  <ol><li>Wheel ruts make a road for trucks</li><li>To lay a longer stretch, click a piece of road...</li><li>...and then the spot where it should end</li><li>Click a spot to the side and the road makes a bend</li><li>Hold the sprint key to get the widest bend that fits</li><li>Trucks only drive on roads, and trains only on train tracks</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="road.html#dirt_wheel_ruts"><img src="images/create_trucksandstuff_dirt_wheel_ruts.png" alt="">Wheel Dirt Ruts</a></li></ul>
+</section>
+<section class="item scene" id="road-slope">
+  <h2>Taking a Road up a Hill</h2>
+  <img class="stage" src="images/road_slope.png" alt="The scene of this ponder">
+  <ol><li>To go up a hill, click the road at the bottom and then a spot at the top</li><li>The sprint key makes the slope as gentle as the space allows</li><li>The road climbs in steps, to lie on blocks and slabs</li><li>Fill the ground below it with blocks and slabs</li><li>The higher the hill, the longer the slope has to be</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="road.html#dirt_wheel_ruts"><img src="images/create_trucksandstuff_dirt_wheel_ruts.png" alt="">Wheel Dirt Ruts</a></li></ul>
+</section>
+<section class="item scene" id="truck-axles">
+  <h2>Placing the Axles of a Truck</h2>
+  <img class="stage" src="images/truck_building.png" alt="The scene of this ponder">
+  <ol><li>To build a truck, click a straight piece of road and place a Truck Depot next to it</li><li>Open the Depot and choose Create new Truck</li><li>Use Truck Casing on the highlighted road to make an axle</li><li>Leave at least two blocks of road between two axles</li><li>Each part of a truck stands on one or two axles</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="materials.html#truck_casing"><img src="images/create_trucksandstuff_truck_casing.png" alt="">Truck Casing</a></li><li><a href="depot.html#truck_depot"><img src="images/create_trucksandstuff_truck_depot.png" alt="">Truck Depot</a></li><li><a href="chassis.html#truck_frame"><img src="images/create_trucksandstuff_truck_frame.png" alt="">Truck Frame</a></li><li><a href="cab.html#truck_steering_wheel"><img src="images/create_trucksandstuff_truck_steering_wheel.png" alt="">Truck Steering Wheel</a></li></ul>
+</section>
+<section class="item scene" id="truck-wheels">
+  <h2>Setting the Wheels of a Truck</h2>
+  <img class="stage" src="images/truck_wheels.png" alt="The scene of this ponder">
+  <ol><li>Right-click an axle with a Wrench to set its wheels</li><li>One axle can become a row of up to four</li><li>The tyres can be single or twin, and chunky or round</li><li>Driven axles have a differential, with drive shafts between them</li><li>Steering axles turn their wheels in a bend...</li><li>...and fixed axles keep them straight</li><li>With rigid suspension, the whole row tilts as one...</li><li>...and with independent suspension, every axle follows the road by itself</li><li>Set the wheels before you assemble the truck</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="materials.html#truck_casing"><img src="images/create_trucksandstuff_truck_casing.png" alt="">Truck Casing</a></li></ul>
+</section>
+<section class="item scene" id="truck-building">
+  <h2>Building and Driving a Truck</h2>
+  <img class="stage" src="images/truck_building.png" alt="The scene of this ponder">
+  <ol><li>Place Truck Frames between the axles, in the direction the truck will drive</li><li>Every truck needs a Truck Steering Wheel, facing the driver</li><li>Build the rest of the truck around it, with any blocks you like</li><li>Hold all blocks together with Super Glue</li><li>Open the Depot again and choose Assemble Truck</li><li>Right-click the steering wheel to start driving</li><li>Back at a Truck Depot you can take the truck apart again</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="materials.html#truck_casing"><img src="images/create_trucksandstuff_truck_casing.png" alt="">Truck Casing</a></li><li><a href="depot.html#truck_depot"><img src="images/create_trucksandstuff_truck_depot.png" alt="">Truck Depot</a></li><li><a href="chassis.html#truck_frame"><img src="images/create_trucksandstuff_truck_frame.png" alt="">Truck Frame</a></li><li><a href="cab.html#truck_steering_wheel"><img src="images/create_trucksandstuff_truck_steering_wheel.png" alt="">Truck Steering Wheel</a></li></ul>
+</section>
+<section class="item scene" id="truck-schedule">
+  <h2>Trucks on a Schedule</h2>
+  <img class="stage" src="images/truck_building.png" alt="The scene of this ponder">
+  <ol><li>With a Schedule, trucks drive by themselves from one Truck Depot to the next</li><li>Right-click with the Schedule in hand to fill in the names of the Depots</li><li>Any mob in the seat at the steering wheel can drive, and so can a Blaze Burner in its place</li><li>Give the Schedule to the driver</li><li>A truck can only drive up to a Depot in the direction shown on the road</li><li>You can also drop a Schedule on the Depot itself, or bring it there with a belt</li><li>Every truck that stops there gets a copy, and the Schedule stays on the Depot</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="depot.html#truck_depot"><img src="images/create_trucksandstuff_truck_depot.png" alt="">Truck Depot</a></li><li><a href="cab.html#truck_steering_wheel"><img src="images/create_trucksandstuff_truck_steering_wheel.png" alt="">Truck Steering Wheel</a></li></ul>
+</section>
+<section class="item scene" id="truck-engine">
+  <h2>The Engine of a Waiting Truck</h2>
+  <img class="stage" src="images/truck_building.png" alt="The scene of this ponder">
+  <ol><li>While a truck on a schedule waits at a Truck Depot, its engine keeps running</li><li>Open the Depot to choose if the engine should keep running or switch off</li><li>When the engine is off, the truck starts it first and then drives away</li><li>If you drive a truck yourself, its engine goes off when you let go of the steering wheel</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="depot.html#truck_depot"><img src="images/create_trucksandstuff_truck_depot.png" alt="">Truck Depot</a></li></ul>
+</section>
+<section class="item scene" id="truck-trailer">
+  <h2>Building a Trailer</h2>
+  <img class="stage" src="images/truck_trailer.png" alt="The scene of this ponder">
+  <ol><li>To pull a trailer, a truck needs a Truck Saddle on its Truck Frame, behind the cab</li><li>Right on top of it goes a Truck Kingpin, the front of the trailer</li><li>Give the trailer one axle, at the back</li><li>Build the trailer in between, and leave some space behind the cab so it can turn</li><li>Glue the Truck Saddle to the truck...</li><li>...and the Truck Kingpin to the trailer, not to the Saddle</li><li>Assemble them together at the Truck Depot</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="chassis.html#truck_saddle"><img src="images/create_trucksandstuff_truck_saddle.png" alt="">Truck Saddle</a></li><li><a href="chassis.html#truck_kingpin"><img src="images/create_trucksandstuff_truck_kingpin.png" alt="">Truck Kingpin</a></li></ul>
+</section>
+<section class="item scene" id="truck-trailer_bend">
+  <h2>Driving with a Trailer</h2>
+  <img class="stage" src="images/truck_trailer_bend.png" alt="The scene of this ponder">
+  <ol><li>In a bend the trailer turns on its Kingpin and follows the truck</li><li>A trailer has just one axle, but that axle can have up to four rows of wheels</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="chassis.html#truck_saddle"><img src="images/create_trucksandstuff_truck_saddle.png" alt="">Truck Saddle</a></li><li><a href="chassis.html#truck_kingpin"><img src="images/create_trucksandstuff_truck_kingpin.png" alt="">Truck Kingpin</a></li></ul>
+</section>
+<section class="item scene" id="deck-floor">
+  <h2>Laying a Load Floor</h2>
+  <img class="stage" src="images/deck_floor.png" alt="The scene of this ponder">
+  <ol><li>The load floor of a truck goes on its Truck Frame</li><li>Click the edge of the floor with the same block to make it bigger</li><li>Only the open sides get a side beam</li><li>The Truck Steel Deck works the same, and both join into one floor</li><li>The Truck Steel Deck Corner has its cut side toward the open sides of the floor</li><li>Like slabs, all of these can lie in the bottom or the top half of a block</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="load-floor.html#truck_flatbed"><img src="images/create_trucksandstuff_truck_flatbed.png" alt="">Truck Flatbed</a></li><li><a href="load-floor.html#truck_steel_deck"><img src="images/create_trucksandstuff_truck_steel_deck.png" alt="">Truck Steel Deck</a></li><li><a href="load-floor.html#truck_steel_deck_corner"><img src="images/create_trucksandstuff_truck_steel_deck_corner.png" alt="">Truck Steel Deck Corner</a></li><li><a href="load-floor.html#truck_steel_deck_step"><img src="images/create_trucksandstuff_truck_steel_deck_step.png" alt="">Truck Steel Deck Step</a></li><li><a href="load-floor.html#truck_steel_deck_raised_step"><img src="images/create_trucksandstuff_truck_steel_deck_raised_step.png" alt="">Truck Steel Deck Raised Step</a></li></ul>
+</section>
+<section class="item scene" id="deck-steps">
+  <h2>Floors at Two Heights</h2>
+  <img class="stage" src="images/deck_steps.png" alt="The scene of this ponder">
+  <ol><li>A Truck Steel Deck Step goes from a floor in the top half of a block to one in the bottom half</li><li>A Truck Steel Deck Raised Step goes down a whole block</li><li>Place them while looking down the slope, or turn them with the Wrench</li><li>Steps side by side make one wide slope</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="load-floor.html#truck_flatbed"><img src="images/create_trucksandstuff_truck_flatbed.png" alt="">Truck Flatbed</a></li><li><a href="load-floor.html#truck_steel_deck"><img src="images/create_trucksandstuff_truck_steel_deck.png" alt="">Truck Steel Deck</a></li><li><a href="load-floor.html#truck_steel_deck_corner"><img src="images/create_trucksandstuff_truck_steel_deck_corner.png" alt="">Truck Steel Deck Corner</a></li><li><a href="load-floor.html#truck_steel_deck_step"><img src="images/create_trucksandstuff_truck_steel_deck_step.png" alt="">Truck Steel Deck Step</a></li><li><a href="load-floor.html#truck_steel_deck_raised_step"><img src="images/create_trucksandstuff_truck_steel_deck_raised_step.png" alt="">Truck Steel Deck Raised Step</a></li></ul>
+</section>
+<section class="item scene" id="cargo-loading">
+  <h2>Loading a Cargo Pallet</h2>
+  <img class="stage" src="images/cargo_loading.png" alt="The scene of this ponder">
+  <ol><li>A Cargo Pallet holds 27 packages and shows them as wooden crates</li><li>Click it with an empty hand to take the last package off</li><li>Funnels can load and unload it too</li><li>The crates show how full it is, and straps go around a full load</li><li>Only packages go on it, so put other items in a Packager first</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="load-floor.html#cargo_pallet"><img src="images/create_trucksandstuff_cargo_pallet.png" alt="">Cargo Pallet</a></li></ul>
+</section>
+<section class="item scene" id="cargo-groups">
+  <h2>Connecting and Stacking Cargo Pallets</h2>
+  <img class="stage" src="images/cargo_groups.png" alt="The scene of this ponder">
+  <ol><li>Click the side of a Cargo Pallet with the Wrench to connect it to the one next to it</li><li>Connected pallets show their packages as one load</li><li>One click joins two whole groups, up to 3×3 pallets</li><li>Placed on top of a group, pallets fill the whole layer. Sneak to place just one</li><li>Use the Wrench on a connection again to split the group there</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="load-floor.html#cargo_pallet"><img src="images/create_trucksandstuff_cargo_pallet.png" alt="">Cargo Pallet</a></li></ul>
+</section>
+<section class="item scene" id="cargo-truck">
+  <h2>Cargo Pallets on a Truck</h2>
+  <img class="stage" src="images/cargo_truck.png" alt="The scene of this ponder">
+  <ol><li>Use a Cargo Pallet on a load floor in the bottom half of its block, and it goes into the floor</li><li>Sneak and use the Wrench to take it out again</li><li>Here too, pallets connect and stack</li><li>On an assembled truck, empty pallets are not shown</li><li>Click the Truck Depot with a Postbox and place it nearby</li><li>It loads its packages onto a truck that stops there, unless they are addressed to this Postbox</li><li>Stacked pallets ride as one tower of crates</li><li>Where the truck stops next, a Postbox takes off the packages with its address</li></ol>
+  <h3>Opens from</h3>
+  <ul class="links"><li><a href="load-floor.html#cargo_pallet"><img src="images/create_trucksandstuff_cargo_pallet.png" alt="">Cargo Pallet</a></li></ul>
+</section>
+</main>
+<script src="book.js"></script>
+</body>
+</html>
