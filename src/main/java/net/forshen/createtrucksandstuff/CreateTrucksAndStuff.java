@@ -10,6 +10,7 @@ import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.engine.EngineStartNetwork;
 import net.forshen.createtrucksandstuff.engine.TruckEngines;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
+import net.forshen.createtrucksandstuff.fitting.FittingTables;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.material.TruckMaterials;
@@ -42,6 +43,7 @@ public final class CreateTrucksAndStuff {
         RoadGround.register(modEventBus);
         Waterjets.register(modEventBus);
         Welders.register(modEventBus);
+        FittingTables.register(modEventBus);
         TrucksAndStuffTab.register(modEventBus);
     }
 }

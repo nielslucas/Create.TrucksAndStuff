@@ -1,8 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    {"item": "create_trucksandstuff:industrial_truck_flatbed"}
-  ],
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_truck_flatbed"},
   "result": {"id": "create_trucksandstuff:truck_flatbed", "count": 1}
 }

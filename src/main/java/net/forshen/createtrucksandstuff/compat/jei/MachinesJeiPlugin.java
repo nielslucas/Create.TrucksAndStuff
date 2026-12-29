@@ -8,6 +8,8 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
+import net.forshen.createtrucksandstuff.fitting.FittingRecipe;
+import net.forshen.createtrucksandstuff.fitting.FittingTables;
 import net.forshen.createtrucksandstuff.waterjet.WaterjetCuttingRecipe;
 import net.forshen.createtrucksandstuff.waterjet.WaterjetRecipes;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
@@ -45,7 +47,13 @@ public class MachinesJeiPlugin implements IModPlugin {
                 .catalyst(Welders.WELDING_TABLE_ITEM::get)
                 .itemIcon(Welders.WELDER_ITEM.get())
                 .emptyBackground(WIDTH, HEIGHT)
-                .build(WeldingRecipes.TYPE_INFO.getId(), WeldingCategory::new));
+                .build(WeldingRecipes.TYPE_INFO.getId(), WeldingCategory::new),
+            new CreateRecipeCategory.Builder<>(FittingRecipe.class)
+                .addTypedRecipes(FittingTables.RECIPE_TYPE::get)
+                .catalyst(FittingTables.FITTING_TABLE_ITEM::get)
+                .itemIcon(FittingTables.FITTING_TABLE_ITEM.get())
+                .emptyBackground(FittingCategory.WIDTH, FittingCategory.HEIGHT)
+                .build(FittingTables.RECIPE_ID, FittingCategory::new));
 
         categories.forEach(registration::addRecipeCategories);
     }

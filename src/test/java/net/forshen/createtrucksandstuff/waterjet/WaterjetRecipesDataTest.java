@@ -24,7 +24,7 @@ class WaterjetRecipesDataTest {
     private static final Pattern MAKES_FENDER =
         Pattern.compile("\"id\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"");
     private static final Pattern FROM_TWIN =
-        Pattern.compile("\"ingredients\":\\[\\{\"item\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"}]");
+        Pattern.compile("\"ingredient\":\\{\"item\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"}");
 
     @Test
     void everyCutTakesWaterAndTime() throws IOException {

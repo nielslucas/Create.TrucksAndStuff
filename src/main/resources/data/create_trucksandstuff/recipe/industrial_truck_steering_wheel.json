@@ -1,8 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    {"item": "create_trucksandstuff:truck_steering_wheel"}
-  ],
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:truck_steering_wheel"},
   "result": {"id": "create_trucksandstuff:industrial_truck_steering_wheel", "count": 1}
 }

@@ -1,8 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    {"item": "create_trucksandstuff:truck_exhaust_pipe"}
-  ],
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:truck_exhaust_pipe"},
   "result": {"id": "create_trucksandstuff:industrial_truck_exhaust_pipe", "count": 1}
 }
