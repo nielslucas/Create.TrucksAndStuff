@@ -2,10 +2,10 @@
   "type": "create:item_application",
   "ingredients": [
     {
-      "item": "create:andesite_casing"
+      "tag": "c:stripped_woods"
     },
     {
-      "tag": "c:plates/steel"
+      "tag": "c:ingots/steel"
     }
   ],
   "results": [
