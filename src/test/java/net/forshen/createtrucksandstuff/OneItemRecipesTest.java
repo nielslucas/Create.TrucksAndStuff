@@ -54,6 +54,18 @@ class OneItemRecipesTest {
         }
     }
 
+    // in the grid these already turn into their connected twins, so the Stonecutter swaps them to Industrial and back
+    @Test
+    void stairsAndSlabsTurnIndustrialInTheStonecutter() throws IOException {
+        for (String light : List.of("truck_casing_stairs", "truck_casing_stairs_connected", "truck_casing_slab",
+            "truck_casing_slab_connected")) {
+            String industrial = "industrial_" + light;
+
+            assertCutsInto(RECIPES.resolve(industrial + "_from_" + light + "_stonecutting.json"), light, industrial);
+            assertCutsInto(RECIPES.resolve(light + "_from_" + industrial + "_stonecutting.json"), industrial, light);
+        }
+    }
+
     // the grille comes first and goes into the block (see WaterjetRecipesDataTest and WeldingRecipesDataTest)
     @Test
     void noGrilleComesOutOfItsBlock() {
@@ -75,6 +87,14 @@ class OneItemRecipesTest {
         assertEquals("create_trucksandstuff:" + ingredient, oneItem.group(1), recipe.toString());
         assertTrue(resultMatcher.find(), recipe + " has a result");
         assertEquals("create_trucksandstuff:" + result, resultMatcher.group(1), recipe.toString());
+    }
+
+    private static void assertCutsInto(Path recipe, String ingredient, String result) throws IOException {
+        String expected = "{\"type\":\"minecraft:stonecutting\",\"ingredient\":{"
+            + "\"item\":\"create_trucksandstuff:" + ingredient
+            + "\"},\"result\":{\"id\":\"create_trucksandstuff:" + result + "\",\"count\":1}}";
+
+        assertEquals(expected, read(recipe), recipe.toString());
     }
 
     private static List<Path> recipes() throws IOException {

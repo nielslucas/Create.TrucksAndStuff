@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(8, cuts.size());
+        assertEquals(9, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -67,11 +67,14 @@ class WaterjetRecipesDataTest {
     // without a filter the Waterjet does the first cut by name: a Truck Casing must still become a fender
     @Test
     void theSaddleAndItsKingpinAreCutFromOneCasing() throws IOException {
-        String text = read(CUTS.resolve("truck_saddle.json"));
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "truck_saddle.json"));
 
-        assertTrue(text.contains("{\"item\":\"create_trucksandstuff:truck_casing\"}"));
-        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_saddle\"},"
-            + "{\"id\":\"create_trucksandstuff:truck_kingpin\"}]"));
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "truck_casing\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix + "truck_saddle\"},"
+                + "{\"id\":\"create_trucksandstuff:" + prefix + "truck_kingpin\"}]"));
+        }
+
         assertTrue("truck_fender_full_block".compareTo("truck_saddle") < 0);
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_saddle.json")));
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_kingpin.json")));

@@ -1,0 +1,303 @@
+// Builds the recipe book (docs/recipe-book) from the mod's own recipes, texts, models and ponder schematics.
+// Run it from the mod's root folder after a recipe, model or ponder changed: node docs/recipe-book/maker/build.js
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const MOD = 'create_trucksandstuff';
+const HERE = 'docs/recipe-book/';
+const IMAGES = HERE + 'images/';
+const JAVA = 'src/main/java/net/forshen/createtrucksandstuff/ponder';
+const RECIPES = `src/main/resources/data/${MOD}/recipe`;
+
+// what stands for a tag in the pictures, and what it is called
+const TAGS = {
+  'c:plates/steel': [MOD + ':steel_sheet', 'Steel Sheet'],
+  'c:plates/copper': ['create:copper_sheet', 'Copper Sheet'],
+  'c:ingots/iron': ['minecraft:iron_ingot', 'Iron Ingot'],
+  'c:ingots/steel': [MOD + ':steel_ingot', 'Steel Ingot'],
+  'minecraft:coals': ['minecraft:coal', 'Coal or Charcoal'],
+  'minecraft:planks': ['minecraft:oak_planks', 'Planks (any wood)'],
+  'minecraft:wooden_slabs': ['minecraft:oak_slab', 'Wooden Slab (any wood)'],
+};
+const FLUIDS = { 'minecraft:water': ['texture:block/water_still', 'Water'], 'minecraft:lava': ['texture:block/lava_still', 'Lava'] };
+const MACHINES = {
+  'minecraft:crafting_shaped': ['minecraft:crafting_table', 'Crafting Table'],
+  'minecraft:crafting_shapeless': ['minecraft:crafting_table', 'Crafting Table'],
+  'minecraft:stonecutting': ['minecraft:stonecutter', 'Stonecutter'],
+  'create:mixing': ['create:mechanical_mixer', 'Mechanical Mixer'],
+  'create:pressing': ['create:mechanical_press', 'Mechanical Press'],
+  'create:item_application': [null, 'By hand, on the placed block'],
+  [MOD + ':waterjet_cutting']: [MOD + ':waterjet', 'Waterjet'],
+  [MOD + ':welding']: [MOD + ':welder', 'Welder'],
+};
+const GROUPS = [
+  ['Materials', 'steel_ingot steel_sheet truck_casing truck_casing_stairs truck_casing_stairs_connected truck_casing_slab truck_casing_slab_connected'],
+  ['Machines', 'waterjet cutting_table welder welding_table'],
+  ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
+  ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],
+  ['Load Floor', 'truck_flatbed truck_steel_deck truck_steel_deck_corner truck_steel_deck_step truck_steel_deck_raised_step cargo_pallet'],
+  ['Cab', 'truck_body_panel smooth_truck_body_panel truck_cab_door truck_glass_pane truck_glass_edge_pane truck_steering_wheel'],
+  ['Front and Exhaust', 'truck_grille truck_grille_block truck_bull_bar truck_exhaust_pipe'],
+  ['Depot', 'truck_depot'],
+].map(([name, items]) => ({ name, items: items.split(' ') }));
+
+const plainLook = id => id.replace(/industrial_|smooth_|_connected/g, '');
+const own = item => `${MOD}:${item}`;
+const files = folder => fs.readdirSync(folder, { withFileTypes: true })
+  .flatMap(entry => entry.isDirectory() ? files(path.join(folder, entry.name)) : [path.join(folder, entry.name)]);
+const lang = JSON.parse(fs.readFileSync(`src/main/resources/assets/${MOD}/lang/en_us.json`, 'utf8'));
+
+function ingredient(json) {
+  if (typeof json === 'string') return json.startsWith('#') ? ingredient({ tag: json.slice(1) }) : { id: json, count: 1 };
+
+  if (json.tag) {
+    if (!TAGS[json.tag]) throw new Error(`Unknown tag: ${json.tag}. Add it to TAGS.`);
+
+    return { id: TAGS[json.tag][0], label: TAGS[json.tag][1], count: 1 };
+  }
+
+  const fluid = json.fluid || (json.amount && json.id);
+
+  if (fluid) {
+    if (!FLUIDS[fluid]) throw new Error(`Unknown fluid: ${fluid}. Add it to FLUIDS.`);
+
+    return { id: FLUIDS[fluid][0], label: FLUIDS[fluid][1], amount: json.amount };
+  }
+
+  return { id: json.item || json.id, count: 1 };
+}
+
+const recipes = files(RECIPES).filter(file => file.endsWith('.json')).sort().map(file => {
+  const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+
+  if (!MACHINES[json.type]) throw new Error(`Unknown recipe type: ${json.type} in ${file}. Add it to MACHINES.`);
+
+  const recipe = { file: path.relative(RECIPES, file).replace(/\\/g, '/'), type: json.type, inputs: [], grid: null };
+  const add = part => {
+    const same = recipe.inputs.find(input => input.id === part.id && input.label === part.label && !part.amount);
+
+    if (same) same.count++;
+    else recipe.inputs.push({ ...part });
+  };
+
+  if (json.pattern) {
+    recipe.grid = Array(9).fill(null);
+    json.pattern.forEach((row, y) => [...row].forEach((key, x) => {
+      if (key === ' ') return;
+
+      recipe.grid[y * 3 + x] = ingredient(json.key[key]);
+      add(recipe.grid[y * 3 + x]);
+    }));
+  } else {
+    (json.ingredients || [json.ingredient]).map(ingredient).forEach(add);
+  }
+
+  if (json.type === 'minecraft:crafting_shapeless') {
+    recipe.grid = Array(9).fill(null);
+    json.ingredients.map(ingredient).forEach((part, slot) => { recipe.grid[slot] = part; });
+  }
+
+  recipe.outputs = [].concat(json.results || json.result).map(result => ({ id: result.id, count: result.count || 1 }));
+  recipe.heated = json.heat_requirement === 'heated';
+  // one item into its Industrial, connected or smooth look and back
+  recipe.isSwap = recipe.inputs.length === 1 && recipe.inputs[0].count === 1 && recipe.outputs[0].count === 1
+    && plainLook(recipe.inputs[0].id) === plainLook(recipe.outputs[0].id);
+
+  return recipe;
+});
+
+const shown = new Set(GROUPS.flatMap(group => group.items).flatMap(item => [own(item), own('industrial_' + item)]));
+const missing = [...new Set(recipes.flatMap(recipe => recipe.outputs.map(output => output.id)))].filter(id => !shown.has(id));
+
+if (missing.length) throw new Error(`Not in a group yet: ${missing.join(', ')}. Add them to GROUPS.`);
+
+const ids = new Set(['create:blaze_burner', ...Object.values(MACHINES).map(machine => machine[0]).filter(Boolean)]);
+
+recipes.forEach(recipe => [...recipe.inputs, ...recipe.outputs].forEach(part => ids.add(part.id)));
+
+const scenes = readScenes();
+
+execFileSync('java', [HERE + 'maker/RecipeIcons.java', IMAGES, ...ids, ...new Set(scenes.map(scene => scene.struct))], { stdio: 'inherit' });
+
+const otherNames = Object.assign({}, ...JSON.parse(fs.readFileSync(IMAGES + 'names.json', 'utf8')));
+
+fs.unlinkSync(IMAGES + 'names.json');
+
+// ---------------------------------------------------------------- ponders
+
+// which scene opens from which items, read from the Java code that registers them
+function readScenes() {
+  const titles = {};
+
+  for (const file of files(JAVA)) {
+    const source = fs.readFileSync(file, 'utf8');
+    const className = path.basename(file, '.java');
+
+    for (const [, method, id] of source.matchAll(/static void (\w+)\(SceneBuilder[\s\S]*?scene\.title\("([^"]+)"/g)) titles[`${className}::${method}`] = id;
+  }
+
+  const found = new Map();
+  const plugin = fs.readFileSync(JAVA + '/TrucksAndStuffPonders.java', 'utf8');
+
+  for (const [, components, boards] of plugin.matchAll(/forComponents\(([\s\S]*?)\)\s*(\.addStoryBoard[\s\S]*?);/g)) {
+    const items = [...components.matchAll(/\w+\.([A-Z][A-Z_]+)/g)].map(match => match[1].replace(/_ITEM$/, '').toLowerCase());
+
+    for (const [, schematic, method] of boards.matchAll(/addStoryBoard\("([^"]+)",\s*(\w+::\w+)/g)) {
+      const id = titles[method];
+
+      if (!id) throw new Error(`No title found for ponder ${method}`);
+
+      if (!found.has(id)) {
+        const key = `${MOD}.ponder.${id}`;
+        const steps = [];
+
+        while (lang[`${key}.text_${steps.length + 1}`]) steps.push(lang[`${key}.text_${steps.length + 1}`]);
+
+        found.set(id, { id, anchor: id.replace('/', '-'), title: lang[`${key}.header`], steps, items: [], struct: `art/ponder/${schematic.replace('/', '_')}.struct` });
+      }
+
+      items.forEach(item => found.get(id).items.push(item));
+    }
+  }
+
+  return [...found.values()];
+}
+
+// ---------------------------------------------------------------- pages
+
+const escape = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const slug = text => text.toLowerCase().replace(/[^a-z]+/g, '-');
+const image = id => `images/${id.replace(/[:/]/g, '_')}.png`;
+
+function nameOf(id) {
+  const [namespace, name] = id.split(':');
+  const names = namespace === MOD ? lang : otherNames;
+
+  return names[`block.${namespace}.${name}`] || names[`item.${namespace}.${name}`] || name;
+}
+
+function summaryOf(item) {
+  return (lang[`block.${MOD}.${item}.tooltip.summary`] || lang[`item.${MOD}.${item}.tooltip.summary`] || '').replace(/_/g, '');
+}
+
+const pageOf = {};
+
+GROUPS.forEach(group => group.items.forEach(item => {
+  pageOf[own(item)] = pageOf[own('industrial_' + item)] = `${slug(group.name)}.html#${item}`;
+}));
+
+function slot(part, extraClass = '') {
+  if (!part) return '<span class="slot"></span>';
+
+  const name = part.label || nameOf(part.id);
+  const count = part.amount ? `<b>${part.amount} mB</b>` : part.count > 1 ? `<b>${part.count}</b>` : '';
+  const content = `<img src="${image(part.id)}" alt="${escape(name)}">${count}`;
+  const attributes = `class="slot ${extraClass}" data-name="${escape(name)}"`;
+
+  return pageOf[part.id] ? `<a ${attributes} href="${pageOf[part.id]}">${content}</a>` : `<span ${attributes} tabindex="0">${content}</span>`;
+}
+
+function recipeBlock(recipe) {
+  const [machineId, machineName] = MACHINES[recipe.type];
+  const inputs = recipe.grid
+    ? `<div class="grid">${recipe.grid.map(part => slot(part)).join('')}</div>`
+    : `<div class="row">${recipe.inputs.map(part => slot(part)).join('')}</div>`;
+  const words = recipe.inputs.map(part => `${part.amount ? part.amount + ' mB' : part.count + '×'} ${escape(part.label || nameOf(part.id))}`).join(', ');
+  const machineIcon = machineId ? `<img src="${image(machineId)}" alt="">` : '';
+  const heat = recipe.heated ? `<span class="heat"><img src="${image('create:blaze_burner')}" alt="">Heated</span>` : '';
+
+  return `<div class="recipe">
+  <p class="machine">${machineIcon}${machineName}${heat}</p>
+  <div class="craft">${inputs}<span class="arrow" aria-hidden="true"></span><div class="row">${recipe.outputs.map(part => slot(part, 'result')).join('')}</div></div>
+  <p class="words">${words}</p>
+</div>`;
+}
+
+function swapLine(recipe) {
+  const link = id => pageOf[id] ? `<a href="${pageOf[id]}">${escape(nameOf(id))}</a>` : escape(nameOf(id));
+
+  return `<li><img src="${image(recipe.inputs[0].id)}" alt="">${link(recipe.inputs[0].id)}<span class="small-arrow">→</span><img src="${image(recipe.outputs[0].id)}" alt="">${link(recipe.outputs[0].id)}<small>${MACHINES[recipe.type][1]}</small></li>`;
+}
+
+function itemSection(item) {
+  const looks = [own(item), own('industrial_' + item)].filter(id => ids.has(id));
+  const makes = recipe => recipe.outputs.some(output => looks.includes(output.id));
+  const uses = recipe => recipe.inputs.some(input => looks.includes(input.id));
+  const isIndustrial = recipe => recipe.outputs[0].id.includes(':industrial_') ? 1 : 0;
+  const made = recipes.filter(recipe => makes(recipe) && !recipe.isSwap).sort((a, b) => isIndustrial(a) - isIndustrial(b));
+  const swaps = recipes.filter(recipe => makes(recipe) && recipe.isSwap).sort((a, b) => a.type.localeCompare(b.type));
+  const usedIn = [...new Set(recipes.filter(recipe => uses(recipe) && !recipe.isSwap)
+    .flatMap(recipe => recipe.outputs.map(output => output.id.replace(':industrial_', ':'))))].filter(id => !looks.includes(id));
+  const ponders = scenes.filter(scene => scene.items.includes(item));
+  const summary = summaryOf(item);
+
+  return `<section class="item" id="${item}">
+  <header>
+    <div class="looks">${looks.map(id => `<figure><img src="${image(id)}" alt=""><figcaption>${id.includes(':industrial_') ? 'Industrial' : looks.length > 1 ? 'Regular' : ''}</figcaption></figure>`).join('')}</div>
+    <div><h2>${escape(nameOf(own(item)))}</h2>${summary ? `<p class="summary">${escape(summary)}</p>` : ''}</div>
+  </header>
+  ${made.length ? `<div class="recipes">${made.map(recipeBlock).join('')}</div>` : swaps.length ? '' : '<p class="none">No recipe of its own.</p>'}
+  ${swaps.length ? `<h3>Swap</h3><ul class="swaps">${swaps.map(swapLine).join('')}</ul>` : ''}
+  ${usedIn.length ? `<h3>Used in</h3><ul class="links">${usedIn.map(id => `<li><a href="${pageOf[id]}"><img src="${image(id)}" alt="">${escape(nameOf(id))}</a></li>`).join('')}</ul>` : ''}
+  ${ponders.length ? `<h3>Ponder</h3><ul class="links">${ponders.map(scene => `<li><a href="ponder.html#${scene.anchor}">${escape(scene.title)}</a></li>`).join('')}</ul>` : ''}
+</section>`;
+}
+
+function sceneSection(scene) {
+  const file = path.basename(scene.struct, '.struct');
+  const items = [...new Set(scene.items)].filter(item => pageOf[own(item)]);
+
+  return `<section class="item scene" id="${scene.anchor}">
+  <h2>${escape(scene.title)}</h2>
+  <img class="stage" src="images/${file}.png" alt="The scene of this ponder">
+  <ol>${scene.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
+  <h3>Opens from</h3>
+  <ul class="links">${items.map(item => `<li><a href="${pageOf[own(item)]}"><img src="${image(own(item))}" alt="">${escape(nameOf(own(item)))}</a></li>`).join('')}</ul>
+</section>`;
+}
+
+function menu(currentPage) {
+  const block = (name, page, links) => `<details${page === currentPage ? ' open' : ''}><summary>${name}</summary><ul>${links.map(([href, text]) => `<li><a href="${href}">${escape(text)}</a></li>`).join('')}</ul></details>`;
+
+  return GROUPS.map(group => block(group.name, slug(group.name) + '.html', group.items.map(item => [pageOf[own(item)], nameOf(own(item))]))).join('')
+    + block('Ponder', 'ponder.html', scenes.map(scene => ['ponder.html#' + scene.anchor, scene.title]));
+}
+
+function writePage(file, title, content) {
+  fs.writeFileSync(HERE + file, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} - Trucks &amp; Stuff Recipe Book</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<nav>
+  <a class="home" href="index.html">Trucks &amp; Stuff<small>Recipe Book</small></a>
+  <input id="search" type="search" placeholder="Search for an item" aria-label="Search for an item">
+  <div id="menu">${menu(file)}</div>
+  <p id="nothing" hidden>Nothing found.</p>
+</nav>
+<main>
+<h1>${title}</h1>
+${content}
+</main>
+<script src="book.js"></script>
+</body>
+</html>
+`);
+}
+
+const tile = (href, picture, name) => `<li><a href="${href}"><img src="${picture}" alt="">${escape(name)}</a></li>`;
+
+for (const group of GROUPS) writePage(slug(group.name) + '.html', group.name, group.items.map(itemSection).join('\n'));
+
+writePage('ponder.html', 'Ponder', scenes.map(sceneSection).join('\n'));
+writePage('index.html', 'All Recipes', GROUPS.map(group => `<h2 class="group"><a href="${slug(group.name)}.html">${group.name}</a></h2>
+<ul class="tiles">${group.items.map(item => tile(pageOf[own(item)], image(own(item)), nameOf(own(item)))).join('')}</ul>`).join('\n')
+  + `<h2 class="group"><a href="ponder.html">Ponder</a></h2>
+<ul class="tiles wide">${scenes.map(scene => tile('ponder.html#' + scene.anchor, `images/${path.basename(scene.struct, '.struct')}.png`, scene.title)).join('')}</ul>`);
+
+console.log(`${recipes.length} recipes, ${Object.keys(pageOf).length / 2} items, ${scenes.length} ponders`);
