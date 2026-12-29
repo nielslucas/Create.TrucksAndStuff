@@ -26,16 +26,16 @@ const FLUIDS = { 'minecraft:water': ['texture:block/water_still', 'Water'], 'min
 const MACHINES = {
   'minecraft:crafting_shaped': ['minecraft:crafting_table', 'Crafting Table'],
   'minecraft:crafting_shapeless': ['minecraft:crafting_table', 'Crafting Table'],
-  'minecraft:stonecutting': ['minecraft:stonecutter', 'Stonecutter'],
   'create:mixing': ['create:mechanical_mixer', 'Mechanical Mixer'],
   'create:pressing': ['create:mechanical_press', 'Mechanical Press'],
   'create:item_application': [null, 'By hand, on the placed block'],
   [MOD + ':waterjet_cutting']: [MOD + ':waterjet', 'Waterjet'],
   [MOD + ':welding']: [MOD + ':welder', 'Welder'],
+  [MOD + ':fitting']: [MOD + ':fitting_table', 'Fitting Table'],
 };
 const GROUPS = [
   ['Materials', 'steel_ingot steel_sheet truck_casing truck_casing_stairs truck_casing_stairs_connected truck_casing_slab truck_casing_slab_connected'],
-  ['Machines', 'waterjet cutting_table welder welding_table'],
+  ['Machines', 'waterjet cutting_table welder welding_table fitting_table'],
   ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
   ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],
   ['Load Floor', 'truck_flatbed truck_steel_deck truck_steel_deck_corner truck_steel_deck_step truck_steel_deck_raised_step cargo_pallet'],

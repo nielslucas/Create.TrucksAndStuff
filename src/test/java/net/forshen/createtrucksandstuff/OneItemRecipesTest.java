@@ -17,34 +17,54 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Recipes of one item in the crafting grid turn a block into its twin (light into Industrial, stairs and slabs into
- * connected ones). The grid can only show one result for one item, so no two of them may start from the same item.
+ * Everything that turns one item into another is made at the Fitting Table: parts cut from a casing or deck, and
+ * swaps between twins (light and Industrial, plain and connected). Its menu shows every result of an item.
  */
 class OneItemRecipesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
-    private static final Pattern ONE_ITEM =
-        Pattern.compile("\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{\"item\":\"([^\"]+)\"}]");
-    private static final Pattern RESULT = Pattern.compile("\"result\":\\{\"id\":\"([^\"]+)\"");
+    private static final Pattern FITTING = Pattern.compile("\\{\"type\":\"create_trucksandstuff:fitting\","
+        + "\"ingredient\":\\{\"item\":\"([^\"]+)\"},\"result\":\\{\"id\":\"([^\"]+)\",\"count\":\\d+}}");
+    private static final Pattern ONE_ITEM_ELSEWHERE = Pattern.compile(
+        "\"type\":\"minecraft:stonecutting\"|\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{[^}]*}]");
+    private static final int FITTING_RECIPES = 84;
 
     @Test
-    void noItemMakesTwoThings() throws IOException {
-        Map<String, Path> recipeByIngredient = new HashMap<>();
+    void oneItemRecipesAreAtTheFittingTable() throws IOException {
+        int fittingRecipes = 0;
 
         for (Path recipe : recipes()) {
-            Matcher matcher = ONE_ITEM.matcher(read(recipe));
+            String text = read(recipe);
 
-            if (!matcher.find()) {
+            assertFalse(ONE_ITEM_ELSEWHERE.matcher(text).find(), recipe + " belongs at the Fitting Table");
+
+            if (FITTING.matcher(text).matches()) {
+                fittingRecipes++;
+            }
+        }
+
+        assertEquals(FITTING_RECIPES, fittingRecipes);
+    }
+
+    @Test
+    void noItemMakesTheSameThingTwice() throws IOException {
+        Map<String, Path> recipeByItems = new HashMap<>();
+
+        for (Path recipe : recipes()) {
+            Matcher matcher = FITTING.matcher(read(recipe));
+
+            if (!matcher.matches()) {
                 continue;
             }
 
-            Path earlier = recipeByIngredient.put(matcher.group(1), recipe);
+            String items = matcher.group(1) + " into " + matcher.group(2);
+            Path earlier = recipeByItems.put(items, recipe);
 
-            assertNull(earlier, matcher.group(1) + " is used by " + earlier + " and " + recipe);
+            assertNull(earlier, items + " is made by " + earlier + " and " + recipe);
         }
     }
 
     @Test
-    void connectedStairsAndSlabsCraftBothWays() throws IOException {
+    void connectedStairsAndSlabsTurnBothWays() throws IOException {
         for (String plain : List.of("truck_casing_stairs", "industrial_truck_casing_stairs", "truck_casing_slab",
             "industrial_truck_casing_slab")) {
             String connected = plain + "_connected";
@@ -54,15 +74,14 @@ class OneItemRecipesTest {
         }
     }
 
-    // in the grid these already turn into their connected twins, so the Stonecutter swaps them to Industrial and back
     @Test
-    void stairsAndSlabsTurnIndustrialInTheStonecutter() throws IOException {
+    void stairsAndSlabsTurnIndustrialAndBack() throws IOException {
         for (String light : List.of("truck_casing_stairs", "truck_casing_stairs_connected", "truck_casing_slab",
             "truck_casing_slab_connected")) {
             String industrial = "industrial_" + light;
 
-            assertCutsInto(RECIPES.resolve(industrial + "_from_" + light + "_stonecutting.json"), light, industrial);
-            assertCutsInto(RECIPES.resolve(light + "_from_" + industrial + "_stonecutting.json"), industrial, light);
+            assertTurnsInto(RECIPES.resolve(industrial + "_from_" + light + ".json"), light, industrial);
+            assertTurnsInto(RECIPES.resolve(light + "_from_" + industrial + ".json"), industrial, light);
         }
     }
 
@@ -79,22 +98,11 @@ class OneItemRecipesTest {
     }
 
     private static void assertTurnsInto(Path recipe, String ingredient, String result) throws IOException {
-        String text = read(recipe);
-        Matcher oneItem = ONE_ITEM.matcher(text);
-        Matcher resultMatcher = RESULT.matcher(text);
+        Matcher matcher = FITTING.matcher(read(recipe));
 
-        assertTrue(oneItem.find(), recipe + " is a one-item recipe");
-        assertEquals("create_trucksandstuff:" + ingredient, oneItem.group(1), recipe.toString());
-        assertTrue(resultMatcher.find(), recipe + " has a result");
-        assertEquals("create_trucksandstuff:" + result, resultMatcher.group(1), recipe.toString());
-    }
-
-    private static void assertCutsInto(Path recipe, String ingredient, String result) throws IOException {
-        String expected = "{\"type\":\"minecraft:stonecutting\",\"ingredient\":{"
-            + "\"item\":\"create_trucksandstuff:" + ingredient
-            + "\"},\"result\":{\"id\":\"create_trucksandstuff:" + result + "\",\"count\":1}}";
-
-        assertEquals(expected, read(recipe), recipe.toString());
+        assertTrue(matcher.matches(), recipe + " is made at the Fitting Table");
+        assertEquals("create_trucksandstuff:" + ingredient, matcher.group(1), recipe.toString());
+        assertEquals("create_trucksandstuff:" + result, matcher.group(2), recipe.toString());
     }
 
     private static List<Path> recipes() throws IOException {

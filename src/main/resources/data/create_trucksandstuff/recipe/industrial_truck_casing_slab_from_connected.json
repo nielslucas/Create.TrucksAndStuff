@@ -1,8 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    {"item": "create_trucksandstuff:industrial_truck_casing_slab_connected"}
-  ],
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_truck_casing_slab_connected"},
   "result": {"id": "create_trucksandstuff:industrial_truck_casing_slab", "count": 1}
 }

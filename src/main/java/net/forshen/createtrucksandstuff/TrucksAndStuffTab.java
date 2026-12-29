@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
+import net.forshen.createtrucksandstuff.fitting.FittingTables;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.material.TruckMaterials;
@@ -36,6 +37,7 @@ public final class TrucksAndStuffTab {
                 output.accept(Waterjets.CUTTING_TABLE_ITEM.get());
                 output.accept(Welders.WELDER_ITEM.get());
                 output.accept(Welders.WELDING_TABLE_ITEM.get());
+                output.accept(FittingTables.FITTING_TABLE_ITEM.get());
                 acceptLight(output, TruckFrames.PARTS);
                 output.accept(CargoPallets.CARGO_PALLET_ITEM.get());
                 acceptLight(output, TruckExhausts.PARTS);

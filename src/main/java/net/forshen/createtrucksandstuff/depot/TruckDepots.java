@@ -58,7 +58,7 @@ public final class TruckDepots {
         BODY_PARTS.register("truck_casing_slab_connected", () -> new ConnectedTruckCasingSlabBlock(casingProperties()));
 
     // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
-    // block, cut from a Truck Casing in the stonecutter; only the textures differ (see the models)
+    // block, cut from a Truck Casing at the Fitting Table; only the textures differ (see the models)
     public static final TruckPart<TruckBodyPanelBlock> TRUCK_BODY_PANEL =
         BODY_PARTS.register("truck_body_panel", () -> new TruckBodyPanelBlock(casingProperties().noOcclusion()));
     // plain steel on both sides

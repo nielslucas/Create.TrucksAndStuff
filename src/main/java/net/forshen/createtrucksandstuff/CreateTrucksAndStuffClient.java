@@ -27,6 +27,8 @@ import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
 import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
+import net.forshen.createtrucksandstuff.fitting.FittingTables;
+import net.forshen.createtrucksandstuff.fitting.client.FittingTableScreen;
 import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
@@ -51,6 +53,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -104,6 +107,7 @@ public final class CreateTrucksAndStuffClient {
         WelderPartials.init();
         modEventBus.addListener(CreateTrucksAndStuffClient::onClientSetup);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterRenderers);
+        modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterMenuScreens);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterClientExtensions);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
@@ -151,6 +155,10 @@ public final class CreateTrucksAndStuffClient {
 
     private static ResourceLocation modResource(String path) {
         return ResourceLocation.fromNamespaceAndPath(CreateTrucksAndStuff.MOD_ID, path);
+    }
+
+    private static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(FittingTables.MENU.get(), FittingTableScreen::new);
     }
 
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {

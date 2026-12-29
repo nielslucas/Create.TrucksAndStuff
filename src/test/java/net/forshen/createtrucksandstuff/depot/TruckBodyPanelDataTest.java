@@ -128,11 +128,11 @@ class TruckBodyPanelDataTest {
     }
 
     @Test
-    void stonecutterMakesEightOfEveryKindFromOneCasing() throws IOException {
+    void fittingTableMakesEightOfEveryKindFromOneCasing() throws IOException {
         for (String panel : PANELS.keySet()) {
             String recipe = Files.readString(DATA.resolve("create_trucksandstuff/recipe/" + panel + ".json"));
 
-            assertTrue(recipe.contains("\"minecraft:stonecutting\""), panel);
+            assertTrue(recipe.contains("\"create_trucksandstuff:fitting\""), panel);
             assertTrue(recipe.contains("\"item\": \"create_trucksandstuff:truck_casing\""), panel);
             assertTrue(recipe.contains("\"id\": \"create_trucksandstuff:" + panel + "\""), panel);
             assertTrue(recipe.contains("\"count\": 8"), panel);
@@ -141,7 +141,7 @@ class TruckBodyPanelDataTest {
 
     // a panel of the wrong kind is cut into the other kind, one for one
     @Test
-    void stonecutterTurnsOneKindIntoAnother() throws IOException {
+    void fittingTableTurnsOneKindIntoAnother() throws IOException {
         for (String panel : PANELS.keySet()) {
             for (String other : PANELS.keySet()) {
                 if (other.equals(panel)) {
@@ -150,7 +150,7 @@ class TruckBodyPanelDataTest {
 
                 String recipe = Files.readString(DATA.resolve("create_trucksandstuff/recipe/" + panel + "_from_" + other + ".json"));
 
-                assertTrue(recipe.contains("\"minecraft:stonecutting\""), panel + " from " + other);
+                assertTrue(recipe.contains("\"create_trucksandstuff:fitting\""), panel + " from " + other);
                 assertTrue(recipe.contains("\"item\": \"create_trucksandstuff:" + other + "\""), panel + " from " + other);
                 assertTrue(recipe.contains("\"id\": \"create_trucksandstuff:" + panel + "\""), panel + " from " + other);
                 assertTrue(recipe.contains("\"count\": 1"), panel + " from " + other);
