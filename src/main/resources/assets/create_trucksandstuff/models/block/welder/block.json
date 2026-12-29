@@ -1,0 +1,22 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "create_trucksandstuff:block/truck_casing",
+    "sheet": "create_trucksandstuff:block/waterjet",
+    "steel": "create_trucksandstuff:block/truck_casing",
+    "copper": "minecraft:block/cut_copper"
+  },
+  "elements": [
+    {"name": "lid below", "from": [2,0,2], "to": [14,2,14], "faces": {"up": {"uv": [2,2,14,4], "texture": "#steel"}, "down": {"uv": [2,2,14,14], "texture": "#steel"}, "north": {"uv": [2,2,14,4], "texture": "#steel"}, "south": {"uv": [2,2,14,4], "texture": "#steel"}, "east": {"uv": [2,2,14,4], "texture": "#steel"}, "west": {"uv": [2,2,14,4], "texture": "#steel"}}},
+    {"name": "lower band", "from": [0,2,0], "to": [16,4,16], "faces": {"north": {"uv": [0,5,8,6], "texture": "#sheet"}, "south": {"uv": [0,5,8,6], "texture": "#sheet"}, "east": {"uv": [0,5,8,6], "texture": "#sheet"}, "west": {"uv": [0,5,8,6], "texture": "#sheet"}, "up": {"uv": [8,8,16,16], "texture": "#sheet"}, "down": {"uv": [8,8,16,16], "texture": "#sheet"}}},
+    {"name": "drum", "from": [3,4,3], "to": [13,12,13], "faces": {"up": {"uv": [3,3,13,11], "texture": "#steel"}, "down": {"uv": [3,3,13,11], "texture": "#steel"}, "north": {"uv": [3,3,13,11], "texture": "#steel"}, "south": {"uv": [3,3,13,11], "texture": "#steel"}, "east": {"uv": [3,3,13,11], "texture": "#steel"}, "west": {"uv": [3,3,13,11], "texture": "#steel"}}},
+    {"name": "post", "from": [0,4,0], "to": [1.6,12,1.6], "faces": {"up": {"uv": [1,2,2.6,14], "texture": "#steel"}, "down": {"uv": [1,2,2.6,14], "texture": "#steel"}, "north": {"uv": [1,2,2.6,14], "texture": "#steel"}, "south": {"uv": [1,2,2.6,14], "texture": "#steel"}, "east": {"uv": [1,2,2.6,14], "texture": "#steel"}, "west": {"uv": [1,2,2.6,14], "texture": "#steel"}}},
+    {"name": "post", "from": [0,4,14.4], "to": [1.6,12,16], "faces": {"up": {"uv": [1,2,2.6,14], "texture": "#steel"}, "down": {"uv": [1,2,2.6,14], "texture": "#steel"}, "north": {"uv": [1,2,2.6,14], "texture": "#steel"}, "south": {"uv": [1,2,2.6,14], "texture": "#steel"}, "east": {"uv": [1,2,2.6,14], "texture": "#steel"}, "west": {"uv": [1,2,2.6,14], "texture": "#steel"}}},
+    {"name": "post", "from": [14.4,4,0], "to": [16,12,1.6], "faces": {"up": {"uv": [1,2,2.6,14], "texture": "#steel"}, "down": {"uv": [1,2,2.6,14], "texture": "#steel"}, "north": {"uv": [1,2,2.6,14], "texture": "#steel"}, "south": {"uv": [1,2,2.6,14], "texture": "#steel"}, "east": {"uv": [1,2,2.6,14], "texture": "#steel"}, "west": {"uv": [1,2,2.6,14], "texture": "#steel"}}},
+    {"name": "post", "from": [14.4,4,14.4], "to": [16,12,16], "faces": {"up": {"uv": [1,2,2.6,14], "texture": "#steel"}, "down": {"uv": [1,2,2.6,14], "texture": "#steel"}, "north": {"uv": [1,2,2.6,14], "texture": "#steel"}, "south": {"uv": [1,2,2.6,14], "texture": "#steel"}, "east": {"uv": [1,2,2.6,14], "texture": "#steel"}, "west": {"uv": [1,2,2.6,14], "texture": "#steel"}}},
+    {"name": "middle band", "from": [0,12,0], "to": [16,14,16], "faces": {"north": {"uv": [0,5,8,6], "texture": "#sheet"}, "south": {"uv": [0,5,8,6], "texture": "#sheet"}, "east": {"uv": [0,5,8,6], "texture": "#sheet"}, "west": {"uv": [0,5,8,6], "texture": "#sheet"}, "up": {"uv": [8,8,16,16], "texture": "#sheet"}, "down": {"uv": [8,8,16,16], "texture": "#sheet"}}},
+    {"name": "tank foot", "from": [1,14,1], "to": [15,16,15], "faces": {"up": {"uv": [1,1,15,15], "texture": "#steel"}, "down": {"uv": [1,0,15,2], "texture": "#steel"}, "north": {"uv": [1,0,15,2], "texture": "#steel"}, "south": {"uv": [1,0,15,2], "texture": "#steel"}, "east": {"uv": [1,0,15,2], "texture": "#steel"}, "west": {"uv": [1,0,15,2], "texture": "#steel"}}},
+    {"name": "torch base", "from": [5,-2,5], "to": [11,0,11], "faces": {"down": {"uv": [4,4,10,10], "texture": "#copper"}, "north": {"uv": [4,4,10,6], "texture": "#copper"}, "south": {"uv": [4,4,10,6], "texture": "#copper"}, "east": {"uv": [4,4,10,6], "texture": "#copper"}, "west": {"uv": [4,4,10,6], "texture": "#copper"}}}
+  ]
+}

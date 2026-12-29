@@ -1,0 +1,15 @@
+{
+  "textures": {
+    "particle": "create_trucksandstuff:block/truck_casing",
+    "steel": "create_trucksandstuff:block/truck_casing",
+    "frame": "create_trucksandstuff:block/truck_frame",
+    "copper": "minecraft:block/cut_copper",
+    "dark": "minecraft:block/blackstone"
+  },
+  "elements": [
+    {"name": "pole", "from": [7,-2,7], "to": [9,9,9], "faces": {"north": {"uv": [8,0,9,5.5], "texture": "#frame"}, "south": {"uv": [8,0,9,5.5], "texture": "#frame"}, "east": {"uv": [8,0,9,5.5], "texture": "#frame"}, "west": {"uv": [8,0,9,5.5], "texture": "#frame"}}},
+    {"name": "head", "from": [6,-5,6], "to": [10,-2,10], "faces": {"up": {"uv": [3,3,7,7], "texture": "#steel"}, "down": {"uv": [3,3,7,7], "texture": "#steel"}, "north": {"uv": [2.5,2.5,6.5,5.5], "texture": "#steel"}, "south": {"uv": [2.5,2.5,6.5,5.5], "texture": "#steel"}, "east": {"uv": [2.5,2.5,6.5,5.5], "texture": "#steel"}, "west": {"uv": [2.5,2.5,6.5,5.5], "texture": "#steel"}}},
+    {"name": "collar", "from": [6.5,-6.5,6.5], "to": [9.5,-5,9.5], "faces": {"down": {"uv": [5,5,8,8], "texture": "#copper"}, "north": {"uv": [5,5,8,6.5], "texture": "#copper"}, "south": {"uv": [5,5,8,6.5], "texture": "#copper"}, "east": {"uv": [5,5,8,6.5], "texture": "#copper"}, "west": {"uv": [5,5,8,6.5], "texture": "#copper"}}},
+    {"name": "tip", "from": [7.5,-8,7.5], "to": [8.5,-6.5,8.5], "faces": {"down": {"uv": [4,4,5,5], "texture": "#dark"}, "north": {"uv": [4,4,5,5.5], "texture": "#dark"}, "south": {"uv": [4,4,5,5.5], "texture": "#dark"}, "east": {"uv": [4,4,5,5.5], "texture": "#dark"}, "west": {"uv": [4,4,5,5.5], "texture": "#dark"}}}
+  ]
+}

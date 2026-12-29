@@ -1,0 +1,78 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures/block
+palette
+  l d4dbe0
+  m a9b3bb
+  a 656f79
+  n 77828c
+  h 535d67
+  k 3c444c
+  w eaeef1
+  C e3826c
+  D d67b5b
+  E c26b4c
+  F b26247
+  G 9a5038
+  H 904931
+  1 1f3f6e
+  2 28528a
+  3 3569a8
+  4 5c93cc
+end
+# rim (steel, then a copper lip) and the light slats of the grate in the middle
+image cutting_table_top.png
+grid
+lwllmllwllmllwlm
+wCCDCCDCCCDCCDFm
+lCnnnnnnnnnnnnGm
+lDnlmkklmkklmnGm
+mCnmnkkmnkkmnnFm
+lCnmnkkmnkkmnnGm
+lCnlmkklmkklmnGm
+wDnmnkkmnkkmnnGm
+lCnmnkkmnkkmnnFm
+lCnmnkkmnkkmnnGm
+mCnlmkklmkklmnGm
+lDnmnkkmnkkmnnGm
+lCnmnkkmnkkmnnFm
+wCnnnnnnnnnnnnGm
+lFGGFGGGFGGGFGHm
+mmmmmmmmmmmmmmmh
+end
+image cutting_table_tray.png
+grid
+CCDCCCDCCDCCCDCC
+CEDDEDDDEDDEDDEF
+DDEFEEDEEFEDEEDG
+CEDEEDEFEDEEFEDF
+DEEDEEDEEDEEDEEG
+CDEFEDEEDEFEDEDF
+FGFFGFFGFFGFFGFG
+GHGGHGGHGGHGGHGH
+CCDCCCDCCDCCCDCC
+CEDDEDDDEDDEDDEF
+DDEFEEDEEFEDEEDG
+CEDEEDEFEDEEFEDF
+DEEDEEDEEDEEDEEG
+CDEFEDEEDEFEDEDF
+FGFFGFFGFFGFFGFG
+GHGGHGGHGGHGGHGH
+end
+image cutting_table_water.png
+grid
+2222233222222222
+2233222222112222
+2342222211222233
+2222222222223422
+1122222332222222
+2222334222222112
+2222222222332222
+2112222222222222
+2222222112223322
+2233222222234222
+2342222222222222
+2222211222222211
+2222222223322222
+1122233222422222
+2222342222222112
+2222222221122222
+end

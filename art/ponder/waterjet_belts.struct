@@ -1,0 +1,58 @@
+# the Waterjet above a Cutting Table between two belts that run west, to the right of the screen
+out ../../src/main/resources/assets/create_trucksandstuff/ponder/waterjet/belts.nbt
+size 5 5 6
+palette
+  a minecraft:white_concrete
+  b minecraft:snow_block
+  L create:large_cogwheel[axis=z,waterlogged=false]
+  c create:cogwheel[axis=z,waterlogged=false]
+  k create:cogwheel[axis=y,waterlogged=false]
+  s create:shaft[axis=z,waterlogged=false]
+  v create:shaft[axis=y,waterlogged=false]
+  g create:gearbox[axis=x]
+  w create_trucksandstuff:waterjet[facing=north]
+  T create_trucksandstuff:waterjet_tank
+  x create:belt[casing=false,facing=west,part=start,slope=horizontal,waterlogged=false]
+  z create:belt[casing=false,facing=west,part=end,slope=horizontal,waterlogged=false]
+  d create_trucksandstuff:cutting_table[facing=down]
+end
+layer 0
+ababa
+babab
+ababa
+babab
+ababa
+...L.
+end
+layer 1
+.....
+.....
+zxdzx
+s.g.s
+s.s.s
+ccc.c
+end
+layer 2
+.....
+.....
+.....
+..v..
+.....
+.....
+end
+layer 3
+.....
+.....
+..w..
+..k..
+.....
+.....
+end
+layer 4
+.....
+.....
+..T..
+.....
+.....
+.....
+end

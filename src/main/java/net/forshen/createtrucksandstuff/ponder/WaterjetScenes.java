@@ -4,23 +4,23 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
-import com.simibubi.create.foundation.ponder.element.BeltItemElement;
 import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.machine.MachineTankBlockEntity;
+import net.forshen.createtrucksandstuff.waterjet.CuttingTableBlockEntity;
 import net.forshen.createtrucksandstuff.waterjet.WaterjetBlockEntity;
-import net.forshen.createtrucksandstuff.waterjet.WaterjetTankBlockEntity;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -34,9 +34,9 @@ final class WaterjetScenes {
     private static final int CUT_TICKS = 60;
     private static final int LONG_CUT_PROGRESS = 480;
     private static final int LONG_CUT_TICKS = 120;
-    private static final int BELT_LENGTH = 5;
-    // from the middle of the first belt block to the middle below the Waterjet
-    private static final int BELT_TICKS = 31;
+    private static final int BELT_LENGTH = 2;
+    // from the middle of the first belt block to the edge of the table
+    private static final int BELT_TICKS = 22;
     private static final int TANK_FILLS = 8;
     private static final int WATER_PER_FILL = 750;
 
@@ -47,25 +47,27 @@ final class WaterjetScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         BlockPos waterjet = util.grid().at(2, 3, 2);
         BlockPos tank = waterjet.above();
-        BlockPos depot = util.grid().at(2, 1, 2);
+        BlockPos table = util.grid().at(2, 1, 2);
         BlockPos pump = util.grid().at(2, 4, 3);
         BlockPos waterSource = util.grid().at(2, 1, 4);
         Vec3 waterjetSide = util.vector().blockSurface(waterjet, Direction.WEST);
-        Vec3 depotTop = util.vector().topOf(depot);
+        Vec3 tableTop = util.vector().topOf(table);
+        Vec3 tableSide = util.vector().blockSurface(table, Direction.WEST);
+        Vec3 filterSlot = util.vector().of(2.5, 1.7, 2);
 
         scene.title("waterjet/cutting", "Cutting Steel with the Waterjet");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.world().setBlock(tank, looseTank(), false);
-        fill(scene, waterSource);
+        fill(scene, waterSource, Fluids.WATER);
         scene.idle(10);
-        scene.world().showSection(util.select().position(depot), Direction.DOWN);
+        scene.world().showSection(util.select().position(table), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(waterjet), Direction.DOWN);
         scene.idle(15);
 
         scene.overlay().showText(70)
-            .text("The Waterjet cuts steel parts beneath it with a jet of water")
+            .text("The Waterjet cuts the items on a Cutting Table beneath it")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(waterjetSide);
@@ -77,7 +79,7 @@ final class WaterjetScenes {
         scene.effects().indicateSuccess(tank);
         scene.idle(5);
         scene.overlay().showText(70)
-            .text("A Fluid Tank on top becomes one with it and holds the water")
+            .text("A Fluid Tank on top becomes one with it and holds the water it needs")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(util.vector().blockSurface(tank, Direction.WEST));
@@ -92,7 +94,7 @@ final class WaterjetScenes {
         scene.idle(5);
         scene.world().showSection(util.select().fromTo(3, 1, 2, 3, 3, 2), Direction.WEST);
         scene.idle(10);
-        turnCuttingGears(scene, util);
+        turnMachineGears(scene, util);
         scene.world().propagatePipeChange(pump);
         scene.effects().indicateSuccess(waterjet);
         scene.overlay().showText(70)
@@ -103,7 +105,7 @@ final class WaterjetScenes {
 
         for (int fill = 0; fill < TANK_FILLS; fill++) {
             scene.idle(10);
-            scene.world().modifyBlockEntity(tank, WaterjetTankBlockEntity.class, waterjetTank -> waterjetTank.tank()
+            scene.world().modifyBlockEntity(tank, MachineTankBlockEntity.class, waterjetTank -> waterjetTank.tank()
                 .getPrimaryHandler().fill(new FluidStack(Fluids.WATER, WATER_PER_FILL), FluidAction.EXECUTE));
         }
 
@@ -115,55 +117,69 @@ final class WaterjetScenes {
 
         ItemStack casing = TruckDepots.TRUCK_CASING.light().toStack();
         ItemStack fullBlock = TruckFrames.TRUCK_FENDER_FULL_BLOCK.light().toStack();
-        ItemStack halfBlock = TruckFrames.TRUCK_FENDER_HALF_BLOCK.light().toStack();
 
-        scene.overlay().showText(60)
-            .text("Put a part on a Depot below it")
+        scene.overlay().showText(80)
+            .text("Throw the items on the table, or bring them with a funnel")
             .attachKeyFrame()
             .placeNearTarget()
-            .pointAt(util.vector().blockSurface(depot, Direction.WEST));
+            .pointAt(tableSide);
         scene.idle(20);
-        scene.overlay().showControls(depotTop, Pointing.RIGHT, 30).rightClick().withItem(casing);
+        scene.overlay().showControls(tableTop, Pointing.RIGHT, 30).withItem(casing);
         scene.idle(10);
-        scene.world().createItemOnBeltLike(depot, Direction.NORTH, casing);
-        scene.idle(20);
-        cut(scene, waterjet, depot, casing, fullBlock);
-        scene.overlay().showControls(depotTop, Pointing.RIGHT, 60).withItem(fullBlock);
-        scene.overlay().showText(70)
-            .text("Each cut turns it into the next part")
-            .attachKeyFrame()
-            .independent(20);
-        scene.idle(80);
+        layDown(scene, table, 0, casing);
+        scene.idle(60);
 
-        scene.overlay().showText(70)
-            .text("Some parts can be cut further: take it off and put it back")
+        scene.overlay().showText(80)
+            .text("Put the part you want to cut in the filter")
             .attachKeyFrame()
             .placeNearTarget()
-            .pointAt(util.vector().blockSurface(depot, Direction.WEST));
-        putBack(scene, depot, depotTop, fullBlock);
-        cut(scene, waterjet, depot, fullBlock, halfBlock);
-        scene.overlay().showControls(depotTop, Pointing.RIGHT, 60).withItem(halfBlock);
-        scene.idle(70);
+            .pointAt(filterSlot);
+        scene.overlay().showFilterSlotInput(filterSlot, Direction.NORTH, 80);
+        scene.idle(20);
+        scene.overlay().showControls(filterSlot, Pointing.DOWN, 40).rightClick().withItem(fullBlock);
+        scene.idle(10);
+        scene.world().setFilterData(util.select().position(table), CuttingTableBlockEntity.class, fullBlock);
+        scene.idle(60);
+
+        scene.world().modifyBlockEntity(waterjet, WaterjetBlockEntity.class,
+            machine -> machine.playCut(casing, CUT_PROGRESS));
+        scene.idle(CUT_TICKS);
+        finishOnTable(scene, table, fullBlock);
+        scene.idle(10);
+        scene.overlay().showControls(tableTop, Pointing.RIGHT, 60).withItem(fullBlock);
+        scene.overlay().showText(80)
+            .text("The finished part stays on the table until you, a funnel or a belt takes it")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(tableSide);
+        scene.idle(90);
+
+        scene.overlay().showText(70)
+            .text("Without a filter, the Waterjet cuts a random part it can make")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(filterSlot);
+        scene.idle(80);
         scene.markAsFinished();
     }
 
-    static void filter(SceneBuilder builder, SceneBuildingUtil util) {
+    static void belts(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         BlockPos waterjet = util.grid().at(2, 3, 2);
-        BlockPos beltStart = util.grid().at(4, 1, 2);
-        Vec3 waterjetSide = util.vector().blockSurface(waterjet, Direction.WEST);
-        Vec3 belowWaterjet = util.vector().topOf(2, 1, 2);
-        Vec3 filterSlot = util.vector().of(2.5, 3.8, 2);
+        BlockPos table = util.grid().at(2, 1, 2);
+        BlockPos beltIn = util.grid().at(4, 1, 2);
+        BlockPos beltOut = util.grid().at(1, 1, 2);
         ItemStack casing = TruckDepots.TRUCK_CASING.light().toStack();
-        ItemStack fullBlock = TruckFrames.TRUCK_FENDER_FULL_BLOCK.light().toStack();
         ItemStack fender = TruckFrames.TRUCK_FENDER.light().toStack();
 
-        scene.title("waterjet/filter", "Using the Waterjet above a Belt");
+        scene.title("waterjet/belts", "Using the Waterjet between Belts");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
-        scene.world().modifyBlockEntity(waterjet.above(), WaterjetTankBlockEntity.class, tank -> tank.tank()
+        scene.world().modifyBlockEntity(waterjet.above(), MachineTankBlockEntity.class, tank -> tank.tank()
             .getPrimaryHandler().fill(new FluidStack(Fluids.WATER, TANK_FILLS * WATER_PER_FILL), FluidAction.EXECUTE));
-        layBelt(scene, beltStart);
+        scene.world().setFilterData(util.select().position(table), CuttingTableBlockEntity.class, fender);
+        layBelt(scene, beltIn);
+        layBelt(scene, beltOut);
         turnBeltGears(scene, util);
         scene.idle(10);
         scene.world().showSection(util.select().position(3, 0, 5), Direction.UP);
@@ -175,41 +191,54 @@ final class WaterjetScenes {
         scene.idle(15);
 
         scene.overlay().showText(70)
-            .text("Above a belt, the Waterjet stops each part and cuts it one step")
+            .text("A belt that runs into the Cutting Table brings its items")
             .attachKeyFrame()
             .placeNearTarget()
-            .pointAt(waterjetSide);
+            .pointAt(util.vector().topOf(beltIn.west()));
         scene.idle(30);
-        cutOnBelt(scene, waterjet, beltStart, casing, fullBlock, CUT_PROGRESS, CUT_TICKS);
-        scene.overlay().showControls(belowWaterjet, Pointing.RIGHT, 30).withItem(fullBlock);
-        scene.idle(60);
+        scene.world().createItemOnBelt(beltIn, Direction.UP, casing);
+        scene.idle(BELT_TICKS);
+        scene.world().removeItemsFromBelt(beltIn.west());
+        layDown(scene, table, 0, casing);
+        scene.idle(40);
+
+        scene.overlay().showText(110)
+            .text("Several cuts in one go take as much time and water as the separate cuts together")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().blockSurface(waterjet, Direction.WEST));
+        scene.world().modifyBlockEntity(waterjet, WaterjetBlockEntity.class,
+            machine -> machine.playCut(casing, LONG_CUT_PROGRESS));
+        scene.idle(LONG_CUT_TICKS);
 
         scene.overlay().showText(80)
-            .text("Put a part in the filter to cut straight to that part")
+            .text("A belt that runs away from the table takes the finished parts along")
             .attachKeyFrame()
             .placeNearTarget()
-            .pointAt(filterSlot);
-        scene.overlay().showFilterSlotInput(filterSlot, Direction.NORTH, 80);
-        scene.idle(20);
-        scene.overlay().showControls(filterSlot, Pointing.DOWN, 40).rightClick().withItem(fender);
-        scene.idle(10);
-        scene.world().setFilterData(util.select().position(waterjet), WaterjetBlockEntity.class, fender);
-        scene.idle(60);
-        scene.overlay().showText(110)
-            .text("This takes as much time and water as the separate cuts together")
-            .placeNearTarget()
-            .pointAt(waterjetSide);
-        cutOnBelt(scene, waterjet, beltStart, casing, fender, LONG_CUT_PROGRESS, LONG_CUT_TICKS);
-        scene.overlay().showControls(belowWaterjet, Pointing.RIGHT, 40).withItem(fender);
-        scene.idle(60);
-
-        scene.overlay().showText(90)
-            .text("Without a filter, each Waterjet along the belt cuts one step further")
-            .colored(PonderPalette.BLUE)
-            .attachKeyFrame()
-            .independent(20);
-        scene.idle(100);
+            .pointAt(util.vector().topOf(beltOut));
+        finishOnTable(scene, table, fender);
+        scene.idle(5);
+        finishOnTable(scene, table, ItemStack.EMPTY);
+        scene.world().createItemOnBelt(beltOut, Direction.EAST, fender);
+        scene.idle(85);
         scene.markAsFinished();
+    }
+
+    /** Puts a stack in one of the table's slots for items that are still to be worked on. */
+    static void layDown(CreateSceneBuilder scene, BlockPos table, int slot, ItemStack stack) {
+        scene.world().modifyBlockEntity(table, BasinBlockEntity.class,
+            holder -> holder.getInputInventory().setStackInSlot(slot, stack.copy()));
+    }
+
+    /** Leaves only this part on the table. */
+    static void finishOnTable(CreateSceneBuilder scene, BlockPos table, ItemStack part) {
+        scene.world().modifyBlockEntity(table, BasinBlockEntity.class, holder -> {
+            for (int slot = 0; slot < holder.getInputInventory().getSlots(); slot++) {
+                holder.getInputInventory().setStackInSlot(slot, ItemStack.EMPTY);
+            }
+
+            holder.getOutputInventory().setStackInSlot(0, part.copy());
+        });
     }
 
     // a belt only works out its own length on a server
@@ -225,8 +254,8 @@ final class WaterjetScenes {
         }
     }
 
-    // the directions are those of the real machine
-    private static void turnCuttingGears(CreateSceneBuilder scene, SceneBuildingUtil util) {
+    // the directions are those of the real machine; the Welder stands among the same gears
+    static void turnMachineGears(CreateSceneBuilder scene, SceneBuildingUtil util) {
         scene.world().setKineticSpeed(util.select().position(4, 0, 5), SPEED / 2);
         scene.world().setKineticSpeed(util.select().fromTo(3, 1, 2, 3, 1, 5), -SPEED);
         scene.world().setKineticSpeed(util.select().fromTo(3, 2, 2, 3, 2, 3), SPEED);
@@ -242,49 +271,20 @@ final class WaterjetScenes {
 
         scene.world().setKineticSpeed(util.select().position(3, 0, 5), -SPEED / 2);
         scene.world().setKineticSpeed(util.select().layer(1), SPEED);
+        scene.world().setKineticSpeed(util.select().position(1, 1, 5), -SPEED);
         scene.world().setKineticSpeed(upright, -SPEED);
         scene.world().setKineticSpeed(util.select().position(2, 3, 2), SPEED);
     }
 
-    private static BlockState looseTank() {
+    static BlockState looseTank() {
         return AllBlocks.FLUID_TANK.getDefaultState()
             .setValue(FluidTankBlock.TOP, true)
             .setValue(FluidTankBlock.BOTTOM, true)
             .setValue(FluidTankBlock.SHAPE, FluidTankBlock.Shape.WINDOW);
     }
 
-    private static void fill(CreateSceneBuilder scene, BlockPos position) {
+    static void fill(CreateSceneBuilder scene, BlockPos position, Fluid fluid) {
         scene.world().modifyBlockEntity(position, FluidTankBlockEntity.class, tank -> tank.getTankInventory()
-            .fill(new FluidStack(Fluids.WATER, tank.getTankInventory().getCapacity()), FluidAction.EXECUTE));
-    }
-
-    private static void cut(CreateSceneBuilder scene, BlockPos waterjet, BlockPos depot, ItemStack item, ItemStack part) {
-        scene.world().modifyBlockEntity(waterjet, WaterjetBlockEntity.class,
-            machine -> machine.playCut(item, CUT_PROGRESS));
-        scene.idle(CUT_TICKS);
-        scene.world().removeItemsFromBelt(depot);
-        scene.world().createItemOnBeltLike(depot, Direction.UP, part);
-        scene.idle(10);
-    }
-
-    private static void putBack(CreateSceneBuilder scene, BlockPos depot, Vec3 depotTop, ItemStack part) {
-        scene.world().removeItemsFromBelt(depot);
-        scene.idle(15);
-        scene.overlay().showControls(depotTop, Pointing.RIGHT, 20).rightClick().withItem(part);
-        scene.idle(10);
-        scene.world().createItemOnBeltLike(depot, Direction.NORTH, part);
-        scene.idle(20);
-    }
-
-    private static void cutOnBelt(CreateSceneBuilder scene, BlockPos waterjet, BlockPos beltStart, ItemStack item,
-                                  ItemStack part, int progress, int ticks) {
-        ElementLink<BeltItemElement> onBelt = scene.world().createItemOnBelt(beltStart, Direction.UP, item);
-
-        scene.idle(BELT_TICKS);
-        scene.world().stallBeltItem(onBelt, true);
-        scene.world().modifyBlockEntity(waterjet, WaterjetBlockEntity.class, machine -> machine.playCut(item, progress));
-        scene.idle(ticks);
-        scene.world().changeBeltItemTo(onBelt, part);
-        scene.world().stallBeltItem(onBelt, false);
+            .fill(new FluidStack(fluid, tank.getTankInventory().getCapacity()), FluidAction.EXECUTE));
     }
 }

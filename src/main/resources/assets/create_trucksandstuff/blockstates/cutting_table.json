@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_trucksandstuff:block/cutting_table/block"
+    }
+  }
+}

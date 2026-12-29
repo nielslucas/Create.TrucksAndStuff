@@ -1,0 +1,32 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures/block
+palette
+  l d4dbe0
+  m a9b3bb
+  a 656f79
+  b 616b75
+  d 727d87
+  n 77828c
+  h 535d67
+  k 3c444c
+  K 2c3238
+  w eaeef1
+end
+image welding_table_top.png
+grid
+lwllmllwllmllwlm
+wnnnnnnnnnnnnnnm
+lnkkkaabkkkdddnm
+lnkKkabakKkdddnm
+mnkKkbaakKkdddnm
+lnkKkaabkKkdadnm
+lnkKkaaakKkaddnm
+wnkKkabdkKkabdnm
+lnkKkaddkKkaaanm
+lnkKkdddkKkbaanm
+mnkKkddakKkaabnm
+lnkKkdadkKkabanm
+lnkKkddakKkaaanm
+wnkkkdabkkkabanm
+lnnnnnnnnnnnnnnm
+mmmmmmmmmmmmmmmh
+end

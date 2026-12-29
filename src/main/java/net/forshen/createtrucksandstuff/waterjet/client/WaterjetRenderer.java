@@ -3,18 +3,15 @@ package net.forshen.createtrucksandstuff.waterjet.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
-import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
+import net.forshen.createtrucksandstuff.machine.client.MachineTankRenderer;
 import net.forshen.createtrucksandstuff.waterjet.WaterjetBlockEntity;
-import net.forshen.createtrucksandstuff.waterjet.WaterjetTankBlockEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
@@ -23,15 +20,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Draws the moving head, the water in the tank and the jet. The cogwheel is Flywheel's when that is on. */
 public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEntity> {
     private static final float PIXEL = 1 / 16F;
-    // the tank is the block above, drawn from here
-    private static final float WATER_SIDE = 1.6F * PIXEL;
-    private static final float WATER_BOTTOM = 17.95F * PIXEL;
-    private static final float WATER_HEIGHT = 9.85F * PIXEL;
     private static final FluidStack JET = new FluidStack(Fluids.WATER, 1);
     private static final float JET_RADIUS = 0.4F * PIXEL;
     // the end of the tip at rest
     private static final float TIP = -5 * PIXEL;
-    // the top of a belt or Depot, two blocks below
+    // the top of a Cutting Table, two blocks below
     private static final float JET_BOTTOM = -1.17F;
 
     public WaterjetRenderer(BlockEntityRendererProvider.Context context) {
@@ -47,20 +40,15 @@ public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEn
     protected void renderSafe(WaterjetBlockEntity waterjet, float partialTicks, PoseStack poseStack,
                               MultiBufferSource buffer, int light, int overlay) {
         super.renderSafe(waterjet, partialTicks, poseStack, buffer, light, overlay);
-        FilteringRenderer.renderOnBlockEntity(waterjet, partialTicks, poseStack, buffer, light, overlay);
 
         Vec3 head = waterjet.headOffset(partialTicks);
 
         renderPart(WaterjetPartials.CARRIAGE, new Vec3(head.x, 0, head.z), waterjet, poseStack, buffer, light);
         renderPart(WaterjetPartials.NOZZLE, head, waterjet, poseStack, buffer, light);
 
-        BlockPos above = waterjet.getBlockPos().above();
+        MachineTankRenderer.render(waterjet, partialTicks, poseStack, buffer, light);
 
-        if (waterjet.getLevel().getBlockEntity(above) instanceof WaterjetTankBlockEntity tank) {
-            renderWater(tank.tank().getPrimaryTank(), partialTicks, poseStack, buffer, light);
-        }
-
-        if (!waterjet.isJetOn(partialTicks)) {
+        if (!waterjet.isHeadDown(partialTicks)) {
             return;
         }
 
@@ -74,19 +62,6 @@ public class WaterjetRenderer extends KineticBlockEntityRenderer<WaterjetBlockEn
     @Override
     protected SuperByteBuffer getRotatedModel(WaterjetBlockEntity waterjet, BlockState state) {
         return CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state);
-    }
-
-    private static void renderWater(TankSegment tank, float partialTicks, PoseStack poseStack, MultiBufferSource buffer,
-                                    int light) {
-        FluidStack water = tank.getRenderedFluid();
-        float level = tank.getFluidLevel().getValue(partialTicks);
-
-        if (water.isEmpty() || level <= 0) {
-            return;
-        }
-
-        NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(water, WATER_SIDE, WATER_BOTTOM, WATER_SIDE,
-            1 - WATER_SIDE, WATER_BOTTOM + WATER_HEIGHT * level, 1 - WATER_SIDE, buffer, poseStack, light, false, true);
     }
 
     private static void renderPart(PartialModel part, Vec3 offset, WaterjetBlockEntity waterjet, PoseStack poseStack,

@@ -3,14 +3,12 @@
   "category": "misc",
   "pattern": [
     "G ",
-    "CP",
-    "D "
+    "CP"
   ],
   "key": {
     "G": {"item": "create:cogwheel"},
     "C": {"item": "create:copper_casing"},
-    "P": {"item": "create:fluid_pipe"},
-    "D": {"item": "minecraft:diamond"}
+    "P": {"item": "create:fluid_pipe"}
   },
   "result": {"id": "create_trucksandstuff:waterjet", "count": 1}
 }

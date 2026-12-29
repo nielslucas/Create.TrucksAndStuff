@@ -7,7 +7,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
-/** One cut of the Waterjet: an item and water in; the part it leaves first, the by-products after it. */
+/** One cut of the Waterjet: an item and water in, one or more parts out. */
 public class WaterjetCuttingRecipe extends StandardProcessingRecipe<SingleRecipeInput> {
     private static final int MAX_RESULTS = 4;
 

@@ -18,12 +18,37 @@ public final class CutPlanner {
     private CutPlanner() {
     }
 
-    /** The first cut of the item. */
-    public static <T, R> Optional<CutPlan<T, R>> oneStep(T item, Function<T, List<Cut<T, R>>> cutsOf, int tankSize) {
+    /** Every single cut of the item. One that leaves several parts counts once. */
+    public static <T, R> List<CutPlan<T, R>> singleCuts(T item, Function<T, List<Cut<T, R>>> cutsOf, int tankSize) {
+        Set<R> seen = new HashSet<>();
+
         return cutsOf.apply(item).stream()
-            .filter(cut -> cut.water() <= tankSize)
-            .findFirst()
-            .map(cut -> new CutPlan<>(List.of(cut)));
+            .filter(cut -> cut.water() <= tankSize && seen.add(cut.recipe()))
+            .map(cut -> new CutPlan<>(List.of(cut)))
+            .toList();
+    }
+
+    /** Every part that cuts can make of the item, the ones with the fewest cuts first and always in the same order. */
+    public static <T, R> List<T> partsOf(T item, Function<T, List<Cut<T, R>>> cutsOf) {
+        List<T> parts = new ArrayList<>();
+        Queue<T> toCut = new ArrayDeque<>(List.of(item));
+
+        while (!toCut.isEmpty()) {
+            for (Cut<T, R> cut : cutsOf.apply(toCut.remove())) {
+                if (cut.part().equals(item) || parts.contains(cut.part())) {
+                    continue;
+                }
+
+                parts.add(cut.part());
+
+                // cutting on from one of several parts would lose the others
+                if (cut.count() == 1) {
+                    toCut.add(cut.part());
+                }
+            }
+        }
+
+        return parts;
     }
 
     /** The fewest cuts from the item to a wanted part; none when the item is wanted itself or no cut leads there. */

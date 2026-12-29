@@ -24,17 +24,23 @@ class CutPlannerTest {
     }
 
     @Test
-    void oneStepStopsAfterTheFirstCut() {
-        CutPlan<String, String> plan = oneStep("casing", TANK_SIZE).orElseThrow();
+    void singleCutsAreOneCutEach() {
+        addCut("casing", "saddle");
 
-        assertEquals("full", plan.part());
-        assertEquals(250, plan.water());
-        assertEquals(240, plan.duration());
+        assertEquals(List.of("full", "saddle"), singleCuts("casing", TANK_SIZE));
     }
 
     @Test
-    void oneStepIsEmptyWithoutARecipe() {
-        assertTrue(oneStep("stone", TANK_SIZE).isEmpty());
+    void aCutThatLeavesSeveralPartsCountsOnce() {
+        cuts.put("casing", List.of(new Cut<>("saddle", 1, 250, 240, "saddle and kingpin"),
+            new Cut<>("kingpin", 1, 250, 240, "saddle and kingpin")));
+
+        assertEquals(List.of("saddle"), singleCuts("casing", TANK_SIZE));
+    }
+
+    @Test
+    void noSingleCutsWithoutARecipe() {
+        assertEquals(List.of(), singleCuts("stone", TANK_SIZE));
     }
 
     @Test
@@ -74,7 +80,7 @@ class CutPlannerTest {
     @Test
     void tooMuchWaterForTheTankIsNoPlan() {
         assertTrue(towards("casing", "fender", 500).isEmpty());
-        assertTrue(oneStep("casing", 200).isEmpty());
+        assertEquals(List.of(), singleCuts("casing", 200));
     }
 
     // the parts it does not cut on would be lost
@@ -86,6 +92,22 @@ class CutPlannerTest {
         assertTrue(towards("casing", "half", TANK_SIZE).isEmpty());
     }
 
+    @Test
+    void partsOfListsEveryPartOnceNearestFirst() {
+        addCut("casing", "saddle");
+        addCut("fender", "casing");
+
+        assertEquals(List.of("full", "saddle", "half", "fender"), CutPlanner.partsOf("casing", this::cutsOf));
+        assertEquals(List.of(), CutPlanner.partsOf("stone", this::cutsOf));
+    }
+
+    @Test
+    void partsOfNeverCutsOnFromSeveralParts() {
+        cuts.put("casing", List.of(new Cut<>("full", 8, 250, 240, "casing to panels")));
+
+        assertEquals(List.of("full"), CutPlanner.partsOf("casing", this::cutsOf));
+    }
+
     private void addCut(String item, String part) {
         cuts.computeIfAbsent(item, key -> new ArrayList<>()).add(new Cut<>(part, 1, 250, 240, item + " to " + part));
     }
@@ -94,8 +116,8 @@ class CutPlannerTest {
         return cuts.getOrDefault(item, List.of());
     }
 
-    private Optional<CutPlan<String, String>> oneStep(String item, int tankSize) {
-        return CutPlanner.oneStep(item, this::cutsOf, tankSize);
+    private List<String> singleCuts(String item, int tankSize) {
+        return CutPlanner.singleCuts(item, this::cutsOf, tankSize).stream().map(CutPlan::part).toList();
     }
 
     private Optional<CutPlan<String, String>> towards(String item, String wanted, int tankSize) {

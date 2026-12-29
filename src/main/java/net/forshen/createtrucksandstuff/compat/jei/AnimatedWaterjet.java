@@ -4,12 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import net.createmod.catnip.animation.AnimationTickHolder;
-import net.forshen.createtrucksandstuff.waterjet.HeadStroke;
+import net.forshen.createtrucksandstuff.machine.HeadStroke;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** The Waterjet with a turning cogwheel and a cutting head that goes down and back up, for its recipe page. */
+/** The Waterjet above its table, with a turning cogwheel and a head that goes down and back up, for its page. */
 class AnimatedWaterjet extends AnimatedKinetics {
     private static final int SCALE = 17;
     private static final double HEAD_REACH = 2 / 16.0;
@@ -35,6 +35,7 @@ class AnimatedWaterjet extends AnimatedKinetics {
         // down is positive on a screen
         blockElement(WaterjetPartials.NOZZLE).atLocal(slide, HeadStroke.drop(share) * HEAD_DROP, 0).scale(SCALE)
             .render(graphics);
+        blockElement(Waterjets.CUTTING_TABLE.get().defaultBlockState()).atLocal(0, 2, 0).scale(SCALE).render(graphics);
 
         poseStack.popPose();
     }

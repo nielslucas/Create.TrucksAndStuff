@@ -1,4 +1,4 @@
-# the Waterjet above a Depot, with a pump on its tank; one line of cogwheels drives both
+# the Waterjet above a Cutting Table, with a pump on its tank; one line of cogwheels drives both
 out ../../src/main/resources/assets/create_trucksandstuff/ponder/waterjet/cutting.nbt
 size 5 5 6
 palette
@@ -12,7 +12,7 @@ palette
   g create:gearbox[axis=x]
   w create_trucksandstuff:waterjet[facing=north]
   T create_trucksandstuff:waterjet_tank
-  d create:depot
+  d create_trucksandstuff:cutting_table[facing=down]
   t create:fluid_tank[shape=window,top=true,bottom=true]
   p create:fluid_pipe[east=false,west=false,north=false,south=false,up=true,down=true,waterlogged=false]
   q create:fluid_pipe[east=false,west=false,north=true,south=false,up=false,down=true,waterlogged=false]

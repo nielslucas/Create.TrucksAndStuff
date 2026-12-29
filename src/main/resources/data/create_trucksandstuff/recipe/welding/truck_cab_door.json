@@ -1,0 +1,35 @@
+{
+  "type": "create_trucksandstuff:welding",
+  "ingredients": [
+    {
+      "tag": "c:plates/steel"
+    },
+    {
+      "tag": "c:plates/steel"
+    },
+    {
+      "tag": "c:plates/steel"
+    },
+    {
+      "tag": "c:plates/steel"
+    },
+    {
+      "item": "create_trucksandstuff:truck_glass_pane"
+    },
+    {
+      "item": "create_trucksandstuff:truck_glass_pane"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "minecraft:lava"
+    }
+  ],
+  "processing_time": 240,
+  "results": [
+    {
+      "id": "create_trucksandstuff:truck_cab_door",
+      "count": 3
+    }
+  ]
+}

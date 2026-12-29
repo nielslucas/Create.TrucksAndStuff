@@ -14,6 +14,7 @@ import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
+import net.forshen.createtrucksandstuff.welder.Welders;
 import net.minecraft.resources.ResourceLocation;
 
 /** The mod's ponders. Their structures are made from art/ponder. */
@@ -25,9 +26,12 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        helper.forComponents(Waterjets.WATERJET_ITEM.getId())
+        helper.forComponents(Waterjets.WATERJET_ITEM.getId(), Waterjets.CUTTING_TABLE_ITEM.getId())
             .addStoryBoard("waterjet/cutting", WaterjetScenes::cutting, AllCreatePonderTags.KINETIC_APPLIANCES)
-            .addStoryBoard("waterjet/filter", WaterjetScenes::filter);
+            .addStoryBoard("waterjet/belts", WaterjetScenes::belts);
+
+        helper.forComponents(Welders.WELDER_ITEM.getId(), Welders.WELDING_TABLE_ITEM.getId())
+            .addStoryBoard("welder/welding", WelderScenes::welding, AllCreatePonderTags.KINETIC_APPLIANCES);
 
         helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
             .addStoryBoard("road/laying", RoadScenes::laying)
@@ -70,7 +74,8 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
-        helper.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(Waterjets.WATERJET_ITEM.getId());
+        helper.addToTag(AllCreatePonderTags.KINETIC_APPLIANCES).add(Waterjets.WATERJET_ITEM.getId())
+            .add(Welders.WELDER_ITEM.getId());
     }
 
     private static List<ResourceLocation> bothLooks(TruckPart<?>... parts) {
