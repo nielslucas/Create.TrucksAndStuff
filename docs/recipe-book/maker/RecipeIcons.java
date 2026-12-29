@@ -271,10 +271,11 @@ public class RecipeIcons {
 			String part = properties.replaceAll(".*part=(\\w+).*", "$1");
 
 			for (String model : List.of(part, part + "_bottom"))
-				addModel("create:block/belt/" + model, 0, 270, offset, false);
+				addModel("create:block/belt/" + model, 0, turnFromSouth(properties), offset, false);
 
+			// the pulley stands upright in its model, and lies across the belt
 			if (!part.equals("middle"))
-				addModel("create:block/belt_pulley", 0, 90, offset, false);
+				addModel("create:block/belt_pulley", 90, turnFromSouth(properties) + 90, offset, false);
 
 			return;
 		}
@@ -291,6 +292,7 @@ public class RecipeIcons {
 				addModel("create_trucksandstuff:block/welder/torch", 0, 0, offset, false);
 				addModel("create:block/cogwheel_shaftless", 0, 0, offset, false);
 			}
+			case "create:gearbox" -> addGearboxShafts(properties, offset);
 			case "create:fluid_pipe" -> {
 				for (String side : List.of("north", "east", "south", "west", "up", "down")) {
 					if (properties.contains(side + "=true"))
@@ -300,6 +302,31 @@ public class RecipeIcons {
 			case "create:mechanical_pump" -> addModel("create:block/mechanical_pump/cog", 90, 0, offset, false);
 			case "create_trucksandstuff:truck_bogey" -> addAxle(offset);
 			default -> { }
+		}
+	}
+
+	/** How far a model that faces south turns for the facing in these properties. */
+	private static int turnFromSouth(String properties) {
+		return List.of("south", "west", "north", "east").indexOf(properties.replaceAll(".*facing=(\\w+).*", "$1")) * 90;
+	}
+
+	// half a shaft on each of the four sides around the gearbox's axis
+	private void addGearboxShafts(String properties, double[] offset) throws IOException {
+		String shaft = "create:block/shaft_half";
+
+		if (!properties.contains("axis=y")) {
+			addModel(shaft, 90, 0, offset, false);
+			addModel(shaft, 270, 0, offset, false);
+		}
+
+		if (!properties.contains("axis=z")) {
+			addModel(shaft, 0, 0, offset, false);
+			addModel(shaft, 0, 180, offset, false);
+		}
+
+		if (!properties.contains("axis=x")) {
+			addModel(shaft, 0, 90, offset, false);
+			addModel(shaft, 0, 270, offset, false);
 		}
 	}
 
