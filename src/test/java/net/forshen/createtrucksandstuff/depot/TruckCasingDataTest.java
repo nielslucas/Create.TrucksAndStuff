@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** The truck axle gives back a Truck Casing, and the recipes of the truck casing and depot use the right items. */
@@ -20,14 +21,19 @@ public class TruckCasingDataTest {
         assertFalse(lootTable.contains("\"create:railway_casing\""));
     }
 
+    // as Create's Andesite, Copper and Brass Casing: the metal on a stripped log or stripped wood
     @Test
-    void truckCasingRecipeIsAndesiteCasingPlusSteelSheet() throws IOException {
-        String recipe = Files.readString(DATA.resolve("recipe/truck_casing.json"));
+    void truckCasingIsASteelIngotOnAStrippedLog() throws IOException {
+        for (String kind : List.of("log", "wood")) {
+            String recipe = Files.readString(DATA.resolve("recipe/truck_casing_from_" + kind + ".json"));
 
-        assertTrue(recipe.contains("\"create:item_application\""));
-        assertTrue(recipe.contains("\"create:andesite_casing\""));
-        assertTrue(recipe.contains("\"c:plates/steel\""));
-        assertTrue(recipe.contains("\"create_trucksandstuff:truck_casing\""));
+            assertTrue(recipe.contains("\"create:item_application\""), kind);
+            assertTrue(recipe.contains("\"c:stripped_" + kind + "s\""), kind);
+            assertTrue(recipe.contains("\"c:ingots/steel\""), kind);
+            assertTrue(recipe.contains("\"create_trucksandstuff:truck_casing\""), kind);
+        }
+
+        assertFalse(Files.exists(DATA.resolve("recipe/truck_casing.json")));
     }
 
     @Test

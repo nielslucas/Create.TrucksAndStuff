@@ -17,6 +17,8 @@ const TAGS = {
   'c:ingots/iron': ['minecraft:iron_ingot', 'Iron Ingot'],
   'c:ingots/steel': [MOD + ':steel_ingot', 'Steel Ingot'],
   'minecraft:coals': ['minecraft:coal', 'Coal or Charcoal'],
+  'c:stripped_logs': ['minecraft:stripped_oak_log', 'Stripped Log (any wood)'],
+  'c:stripped_woods': ['minecraft:stripped_oak_wood', 'Stripped Wood (any wood)'],
   'minecraft:planks': ['minecraft:oak_planks', 'Planks (any wood)'],
   'minecraft:wooden_slabs': ['minecraft:oak_slab', 'Wooden Slab (any wood)'],
 };
@@ -214,10 +216,10 @@ function recipeBlock(recipe) {
 </div>`;
 }
 
-function swapLine(recipe) {
-  const link = id => pageOf[id] ? `<a href="${pageOf[id]}">${escape(nameOf(id))}</a>` : escape(nameOf(id));
+function swapRow(recipe) {
+  const cell = id => `<td><span class="swap-item"><img src="${image(id)}" alt="">${pageOf[id] ? `<a href="${pageOf[id]}">${escape(nameOf(id))}</a>` : escape(nameOf(id))}</span></td>`;
 
-  return `<li><img src="${image(recipe.inputs[0].id)}" alt="">${link(recipe.inputs[0].id)}<span class="small-arrow">→</span><img src="${image(recipe.outputs[0].id)}" alt="">${link(recipe.outputs[0].id)}<small>${MACHINES[recipe.type][1]}</small></li>`;
+  return `<tr>${cell(recipe.inputs[0].id)}<td class="to">→</td>${cell(recipe.outputs[0].id)}<td class="where">${MACHINES[recipe.type][1]}</td></tr>`;
 }
 
 function itemSection(item) {
@@ -238,7 +240,7 @@ function itemSection(item) {
     <div><h2>${escape(nameOf(own(item)))}</h2>${summary ? `<p class="summary">${escape(summary)}</p>` : ''}</div>
   </header>
   ${made.length ? `<div class="recipes">${made.map(recipeBlock).join('')}</div>` : swaps.length ? '' : '<p class="none">No recipe of its own.</p>'}
-  ${swaps.length ? `<h3>Swap</h3><ul class="swaps">${swaps.map(swapLine).join('')}</ul>` : ''}
+  ${swaps.length ? `<h3>Swap</h3><table class="swaps"><tbody>${swaps.map(swapRow).join('')}</tbody></table>` : ''}
   ${usedIn.length ? `<h3>Used in</h3><ul class="links">${usedIn.map(id => `<li><a href="${pageOf[id]}"><img src="${image(id)}" alt="">${escape(nameOf(id))}</a></li>`).join('')}</ul>` : ''}
   ${ponders.length ? `<h3>Ponder</h3><ul class="links">${ponders.map(scene => `<li><a href="ponder.html#${scene.anchor}">${escape(scene.title)}</a></li>`).join('')}</ul>` : ''}
 </section>`;
