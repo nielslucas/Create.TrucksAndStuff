@@ -26,7 +26,7 @@ class OneItemRecipesTest {
         + "\"ingredient\":\\{\"item\":\"([^\"]+)\"},\"result\":\\{\"id\":\"([^\"]+)\",\"count\":\\d+}}");
     private static final Pattern ONE_ITEM_ELSEWHERE = Pattern.compile(
         "\"type\":\"minecraft:stonecutting\"|\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{[^}]*}]");
-    private static final int FITTING_RECIPES = 84;
+    private static final int FITTING_RECIPES = 96;
 
     @Test
     void oneItemRecipesAreAtTheFittingTable() throws IOException {
@@ -64,9 +64,9 @@ class OneItemRecipesTest {
     }
 
     @Test
-    void connectedStairsAndSlabsTurnBothWays() throws IOException {
+    void connectedStairsSlabsAndBeamsTurnBothWays() throws IOException {
         for (String plain : List.of("truck_casing_stairs", "industrial_truck_casing_stairs", "truck_casing_slab",
-            "industrial_truck_casing_slab")) {
+            "industrial_truck_casing_slab", "truck_casing_beam", "industrial_truck_casing_beam")) {
             String connected = plain + "_connected";
 
             assertTurnsInto(RECIPES.resolve(connected + ".json"), plain, connected);
@@ -75,9 +75,9 @@ class OneItemRecipesTest {
     }
 
     @Test
-    void stairsAndSlabsTurnIndustrialAndBack() throws IOException {
+    void stairsSlabsAndBeamsTurnIndustrialAndBack() throws IOException {
         for (String light : List.of("truck_casing_stairs", "truck_casing_stairs_connected", "truck_casing_slab",
-            "truck_casing_slab_connected")) {
+            "truck_casing_slab_connected", "truck_casing_beam", "truck_casing_beam_connected")) {
             String industrial = "industrial_" + light;
 
             assertTurnsInto(RECIPES.resolve(industrial + "_from_" + light + ".json"), light, industrial);

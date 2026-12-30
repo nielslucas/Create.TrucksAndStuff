@@ -43,8 +43,8 @@ public final class TruckDepots {
     public static final TruckPart<Block> TRUCK_CASING =
         BODY_PARTS.register("truck_casing", () -> new Block(casingProperties()));
 
-    // stairs and slabs of both casings, with the plain casing texture: they do not join like the full block, but the
-    // connected stairs and slabs do
+    // stairs, slabs and beams of both casings, with the plain casing texture: they do not join like the full block, but the
+    // connected ones do
     public static final TruckPart<StairBlock> TRUCK_CASING_STAIRS =
         BODY_PARTS.register("truck_casing_stairs", TruckDepots::casingStairs);
     // the same stairs with the casing border of Truck Casing: stairs in a row join it, see TruckCasingCTBehaviour
@@ -52,10 +52,14 @@ public final class TruckDepots {
         BODY_PARTS.register("truck_casing_stairs_connected", TruckDepots::casingStairs);
     public static final TruckPart<SlabBlock> TRUCK_CASING_SLAB =
         BODY_PARTS.register("truck_casing_slab", () -> new SlabBlock(casingProperties()));
-    // the same slab with the casing border of Truck Casing: slabs side by side join it, see TruckCasingCTBehaviour; the
-    // wrench makes it a quarter
-    public static final TruckPart<ConnectedTruckCasingSlabBlock> TRUCK_CASING_SLAB_CONNECTED =
-        BODY_PARTS.register("truck_casing_slab_connected", () -> new ConnectedTruckCasingSlabBlock(casingProperties()));
+    // the same slab with the casing border of Truck Casing: slabs side by side join it, see TruckCasingCTBehaviour
+    public static final TruckPart<SlabBlock> TRUCK_CASING_SLAB_CONNECTED =
+        BODY_PARTS.register("truck_casing_slab_connected", () -> new SlabBlock(casingProperties()));
+    // lying beams, up to four in one block; the connected ones join like the slabs
+    public static final TruckPart<TruckCasingBeamBlock> TRUCK_CASING_BEAM =
+        BODY_PARTS.register("truck_casing_beam", () -> new TruckCasingBeamBlock(casingProperties()));
+    public static final TruckPart<TruckCasingBeamBlock> TRUCK_CASING_BEAM_CONNECTED =
+        BODY_PARTS.register("truck_casing_beam_connected", () -> new TruckCasingBeamBlock(casingProperties()));
 
     // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
     // block, cut from a Truck Casing at the Fitting Table; only the textures differ (see the models)

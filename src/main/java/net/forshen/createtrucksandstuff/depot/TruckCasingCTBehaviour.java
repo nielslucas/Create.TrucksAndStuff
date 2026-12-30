@@ -2,7 +2,6 @@ package net.forshen.createtrucksandstuff.depot;
 
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
-import java.util.List;
 import java.util.function.Supplier;
 import net.forshen.createtrucksandstuff.frame.TruckGrilleBlock;
 import net.forshen.createtrucksandstuff.frame.TruckGrilleFullBlock;
@@ -29,8 +28,10 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * <p>
  * Connected slabs join the slabs beside them in the same half; a double slab is a full block and joins like the casing.
  * On their full face (the bottom of a bottom slab, the top of a top slab) half slabs also join the casing.
- * A quarter (a wrenched slab) has no full face, so it joins only the quarters in a row beside it. A corner joins
- * both rows that meet in it.
+ * <p>
+ * Connected beams join where the same spots are filled on both sides of the block border: a row along its length, a
+ * corner with both rows that meet in it, stairs of three beams with the same stairs. On their full faces they join the
+ * casing too.
  */
 public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     private final Supplier<? extends Block> casing;
@@ -38,20 +39,23 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
     private final Supplier<? extends Block> grilleBlock;
     private final Supplier<? extends Block> connectedStairs;
     private final Supplier<? extends Block> connectedSlab;
+    private final Supplier<? extends Block> connectedBeam;
 
     /**
-     * The casing, body panel, grille block, connected stairs and connected slab of this kind; a part this kind lacks
-     * gives null.
+     * The casing, body panel, grille block, connected stairs, connected slab and connected beam of this
+     * kind; a part this kind lacks gives null.
      */
     public TruckCasingCTBehaviour(CTSpriteShiftEntry shift, Supplier<? extends Block> casing,
                                   Supplier<? extends Block> bodyPanel, Supplier<? extends Block> grilleBlock,
-                                  Supplier<? extends Block> connectedStairs, Supplier<? extends Block> connectedSlab) {
+                                  Supplier<? extends Block> connectedStairs, Supplier<? extends Block> connectedSlab,
+                                  Supplier<? extends Block> connectedBeam) {
         super(shift);
         this.casing = casing;
         this.bodyPanel = bodyPanel;
         this.grilleBlock = grilleBlock;
         this.connectedStairs = connectedStairs;
         this.connectedSlab = connectedSlab;
+        this.connectedBeam = connectedBeam;
     }
 
     @Override
@@ -67,6 +71,10 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
 
         if (is(state, connectedSlab) && is(other, connectedSlab) && !bothDouble(state, other)) {
             return inOneLayer(state, other, pos, otherPos);
+        }
+
+        if (is(state, connectedBeam) && is(other, connectedBeam) && beamsRunOn(state, other, pos, otherPos)) {
+            return true;
         }
 
         return hasCasingFace(state, face) && hasCasingFace(other, face);
@@ -124,30 +132,16 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
         return state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE && other.getValue(SlabBlock.TYPE) == SlabType.DOUBLE;
     }
 
-    // slabs in the same half, side by side: a slab above or below another one has its border in another place. Quarters
-    // join only quarters in a row along a side they both lie against; a corner lies against two sides, so it joins
-    // both rows that meet in it
+    // slabs in the same half, side by side: a slab above or below another one has its border in another place
     private static boolean inOneLayer(BlockState state, BlockState other, BlockPos pos, BlockPos otherPos) {
-        if (state.getValue(SlabBlock.TYPE) != other.getValue(SlabBlock.TYPE) || otherPos.getY() != pos.getY()) {
-            return false;
-        }
+        return state.getValue(SlabBlock.TYPE) == other.getValue(SlabBlock.TYPE) && otherPos.getY() == pos.getY();
+    }
 
-        List<Direction> sides = ConnectedTruckCasingSlabBlock.sides(state);
-        List<Direction> otherSides = ConnectedTruckCasingSlabBlock.sides(other);
-
-        if (sides.isEmpty() || otherSides.isEmpty()) {
-            return sides.isEmpty() && otherSides.isEmpty();
-        }
-
+    private static boolean beamsRunOn(BlockState state, BlockState other, BlockPos pos, BlockPos otherPos) {
         BlockPos offset = otherPos.subtract(pos);
 
-        for (Direction side : sides) {
-            if (otherSides.contains(side) && side.getAxis().choose(offset.getX(), 0, offset.getZ()) == 0) {
-                return true;
-            }
-        }
-
-        return false;
+        return BeamCells.join(TruckCasingBeamBlock.cells(state), TruckCasingBeamBlock.cells(other), offset.getX(),
+            offset.getY(), offset.getZ());
     }
 
     private boolean hasCasingFace(BlockState state, Direction face) {
@@ -159,8 +153,8 @@ public class TruckCasingCTBehaviour extends SimpleCTBehaviour {
             return MultifaceBlock.hasFace(state, face);
         }
 
-        // the shape of a stair or slab does not depend on where it stands
-        if (is(state, connectedStairs) || is(state, connectedSlab)) {
+        // the shape of a stair, slab or beam does not depend on where it stands
+        if (is(state, connectedStairs) || is(state, connectedSlab) || is(state, connectedBeam)) {
             return Block.isFaceFull(state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), face);
         }
 

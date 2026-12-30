@@ -26,7 +26,7 @@ class IndustrialPartsDataTest {
     // Industrial twins that are not crafted from the light part: their one-item recipe already makes another block (see
     // OneItemRecipesTest)
     private static final List<String> WITHOUT_CONVERSION = List.of("truck_casing_stairs_connected",
-        "truck_casing_slab_connected");
+        "truck_casing_slab_connected", "truck_casing_beam", "truck_casing_beam_connected");
     // models and textures that have no Industrial twin
     private static final Pattern LIGHT_REFERENCE =
         Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:smooth_)?truck_(?!tyre|bogey|glass(?!_))");
