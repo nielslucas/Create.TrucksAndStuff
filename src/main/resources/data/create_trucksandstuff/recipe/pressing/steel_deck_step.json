@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "create_trucksandstuff:steel_deck"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_trucksandstuff:steel_deck_step"
+    }
+  ]
+}
