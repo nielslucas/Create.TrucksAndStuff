@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(11, cuts.size());
+        assertEquals(13, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -103,6 +103,17 @@ class WaterjetRecipesDataTest {
             assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_block\"}"));
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
                 + "steel_slab\",\"count\":2}]"));
+        }
+    }
+
+    @Test
+    void aSlabIsCutInTwoBeams() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_beam.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_slab\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
+                + "steel_beam\",\"count\":2}]"));
         }
     }
 

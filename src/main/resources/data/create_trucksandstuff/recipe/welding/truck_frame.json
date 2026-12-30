@@ -11,9 +11,6 @@
       "tag": "c:plates/steel"
     },
     {
-      "item": "create:andesite_alloy"
-    },
-    {
       "type": "neoforge:single",
       "amount": 100,
       "fluid": "minecraft:lava"
