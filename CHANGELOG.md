@@ -5,7 +5,7 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 ## 0.1.0+mc1.21.1
 
 - Truck Depot: a station for trucks, with a garage door. It works like the Train Station.
-- Steel Block: made of 4 Steel Ingots.
+- Steel Block: 4 Steel Ingots make 4 of them, on a crafting table or with a Mechanical Press on a Basin.
 - Steel Stairs, Slabs, Beams and Panels: made of Steel Ingots. Stairs and Slabs on a crafting table or at the Fitting Table, Beams and Panels at the Fitting Table.
 - Fitting Table: also makes truck parts out of only Steel Ingots or Steel Sheets. No machine needed, but it takes more steel than the Welder or the Waterjet.
 - Truck Casing: put it on road track at a station in assembly mode to place a truck axle.

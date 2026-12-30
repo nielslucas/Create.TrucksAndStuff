@@ -16,31 +16,31 @@ class SteelBlockDataTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
 
     @Test
-    void isMadeOfFourSteelIngots() throws IOException {
+    void fourSteelIngotsMakeFour() throws IOException {
         String recipe = read(RECIPES.resolve("steel_block.json"));
 
         assertTrue(recipe.contains("\"pattern\":[\"##\",\"##\"]"));
         assertTrue(recipe.contains("\"tag\":\"c:ingots/steel\""));
-        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_block\",\"count\":1"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_block\",\"count\":4"));
     }
 
-    // the shape of Minecraft's own stairs, but three ingots each: a Steel Block is four, and stairs fill three quarters
+    // the shape of Minecraft's own stairs, but six of them: one ingot each, like a Steel Block
     @Test
     void stairsAreMadeOfSixSteelIngots() throws IOException {
         String recipe = read(RECIPES.resolve("steel_stairs.json"));
 
         assertTrue(recipe.contains("\"pattern\":[\"#\",\"##\",\"###\"]"));
         assertTrue(recipe.contains("{\"tag\":\"c:ingots/steel\"}"));
-        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_stairs\",\"count\":2"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_stairs\",\"count\":6"));
     }
 
     @Test
-    void aSlabIsMadeOfTwoSteelIngots() throws IOException {
+    void threeSteelIngotsMakeSixSlabs() throws IOException {
         String recipe = read(RECIPES.resolve("steel_slab.json"));
 
-        assertTrue(recipe.contains("\"pattern\":[\"##\"]"));
+        assertTrue(recipe.contains("\"pattern\":[\"###\"]"));
         assertTrue(recipe.contains("{\"tag\":\"c:ingots/steel\"}"));
-        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_slab\",\"count\":1"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_slab\",\"count\":6"));
     }
 
     @Test
