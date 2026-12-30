@@ -34,7 +34,7 @@ const MACHINES = {
   [MOD + ':fitting']: [MOD + ':fitting_table', 'Fitting Table'],
 };
 const GROUPS = [
-  ['Materials', 'steel_ingot steel_sheet truck_casing truck_casing_stairs truck_casing_stairs_connected truck_casing_slab truck_casing_slab_connected'],
+  ['Materials', 'steel_ingot steel_sheet truck_casing truck_casing_stairs truck_casing_stairs_connected truck_casing_slab truck_casing_slab_connected truck_casing_beam truck_casing_beam_connected'],
   ['Machines', 'waterjet cutting_table welder welding_table fitting_table'],
   ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
   ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],

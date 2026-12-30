@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_truck_casing_slab"},
+  "result": {"id": "create_trucksandstuff:industrial_truck_casing_beam", "count": 2}
+}
