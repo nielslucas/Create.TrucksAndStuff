@@ -69,6 +69,14 @@ public class SteelDataTest {
         }
     }
 
+    @Test
+    void threeSheetsMakeSixDecks() throws IOException {
+        String recipe = Files.readString(RECIPES.resolve("steel_deck.json")).replaceAll("\\s+", "");
+
+        assertTrue(recipe.contains("\"pattern\":[\"III\"]"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_deck\",\"count\":6"));
+    }
+
     // one frame for every pane and every flatbed, and an Industrial frame makes the Industrial ones
     @Test
     void framesHoldGlassOrPlanks() throws IOException {
