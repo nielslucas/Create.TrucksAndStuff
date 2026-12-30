@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(14, cuts.size());
+        assertEquals(16, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -122,6 +122,18 @@ class WaterjetRecipesDataTest {
             assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_slab\"}"));
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
                 + "steel_beam\",\"count\":2}]"));
+        }
+    }
+
+    // cut diagonally, both halves are a corner
+    @Test
+    void aDeckIsCutInTwoCorners() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_deck_corner.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_deck\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
+                + "steel_deck_corner\",\"count\":2}]"));
         }
     }
 
