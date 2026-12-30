@@ -29,7 +29,7 @@ class FittingPricesTest {
         Map.entry("smooth_steel_panel", new Price(1, 8)),
         Map.entry("steel_slab", new Price(1, 2)),
         Map.entry("steel_stairs", new Price(1, 1)),
-        Map.entry("steel_deck", new Price(1, 1)),
+        Map.entry("steel_deck", new Price(1, 2)),
         Map.entry("truck_grille", new Price(2, 1)),
         Map.entry("truck_exhaust_pipe", new Price(2, 1)),
         Map.entry("truck_frame", new Price(3, 1)),
