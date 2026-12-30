@@ -20,9 +20,9 @@ import net.minecraft.world.level.Level;
 public class FittingTableMenu extends AbstractContainerMenu {
     public static final int INPUT_X = 24;
     public static final int INPUT_Y = 53;
-    public static final int RESULT_X = 182;
+    public static final int RESULT_X = 200;
     public static final int RESULT_Y = 53;
-    public static final int INVENTORY_X = 33;
+    public static final int INVENTORY_X = 42;
     public static final int INVENTORY_Y = 111;
     public static final int HOTBAR_Y = 169;
     public static final int SLOT_SIZE = 18;

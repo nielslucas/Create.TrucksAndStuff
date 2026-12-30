@@ -47,7 +47,7 @@ function mark(element, keys, approved) {
 function showApproved() {
   const approved = approvedKeys();
 
-  for (const box of boxes) box.checked = box.dataset.approves.split(' ').every(key => approved.has(key));
+  for (const box of boxes) box.checked = approved.has(box.dataset.approves);
 
   for (const entry of entries) mark(entry, entry.dataset.recipes.split(' '), approved);
 
@@ -64,8 +64,7 @@ if (!location.hostname.endsWith('.github.io')) {
     box.addEventListener('change', () => {
       const approved = approvedKeys();
 
-      for (const key of box.dataset.approves.split(' ')) box.checked ? approved.add(key) : approved.delete(key);
-
+      box.checked ? approved.add(box.dataset.approves) : approved.delete(box.dataset.approves);
       localStorage.setItem(APPROVED, JSON.stringify([...approved]));
       showApproved();
     });

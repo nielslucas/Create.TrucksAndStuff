@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(13, cuts.size());
+        assertEquals(14, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -65,6 +65,14 @@ class WaterjetRecipesDataTest {
 
         assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
         assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_grille\"}]"));
+    }
+
+    @Test
+    void aSteelSheetIsCutIntoFourFrames() throws IOException {
+        String text = read(CUTS.resolve("steel_frame.json"));
+
+        assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:steel_frame\",\"count\":4}]"));
     }
 
     // without a filter the Waterjet does the first cut by name: a Steel Block must still become a fender

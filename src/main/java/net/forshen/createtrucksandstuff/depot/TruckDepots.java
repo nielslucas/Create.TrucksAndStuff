@@ -73,6 +73,10 @@ public final class TruckDepots {
     public static final TruckPart<SteelPanelBlock> SMOOTH_STEEL_PANEL =
         BODY_PARTS.register("smooth_steel_panel", () -> new SteelPanelBlock(casingProperties().noOcclusion()));
 
+    // the rim of a pane without the glass; the panes and the flatbed are made from it
+    public static final TruckPart<SteelFrameBlock> STEEL_FRAME =
+        BODY_PARTS.register("steel_frame", () -> new SteelFrameBlock(casingProperties().noOcclusion()));
+
     // a pane of glass that stands in the middle of its block, facing the player, for a windshield
     public static final TruckPart<SteelGlassPaneBlock> STEEL_GLASS_PANE =
         BODY_PARTS.register("steel_glass_pane", () -> new SteelGlassPaneBlock(glassProperties()));

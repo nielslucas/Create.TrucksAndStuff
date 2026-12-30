@@ -36,7 +36,7 @@ const MACHINES = {
   [MOD + ':fitting']: [MOD + ':fitting_table', 'Fitting Table'],
 };
 const GROUPS = [
-  ['Materials', 'steel_ingot steel_sheet truck_casing steel_block steel_stairs steel_stairs_connected steel_slab steel_slab_connected steel_beam steel_beam_connected'],
+  ['Materials', 'steel_ingot steel_sheet steel_frame truck_casing steel_block steel_stairs steel_stairs_connected steel_slab steel_slab_connected steel_beam steel_beam_connected'],
   ['Machines', 'waterjet cutting_table welder welding_table fitting_table'],
   ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
   ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],
@@ -46,7 +46,7 @@ const GROUPS = [
   ['Depot', 'truck_depot'],
 ].map(([name, items]) => ({ name, items: items.split(' ') }));
 
-const plainLook = id => id.replace(/industrial_|smooth_|_connected/g, '');
+const plainLook = id => id.replace(/industrial_|smooth_|_connected|_edge/g, '');
 const own = item => `${MOD}:${item}`;
 const files = folder => fs.readdirSync(folder, { withFileTypes: true })
   .flatMap(entry => entry.isDirectory() ? files(path.join(folder, entry.name)) : [path.join(folder, entry.name)]);
@@ -123,7 +123,7 @@ const recipes = files(RECIPES).filter(file => file.endsWith('.json')).sort().map
 
   recipe.outputs = [].concat(json.results || json.result).map(result => ({ id: result.id, count: result.count || 1 }));
   recipe.heated = json.heat_requirement === 'heated';
-  // one item into its Industrial, connected or smooth look and back
+  // one item into its Industrial, connected, smooth or edge look and back
   recipe.isSwap = recipe.inputs.length === 1 && recipe.inputs[0].count === 1 && recipe.outputs[0].count === 1
     && plainLook(recipe.inputs[0].id) === plainLook(recipe.outputs[0].id);
 
@@ -268,8 +268,8 @@ function approvalKey(recipe) {
 const keysOf = recipes => recipes.map(approvalKey).join(' ');
 
 // book.js shows and handles it
-const approveBox = (recipes, name) =>
-  `<label class="approve" hidden><input type="checkbox" data-approves="${keysOf(recipes)}" aria-label="Approve ${escape(name)}"></label>`;
+const approveBox = (recipe, name) =>
+  `<label class="approve" hidden><input type="checkbox" data-approves="${approvalKey(recipe)}" aria-label="Approve ${escape(name)}"></label>`;
 
 // a craft smaller than the grid stands in the middle of it; two wide or two high has no middle and stays at the top left
 function centred(grid) {
@@ -293,7 +293,7 @@ function recipeBlock(recipe) {
   const heat = recipe.heated ? `<span class="heat"><img src="${image('create:blaze_burner')}" alt="">Heated</span>` : '';
 
   return `<div class="recipe">
-  <p class="machine">${machineIcon}${machineName}${heat}${recipe.isAlternative ? '' : approveBox([recipe], machineName)}</p>
+  <p class="machine">${machineIcon}${machineName}${heat}${approveBox(recipe, machineName)}</p>
   <div class="craft">${inputs}<span class="arrow" aria-hidden="true"></span><div class="row">${recipe.outputs.map(part => slot(part, 'result')).join('')}</div></div>
   <p class="words">${words}</p>
 </div>`;
@@ -315,7 +315,7 @@ function alternatives(made) {
   const usual = steelIn(others[0].outputs[0].id);
   const price = here > usual ? `One costs ${steel(here)} steel here, instead of ${steel(usual)}.` : 'It costs the same steel here.';
 
-  return `<h3 class="alternative">Alternative${approveBox(others, 'alternative')}</h3><p class="note">${price}</p><div class="recipes">${others.map(recipeBlock).join('')}</div>`;
+  return `<h3>Alternative</h3><p class="note">${price}</p><div class="recipes">${others.map(recipeBlock).join('')}</div>`;
 }
 
 const looksOf = item => [own(item), own('industrial_' + item)].filter(id => ids.has(id));

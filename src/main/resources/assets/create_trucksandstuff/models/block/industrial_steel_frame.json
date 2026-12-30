@@ -1,0 +1,10 @@
+{
+  "parent": "block/block",
+  "textures": {"frame": "create_trucksandstuff:block/industrial_steel_block", "particle": "create_trucksandstuff:block/industrial_steel_block"},
+  "elements": [
+    {"name":"west side","from":[0,0,7],"to":[2,16,9],"faces":{"north":{"texture":"#frame","uv":[14,0,16,16]},"south":{"texture":"#frame","uv":[0,0,2,16]},"west":{"texture":"#frame","uv":[7,0,9,16],"cullface":"west"},"east":{"texture":"#frame","uv":[7,0,9,16]},"up":{"texture":"#frame","uv":[0,7,2,9],"cullface":"up"},"down":{"texture":"#frame","uv":[0,7,2,9],"cullface":"down"}}},
+    {"name":"east side","from":[14,0,7],"to":[16,16,9],"faces":{"north":{"texture":"#frame","uv":[0,0,2,16]},"south":{"texture":"#frame","uv":[14,0,16,16]},"east":{"texture":"#frame","uv":[7,0,9,16],"cullface":"east"},"west":{"texture":"#frame","uv":[7,0,9,16]},"up":{"texture":"#frame","uv":[14,7,16,9],"cullface":"up"},"down":{"texture":"#frame","uv":[14,7,16,9],"cullface":"down"}}},
+    {"name":"top","from":[2,14,7],"to":[14,16,9],"faces":{"north":{"texture":"#frame","uv":[2,0,14,2]},"south":{"texture":"#frame","uv":[2,0,14,2]},"up":{"texture":"#frame","uv":[2,7,14,9],"cullface":"up"},"down":{"texture":"#frame","uv":[2,7,14,9]}}},
+    {"name":"bottom","from":[2,0,7],"to":[14,2,9],"faces":{"north":{"texture":"#frame","uv":[2,14,14,16]},"south":{"texture":"#frame","uv":[2,14,14,16]},"up":{"texture":"#frame","uv":[2,7,14,9]},"down":{"texture":"#frame","uv":[2,7,14,9],"cullface":"down"}}}
+  ]
+}

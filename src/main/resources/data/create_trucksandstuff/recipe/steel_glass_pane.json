@@ -1,5 +1,21 @@
 {
-  "type": "create_trucksandstuff:fitting",
-  "ingredient": {"item": "minecraft:glass"},
-  "result": {"id": "create_trucksandstuff:steel_glass_pane", "count": 8}
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FFF",
+    "FGF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "create_trucksandstuff:steel_frame"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:steel_glass_pane",
+    "count": 8
+  }
 }

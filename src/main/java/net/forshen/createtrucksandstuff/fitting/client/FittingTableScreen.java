@@ -18,13 +18,13 @@ import net.minecraft.world.item.ItemStack;
 
 /** The Fitting Table's menu in Create's Stock Keeper look: item, grid of results, chosen result, inventory. */
 public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu> {
-    private static final int WIDTH = 226;
+    private static final int WIDTH = 244;
     private static final int HEIGHT = 212;
     private static final int FOOTER_HEIGHT = 22;
     private static final int SLOT_SIZE = FittingTableMenu.SLOT_SIZE;
     private static final int CHOICES_X = 55;
     private static final int CHOICES_Y = 34;
-    private static final int COLUMNS = 6;
+    private static final int COLUMNS = 7;
     private static final int ROWS = 3;
     private static final int CHOICES_WIDTH = COLUMNS * SLOT_SIZE;
     private static final int CHOICES_HEIGHT = ROWS * SLOT_SIZE;

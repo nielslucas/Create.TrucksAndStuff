@@ -23,6 +23,7 @@ class FittingPricesTest {
     }
 
     private static final Map<String, Price> PRICES = Map.ofEntries(
+        Map.entry("steel_frame", new Price(1, 2)),
         Map.entry("steel_beam", new Price(1, 4)),
         Map.entry("steel_panel", new Price(1, 8)),
         Map.entry("smooth_steel_panel", new Price(1, 8)),

@@ -26,7 +26,7 @@ public final class IndustrialAssets {
     // models that belong to a part without starting with its id
     private static final Map<String, List<String>> EXTRA_MODEL_PREFIXES = Map.of("steel_glass_edge_pane", List.of("steel_glass_rim_"));
     // a name of ours that has a twin: not the tyre, the bogey, the steel materials and the glass texture (but the glass panes)
-    private static final String TWIN = "((?:smooth_)?(?:truck_(?!tyre|bogey)|steel_(?=block|stairs|slab|beam|deck|panel|glass_)))";
+    private static final String TWIN = "((?:smooth_)?(?:truck_(?!tyre|bogey)|steel_(?=block|stairs|slab|beam|deck|panel|frame|glass_)))";
     private static final Pattern QUALIFIED = Pattern.compile("create_trucksandstuff:(block/|item/)?" + TWIN);
     private static final Pattern FILE_NAME = Pattern.compile("^" + TWIN);
 

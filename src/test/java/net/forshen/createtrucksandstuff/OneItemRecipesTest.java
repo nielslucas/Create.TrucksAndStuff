@@ -27,7 +27,7 @@ class OneItemRecipesTest {
         + "\"ingredient\":\\{\"item\":\"([^\"]+)\"},\"result\":\\{\"id\":\"([^\"]+)\",\"count\":\\d+}}");
     private static final Pattern ONE_ITEM_ELSEWHERE = Pattern.compile(
         "\"type\":\"minecraft:stonecutting\"|\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{[^}]*}]");
-    private static final int FITTING_RECIPES = 88;
+    private static final int FITTING_RECIPES = 92;
 
     @Test
     void oneItemRecipesAreAtTheFittingTable() throws IOException {
@@ -83,6 +83,18 @@ class OneItemRecipesTest {
 
             assertTurnsInto(RECIPES.resolve(industrial + "_from_" + light + ".json"), light, industrial);
             assertTurnsInto(RECIPES.resolve(light + "_from_" + industrial + ".json"), industrial, light);
+        }
+    }
+
+    @Test
+    void middleAndEdgePanesTurnBothWays() throws IOException {
+        for (String prefix : List.of("", "industrial_")) {
+            String middle = prefix + "steel_glass_pane";
+            String edge = prefix + "steel_glass_edge_pane";
+            String toEdge = prefix.isEmpty() ? edge : edge + "_from_" + middle;
+
+            assertTurnsInto(RECIPES.resolve(toEdge + ".json"), middle, edge);
+            assertTurnsInto(RECIPES.resolve(middle + "_from_" + edge + ".json"), edge, middle);
         }
     }
 
