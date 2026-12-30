@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Super glue's selection counts a Truck Steel Deck Raised Step and the raised deck diagonally above it as connected,
+ * Super glue's selection counts a Steel Deck Raised Step and the raised deck diagonally above it as connected,
  * so one glue box over both no longer reports "Selected blocks must be connected".
  */
 @Mixin(value = SuperGlueSelectionHelper.class, remap = false)

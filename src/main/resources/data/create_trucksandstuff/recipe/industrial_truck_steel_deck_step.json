@@ -1,5 +1,0 @@
-{
-  "type": "create_trucksandstuff:fitting",
-  "ingredient": {"item": "create_trucksandstuff:truck_steel_deck_step"},
-  "result": {"id": "create_trucksandstuff:industrial_truck_steel_deck_step", "count": 1}
-}

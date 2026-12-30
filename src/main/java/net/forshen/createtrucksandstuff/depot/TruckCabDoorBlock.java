@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A steel cab door with a window: a vanilla door, opened by hand, that is 2 px thick instead of 3 px so it lies flush
- * with the Truck Body Panels. It sounds like an iron door. A wrench moves its hinges to the other side.
+ * with the Steel Panels. It sounds like an iron door. A wrench moves its hinges to the other side.
  */
 public class TruckCabDoorBlock extends DoorBlock implements IWrenchable {
     public static final MapCodec<TruckCabDoorBlock> CODEC = simpleCodec(TruckCabDoorBlock::new);
@@ -101,7 +101,7 @@ public InteractionResult onSneakWrenched(BlockState state, UseOnContext context)
         new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(), bottomHit));
 }
 
-// like a body panel the door needs nothing under it (on a fuel tank, a fender, in the air); the top half still
+// like a steel panel the door needs nothing under it (on a fuel tank, a fender, in the air); the top half still
     // needs the bottom half
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos position) {

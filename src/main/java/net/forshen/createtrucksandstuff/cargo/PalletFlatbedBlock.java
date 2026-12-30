@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A Truck Flatbed or Truck Steel Deck in the bottom half of its block with a Cargo Pallet on its plate. It is still that
+ * A Truck Flatbed or Steel Deck in the bottom half of its block with a Cargo Pallet on its plate. It is still that
  * deck to its neighbours, and a Cargo Pallet to the pallets around it. It has no item: a Cargo Pallet used on the deck
  * turns the deck into it.
  */

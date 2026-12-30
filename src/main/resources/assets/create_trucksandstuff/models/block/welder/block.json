@@ -2,9 +2,9 @@
   "parent": "block/block",
   "render_type": "minecraft:cutout_mipped",
   "textures": {
-    "particle": "create_trucksandstuff:block/truck_casing",
+    "particle": "create_trucksandstuff:block/steel_block",
     "sheet": "create_trucksandstuff:block/waterjet",
-    "steel": "create_trucksandstuff:block/truck_casing",
+    "steel": "create_trucksandstuff:block/steel_block",
     "copper": "minecraft:block/cut_copper"
   },
   "elements": [

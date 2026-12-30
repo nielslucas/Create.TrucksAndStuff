@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "create_trucksandstuff:block/truck_casing",
-    "steel": "create_trucksandstuff:block/truck_casing",
+    "particle": "create_trucksandstuff:block/steel_block",
+    "steel": "create_trucksandstuff:block/steel_block",
     "frame": "create_trucksandstuff:block/truck_frame",
     "copper": "minecraft:block/cut_copper",
     "dark": "minecraft:block/blackstone"

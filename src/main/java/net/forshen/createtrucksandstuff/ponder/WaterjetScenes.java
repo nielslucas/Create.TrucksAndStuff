@@ -115,7 +115,7 @@ final class WaterjetScenes {
             .pointAt(util.vector().blockSurface(waterjet.east(), Direction.NORTH));
         scene.idle(70);
 
-        ItemStack casing = TruckDepots.TRUCK_CASING.light().toStack();
+        ItemStack steelBlock = TruckDepots.STEEL_BLOCK.light().toStack();
         ItemStack fullBlock = TruckFrames.TRUCK_FENDER_FULL_BLOCK.light().toStack();
 
         scene.overlay().showText(80)
@@ -124,9 +124,9 @@ final class WaterjetScenes {
             .placeNearTarget()
             .pointAt(tableSide);
         scene.idle(20);
-        scene.overlay().showControls(tableTop, Pointing.RIGHT, 30).withItem(casing);
+        scene.overlay().showControls(tableTop, Pointing.RIGHT, 30).withItem(steelBlock);
         scene.idle(10);
-        layDown(scene, table, 0, casing);
+        layDown(scene, table, 0, steelBlock);
         scene.idle(60);
 
         scene.overlay().showText(80)
@@ -142,7 +142,7 @@ final class WaterjetScenes {
         scene.idle(60);
 
         scene.world().modifyBlockEntity(waterjet, WaterjetBlockEntity.class,
-            machine -> machine.playCut(casing, CUT_PROGRESS));
+            machine -> machine.playCut(steelBlock, CUT_PROGRESS));
         scene.idle(CUT_TICKS);
         finishOnTable(scene, table, fullBlock);
         scene.idle(10);
@@ -169,7 +169,7 @@ final class WaterjetScenes {
         BlockPos table = util.grid().at(2, 1, 2);
         BlockPos beltIn = util.grid().at(4, 1, 2);
         BlockPos beltOut = util.grid().at(1, 1, 2);
-        ItemStack casing = TruckDepots.TRUCK_CASING.light().toStack();
+        ItemStack steelBlock = TruckDepots.STEEL_BLOCK.light().toStack();
         ItemStack fender = TruckFrames.TRUCK_FENDER.light().toStack();
 
         scene.title("waterjet/belts", "Using the Waterjet between Belts");
@@ -196,10 +196,10 @@ final class WaterjetScenes {
             .placeNearTarget()
             .pointAt(util.vector().topOf(beltIn.west()));
         scene.idle(30);
-        scene.world().createItemOnBelt(beltIn, Direction.UP, casing);
+        scene.world().createItemOnBelt(beltIn, Direction.UP, steelBlock);
         scene.idle(BELT_TICKS);
         scene.world().removeItemsFromBelt(beltIn.west());
-        layDown(scene, table, 0, casing);
+        layDown(scene, table, 0, steelBlock);
         scene.idle(40);
 
         scene.overlay().showText(110)
@@ -208,7 +208,7 @@ final class WaterjetScenes {
             .placeNearTarget()
             .pointAt(util.vector().blockSurface(waterjet, Direction.WEST));
         scene.world().modifyBlockEntity(waterjet, WaterjetBlockEntity.class,
-            machine -> machine.playCut(casing, LONG_CUT_PROGRESS));
+            machine -> machine.playCut(steelBlock, LONG_CUT_PROGRESS));
         scene.idle(LONG_CUT_TICKS);
 
         scene.overlay().showText(80)

@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Test;
 class TruckSteelTexturesTest {
     private static final Path TEXTURES = Path.of("src/main/resources/assets/create_trucksandstuff/textures/block");
     // the textures that are steel all over (no wood, glass or brass)
-    private static final List<String> METAL = List.of("truck_casing", "truck_frame", "truck_fender", "truck_bull_bar_steel",
+    private static final List<String> METAL = List.of("truck_casing", "steel_block", "truck_frame", "truck_fender", "truck_bull_bar_steel",
         "truck_exhaust_pipe");
     // the plain noisy plate has no frame or rivets to keep apart, so only its brightness is checked
-    private static final List<String> DETAILED = List.of("truck_casing", "truck_frame", "truck_fender", "truck_exhaust_pipe");
+    private static final List<String> DETAILED = List.of("truck_casing", "steel_block", "truck_frame", "truck_fender", "truck_exhaust_pipe");
     private static final double MIN_MEAN = 110;
     private static final double MAX_MEAN = 190;
     // the frame sheet is mostly one flat filler colour around its rails, which lowers its span; hence 50 rather than 60

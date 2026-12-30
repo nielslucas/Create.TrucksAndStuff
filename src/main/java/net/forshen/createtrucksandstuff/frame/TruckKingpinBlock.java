@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The front of a trailer, right on top of the tractor's Truck Saddle: a flat plate with a pin poking out of its bottom
  * into the half-block saddle's slot. It runs along the truck, so its axis comes from the Truck Saddle below it or a
- * neighbouring chassis part, else from the player's view. A Truck Steel Deck in the bottom half next to it is the
+ * neighbouring chassis part, else from the player's view. A Steel Deck in the bottom half next to it is the
  * trailer's raised deck: it runs on into the plate, with no side beam there.
  */
 public class TruckKingpinBlock extends Block implements DeckJoint {

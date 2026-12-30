@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** The Welder is the only way to these parts: they are no longer made on a crafting table. */
+/** The Welder is the cheap way to these parts; the Fitting Table makes them for more steel (see FittingPricesTest). */
 class WeldingRecipesDataTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
     private static final Path WELDS = RECIPES.resolve("welding");
@@ -25,7 +25,7 @@ class WeldingRecipesDataTest {
         "truck_fuel_tank", new Weld(2, "", 0, 1),
         "truck_frame", new Weld(3, "create:andesite_alloy", 1, 2),
         "truck_exhaust_pipe", new Weld(1, "", 0, 1),
-        "truck_cab_door", new Weld(4, "create_trucksandstuff:truck_glass_pane", 2, 3),
+        "truck_cab_door", new Weld(4, "create_trucksandstuff:steel_glass_pane", 2, 3),
         "truck_bull_bar", new Weld(2, "", 0, 1),
         "truck_grille_block", new Weld(0, "create_trucksandstuff:truck_grille", 1, 1));
 
@@ -53,10 +53,10 @@ class WeldingRecipesDataTest {
     }
 
     @Test
-    void theGrilleGoesOnACasing() throws IOException {
+    void theGrilleGoesOnFourSteelIngots() throws IOException {
         String text = read(WELDS.resolve("truck_grille_block.json"));
 
-        assertEquals(1, count(text, "{\"item\":\"create_trucksandstuff:truck_casing\"}"));
+        assertEquals(4, count(text, "{\"tag\":\"c:ingots/steel\"}"));
     }
 
     @Test

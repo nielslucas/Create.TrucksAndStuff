@@ -1,13 +1,13 @@
 {
   "parent": "block/block",
   "textures": {
-    "particle": "create_trucksandstuff:block/truck_casing",
-    "steel": "create_trucksandstuff:block/truck_casing",
-    "plate": "create_trucksandstuff:block/truck_steel_deck_top",
+    "particle": "create_trucksandstuff:block/steel_block",
+    "steel": "create_trucksandstuff:block/steel_block",
+    "plate": "create_trucksandstuff:block/steel_deck_top",
     "wood": "create_trucksandstuff:block/truck_flatbed_top",
-    "dark": "create_trucksandstuff:block/industrial_truck_casing",
+    "dark": "create_trucksandstuff:block/industrial_steel_block",
     "brass": "create:block/brass_block",
-    "top": "create_trucksandstuff:block/truck_casing"
+    "top": "create_trucksandstuff:block/steel_block"
   },
   "elements": [
     {"name":"leg","from":[1,0,1],"to":[4,9,4],"faces":{"down":{"uv":[0,0,3,3],"texture":"#steel"},"north":{"uv":[0,3,3,12],"texture":"#steel"},"south":{"uv":[0,3,3,12],"texture":"#steel"},"east":{"uv":[0,3,3,12],"texture":"#steel"},"west":{"uv":[0,3,3,12],"texture":"#steel"}}},

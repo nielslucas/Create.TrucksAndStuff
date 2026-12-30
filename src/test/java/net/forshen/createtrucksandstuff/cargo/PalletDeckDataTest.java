@@ -21,9 +21,9 @@ class PalletDeckDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
     private static final Path DATA = Path.of("src/main/resources/data");
     static final List<String> FLAT_DECKS =
-        List.of("truck_flatbed", "industrial_truck_flatbed", "truck_steel_deck", "industrial_truck_steel_deck");
+        List.of("truck_flatbed", "industrial_truck_flatbed", "steel_deck", "industrial_steel_deck");
     private static final List<String> CORNER_DECKS =
-        List.of("truck_steel_deck_corner", "industrial_truck_steel_deck_corner");
+        List.of("steel_deck_corner", "industrial_steel_deck_corner");
     private static final Pattern MODEL = Pattern.compile("\"model\": \"create_trucksandstuff:([^\"]+)\"");
 
     @Test
@@ -115,7 +115,7 @@ class PalletDeckDataTest {
     // drawn for north, like the plate: the triangle with z >= x; on the plate's top (4 px) and 2 px high
     @Test
     void cornerPalletStaysInsideTheCut() throws IOException {
-        List<String> vertices = Files.readAllLines(ASSETS.resolve("models/block/steel_deck/corner_pallet.obj")).stream()
+        List<String> vertices = Files.readAllLines(ASSETS.resolve("models/block/deck_mesh/corner_pallet.obj")).stream()
             .filter(line -> line.startsWith("v "))
             .toList();
 
@@ -135,7 +135,7 @@ class PalletDeckDataTest {
     // the link strips on its straight sides run from 1 to 15 px: the pallet reaches that far, so they don't overhang it
     @Test
     void cornerPalletReachesTheLinkStripsEnds() throws IOException {
-        double reach = Files.readAllLines(ASSETS.resolve("models/block/steel_deck/corner_pallet.obj")).stream()
+        double reach = Files.readAllLines(ASSETS.resolve("models/block/deck_mesh/corner_pallet.obj")).stream()
             .filter(line -> line.startsWith("v "))
             .mapToDouble(line -> Double.parseDouble(line.split(" ")[1]))
             .max()

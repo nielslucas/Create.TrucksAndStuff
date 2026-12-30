@@ -7,6 +7,7 @@ import net.forshen.createtrucksandstuff.ui.CreateStyle;
 import net.forshen.createtrucksandstuff.ui.Text;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -15,23 +16,26 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** The Fitting Table's menu in Create's Stock Keeper look: item, row of results, chosen result, inventory. */
+/** The Fitting Table's menu in Create's Stock Keeper look: item, grid of results, chosen result, inventory. */
 public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu> {
-    private static final int WIDTH = 208;
-    private static final int HEIGHT = 176;
+    private static final int WIDTH = 226;
+    private static final int HEIGHT = 212;
     private static final int FOOTER_HEIGHT = 22;
     private static final int SLOT_SIZE = FittingTableMenu.SLOT_SIZE;
     private static final int CHOICES_X = 55;
-    private static final int CHOICES_Y = FittingTableMenu.INPUT_Y - 1;
-    private static final int CHOICES_SHOWN = 5;
-    private static final int CHOICES_WIDTH = CHOICES_SHOWN * SLOT_SIZE;
-    private static final int NAME_Y = 61;
+    private static final int CHOICES_Y = 34;
+    private static final int COLUMNS = 6;
+    private static final int ROWS = 3;
+    private static final int CHOICES_WIDTH = COLUMNS * SLOT_SIZE;
+    private static final int CHOICES_HEIGHT = ROWS * SLOT_SIZE;
+    private static final int NAME_Y = 97;
     // the result's frame is this much wider than a normal slot on every side
     private static final int RESULT_MARGIN = 4;
     private static final int ARROW_WIDTH = 8;
+    private static final int TOO_FEW_HAZE = 0xA0ADADAD;
     private static final int NOTHING = -1;
 
-    private int firstChoice;
+    private int firstRow;
 
     public FittingTableScreen(FittingTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -42,7 +46,7 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        firstChoice = Mth.clamp(firstChoice, 0, hiddenChoices());
+        firstRow = Mth.clamp(firstRow, 0, hiddenRows());
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
     }
@@ -87,7 +91,7 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
     // a small arrow in the middle of the gap between two parts of the row
     private void renderArrow(GuiGraphics graphics, int gapStart, int gapEnd) {
         int x = leftPos + (gapStart + gapEnd - ARROW_WIDTH) / 2;
-        int y = topPos + CHOICES_Y + SLOT_SIZE / 2;
+        int y = topPos + CHOICES_Y + CHOICES_HEIGHT / 2;
 
         graphics.fill(x, y - 1, x + ARROW_WIDTH - 1, y + 1, CreateStyle.CREAM);
 
@@ -105,13 +109,17 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
         int hovered = choiceAt(mouseX, mouseY);
         int named = hovered == NOTHING ? menu.chosenResult() : hovered;
 
-        CreateStyle.pane(graphics, new Box(x, y, CHOICES_WIDTH, SLOT_SIZE));
+        CreateStyle.pane(graphics, new Box(x, y, CHOICES_WIDTH, CHOICES_HEIGHT));
 
-        for (int place = 0; place < Math.min(CHOICES_SHOWN, results.size()); place++) {
-            int choice = firstChoice + place;
+        for (int place = 0; place < COLUMNS * ROWS; place++) {
+            int choice = firstRow * COLUMNS + place;
 
-            renderChoice(graphics, results.get(choice), x + place * SLOT_SIZE, y, choice == menu.chosenResult(),
-                choice == hovered);
+            if (choice >= results.size()) {
+                break;
+            }
+
+            renderChoice(graphics, results.get(choice), x + place % COLUMNS * SLOT_SIZE,
+                y + place / COLUMNS * SLOT_SIZE, choice, choice == hovered);
         }
 
         renderScrollBar(graphics, results.size());
@@ -120,33 +128,52 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
             return;
         }
 
-        String name = Text.fit(font, results.get(named).getHoverName().getString(), WIDTH - 2 * CreateStyle.WOOD_INSET);
+        String name = Text.fit(font, nameAndPrice(results.get(named), menu.ingredientCount(named)),
+            WIDTH - 2 * CreateStyle.WOOD_INSET);
 
         CreateStyle.shadowedText(graphics, font, name, leftPos + (WIDTH - font.width(name)) / 2, topPos + NAME_Y,
-            CreateStyle.LIGHT_TEXT);
+            menu.hasEnoughFor(named) ? CreateStyle.LIGHT_TEXT : CreateStyle.WOOD_ERROR);
     }
 
-    private void renderChoice(GuiGraphics graphics, ItemStack result, int x, int y, boolean chosen, boolean hovered) {
+    private static String nameAndPrice(ItemStack result, int price) {
+        if (price == 1) {
+            return result.getHoverName().getString();
+        }
+
+        return Component.translatable("create_trucksandstuff.fitting.price", result.getHoverName(), price).getString();
+    }
+
+    private void renderChoice(GuiGraphics graphics, ItemStack result, int x, int y, int choice, boolean hovered) {
+        boolean chosen = choice == menu.chosenResult();
         int fill = hovered ? CreateStyle.METAL_HOVER : CreateStyle.METAL;
 
         CreateStyle.bevel(graphics, x, y, SLOT_SIZE, SLOT_SIZE, chosen ? CreateStyle.ROW_CHOSEN : fill,
             CreateStyle.METAL_LIGHT, CreateStyle.METAL_DARK);
         graphics.renderItem(result, x + 1, y + 1);
         graphics.renderItemDecorations(font, result, x + 1, y + 1);
+
+        if (menu.hasEnoughFor(choice)) {
+            return;
+        }
+
+        // too few items in the table: a grey haze over the result, above the item's own depth
+        graphics.fill(RenderType.guiOverlay(), x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, TOO_FEW_HAZE);
     }
 
-    // only a data pack can give an item more results than fit: a thin bar below them shows which part is in view
+    // only a data pack can give an item more results than fit: a thin bar below them shows which rows are in view
     private void renderScrollBar(GuiGraphics graphics, int results) {
-        if (results <= CHOICES_SHOWN) {
+        int rows = rowsFor(results);
+
+        if (rows <= ROWS) {
             return;
         }
 
         int x = leftPos + CHOICES_X;
-        int y = topPos + CHOICES_Y + SLOT_SIZE + 1;
+        int y = topPos + CHOICES_Y + CHOICES_HEIGHT + 1;
 
         graphics.fill(x, y, x + CHOICES_WIDTH, y + 2, CreateStyle.PANE_DARK_EDGE);
-        graphics.fill(x + firstChoice * CHOICES_WIDTH / results, y,
-            x + (firstChoice + CHOICES_SHOWN) * CHOICES_WIDTH / results, y + 2, CreateStyle.CREAM);
+        graphics.fill(x + firstRow * CHOICES_WIDTH / rows, y,
+            x + (firstRow + ROWS) * CHOICES_WIDTH / rows, y + 2, CreateStyle.CREAM);
     }
 
     @Override
@@ -165,23 +192,29 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        firstChoice = Mth.clamp(firstChoice - (int) Math.signum(scrollY), 0, hiddenChoices());
+        firstRow = Mth.clamp(firstRow - (int) Math.signum(scrollY), 0, hiddenRows());
 
         return true;
     }
 
-    private int hiddenChoices() {
-        return Math.max(0, menu.results().size() - CHOICES_SHOWN);
+    private int hiddenRows() {
+        return Math.max(0, rowsFor(menu.results().size()) - ROWS);
+    }
+
+    private static int rowsFor(int results) {
+        return Mth.positiveCeilDiv(results, COLUMNS);
     }
 
     private int choiceAt(double mouseX, double mouseY) {
-        Box choices = new Box(leftPos + CHOICES_X, topPos + CHOICES_Y, CHOICES_WIDTH, SLOT_SIZE);
+        Box choices = new Box(leftPos + CHOICES_X, topPos + CHOICES_Y, CHOICES_WIDTH, CHOICES_HEIGHT);
 
         if (!choices.contains(mouseX, mouseY)) {
             return NOTHING;
         }
 
-        int choice = firstChoice + (int) (mouseX - choices.x()) / SLOT_SIZE;
+        int column = (int) (mouseX - choices.x()) / SLOT_SIZE;
+        int row = firstRow + (int) (mouseY - choices.y()) / SLOT_SIZE;
+        int choice = row * COLUMNS + column;
 
         return choice < menu.results().size() ? choice : NOTHING;
     }

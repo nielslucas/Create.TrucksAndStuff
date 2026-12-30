@@ -1,0 +1,6 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": [{"tag": "c:ingots/steel"}, {"tag": "c:plates/steel"}],
+  "ingredient_count": 4,
+  "result": {"id": "create_trucksandstuff:truck_fuel_tank", "count": 1}
+}

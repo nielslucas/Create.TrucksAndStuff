@@ -4,7 +4,7 @@
   "textures": {
     "frame": "create_trucksandstuff:block/truck_fender",
     "side": "create_trucksandstuff:block/truck_fender_side",
-    "casing": "create_trucksandstuff:block/truck_casing",
+    "casing": "create_trucksandstuff:block/steel_block",
     "particle": "create_trucksandstuff:block/truck_fender"
   },
   "elements": [

@@ -1,7 +1,7 @@
 package net.forshen.createtrucksandstuff.frame;
 
 /**
- * Picks the corner a placed Truck Steel Deck Corner cuts off. Its straight sides go against the decks next to it and
+ * Picks the corner a placed Steel Deck Corner cuts off. Its straight sides go against the decks next to it and
  * the cut toward the open sides. Where the decks leave a choice, the click decides: on a block's side face the cut
  * points away from that block, so its straight side lies against the block clicked on; on a top or bottom face it is the
  * corner nearest to the click. Pure logic, so it can be tested without Minecraft.

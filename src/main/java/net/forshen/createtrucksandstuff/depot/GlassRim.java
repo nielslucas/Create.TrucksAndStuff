@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-/** The rim of truck casing around a glass pane: for each of the six sides, whether the window ends there. */
+/** The rim of steel around a glass pane: for each of the six sides, whether the window ends there. */
 final class GlassRim {
     private static final Map<Direction, BooleanProperty> SIDES = Util.make(new EnumMap<>(Direction.class), sides -> {
         for (Direction side : Direction.values()) {

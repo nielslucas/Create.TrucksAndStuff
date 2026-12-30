@@ -1,0 +1,4 @@
+{
+  "parent": "create_trucksandstuff:item/steel_panel",
+  "textures": {"casing": "create_trucksandstuff:block/steel_panel_inside", "particle": "create_trucksandstuff:block/steel_panel_inside"}
+}

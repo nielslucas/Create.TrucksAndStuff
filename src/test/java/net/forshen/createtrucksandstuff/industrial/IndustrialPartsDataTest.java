@@ -20,16 +20,17 @@ class IndustrialPartsDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
     private static final Path DATA = Path.of("src/main/resources/data/create_trucksandstuff");
     // the light parts that have an Industrial twin so far; each task adds its parts here
-    private static final List<String> DONE = List.of("truck_casing", "truck_body_panel", "smooth_truck_body_panel",
-        "truck_glass_edge_pane", "truck_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "truck_steel_deck", "truck_steel_deck_corner", "truck_steel_deck_step", "truck_steel_deck_raised_step", "truck_grille", "truck_grille_block",
+    private static final List<String> DONE = List.of("truck_casing", "steel_block", "steel_panel", "smooth_steel_panel",
+        "steel_glass_edge_pane", "steel_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "steel_deck", "steel_deck_corner", "steel_deck_step", "steel_deck_raised_step", "truck_grille", "truck_grille_block",
         "truck_bull_bar", "truck_exhaust_pipe", "truck_depot", "truck_steering_wheel", "truck_cab_door");
     // Industrial twins that are not crafted from the light part: their one-item recipe already makes another block (see
     // OneItemRecipesTest)
-    private static final List<String> WITHOUT_CONVERSION = List.of("truck_casing_stairs_connected",
-        "truck_casing_slab_connected", "truck_casing_beam", "truck_casing_beam_connected");
+    private static final List<String> WITHOUT_CONVERSION = List.of("steel_stairs_connected",
+        "steel_slab_connected", "steel_beam", "steel_beam_connected");
     // models and textures that have no Industrial twin
     private static final Pattern LIGHT_REFERENCE =
-        Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:smooth_)?truck_(?!tyre|bogey|glass(?!_))");
+        Pattern.compile("create_trucksandstuff:(?:block/|item/)(?:(?:smooth_)?(?:truck_(?!tyre|bogey)"
+            + "|steel_(?:block|stairs|slab|beam|deck|panel|glass_)))");
 
     @Test
     void everyPartHasItsFiles() {

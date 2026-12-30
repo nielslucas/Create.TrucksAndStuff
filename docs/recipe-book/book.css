@@ -65,6 +65,7 @@ figure img { width: 96px; height: 96px; display: block; }
 .arrow { width: 34px; height: 22px; background: var(--slot-dark); clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); flex: none; }
 .words { color: var(--soft); font-size: 14px; max-width: 330px; }
 .none { color: var(--soft); }
+.note { margin: 0 0 12px; color: var(--soft); }
 .swaps { width: 100%; max-width: 820px; table-layout: fixed; border-collapse: collapse; }
 .swaps td { padding: 5px 0; border-bottom: 1px solid var(--line); }
 .swaps tr:last-child td { border-bottom: 0; }

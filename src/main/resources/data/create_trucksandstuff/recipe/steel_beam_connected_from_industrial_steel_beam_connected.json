@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_steel_beam_connected"},
+  "result": {"id": "create_trucksandstuff:steel_beam_connected", "count": 1}
+}

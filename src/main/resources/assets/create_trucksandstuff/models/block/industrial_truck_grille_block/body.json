@@ -1,6 +1,6 @@
 {
   "parent": "block/block",
-  "textures": {"rim": "create_trucksandstuff:block/industrial_truck_grille", "slat": "create_trucksandstuff:block/industrial_truck_grille_slat", "back": "create_trucksandstuff:block/industrial_truck_grille_back", "casing": "create_trucksandstuff:block/industrial_truck_casing", "particle": "create_trucksandstuff:block/industrial_truck_casing"},
+  "textures": {"rim": "create_trucksandstuff:block/industrial_truck_grille", "slat": "create_trucksandstuff:block/industrial_truck_grille_slat", "back": "create_trucksandstuff:block/industrial_truck_grille_back", "casing": "create_trucksandstuff:block/industrial_steel_block", "particle": "create_trucksandstuff:block/industrial_steel_block"},
   "elements": [
     {"name": "body", "from": [0,0,4], "to": [16,16,16], "faces": {"north": {"texture": "#back"}, "east": {"texture": "#casing", "cullface": "east"}, "south": {"texture": "#casing", "cullface": "south"}, "west": {"texture": "#casing", "cullface": "west"}, "up": {"texture": "#casing", "cullface": "up"}, "down": {"texture": "#casing", "cullface": "down"}}},
     {"name": "slat", "from": [1,0,2], "to": [2,16,4], "faces": {"north": {"texture": "#slat"}, "east": {"texture": "#rim"}, "west": {"texture": "#rim"}}},

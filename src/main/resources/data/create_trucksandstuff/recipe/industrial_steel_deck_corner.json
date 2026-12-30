@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:steel_deck_corner"},
+  "result": {"id": "create_trucksandstuff:industrial_steel_deck_corner", "count": 1}
+}

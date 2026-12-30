@@ -34,12 +34,12 @@ const MACHINES = {
   [MOD + ':fitting']: [MOD + ':fitting_table', 'Fitting Table'],
 };
 const GROUPS = [
-  ['Materials', 'steel_ingot steel_sheet truck_casing truck_casing_stairs truck_casing_stairs_connected truck_casing_slab truck_casing_slab_connected truck_casing_beam truck_casing_beam_connected'],
+  ['Materials', 'steel_ingot steel_sheet truck_casing steel_block steel_stairs steel_stairs_connected steel_slab steel_slab_connected steel_beam steel_beam_connected'],
   ['Machines', 'waterjet cutting_table welder welding_table fitting_table'],
   ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
   ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],
-  ['Load Floor', 'truck_flatbed truck_steel_deck truck_steel_deck_corner truck_steel_deck_step truck_steel_deck_raised_step cargo_pallet'],
-  ['Cab', 'truck_body_panel smooth_truck_body_panel truck_cab_door truck_glass_pane truck_glass_edge_pane truck_steering_wheel'],
+  ['Load Floor', 'truck_flatbed steel_deck steel_deck_corner steel_deck_step steel_deck_raised_step cargo_pallet'],
+  ['Cab', 'steel_panel smooth_steel_panel truck_cab_door steel_glass_pane steel_glass_edge_pane truck_steering_wheel'],
   ['Front and Exhaust', 'truck_grille truck_grille_block truck_bull_bar truck_exhaust_pipe'],
   ['Depot', 'truck_depot'],
 ].map(([name, items]) => ({ name, items: items.split(' ') }));
@@ -51,6 +51,13 @@ const files = folder => fs.readdirSync(folder, { withFileTypes: true })
 const lang = JSON.parse(fs.readFileSync(`src/main/resources/assets/${MOD}/lang/en_us.json`, 'utf8'));
 
 function ingredient(json) {
+  // one of several, like an ingot or a sheet: the first one's picture, with every name
+  if (Array.isArray(json)) {
+    const parts = json.map(ingredient);
+
+    return { ...parts[0], label: parts.map(part => part.label || nameOf(part.id)).join(' or ') };
+  }
+
   if (typeof json === 'string') return json.startsWith('#') ? ingredient({ tag: json.slice(1) }) : { id: json, count: 1 };
 
   if (json.tag) {
@@ -93,6 +100,8 @@ const recipes = files(RECIPES).filter(file => file.endsWith('.json')).sort().map
     }));
   } else {
     (json.ingredients || [json.ingredient]).map(ingredient).forEach(add);
+
+    if (json.ingredient_count) recipe.inputs[0].count = json.ingredient_count;
   }
 
   if (json.type === 'minecraft:crafting_shapeless') {
@@ -108,6 +117,31 @@ const recipes = files(RECIPES).filter(file => file.endsWith('.json')).sort().map
 
   return recipe;
 });
+
+const outputIds = recipe => recipe.outputs.map(output => output.id);
+
+// what the Fitting Table also makes out of plain steel, next to the usual way
+recipes.forEach(recipe => {
+  recipe.isAlternative = recipe.type === MOD + ':fitting' && !recipe.isSwap && recipes.some(other =>
+    other.type !== recipe.type && outputIds(other).includes(recipe.outputs[0].id));
+});
+
+const STEEL = [own('steel_ingot'), own('steel_sheet')];
+
+// the steel in one item, made the usual way; other materials do not count
+function steelIn(id) {
+  if (STEEL.includes(id)) return 1;
+
+  const usual = recipes.find(recipe => !recipe.isSwap && !recipe.isAlternative && outputIds(recipe).includes(id));
+
+  return usual ? steelPerItem(usual) : 0;
+}
+
+function steelPerItem(recipe) {
+  const steel = recipe.inputs.reduce((sum, input) => sum + (input.amount ? 0 : input.count * steelIn(input.id)), 0);
+
+  return steel / recipe.outputs.reduce((sum, output) => sum + output.count, 0);
+}
 
 const shown = new Set(GROUPS.flatMap(group => group.items).flatMap(item => [own(item), own('industrial_' + item)]));
 const missing = [...new Set(recipes.flatMap(recipe => recipe.outputs.map(output => output.id)))].filter(id => !shown.has(id));
@@ -222,12 +256,26 @@ function swapRow(recipe) {
   return `<tr>${cell(recipe.inputs[0].id)}<td class="to">→</td>${cell(recipe.outputs[0].id)}<td class="where">${MACHINES[recipe.type][1]}</td></tr>`;
 }
 
+function alternatives(made) {
+  const others = made.filter(recipe => recipe.isAlternative);
+
+  if (!others.length) return '';
+
+  const steel = amount => String(Math.round(amount * 100) / 100);
+  const here = steelPerItem(others[0]);
+  const usual = steelIn(others[0].outputs[0].id);
+  const price = here > usual ? `One costs ${steel(here)} steel here, instead of ${steel(usual)}.` : 'It costs the same steel here.';
+
+  return `<h3>Alternative</h3><p class="note">${price}</p><div class="recipes">${others.map(recipeBlock).join('')}</div>`;
+}
+
 function itemSection(item) {
   const looks = [own(item), own('industrial_' + item)].filter(id => ids.has(id));
   const makes = recipe => recipe.outputs.some(output => looks.includes(output.id));
   const uses = recipe => recipe.inputs.some(input => looks.includes(input.id));
   const isIndustrial = recipe => recipe.outputs[0].id.includes(':industrial_') ? 1 : 0;
   const made = recipes.filter(recipe => makes(recipe) && !recipe.isSwap).sort((a, b) => isIndustrial(a) - isIndustrial(b));
+  const usual = made.filter(recipe => !recipe.isAlternative);
   const swaps = recipes.filter(recipe => makes(recipe) && recipe.isSwap).sort((a, b) => a.type.localeCompare(b.type));
   const usedIn = [...new Set(recipes.filter(recipe => uses(recipe) && !recipe.isSwap)
     .flatMap(recipe => recipe.outputs.map(output => output.id.replace(':industrial_', ':'))))].filter(id => !looks.includes(id));
@@ -239,7 +287,8 @@ function itemSection(item) {
     <div class="looks">${looks.map(id => `<figure><img src="${image(id)}" alt=""><figcaption>${id.includes(':industrial_') ? 'Industrial' : looks.length > 1 ? 'Regular' : ''}</figcaption></figure>`).join('')}</div>
     <div><h2>${escape(nameOf(own(item)))}</h2>${summary ? `<p class="summary">${escape(summary)}</p>` : ''}</div>
   </header>
-  ${made.length ? `<div class="recipes">${made.map(recipeBlock).join('')}</div>` : swaps.length ? '' : '<p class="none">No recipe of its own.</p>'}
+  ${usual.length ? `<div class="recipes">${usual.map(recipeBlock).join('')}</div>` : swaps.length ? '' : '<p class="none">No recipe of its own.</p>'}
+  ${alternatives(made)}
   ${swaps.length ? `<h3>Swap</h3><table class="swaps"><tbody>${swaps.map(swapRow).join('')}</tbody></table>` : ''}
   ${usedIn.length ? `<h3>Used in</h3><ul class="links">${usedIn.map(id => `<li><a href="${pageOf[id]}"><img src="${image(id)}" alt="">${escape(nameOf(id))}</a></li>`).join('')}</ul>` : ''}
   ${ponders.length ? `<h3>Ponder</h3><ul class="links">${ponders.map(scene => `<li><a href="ponder.html#${scene.anchor}">${escape(scene.title)}</a></li>`).join('')}</ul>` : ''}
@@ -267,7 +316,7 @@ const treeItems = GROUPS.flatMap(group => group.items).map(own);
 // a look without a recipe of its own (the connected casings) is made by swapping another item
 function waysToMake(id) {
   const all = recipes.filter(recipe => recipe.outputs.some(output => plainId(output.id) === id));
-  const real = all.filter(recipe => !recipe.isSwap);
+  const real = all.filter(recipe => !recipe.isSwap).sort((a, b) => a.isAlternative - b.isAlternative);
 
   return real.length ? real : all.filter(recipe => plainId(recipe.inputs[0].id) !== id);
 }

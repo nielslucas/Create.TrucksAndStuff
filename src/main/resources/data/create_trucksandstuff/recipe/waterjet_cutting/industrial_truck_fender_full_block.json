@@ -1,7 +1,7 @@
 {
   "type": "create_trucksandstuff:waterjet_cutting",
   "ingredients": [
-    {"item": "create_trucksandstuff:industrial_truck_casing"},
+    {"item": "create_trucksandstuff:industrial_steel_block"},
     {"type": "neoforge:single", "amount": 250, "fluid": "minecraft:water"}
   ],
   "processing_time": 240,

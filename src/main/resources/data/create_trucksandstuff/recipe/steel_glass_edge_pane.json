@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "minecraft:glass"},
+  "result": {"id": "create_trucksandstuff:steel_glass_edge_pane", "count": 8}
+}

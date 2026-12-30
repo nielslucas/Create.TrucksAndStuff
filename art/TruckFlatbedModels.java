@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Writes the block models, item model and blockstate of the truck flatbed and the truck steel deck (the flatbed with a
+ * Writes the block models, item model and blockstate of the truck flatbed and the steel deck (the flatbed with a
  * steel top). Run from the repository root:
  * {@code java art/TruckFlatbedModels.java}.
  *
@@ -83,7 +83,7 @@ public final class TruckFlatbedModels {
 
     public static void main(String[] arguments) throws IOException {
         writePart("truck_flatbed", "truck_flatbed_top");
-        writePart("truck_steel_deck", "truck_steel_deck_top");
+        writePart("steel_deck", "steel_deck_top");
     }
 
     /** One floor block: its id names the model folder, item model and blockstate; only the top texture differs. */

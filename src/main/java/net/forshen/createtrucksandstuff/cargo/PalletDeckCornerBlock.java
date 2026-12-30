@@ -4,7 +4,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.forshen.createtrucksandstuff.cargo.CargoGroup.Side;
-import net.forshen.createtrucksandstuff.frame.TruckSteelDeckCornerBlock;
+import net.forshen.createtrucksandstuff.frame.SteelDeckCornerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -30,11 +30,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A Truck Steel Deck Corner in the bottom half of its block with a Cargo Pallet on its plate, cut along the same
+ * A Steel Deck Corner in the bottom half of its block with a Cargo Pallet on its plate, cut along the same
  * diagonal. It holds packages and belongs to its group, but the group draws no crates over it, so nothing hangs over the
  * cut. It has no item: a Cargo Pallet used on the corner turns the corner into it.
  */
-public class PalletDeckCornerBlock extends TruckSteelDeckCornerBlock implements EntityBlock, CargoPalletHolder, PalletDeck {
+public class PalletDeckCornerBlock extends SteelDeckCornerBlock implements EntityBlock, CargoPalletHolder, PalletDeck {
     private static final int PALLET_TOP = 6;
 
     private final Supplier<? extends Block> deck;

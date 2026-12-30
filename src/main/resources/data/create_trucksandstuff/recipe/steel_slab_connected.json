@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:steel_slab"},
+  "result": {"id": "create_trucksandstuff:steel_slab_connected", "count": 1}
+}

@@ -20,7 +20,7 @@ class WaterjetRecipesDataTest {
     private static final List<String> PREFIXES = List.of("", "industrial_");
     // from the whole block to the smallest part
     private static final List<String> SHAPES =
-        List.of("truck_casing", "truck_fender_full_block", "truck_fender_half_block", "truck_fender");
+        List.of("steel_block", "truck_fender_full_block", "truck_fender_half_block", "truck_fender");
     private static final Pattern MAKES_FENDER =
         Pattern.compile("\"id\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"");
     private static final Pattern FROM_TWIN =
@@ -64,13 +64,13 @@ class WaterjetRecipesDataTest {
         assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_grille\"}]"));
     }
 
-    // without a filter the Waterjet does the first cut by name: a Truck Casing must still become a fender
+    // without a filter the Waterjet does the first cut by name: a Steel Block must still become a fender
     @Test
     void theSaddleAndItsKingpinAreCutFromOneCasing() throws IOException {
         for (String prefix : PREFIXES) {
             String text = read(CUTS.resolve(prefix + "truck_saddle.json"));
 
-            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "truck_casing\"}"));
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_block\"}"));
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix + "truck_saddle\"},"
                 + "{\"id\":\"create_trucksandstuff:" + prefix + "truck_kingpin\"}]"));
         }
@@ -80,7 +80,8 @@ class WaterjetRecipesDataTest {
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_kingpin.json")));
     }
 
-    // a recipe outside the Waterjet may only turn a fender into its light or Industrial twin
+    // but for the Fitting Table's dearer way from steel (see FittingPricesTest), a recipe outside the Waterjet may only turn
+    // a fender into its light or Industrial twin
     @Test
     void noFenderComesFromElsewhere() throws IOException {
         int twins = 0;

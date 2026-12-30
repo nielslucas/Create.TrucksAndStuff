@@ -17,8 +17,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Everything that turns one item into another is made at the Fitting Table: parts cut from a casing or deck, and
- * swaps between twins (light and Industrial, plain and connected). Its menu shows every result of an item.
+ * Everything that turns one item into another is made at the Fitting Table: parts cut from a deck, and
+ * swaps between twins (light and Industrial, plain and connected). Its menu shows every result of an item. For
+ * the parts it makes from steel, see FittingPricesTest.
  */
 class OneItemRecipesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
@@ -26,7 +27,7 @@ class OneItemRecipesTest {
         + "\"ingredient\":\\{\"item\":\"([^\"]+)\"},\"result\":\\{\"id\":\"([^\"]+)\",\"count\":\\d+}}");
     private static final Pattern ONE_ITEM_ELSEWHERE = Pattern.compile(
         "\"type\":\"minecraft:stonecutting\"|\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{[^}]*}]");
-    private static final int FITTING_RECIPES = 96;
+    private static final int FITTING_RECIPES = 88;
 
     @Test
     void oneItemRecipesAreAtTheFittingTable() throws IOException {
@@ -65,8 +66,8 @@ class OneItemRecipesTest {
 
     @Test
     void connectedStairsSlabsAndBeamsTurnBothWays() throws IOException {
-        for (String plain : List.of("truck_casing_stairs", "industrial_truck_casing_stairs", "truck_casing_slab",
-            "industrial_truck_casing_slab", "truck_casing_beam", "industrial_truck_casing_beam")) {
+        for (String plain : List.of("steel_stairs", "industrial_steel_stairs", "steel_slab",
+            "industrial_steel_slab", "steel_beam", "industrial_steel_beam")) {
             String connected = plain + "_connected";
 
             assertTurnsInto(RECIPES.resolve(connected + ".json"), plain, connected);
@@ -76,8 +77,8 @@ class OneItemRecipesTest {
 
     @Test
     void stairsSlabsAndBeamsTurnIndustrialAndBack() throws IOException {
-        for (String light : List.of("truck_casing_stairs", "truck_casing_stairs_connected", "truck_casing_slab",
-            "truck_casing_slab_connected", "truck_casing_beam", "truck_casing_beam_connected")) {
+        for (String light : List.of("steel_stairs", "steel_stairs_connected", "steel_slab",
+            "steel_slab_connected", "steel_beam", "steel_beam_connected")) {
             String industrial = "industrial_" + light;
 
             assertTurnsInto(RECIPES.resolve(industrial + "_from_" + light + ".json"), light, industrial);

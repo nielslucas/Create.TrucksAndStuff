@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:steel_glass_pane"},
+  "result": {"id": "create_trucksandstuff:industrial_steel_glass_pane", "count": 1}
+}
