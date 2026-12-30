@@ -6,6 +6,7 @@
   ],
   "processing_time": 240,
   "results": [
-    {"id": "create_trucksandstuff:industrial_truck_fender_full_block"}
+    {"id": "create_trucksandstuff:industrial_truck_fender_full_block"},
+    {"id": "create_trucksandstuff:industrial_steel_beam"}
   ]
 }

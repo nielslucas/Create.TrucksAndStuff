@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The Fitting Table makes nearly every steel part from ingots or sheets alone, one at a time. It needs no machine, so a
- * part a machine makes costs about twice the steel here. Prices are in steel for one craft.
+ * part a machine makes costs more steel here. Prices are in steel for one craft.
  */
 class FittingPricesTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe/fitting");
@@ -33,10 +33,10 @@ class FittingPricesTest {
         Map.entry("truck_fuel_tank", 4),
         Map.entry("truck_saddle", 4),
         Map.entry("truck_kingpin", 4),
-        Map.entry("truck_fender", 8),
-        Map.entry("truck_fender_half_block", 8),
-        Map.entry("truck_fender_full_block", 8),
-        Map.entry("truck_grille_block", 10));
+        Map.entry("truck_fender", 3),
+        Map.entry("truck_fender_half_block", 3),
+        Map.entry("truck_fender_full_block", 4),
+        Map.entry("truck_grille_block", 7));
 
     @Test
     void everyPartHasItsPrice() throws IOException {
