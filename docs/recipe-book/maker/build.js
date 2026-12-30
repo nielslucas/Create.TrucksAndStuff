@@ -259,14 +259,86 @@ function sceneSection(scene) {
 </section>`;
 }
 
+// ---------------------------------------------------------------- crafting tree
+
+const plainId = id => id.replace(':industrial_', ':');
+const treeItems = GROUPS.flatMap(group => group.items).map(own);
+
+// a look without a recipe of its own (the connected casings) is made by swapping another item
+function waysToMake(id) {
+  const all = recipes.filter(recipe => recipe.outputs.some(output => plainId(output.id) === id));
+  const real = all.filter(recipe => !recipe.isSwap);
+
+  return real.length ? real : all.filter(recipe => plainId(recipe.inputs[0].id) !== id);
+}
+
+const ownInputs = recipe => recipe.inputs.map(input => plainId(input.id)).filter(id => treeItems.includes(id));
+
+// an item that needs itself somewhere down the line, as an ingredient or as the machine, can never be made
+function checkLoops() {
+  const safe = new Set();
+
+  function visit(id, trail) {
+    if (trail.includes(id)) throw new Error(`Recipe loop: ${[...trail.slice(trail.indexOf(id)), id].join(' needs ')}`);
+
+    if (safe.has(id)) return;
+
+    for (const recipe of waysToMake(id)) {
+      const machine = MACHINES[recipe.type][0];
+      const needed = treeItems.includes(machine) ? [...ownInputs(recipe), machine] : ownInputs(recipe);
+
+      needed.forEach(next => visit(next, [...trail, id]));
+    }
+
+    safe.add(id);
+  }
+
+  treeItems.forEach(id => visit(id, []));
+}
+
+function treePage() {
+  const mainRecipe = id => waysToMake(id).find(recipe => recipe.outputs.some(output => output.id === id));
+  const depth = id => 1 + Math.max(0, ...(mainRecipe(id) ? ownInputs(mainRecipe(id)).map(depth) : []));
+  const children = new Map();
+  const roots = [];
+
+  // every item is in the tree once, behind the ingredient that takes the most steps to make
+  for (const id of treeItems) {
+    const recipe = mainRecipe(id);
+
+    if (!recipe) throw new Error(`No recipe for ${id}, so it has no place in the crafting tree.`);
+
+    const parent = ownInputs(recipe).sort((a, b) => depth(b) - depth(a))[0] || recipe.inputs[0].id;
+
+    if (!treeItems.includes(parent) && !roots.some(root => root.id === parent)) roots.push(recipe.inputs[0]);
+
+    children.set(parent, [...(children.get(parent) || []), id]);
+  }
+
+  const size = id => 1 + (children.get(id) || []).reduce((sum, child) => sum + size(child), 0);
+  const branch = id => children.has(id) ? `<ul>${children.get(id).map(child => `<li>${card(child)}${branch(child)}</li>`).join('')}</ul>` : '';
+
+  function card(id) {
+    const recipe = mainRecipe(id);
+    const others = waysToMake(id).filter(way => way.outputs.some(output => output.id === id)).length - 1;
+    const machine = MACHINES[recipe.type][1].replace(/,.*/, '') + (recipe.heated ? ', heated' : '');
+    const count = recipe.outputs.find(output => output.id === id).count;
+
+    return `<div class="node"><a class="made" href="${pageOf[id]}"><img src="${image(id)}" alt=""><span>${escape(nameOf(id))}${count > 1 ? ` ×${count}` : ''}<small>${machine}${others ? `, +${others} other way${others > 1 ? 's' : ''}` : ''}</small></span></a><div class="needs">${recipe.inputs.map(part => slot(part)).join('')}</div></div>`;
+  }
+
+  return `<p class="summary">Start on the left. Every item is shown once, behind its main ingredient, with everything one craft needs below its name. Industrial looks are swapped at the Fitting Table and are not shown.</p>
+<div class="tree" tabindex="0" role="region" aria-label="Crafting tree"><ul>${roots.sort((a, b) => size(b.id) - size(a.id)).map(root => `<li><div class="node raw">${slot({ id: root.id, label: root.label })}</div>${branch(root.id)}</li>`).join('')}</ul></div>`;
+}
+
 function menu(currentPage) {
   const block = (name, page, links) => `<details${page === currentPage ? ' open' : ''}><summary>${name}</summary><ul>${links.map(([href, text]) => `<li><a href="${href}">${escape(text)}</a></li>`).join('')}</ul></details>`;
 
-  return GROUPS.map(group => block(group.name, slug(group.name) + '.html', group.items.map(item => [pageOf[own(item)], nameOf(own(item))]))).join('')
+  return `<a class="tree-link" href="tree.html"${currentPage === 'tree.html' ? ' aria-current="page"' : ''}>Crafting Tree</a>` + GROUPS.map(group => block(group.name, slug(group.name) + '.html', group.items.map(item => [pageOf[own(item)], nameOf(own(item))]))).join('')
     + block('Ponder', 'ponder.html', scenes.map(scene => ['ponder.html#' + scene.anchor, scene.title]));
 }
 
-function writePage(file, title, content) {
+function writePage(file, title, content, mainClass = '') {
   fs.writeFileSync(HERE + file, `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -282,7 +354,7 @@ function writePage(file, title, content) {
   <div id="menu">${menu(file)}</div>
   <p id="nothing" hidden>Nothing found.</p>
 </nav>
-<main>
+<main${mainClass ? ` class="${mainClass}"` : ''}>
 <h1>${title}</h1>
 ${content}
 </main>
@@ -296,6 +368,8 @@ const tile = (href, picture, name) => `<li><a href="${href}"><img src="${picture
 
 for (const group of GROUPS) writePage(slug(group.name) + '.html', group.name, group.items.map(itemSection).join('\n'));
 
+checkLoops();
+writePage('tree.html', 'Crafting Tree', treePage(), 'wide');
 writePage('ponder.html', 'Ponder', scenes.map(sceneSection).join('\n'));
 writePage('index.html', 'All Recipes', GROUPS.map(group => `<h2 class="group"><a href="${slug(group.name)}.html">${group.name}</a></h2>
 <ul class="tiles">${group.items.map(item => tile(pageOf[own(item)], image(own(item)), nameOf(own(item)))).join('')}</ul>`).join('\n')
