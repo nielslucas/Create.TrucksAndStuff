@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { createHash } = require('crypto');
 
 const MOD = 'create_trucksandstuff';
 const HERE = 'docs/recipe-book/';
@@ -120,21 +121,22 @@ const recipes = files(RECIPES).filter(file => file.endsWith('.json')).sort().map
 
 const outputIds = recipe => recipe.outputs.map(output => output.id);
 
-// what the Fitting Table also makes out of plain steel, next to the usual way
-recipes.forEach(recipe => {
-  recipe.isAlternative = recipe.type === MOD + ':fitting' && !recipe.isSwap && recipes.some(other =>
-    other.type !== recipe.type && outputIds(other).includes(recipe.outputs[0].id));
-});
-
 const STEEL = [own('steel_ingot'), own('steel_sheet')];
 
-// the steel in one item, made the usual way; other materials do not count
-function steelIn(id) {
+// the steel in one item, made the cheapest way; other materials do not count
+function steelIn(item) {
+  // an Industrial part is swapped from the light one, one for one
+  const id = item.replace(':industrial_', ':');
+
   if (STEEL.includes(id)) return 1;
 
-  const usual = recipes.find(recipe => !recipe.isSwap && !recipe.isAlternative && outputIds(recipe).includes(id));
+  const ways = recipes.filter(recipe => !recipe.isSwap && outputIds(recipe).includes(id));
 
-  return usual ? steelPerItem(usual) : 0;
+  // a recipe with two different parts does not tell how much steel is in each, so another way goes first
+  const clear = ways.filter(recipe => recipe.outputs.length === 1 && recipe.type !== MOD + ':fitting');
+  const counted = clear.length ? clear : ways;
+
+  return counted.length ? Math.min(...counted.map(steelPerItem)) : 0;
 }
 
 function steelPerItem(recipe) {
@@ -142,6 +144,14 @@ function steelPerItem(recipe) {
 
   return steel / recipe.outputs.reduce((sum, output) => sum + output.count, 0);
 }
+
+// what the Fitting Table also makes, for as much steel as another way or for more
+recipes.forEach(recipe => {
+  const others = recipes.filter(other => other.type !== recipe.type && !other.isSwap && outputIds(other).includes(recipe.outputs[0].id));
+
+  recipe.isAlternative = recipe.type === MOD + ':fitting' && !recipe.isSwap && others.length > 0
+    && steelPerItem(recipe) >= Math.min(...others.map(steelPerItem));
+});
 
 const shown = new Set(GROUPS.flatMap(group => group.items).flatMap(item => [own(item), own('industrial_' + item)]));
 const missing = [...new Set(recipes.flatMap(recipe => recipe.outputs.map(output => output.id)))].filter(id => !shown.has(id));
@@ -234,6 +244,19 @@ function slot(part, extraClass = '') {
   return pageOf[part.id] ? `<a ${attributes} href="${pageOf[part.id]}">${content}</a>` : `<span ${attributes} tabindex="0">${content}</span>`;
 }
 
+// what a tick is kept under: a recipe that changes gets another key, so it has to be approved again
+function approvalKey(recipe) {
+  const craft = JSON.stringify([recipe.type, recipe.grid, recipe.inputs, recipe.outputs, recipe.heated]);
+
+  return recipe.file.replace('.json', '') + '@' + createHash('sha1').update(craft).digest('hex').slice(0, 8);
+}
+
+const keysOf = recipes => recipes.map(approvalKey).join(' ');
+
+// book.js shows and handles it
+const approveBox = (recipes, name) =>
+  `<label class="approve" hidden><input type="checkbox" data-approves="${keysOf(recipes)}" aria-label="Approve ${escape(name)}"></label>`;
+
 function recipeBlock(recipe) {
   const [machineId, machineName] = MACHINES[recipe.type];
   const inputs = recipe.grid
@@ -244,7 +267,7 @@ function recipeBlock(recipe) {
   const heat = recipe.heated ? `<span class="heat"><img src="${image('create:blaze_burner')}" alt="">Heated</span>` : '';
 
   return `<div class="recipe">
-  <p class="machine">${machineIcon}${machineName}${heat}</p>
+  <p class="machine">${machineIcon}${machineName}${heat}${recipe.isAlternative ? '' : approveBox([recipe], machineName)}</p>
   <div class="craft">${inputs}<span class="arrow" aria-hidden="true"></span><div class="row">${recipe.outputs.map(part => slot(part, 'result')).join('')}</div></div>
   <p class="words">${words}</p>
 </div>`;
@@ -266,15 +289,18 @@ function alternatives(made) {
   const usual = steelIn(others[0].outputs[0].id);
   const price = here > usual ? `One costs ${steel(here)} steel here, instead of ${steel(usual)}.` : 'It costs the same steel here.';
 
-  return `<h3>Alternative</h3><p class="note">${price}</p><div class="recipes">${others.map(recipeBlock).join('')}</div>`;
+  return `<h3 class="alternative">Alternative${approveBox(others, 'alternative')}</h3><p class="note">${price}</p><div class="recipes">${others.map(recipeBlock).join('')}</div>`;
 }
 
+const looksOf = item => [own(item), own('industrial_' + item)].filter(id => ids.has(id));
+const recipesFor = item => recipes.filter(recipe => !recipe.isSwap && outputIds(recipe).some(id => looksOf(item).includes(id)));
+
 function itemSection(item) {
-  const looks = [own(item), own('industrial_' + item)].filter(id => ids.has(id));
+  const looks = looksOf(item);
   const makes = recipe => recipe.outputs.some(output => looks.includes(output.id));
   const uses = recipe => recipe.inputs.some(input => looks.includes(input.id));
   const isIndustrial = recipe => recipe.outputs[0].id.includes(':industrial_') ? 1 : 0;
-  const made = recipes.filter(recipe => makes(recipe) && !recipe.isSwap).sort((a, b) => isIndustrial(a) - isIndustrial(b));
+  const made = recipesFor(item).sort((a, b) => isIndustrial(a) - isIndustrial(b));
   const usual = made.filter(recipe => !recipe.isAlternative);
   const swaps = recipes.filter(recipe => makes(recipe) && recipe.isSwap).sort((a, b) => a.type.localeCompare(b.type));
   const usedIn = [...new Set(recipes.filter(recipe => uses(recipe) && !recipe.isSwap)
@@ -381,9 +407,9 @@ function treePage() {
 }
 
 function menu(currentPage) {
-  const block = (name, page, links) => `<details${page === currentPage ? ' open' : ''}><summary>${name}</summary><ul>${links.map(([href, text]) => `<li><a href="${href}">${escape(text)}</a></li>`).join('')}</ul></details>`;
+  const block = (name, page, links) => `<details${page === currentPage ? ' open' : ''}><summary>${name}</summary><ul>${links.map(([href, text, keys]) => `<li><a href="${href}"${keys ? ` data-recipes="${keys}"` : ''}>${escape(text)}</a></li>`).join('')}</ul></details>`;
 
-  return `<a class="tree-link" href="tree.html"${currentPage === 'tree.html' ? ' aria-current="page"' : ''}>Crafting Tree</a>` + GROUPS.map(group => block(group.name, slug(group.name) + '.html', group.items.map(item => [pageOf[own(item)], nameOf(own(item))]))).join('')
+  return `<a class="tree-link" href="tree.html"${currentPage === 'tree.html' ? ' aria-current="page"' : ''}>Crafting Tree</a>` + GROUPS.map(group => block(group.name, slug(group.name) + '.html', group.items.map(item => [pageOf[own(item)], nameOf(own(item)), keysOf(recipesFor(item))]))).join('')
     + block('Ponder', 'ponder.html', scenes.map(scene => ['ponder.html#' + scene.anchor, scene.title]));
 }
 

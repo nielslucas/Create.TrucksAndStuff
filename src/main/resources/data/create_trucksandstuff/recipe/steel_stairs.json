@@ -2,8 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    "# ",
-    "##"
+    "#  ",
+    "## ",
+    "###"
   ],
   "key": {
     "#": {
@@ -12,6 +13,6 @@
   },
   "result": {
     "id": "create_trucksandstuff:steel_stairs",
-    "count": 1
+    "count": 2
   }
 }

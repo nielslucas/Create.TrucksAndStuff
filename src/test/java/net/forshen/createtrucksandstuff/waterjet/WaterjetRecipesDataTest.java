@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(9, cuts.size());
+        assertEquals(11, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -78,6 +78,18 @@ class WaterjetRecipesDataTest {
         assertTrue("truck_fender_full_block".compareTo("truck_saddle") < 0);
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_saddle.json")));
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_kingpin.json")));
+    }
+
+    // three quarters of the block and the quarter that is left over
+    @Test
+    void stairsLeaveABeamOver() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_stairs.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_block\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix + "steel_stairs\"},"
+                + "{\"id\":\"create_trucksandstuff:" + prefix + "steel_beam\"}]"));
+        }
     }
 
     // but for the Fitting Table's dearer way from steel (see FittingPricesTest), a recipe outside the Waterjet may only turn

@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -25,19 +24,23 @@ class SteelBlockDataTest {
         assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_block\",\"count\":1"));
     }
 
-    // a Steel Block is four ingots, so a shape costs as many as the quarters of a block it fills
+    // the shape of Minecraft's own stairs, but three ingots each: a Steel Block is four, and stairs fill three quarters
     @Test
-    void shapesAreMadeOfSteelIngots() throws IOException {
-        Map<String, String> piecesByRecipe = Map.of("steel_stairs", "\"pattern\":[\"#\",\"##\"]", "steel_slab",
-            "\"pattern\":[\"##\"]");
+    void stairsAreMadeOfSixSteelIngots() throws IOException {
+        String recipe = read(RECIPES.resolve("steel_stairs.json"));
 
-        for (Map.Entry<String, String> shape : piecesByRecipe.entrySet()) {
-            String recipe = read(RECIPES.resolve(shape.getKey() + ".json"));
+        assertTrue(recipe.contains("\"pattern\":[\"#\",\"##\",\"###\"]"));
+        assertTrue(recipe.contains("{\"tag\":\"c:ingots/steel\"}"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_stairs\",\"count\":2"));
+    }
 
-            assertTrue(recipe.contains(shape.getValue()), shape.getKey());
-            assertTrue(recipe.contains("{\"tag\":\"c:ingots/steel\"}"), shape.getKey());
-            assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:" + shape.getKey() + "\",\"count\":1"), shape.getKey());
-        }
+    @Test
+    void aSlabIsMadeOfTwoSteelIngots() throws IOException {
+        String recipe = read(RECIPES.resolve("steel_slab.json"));
+
+        assertTrue(recipe.contains("\"pattern\":[\"##\"]"));
+        assertTrue(recipe.contains("{\"tag\":\"c:ingots/steel\"}"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_slab\",\"count\":1"));
     }
 
     @Test
