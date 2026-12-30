@@ -13,6 +13,7 @@
     "CarriageTrailerAnchorsMixin",
     "NavigationWaitForEngineMixin",
     "StationMarkerMixin",
+    "StationAssemblyMessagesMixin",
     "MountedStorageFrontFirstMixin",
     "CarriageStorageFrontFirstMixin",
     "CarriageLoadFrontFirstMixin",
