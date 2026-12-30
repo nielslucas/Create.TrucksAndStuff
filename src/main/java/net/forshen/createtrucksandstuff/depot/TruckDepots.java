@@ -43,47 +43,55 @@ public final class TruckDepots {
     public static final TruckPart<Block> TRUCK_CASING =
         BODY_PARTS.register("truck_casing", () -> new Block(casingProperties()));
 
-    // stairs, slabs and beams of both casings, with the plain casing texture: they do not join like the full block, but the
-    // connected ones do
-    public static final TruckPart<StairBlock> TRUCK_CASING_STAIRS =
-        BODY_PARTS.register("truck_casing_stairs", TruckDepots::casingStairs);
-    // the same stairs with the casing border of Truck Casing: stairs in a row join it, see TruckCasingCTBehaviour
-    public static final TruckPart<StairBlock> TRUCK_CASING_STAIRS_CONNECTED =
-        BODY_PARTS.register("truck_casing_stairs_connected", TruckDepots::casingStairs);
-    public static final TruckPart<SlabBlock> TRUCK_CASING_SLAB =
-        BODY_PARTS.register("truck_casing_slab", () -> new SlabBlock(casingProperties()));
-    // the same slab with the casing border of Truck Casing: slabs side by side join it, see TruckCasingCTBehaviour
-    public static final TruckPart<SlabBlock> TRUCK_CASING_SLAB_CONNECTED =
-        BODY_PARTS.register("truck_casing_slab_connected", () -> new SlabBlock(casingProperties()));
-    // lying beams, up to four in one block; the connected ones join like the slabs
-    public static final TruckPart<TruckCasingBeamBlock> TRUCK_CASING_BEAM =
-        BODY_PARTS.register("truck_casing_beam", () -> new TruckCasingBeamBlock(casingProperties()));
-    public static final TruckPart<TruckCasingBeamBlock> TRUCK_CASING_BEAM_CONNECTED =
-        BODY_PARTS.register("truck_casing_beam_connected", () -> new TruckCasingBeamBlock(casingProperties()));
+    // what the walls of a truck are built of
+    public static final TruckPart<Block> STEEL_BLOCK =
+        BODY_PARTS.register("steel_block", () -> new Block(casingProperties()));
 
-    // the same steel as the truck casing, but thin: up to six panels in one block. Every kind of panel is its own
-    // block, cut from a Truck Casing at the Fitting Table; only the textures differ (see the models)
-    public static final TruckPart<TruckBodyPanelBlock> TRUCK_BODY_PANEL =
-        BODY_PARTS.register("truck_body_panel", () -> new TruckBodyPanelBlock(casingProperties().noOcclusion()));
+    // stairs, slabs and beams of the Steel Block, with its plain texture: they do not join like the full block, but the
+    // connected ones do
+    public static final TruckPart<StairBlock> STEEL_STAIRS =
+        BODY_PARTS.register("steel_stairs", TruckDepots::steelStairs);
+    // the same stairs with the border of the Steel Block: stairs in a row join it, see SteelBlockCTBehaviour
+    public static final TruckPart<StairBlock> STEEL_STAIRS_CONNECTED =
+        BODY_PARTS.register("steel_stairs_connected", TruckDepots::steelStairs);
+    public static final TruckPart<SlabBlock> STEEL_SLAB =
+        BODY_PARTS.register("steel_slab", () -> new SlabBlock(casingProperties()));
+    // the same slab with the border of the Steel Block: slabs side by side join it, see SteelBlockCTBehaviour
+    public static final TruckPart<SlabBlock> STEEL_SLAB_CONNECTED =
+        BODY_PARTS.register("steel_slab_connected", () -> new SlabBlock(casingProperties()));
+    // lying beams, up to four in one block; the connected ones join like the slabs
+    public static final TruckPart<SteelBeamBlock> STEEL_BEAM =
+        BODY_PARTS.register("steel_beam", () -> new SteelBeamBlock(casingProperties()));
+    public static final TruckPart<SteelBeamBlock> STEEL_BEAM_CONNECTED =
+        BODY_PARTS.register("steel_beam_connected", () -> new SteelBeamBlock(casingProperties()));
+
+    // the same steel as the Steel Block, but thin: up to six panels in one block. Every kind of panel is its own
+    // block, cut from a Steel Ingot at the Fitting Table; only the textures differ (see the models)
+    public static final TruckPart<SteelPanelBlock> STEEL_PANEL =
+        BODY_PARTS.register("steel_panel", () -> new SteelPanelBlock(casingProperties().noOcclusion()));
     // plain steel on both sides
-    public static final TruckPart<TruckBodyPanelBlock> SMOOTH_TRUCK_BODY_PANEL =
-        BODY_PARTS.register("smooth_truck_body_panel", () -> new TruckBodyPanelBlock(casingProperties().noOcclusion()));
+    public static final TruckPart<SteelPanelBlock> SMOOTH_STEEL_PANEL =
+        BODY_PARTS.register("smooth_steel_panel", () -> new SteelPanelBlock(casingProperties().noOcclusion()));
+
+    // the rim of a pane without the glass; the panes and the flatbed are made from it
+    public static final TruckPart<SteelFrameBlock> STEEL_FRAME =
+        BODY_PARTS.register("steel_frame", () -> new SteelFrameBlock(casingProperties().noOcclusion()));
 
     // a pane of glass that stands in the middle of its block, facing the player, for a windshield
-    public static final TruckPart<TruckGlassPaneBlock> TRUCK_GLASS_PANE =
-        BODY_PARTS.register("truck_glass_pane", () -> new TruckGlassPaneBlock(glassProperties()));
+    public static final TruckPart<SteelGlassPaneBlock> STEEL_GLASS_PANE =
+        BODY_PARTS.register("steel_glass_pane", () -> new SteelGlassPaneBlock(glassProperties()));
     // the same panes after a wrench click, joining their neighbours like a vanilla glass pane; no item of their own
-    public static final Looks<DeferredBlock<TruckGlassPaneConnectedBlock>> TRUCK_GLASS_PANE_CONNECTED =
-        BODY_PARTS.registerBlocks("truck_glass_pane_connected", () -> new TruckGlassPaneConnectedBlock(glassProperties()));
+    public static final Looks<DeferredBlock<SteelGlassPaneConnectedBlock>> STEEL_GLASS_PANE_CONNECTED =
+        BODY_PARTS.registerBlocks("steel_glass_pane_connected", () -> new SteelGlassPaneConnectedBlock(glassProperties()));
 
     // a pane of glass that stands on a block edge, for the windshield and windows of a cab
-    public static final TruckPart<TruckGlassEdgePaneBlock> TRUCK_GLASS_EDGE_PANE =
-        BODY_PARTS.register("truck_glass_edge_pane", () -> new TruckGlassEdgePaneBlock(glassProperties()));
+    public static final TruckPart<SteelGlassEdgePaneBlock> STEEL_GLASS_EDGE_PANE =
+        BODY_PARTS.register("steel_glass_edge_pane", () -> new SteelGlassEdgePaneBlock(glassProperties()));
     // an Edge Pane after a wrench click: half its width, for a corner; no item of its own
-    public static final Looks<DeferredBlock<TruckGlassHalfEdgePaneBlock>> TRUCK_GLASS_HALF_EDGE_PANE =
-        BODY_PARTS.registerBlocks("truck_glass_half_edge_pane", () -> new TruckGlassHalfEdgePaneBlock(glassProperties()));
+    public static final Looks<DeferredBlock<SteelGlassHalfEdgePaneBlock>> STEEL_GLASS_HALF_EDGE_PANE =
+        BODY_PARTS.registerBlocks("steel_glass_half_edge_pane", () -> new SteelGlassHalfEdgePaneBlock(glassProperties()));
 
-    // a hinged door for the cab wall, as thin as a body panel
+    // a hinged door for the cab wall, as thin as a steel panel
     public static final TruckPart<TruckCabDoorBlock> TRUCK_CAB_DOOR = BODY_PARTS.register("truck_cab_door",
         () -> new TruckCabDoorBlock(casingProperties().noOcclusion().pushReaction(PushReaction.DESTROY)),
         door -> new DoubleHighBlockItem(door, new Item.Properties()));
@@ -110,25 +118,25 @@ public final class TruckDepots {
 
     // the glass panes of the same kind (light or Industrial) as the given one: the wrench swaps between them, and only
     // panes of one kind join into one window
-    static TruckGlassPaneBlock flatPane(Block sameKind) {
-        return TRUCK_GLASS_PANE.look(isIndustrial(sameKind)).get();
+    static SteelGlassPaneBlock flatPane(Block sameKind) {
+        return STEEL_GLASS_PANE.look(isIndustrial(sameKind)).get();
     }
 
-    static TruckGlassPaneConnectedBlock connectedPane(Block sameKind) {
-        return TRUCK_GLASS_PANE_CONNECTED.pick(isIndustrial(sameKind)).get();
+    static SteelGlassPaneConnectedBlock connectedPane(Block sameKind) {
+        return STEEL_GLASS_PANE_CONNECTED.pick(isIndustrial(sameKind)).get();
     }
 
-    static TruckGlassEdgePaneBlock edgePane(Block sameKind) {
-        return TRUCK_GLASS_EDGE_PANE.look(isIndustrial(sameKind)).get();
+    static SteelGlassEdgePaneBlock edgePane(Block sameKind) {
+        return STEEL_GLASS_EDGE_PANE.look(isIndustrial(sameKind)).get();
     }
 
-    static TruckGlassHalfEdgePaneBlock halfEdgePane(Block sameKind) {
-        return TRUCK_GLASS_HALF_EDGE_PANE.pick(isIndustrial(sameKind)).get();
+    static SteelGlassHalfEdgePaneBlock halfEdgePane(Block sameKind) {
+        return STEEL_GLASS_HALF_EDGE_PANE.pick(isIndustrial(sameKind)).get();
     }
 
     private static boolean isIndustrial(Block pane) {
-        return pane == TRUCK_GLASS_PANE.industrial().get() || pane == TRUCK_GLASS_PANE_CONNECTED.industrial().get()
-            || pane == TRUCK_GLASS_EDGE_PANE.industrial().get() || pane == TRUCK_GLASS_HALF_EDGE_PANE.industrial().get();
+        return pane == STEEL_GLASS_PANE.industrial().get() || pane == STEEL_GLASS_PANE_CONNECTED.industrial().get()
+            || pane == STEEL_GLASS_EDGE_PANE.industrial().get() || pane == STEEL_GLASS_HALF_EDGE_PANE.industrial().get();
     }
 
     private static BlockBehaviour.Properties glassProperties() {
@@ -141,9 +149,9 @@ public final class TruckDepots {
             .isSuffocating((state, level, position) -> false);
     }
 
-    // stairs take only their blast resistance from the block they are made of, and both casings have the same
-    private static StairBlock casingStairs() {
-        return new StairBlock(TRUCK_CASING.light().get().defaultBlockState(), casingProperties());
+    // stairs take only their blast resistance from the block they are made of, and both looks have the same
+    private static StairBlock steelStairs() {
+        return new StairBlock(STEEL_BLOCK.light().get().defaultBlockState(), casingProperties());
     }
 
     private static BlockBehaviour.Properties casingProperties() {

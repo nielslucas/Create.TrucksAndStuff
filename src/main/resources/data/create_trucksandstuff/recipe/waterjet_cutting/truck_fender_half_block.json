@@ -6,6 +6,7 @@
   ],
   "processing_time": 240,
   "results": [
-    {"id": "create_trucksandstuff:truck_fender_half_block"}
+    {"id": "create_trucksandstuff:truck_fender_half_block"},
+    {"id": "create_trucksandstuff:steel_beam"}
   ]
 }

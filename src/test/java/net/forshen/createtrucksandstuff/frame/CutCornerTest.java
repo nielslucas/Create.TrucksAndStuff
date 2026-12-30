@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 /**
- * Where a placed Truck Steel Deck Corner gets its cut: its straight sides go against the decks next to it, the cut
+ * Where a placed Steel Deck Corner gets its cut: its straight sides go against the decks next to it, the cut
  * toward the open sides. Without decks to go by, the click decides: on a block's side face the cut points away from
  * that block (its straight side lies against it), on a top face at the corner nearest the click.
  */

@@ -18,9 +18,9 @@ class WaterjetRecipesDataTest {
     private static final Path RECIPES = Path.of("src/main/resources/data/create_trucksandstuff/recipe");
     private static final Path CUTS = RECIPES.resolve("waterjet_cutting");
     private static final List<String> PREFIXES = List.of("", "industrial_");
-    // from the whole block to the smallest part
+    // from the whole block to the smallest part; the open Truck Fender is welded
     private static final List<String> SHAPES =
-        List.of("truck_casing", "truck_fender_full_block", "truck_fender_half_block", "truck_fender");
+        List.of("steel_block", "truck_fender_full_block", "truck_fender_half_block");
     private static final Pattern MAKES_FENDER =
         Pattern.compile("\"id\":\"create_trucksandstuff:((?:industrial_)?truck_fender[a-z_]*)\"");
     private static final Pattern FROM_TWIN =
@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(9, cuts.size());
+        assertEquals(16, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -42,8 +42,9 @@ class WaterjetRecipesDataTest {
         }
     }
 
+    // every cut takes a Steel Beam off, so the Waterjet stays cheaper than the Fitting Table
     @Test
-    void cutsRunFromCasingToFender() throws IOException {
+    void cutsRunFromSteelBlockToHalfBlock() throws IOException {
         for (String prefix : PREFIXES) {
             for (int step = 1; step < SHAPES.size(); step++) {
                 String part = prefix + SHAPES.get(step);
@@ -51,7 +52,9 @@ class WaterjetRecipesDataTest {
 
                 assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + SHAPES.get(step - 1) + "\"}"),
                     part + " ingredient");
-                assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part + "\"}]"), part + " result");
+                assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part
+                    + "\"},{\"id\":\"create_trucksandstuff:"
+                    + prefix + "steel_beam\"}]"), part + " result");
             }
         }
     }
@@ -64,13 +67,21 @@ class WaterjetRecipesDataTest {
         assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_grille\"}]"));
     }
 
-    // without a filter the Waterjet does the first cut by name: a Truck Casing must still become a fender
+    @Test
+    void aSteelSheetIsCutIntoFourFrames() throws IOException {
+        String text = read(CUTS.resolve("steel_frame.json"));
+
+        assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:steel_frame\",\"count\":4}]"));
+    }
+
+    // without a filter the Waterjet does the first cut by name: a Steel Block must still become a fender
     @Test
     void theSaddleAndItsKingpinAreCutFromOneCasing() throws IOException {
         for (String prefix : PREFIXES) {
             String text = read(CUTS.resolve(prefix + "truck_saddle.json"));
 
-            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "truck_casing\"}"));
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_block\"}"));
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix + "truck_saddle\"},"
                 + "{\"id\":\"create_trucksandstuff:" + prefix + "truck_kingpin\"}]"));
         }
@@ -80,7 +91,54 @@ class WaterjetRecipesDataTest {
         assertFalse(Files.exists(RECIPES.resolve("welding/truck_kingpin.json")));
     }
 
-    // a recipe outside the Waterjet may only turn a fender into its light or Industrial twin
+    // three quarters of the block and the quarter that is left over
+    @Test
+    void stairsLeaveABeamOver() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_stairs.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_block\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix + "steel_stairs\"},"
+                + "{\"id\":\"create_trucksandstuff:" + prefix + "steel_beam\"}]"));
+        }
+    }
+
+    @Test
+    void aSteelBlockIsCutInTwoSlabs() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_slab.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_block\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
+                + "steel_slab\",\"count\":2}]"));
+        }
+    }
+
+    @Test
+    void aSlabIsCutInTwoBeams() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_beam.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_slab\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
+                + "steel_beam\",\"count\":2}]"));
+        }
+    }
+
+    // cut diagonally, both halves are a corner
+    @Test
+    void aDeckIsCutInTwoCorners() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "steel_deck_corner.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_deck\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix
+                + "steel_deck_corner\",\"count\":2}]"));
+        }
+    }
+
+    // but for the Welder and the Fitting Table's dearer way from steel (see FittingPricesTest), a recipe outside the
+    // Waterjet may only turn a fender into its light or Industrial twin
     @Test
     void noFenderComesFromElsewhere() throws IOException {
         int twins = 0;

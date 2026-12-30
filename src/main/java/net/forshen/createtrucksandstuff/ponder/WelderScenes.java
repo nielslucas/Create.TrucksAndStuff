@@ -1,6 +1,5 @@
 package net.forshen.createtrucksandstuff.ponder;
 
-import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -96,7 +95,6 @@ final class WelderScenes {
         }
 
         ItemStack sheets = new ItemStack(TruckMaterials.STEEL_SHEET.get(), 3);
-        ItemStack alloy = new ItemStack(AllItems.ANDESITE_ALLOY.get());
         ItemStack frames = TruckFrames.TRUCK_FRAME.light().toStack(2);
 
         scene.overlay().showText(80)
@@ -108,11 +106,7 @@ final class WelderScenes {
         scene.overlay().showControls(tableTop, Pointing.RIGHT, 25).withItem(sheets);
         scene.idle(10);
         WaterjetScenes.layDown(scene, table, 0, sheets);
-        scene.idle(25);
-        scene.overlay().showControls(tableTop, Pointing.RIGHT, 25).withItem(alloy);
-        scene.idle(10);
-        WaterjetScenes.layDown(scene, table, 1, alloy);
-        scene.idle(35);
+        scene.idle(60);
 
         scene.overlay().showText(80)
             .text("Put the item you want to make in the filter")

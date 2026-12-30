@@ -16,15 +16,15 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
-/** One item in, a choice of results, one result out. Works like the vanilla Stonecutter's menu. */
+/** One kind of item in, a choice of results, one result out. Works like the vanilla Stonecutter's menu. */
 public class FittingTableMenu extends AbstractContainerMenu {
     public static final int INPUT_X = 24;
-    public static final int INPUT_Y = 35;
-    public static final int RESULT_X = 164;
-    public static final int RESULT_Y = 35;
-    public static final int INVENTORY_X = 24;
-    public static final int INVENTORY_Y = 75;
-    public static final int HOTBAR_Y = 133;
+    public static final int INPUT_Y = 53;
+    public static final int RESULT_X = 200;
+    public static final int RESULT_Y = 53;
+    public static final int INVENTORY_X = 42;
+    public static final int INVENTORY_Y = 111;
+    public static final int HOTBAR_Y = 169;
     public static final int SLOT_SIZE = 18;
 
     private static final int INPUT_SLOT = 0;
@@ -82,6 +82,15 @@ public class FittingTableMenu extends AbstractContainerMenu {
         return recipes.stream().map(holder -> holder.value().getResultItem(level.registryAccess())).toList();
     }
 
+    /** How many of the item in the table a result uses up. */
+    public int ingredientCount(int result) {
+        return recipes.get(result).value().ingredientCount;
+    }
+
+    public boolean hasEnoughFor(int result) {
+        return inputContainer.getItem(0).getCount() >= ingredientCount(result);
+    }
+
     /** The place in {@link #results} the player chose, or -1. */
     public int chosenResult() {
         return chosen.get();
@@ -108,7 +117,10 @@ public class FittingTableMenu extends AbstractContainerMenu {
     public void slotsChanged(Container container) {
         ItemStack input = inputContainer.getItem(0);
 
+        // the same item, but perhaps more or fewer of it
         if (input.is(lastInput.getItem())) {
+            fillResultSlot();
+
             return;
         }
 
@@ -122,7 +134,7 @@ public class FittingTableMenu extends AbstractContainerMenu {
 
     private void fillResultSlot() {
         int result = chosen.get();
-        boolean canMake = result >= 0 && result < recipes.size() && !inputContainer.isEmpty();
+        boolean canMake = result >= 0 && result < recipes.size() && hasEnoughFor(result);
 
         resultContainer.setItem(0, canMake ? results().get(result).copy() : ItemStack.EMPTY);
         broadcastChanges();
@@ -203,7 +215,7 @@ public class FittingTableMenu extends AbstractContainerMenu {
         access.execute((tableLevel, position) -> clearContainer(player, inputContainer));
     }
 
-    /** Holds the chosen result; taking it uses up one item from the table. */
+    /** Holds the chosen result; taking it uses up its price from the table. */
     private class FittedSlot extends Slot {
         private long lastSoundTime;
 
@@ -219,7 +231,7 @@ public class FittingTableMenu extends AbstractContainerMenu {
         @Override
         public void onTake(Player player, ItemStack stack) {
             stack.onCraftedBy(player.level(), player, stack.getCount());
-            inputContainer.removeItem(0, 1);
+            inputContainer.removeItem(0, ingredientCount(chosen.get()));
             fillResultSlot();
             access.execute((tableLevel, position) -> {
                 // shift-click takes many results in one tick

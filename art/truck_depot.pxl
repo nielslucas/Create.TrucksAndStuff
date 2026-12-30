@@ -3,9 +3,9 @@ jar create create-1.21.1-*.jar
 
 # The truck depot is shaped like Create's train station: a 16x2 plinth with a 14x11 body on it.
 # Body faces read u 1..15, v 3..14; plinth faces v 14..16. Wood and steel like Create's station,
-# with the truck casing's steel frame and dark steel.
+# with the steel block's steel frame and dark steel.
 palette
-  # dark steel (Truck Casing)
+  # dark steel (Steel Block)
   a 656f79
   d 727d87
   j 75808a
@@ -16,7 +16,7 @@ palette
   h 535d67
   k 4e5862
   v eaeef1
-  # steel frame (Truck Casing)
+  # steel frame (Steel Block)
   e d4dbe0
   f b8c1c8
   q 939da6
@@ -86,9 +86,9 @@ lhhhhhhhhl
 lvjjjjjjvl
 end
 
-# the body's top: the truck casing
+# the body's top: the steel block
 image block/truck_depot_top.png
-base block/truck_casing.png
+base block/steel_block.png
 
 # plinth top and bottom: dark steel plate
 image block/truck_depot_base.png

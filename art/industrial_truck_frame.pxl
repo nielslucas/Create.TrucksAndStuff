@@ -1,6 +1,6 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The Truck Frame: two steel C-channel rails and a cross member, in the Truck Casing's steel.
+# The Truck Frame: two steel C-channel rails and a cross member, in the Steel Block's steel.
 # One 32x32 sheet, 1 texel per model pixel (model UVs are in 16ths: 1 uv = 2 texels).
 #   x  0-15, y 0-7   rail side: light top flange, shadow under it, web with 2x2 bolts every 8 px, bottom flange
 #   x 16-18, y 0-15  rail top: the top flange

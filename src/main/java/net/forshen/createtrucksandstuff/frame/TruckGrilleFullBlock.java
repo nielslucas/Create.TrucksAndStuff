@@ -10,7 +10,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The Truck Grille as a full block, the front of a hood without a block behind it: the grille's front, flush with the
- * block's front, and Truck Casing on its other sides. It places, joins, turns and mirrors like the grille, but only
+ * block's front, and Steel Block on its other sides. It places, joins, turns and mirrors like the grille, but only
  * joins other grille blocks.
  */
 public class TruckGrilleFullBlock extends TruckGrilleBlock {

@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_steel_panel"},
+  "result": {"id": "create_trucksandstuff:industrial_smooth_steel_panel", "count": 1}
+}

@@ -1,5 +1,0 @@
-{
-  "type": "create_trucksandstuff:fitting",
-  "ingredient": {"item": "minecraft:glass"},
-  "result": {"id": "create_trucksandstuff:truck_glass_pane", "count": 8}
-}

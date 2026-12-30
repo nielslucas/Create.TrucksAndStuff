@@ -9,9 +9,9 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
+import net.forshen.createtrucksandstuff.frame.SteelDeckCornerBlock;
 import net.forshen.createtrucksandstuff.frame.TruckFlatbedBlock;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
-import net.forshen.createtrucksandstuff.frame.TruckSteelDeckCornerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -95,7 +95,7 @@ final class DeckScenes {
         scene.idle(70);
 
         scene.overlay().showText(80)
-            .text("The Truck Steel Deck works the same, and both join into one floor")
+            .text("The Steel Deck works the same, and both join into one floor")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(util.vector().of(6, 3.25, 4.5));
@@ -109,7 +109,7 @@ final class DeckScenes {
 
         scene.idle(55);
         scene.overlay().showText(80)
-            .text("The Truck Steel Deck Corner has its cut side toward the open sides of the floor")
+            .text("The Steel Deck Corner has its cut side toward the open sides of the floor")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(util.vector().topOf(northCorner.below()).add(0, 0.25, 0));
@@ -151,13 +151,13 @@ final class DeckScenes {
         scene.idle(20);
 
         scene.overlay().showText(90)
-            .text("A Truck Steel Deck Step goes from a floor in the top half of a block to one in the bottom half")
+            .text("A Steel Deck Step goes from a floor in the top half of a block to one in the bottom half")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(stepMiddle);
         scene.idle(15);
         scene.overlay().showControls(stepMiddle, Pointing.DOWN, 40)
-            .withItem(TruckFrames.TRUCK_STEEL_DECK_STEP.lightItem().toStack());
+            .withItem(TruckFrames.STEEL_DECK_STEP.lightItem().toStack());
         scene.idle(10);
         joinTowardStep(scene, util, 1, 1, true);
         scene.world().showSection(util.select().fromTo(STEP_COLUMN, 1, 1, STEP_COLUMN, 1, 3), Direction.DOWN);
@@ -168,13 +168,13 @@ final class DeckScenes {
         scene.world().showSection(raisedDeck, Direction.DOWN);
         scene.idle(15);
         scene.overlay().showText(80)
-            .text("A Truck Steel Deck Raised Step goes down a whole block")
+            .text("A Steel Deck Raised Step goes down a whole block")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(raisedStepMiddle);
         scene.idle(15);
         scene.overlay().showControls(raisedStepMiddle, Pointing.DOWN, 40)
-            .withItem(TruckFrames.TRUCK_STEEL_DECK_RAISED_STEP.lightItem().toStack());
+            .withItem(TruckFrames.STEEL_DECK_RAISED_STEP.lightItem().toStack());
         scene.idle(10);
         joinTowardStep(scene, util, 2, 5, true);
         scene.world().showSection(util.select().fromTo(STEP_COLUMN, 1, 5, STEP_COLUMN, 1, 7), Direction.DOWN);
@@ -224,12 +224,12 @@ final class DeckScenes {
     }
 
     private static BlockState asSteelDeck(BlockState flatbed) {
-        return TruckFrames.TRUCK_STEEL_DECK.light().get().withPropertiesOf(flatbed);
+        return TruckFrames.STEEL_DECK.light().get().withPropertiesOf(flatbed);
     }
 
     private static BlockState corner(Direction facing) {
-        return TruckFrames.TRUCK_STEEL_DECK_CORNER.light().get().defaultBlockState()
-            .setValue(TruckSteelDeckCornerBlock.FACING, facing);
+        return TruckFrames.STEEL_DECK_CORNER.light().get().defaultBlockState()
+            .setValue(SteelDeckCornerBlock.FACING, facing);
     }
 
     // the low deck is always on the plate; without a step between them both decks have a side beam there

@@ -3,7 +3,7 @@ root ../src/main/resources/assets/create_trucksandstuff/textures
 # The truck flatbed: a deck of light, worn planks running along the truck, a dark steel side beam with a red and white
 # reflector stripe, and a steel underside with cross members. Steel and stripe colours are the depot's.
 palette
-  # dark steel (Truck Casing)
+  # dark steel (Steel Block)
   a 373e48
   d 434b55
   j 464e59

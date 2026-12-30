@@ -10,33 +10,37 @@ import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
+import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
+import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import java.util.List;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
-import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyBlockEntityRenderer;
+import net.forshen.createtrucksandstuff.bogey.TruckBogeyPartials;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.cargo.client.CargoPalletEdgeIndicator;
 import net.forshen.createtrucksandstuff.cargo.client.CargoPalletPartials;
 import net.forshen.createtrucksandstuff.cargo.client.CargoPalletRenderer;
-import net.forshen.createtrucksandstuff.depot.TruckCasingCTBehaviour;
+import net.forshen.createtrucksandstuff.depot.SteelBlockCTBehaviour;
 import net.forshen.createtrucksandstuff.depot.TruckDepotPartials;
-import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
+import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.fitting.FittingTables;
 import net.forshen.createtrucksandstuff.fitting.client.FittingTableScreen;
 import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.machine.client.MachineTableRenderer;
+import net.forshen.createtrucksandstuff.part.Looks;
+import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
-import net.forshen.createtrucksandstuff.machine.client.MachineTableRenderer;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
@@ -56,48 +60,26 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 @Mod(value = CreateTrucksAndStuff.MOD_ID, dist = Dist.CLIENT)
 public final class CreateTrucksAndStuffClient {
     // tint index 0 is grass: the grass of the Grass Slab and of the earth wedge under a steep road slope
     private static final int GRASS_TINT = 0;
-    // truck casings next to each other join into one steel panel, like Create's Train Casing; the sheet is made by
-    // art/TruckCasingConnected.java
-    private static final CTSpriteShiftEntry TRUCK_CASING_CONNECTED = CTSpriteShifter.getCT(AllCTTypes.OMNIDIRECTIONAL,
-        modResource("block/truck_casing"), modResource("block/truck_casing_connected"));
-    // the Industrial casings join each other the same way, and not the light ones
-    private static final CTSpriteShiftEntry INDUSTRIAL_TRUCK_CASING_CONNECTED = CTSpriteShifter.getCT(
-        AllCTTypes.OMNIDIRECTIONAL, modResource("block/industrial_truck_casing"),
-        modResource("block/industrial_truck_casing_connected"));
+    // truck casings next to each other join into one steel panel, like Create's Train Casing, and so do steel blocks; the
+    // Industrial ones join each other the same way, and not the light ones. The sheets are made by art/CasingConnected.java
+    private static final Looks<CTSpriteShiftEntry> TRUCK_CASING_CONNECTED =
+        Looks.of("truck_casing", CreateTrucksAndStuffClient::connectedSprite);
+    private static final Looks<CTSpriteShiftEntry> STEEL_BLOCK_CONNECTED =
+        Looks.of("steel_block", CreateTrucksAndStuffClient::connectedSprite);
 
     public CreateTrucksAndStuffClient(IEventBus modEventBus) {
         // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
             .register(modResource("dirt_wheel_ruts"), TrackModel::new);
 
-        // the Truck Grille Block has Truck Casing on every side but its front, and joins the casing there; a Truck Body
-        // Panel joins on its outward face; connected stairs, slabs and beams join the ones beside them, and the casing on their
-        // full faces
-        TruckCasingCTBehaviour lightCasings = new TruckCasingCTBehaviour(TRUCK_CASING_CONNECTED,
-            TruckDepots.TRUCK_CASING.light(), TruckDepots.TRUCK_BODY_PANEL.light(), TruckFrames.TRUCK_GRILLE_BLOCK.light(),
-            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED.light(), TruckDepots.TRUCK_CASING_SLAB_CONNECTED.light(),
-            TruckDepots.TRUCK_CASING_BEAM_CONNECTED.light());
-        TruckCasingCTBehaviour industrialCasings = new TruckCasingCTBehaviour(INDUSTRIAL_TRUCK_CASING_CONNECTED,
-            TruckDepots.TRUCK_CASING.industrial(), TruckDepots.TRUCK_BODY_PANEL.industrial(), TruckFrames.TRUCK_GRILLE_BLOCK.industrial(),
-            TruckDepots.TRUCK_CASING_STAIRS_CONNECTED.industrial(), TruckDepots.TRUCK_CASING_SLAB_CONNECTED.industrial(),
-            TruckDepots.TRUCK_CASING_BEAM_CONNECTED.industrial());
-
-        for (String casingBlock : List.of("truck_casing", "truck_grille_block", "truck_body_panel",
-            "truck_casing_stairs_connected", "truck_casing_slab_connected", "truck_casing_beam_connected")) {
-            CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-                .register(modResource(casingBlock), model -> new CTModel(model, lightCasings));
-        }
-
-        for (String casingBlock : List.of("industrial_truck_casing", "industrial_truck_grille_block",
-            "industrial_truck_body_panel", "industrial_truck_casing_stairs_connected",
-            "industrial_truck_casing_slab_connected", "industrial_truck_casing_beam_connected")) {
-            CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-                .register(modResource(casingBlock), model -> new CTModel(model, industrialCasings));
+        for (boolean industrial : List.of(false, true)) {
+            registerConnectedModels(industrial);
         }
 
         TruckBogeyPartials.init();
@@ -114,6 +96,34 @@ public final class CreateTrucksAndStuffClient {
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
         NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
+    }
+
+    // the Truck Grille Block looks like a Steel Block on every side but its front, and joins it there; a Steel Panel joins
+    // on its outward face; connected stairs, slabs and beams join the ones beside them, and the Steel Block on their full
+    // faces. The Truck Casing joins only itself
+    private static void registerConnectedModels(boolean industrial) {
+        SteelBlockCTBehaviour steelBlocks = new SteelBlockCTBehaviour(STEEL_BLOCK_CONNECTED.pick(industrial),
+            TruckDepots.STEEL_BLOCK.look(industrial), TruckDepots.STEEL_PANEL.look(industrial),
+            TruckFrames.TRUCK_GRILLE_BLOCK.look(industrial), TruckDepots.STEEL_STAIRS_CONNECTED.look(industrial),
+            TruckDepots.STEEL_SLAB_CONNECTED.look(industrial), TruckDepots.STEEL_BEAM_CONNECTED.look(industrial));
+        SimpleCTBehaviour truckCasings = new SimpleCTBehaviour(TRUCK_CASING_CONNECTED.pick(industrial));
+
+        registerConnectedModel(TruckDepots.TRUCK_CASING.look(industrial), truckCasings);
+
+        for (TruckPart<?> part : List.of(TruckDepots.STEEL_BLOCK, TruckFrames.TRUCK_GRILLE_BLOCK, TruckDepots.STEEL_PANEL,
+            TruckDepots.STEEL_STAIRS_CONNECTED, TruckDepots.STEEL_SLAB_CONNECTED, TruckDepots.STEEL_BEAM_CONNECTED)) {
+            registerConnectedModel(part.look(industrial), steelBlocks);
+        }
+    }
+
+    private static void registerConnectedModel(DeferredBlock<?> block, ConnectedTextureBehaviour behaviour) {
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(block.getId(), model -> new CTModel(model, behaviour));
+    }
+
+    private static CTSpriteShiftEntry connectedSprite(String texture) {
+        return CTSpriteShifter.getCT(AllCTTypes.OMNIDIRECTIONAL, modResource("block/" + texture),
+            modResource("block/" + texture + "_connected"));
     }
 
     // Flywheel draws the truck bogey when it can; Create registers its own bogey the same way

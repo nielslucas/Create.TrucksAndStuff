@@ -56,7 +56,7 @@ public class SteelDataTest {
     @Test
     void truckPartsUseSteelPlates() throws IOException {
         for (String part : new String[] {
-            "truck_flatbed", "truck_steel_deck", "welding/truck_frame", "welding/truck_fuel_tank",
+            "waterjet_cutting/steel_frame", "steel_deck", "welding/truck_frame", "welding/truck_fuel_tank",
             "welding/truck_exhaust_pipe",
             "waterjet_cutting/truck_grille", "welding/truck_bull_bar", "welding/truck_cab_door"
         }) {
@@ -67,6 +67,35 @@ public class SteelDataTest {
             assertFalse(recipe.contains("c:plates/iron"), part);
             assertFalse(recipe.contains("create_trucksandstuff:steel_sheet"), part);
         }
+    }
+
+    @Test
+    void threeSheetsMakeSixDecks() throws IOException {
+        String recipe = Files.readString(RECIPES.resolve("steel_deck.json")).replaceAll("\\s+", "");
+
+        assertTrue(recipe.contains("\"pattern\":[\"III\"]"));
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_deck\",\"count\":6"));
+    }
+
+    // one frame for every pane and every flatbed, and an Industrial frame makes the Industrial ones
+    @Test
+    void framesHoldGlassOrPlanks() throws IOException {
+        assertFrameMakes("", "steel_glass_pane", "truck_flatbed");
+        assertFrameMakes("industrial_", "industrial_steel_glass_pane_from_industrial_steel_frame",
+            "industrial_truck_flatbed_from_industrial_steel_frame");
+    }
+
+    private static void assertFrameMakes(String prefix, String paneFile, String flatbedFile) throws IOException {
+        String pane = Files.readString(RECIPES.resolve(paneFile + ".json")).replaceAll("\\s+", "");
+        String flatbed = Files.readString(RECIPES.resolve(flatbedFile + ".json")).replaceAll("\\s+", "");
+        String frame = "{\"item\":\"create_trucksandstuff:" + prefix + "steel_frame\"}";
+
+        assertTrue(pane.contains("\"pattern\":[\"FFF\",\"FGF\",\"FFF\"]"), paneFile);
+        assertTrue(pane.contains("\"F\":" + frame + ",\"G\":{\"item\":\"minecraft:glass\"}"), paneFile);
+        assertTrue(pane.contains("\"id\":\"create_trucksandstuff:" + prefix + "steel_glass_pane\",\"count\":8"), paneFile);
+        assertTrue(flatbed.contains("\"ingredients\":[" + frame + ",{\"tag\":\"minecraft:planks\"}]"), flatbedFile);
+        assertTrue(flatbed.contains("\"id\":\"create_trucksandstuff:" + prefix + "truck_flatbed\",\"count\":1"),
+            flatbedFile);
     }
 
     @Test

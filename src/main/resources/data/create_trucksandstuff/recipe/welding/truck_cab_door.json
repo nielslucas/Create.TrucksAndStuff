@@ -14,10 +14,10 @@
       "tag": "c:plates/steel"
     },
     {
-      "item": "create_trucksandstuff:truck_glass_pane"
+      "item": "create_trucksandstuff:steel_glass_pane"
     },
     {
-      "item": "create_trucksandstuff:truck_glass_pane"
+      "item": "create_trucksandstuff:steel_glass_pane"
     },
     {
       "type": "neoforge:single",

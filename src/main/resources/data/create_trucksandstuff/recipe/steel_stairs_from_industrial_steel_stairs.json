@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:industrial_steel_stairs"},
+  "result": {"id": "create_trucksandstuff:steel_stairs", "count": 1}
+}

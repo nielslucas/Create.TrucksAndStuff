@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=z": {"model": "create_trucksandstuff:block/industrial_steel_frame"},
+    "axis=x": {"model": "create_trucksandstuff:block/industrial_steel_frame", "y": 90}
+  }
+}

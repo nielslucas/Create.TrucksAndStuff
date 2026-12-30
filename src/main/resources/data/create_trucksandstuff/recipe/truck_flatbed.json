@@ -1,20 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "building",
-  "pattern": [
-    "PPP",
-    "III"
-  ],
-  "key": {
-    "P": {
-      "tag": "minecraft:planks"
+  "ingredients": [
+    {
+      "item": "create_trucksandstuff:steel_frame"
     },
-    "I": {
-      "tag": "c:plates/steel"
+    {
+      "tag": "minecraft:planks"
     }
-  },
+  ],
   "result": {
     "id": "create_trucksandstuff:truck_flatbed",
-    "count": 6
+    "count": 1
   }
 }

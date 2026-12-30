@@ -163,14 +163,14 @@ public class TruckFlatbedBlock extends Block implements ExtendablePart {
 
     /**
      * The floor runs on into a flatbed at the same height, whichever way its planks run, and into a deck piece (corner,
-     * step) that meets a deck at this height on that side. A deck in the bottom half also runs on into a Truck Steel Deck
+     * step) that meets a deck at this height on that side. A deck in the bottom half also runs on into a Steel Deck
      * Raised Step under that side's neighbour, sloping down away from it.
      */
     private static boolean joins(BlockState state, BlockState neighbourState, Direction side, BlockGetter level,
         BlockPos position) {
         BlockState underNeighbour = level.getBlockState(position.relative(side).below());
 
-        if (state.getValue(HALF) == Half.BOTTOM && TruckSteelDeckRaisedStepBlock.meetsRaisedDeck(underNeighbour, side)) {
+        if (state.getValue(HALF) == Half.BOTTOM && SteelDeckRaisedStepBlock.meetsRaisedDeck(underNeighbour, side)) {
             return true;
         }
 

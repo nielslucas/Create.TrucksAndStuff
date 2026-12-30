@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * A contraption that takes a Truck Steel Deck Raised Step also takes the raised deck diagonally above it, and the other
+ * A contraption that takes a Steel Deck Raised Step also takes the raised deck diagonally above it, and the other
  * way round, the way Create keeps the halves of a double chest together.
  */
 @Mixin(value = Contraption.class, remap = false)

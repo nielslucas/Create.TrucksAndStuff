@@ -1,7 +1,7 @@
 {
   "parent": "block/block",
   "loader": "neoforge:obj",
-  "model": "create_trucksandstuff:models/block/steel_deck/corner_pallet.obj",
+  "model": "create_trucksandstuff:models/block/deck_mesh/corner_pallet.obj",
   "flip_v": true,
   "textures": {
     "top": "create_trucksandstuff:block/cargo_pallet_top",

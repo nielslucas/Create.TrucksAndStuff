@@ -11,7 +11,7 @@ palette
   x 26a4c4cc
 end
 
-# dark lip around the glass, glass with the Truck Glass's two highlight streaks
+# dark lip around the glass, glass with the Steel Glass's two highlight streaks
 define @window
 dddddddddddd
 dwwwwwwwwwwd
@@ -81,12 +81,12 @@ palette @industrial
 end
 
 image block/truck_cab_door_top.png
-base block/truck_casing.png
+base block/steel_block.png
 use @light
 stamp 2 2 @window
 
 image block/truck_cab_door_bottom.png
-base block/truck_casing.png
+base block/steel_block.png
 use @light
 stamp 11 2 @handle
 
@@ -95,12 +95,12 @@ use @light
 grid @item
 
 image block/industrial_truck_cab_door_top.png
-base block/industrial_truck_casing.png
+base block/industrial_steel_block.png
 use @industrial
 stamp 2 2 @window
 
 image block/industrial_truck_cab_door_bottom.png
-base block/industrial_truck_casing.png
+base block/industrial_steel_block.png
 use @industrial
 stamp 11 2 @handle
 

@@ -1,7 +1,7 @@
 {
   "textures": {
     "sheet": "create_trucksandstuff:block/truck_steering_wheel",
-    "particle": "create_trucksandstuff:block/truck_casing"
+    "particle": "create_trucksandstuff:block/steel_block"
   },
   "elements": [
     {"name": "rim top", "from": [5, 20.5, 3], "to": [11, 21.5, 4], "rotation": {"angle": 22.5, "axis": "x", "origin": [8, 16, 3.5]}, "faces": {"north": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "east": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "south": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "west": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "up": {"uv": [12, 2, 13, 3], "texture": "#sheet"}, "down": {"uv": [12, 2, 13, 3], "texture": "#sheet"}}},

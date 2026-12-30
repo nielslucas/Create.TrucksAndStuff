@@ -1,0 +1,7 @@
+{
+  "parent": "block/block",
+  "textures": {"casing": "create_trucksandstuff:block/steel_block", "inside": "create_trucksandstuff:block/steel_panel_inside", "particle": "create_trucksandstuff:block/steel_block"},
+  "elements": [
+    {"name": "panel", "from": [0,0,0], "to": [16,16,2], "faces": {"north": {"texture": "#casing", "cullface": "north"}, "south": {"texture": "#inside"}}}
+  ]
+}

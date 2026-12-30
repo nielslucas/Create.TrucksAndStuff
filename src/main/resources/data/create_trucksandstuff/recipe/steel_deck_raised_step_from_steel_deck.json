@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:steel_deck"},
+  "result": {"id": "create_trucksandstuff:steel_deck_raised_step", "count": 1}
+}

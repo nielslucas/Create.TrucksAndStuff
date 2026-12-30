@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "create_trucksandstuff:block/truck_casing",
+    "particle": "create_trucksandstuff:block/steel_block",
     "hot": "minecraft:block/snow"
   },
   "elements": [

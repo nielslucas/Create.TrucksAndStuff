@@ -57,14 +57,14 @@ public final class TruckFrames {
     public static final TruckPart<TruckFlatbedBlock> TRUCK_FLATBED =
         PARTS.register("truck_flatbed", () -> new TruckFlatbedBlock(flatbedProperties()));
     // the flatbed with a steel plate on top, so it is metal like the frame
-    public static final TruckPart<TruckFlatbedBlock> TRUCK_STEEL_DECK =
-        PARTS.register("truck_steel_deck", () -> new TruckFlatbedBlock(metalProperties()));
-    public static final TruckPart<TruckSteelDeckCornerBlock> TRUCK_STEEL_DECK_CORNER =
-        PARTS.register("truck_steel_deck_corner", () -> new TruckSteelDeckCornerBlock(metalProperties()));
-    public static final TruckPart<TruckSteelDeckStepBlock> TRUCK_STEEL_DECK_STEP =
-        PARTS.register("truck_steel_deck_step", () -> new TruckSteelDeckStepBlock(metalProperties()));
-    public static final TruckPart<TruckSteelDeckRaisedStepBlock> TRUCK_STEEL_DECK_RAISED_STEP =
-        PARTS.register("truck_steel_deck_raised_step", () -> new TruckSteelDeckRaisedStepBlock(metalProperties()));
+    public static final TruckPart<TruckFlatbedBlock> STEEL_DECK =
+        PARTS.register("steel_deck", () -> new TruckFlatbedBlock(metalProperties()));
+    public static final TruckPart<SteelDeckCornerBlock> STEEL_DECK_CORNER =
+        PARTS.register("steel_deck_corner", () -> new SteelDeckCornerBlock(metalProperties()));
+    public static final TruckPart<SteelDeckStepBlock> STEEL_DECK_STEP =
+        PARTS.register("steel_deck_step", () -> new SteelDeckStepBlock(metalProperties()));
+    public static final TruckPart<SteelDeckRaisedStepBlock> STEEL_DECK_RAISED_STEP =
+        PARTS.register("steel_deck_raised_step", () -> new SteelDeckRaisedStepBlock(metalProperties()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TruckFrameBlockEntity>> TRUCK_FRAME_ENTITY =
         BLOCK_ENTITY_TYPES.register("truck_frame", () -> BlockEntityType.Builder.of(TruckFrameBlockEntity::new,
@@ -116,7 +116,7 @@ public final class TruckFrames {
             PartPlacementHelper.register(TRUCK_FENDER_FULL_BLOCK);
             PartPlacementHelper.register(TRUCK_FUEL_TANK);
             PartPlacementHelper.register(TRUCK_FLATBED);
-            PartPlacementHelper.register(TRUCK_STEEL_DECK);
+            PartPlacementHelper.register(STEEL_DECK);
         });
     }
 }

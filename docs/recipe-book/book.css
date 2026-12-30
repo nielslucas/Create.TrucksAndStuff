@@ -28,6 +28,12 @@ summary { cursor: pointer; padding: 7px 4px; font-size: 17px; }
 nav li a { display: block; padding: 4px 8px 4px 20px; font-size: 15px; border-radius: 3px; }
 nav li a:hover, summary:hover { background: #ffffff14; }
 
+/* how many recipes are approved: none, some or all */
+nav [data-status]::after { content: ""; float: right; width: 10px; height: 10px; margin: 6px 4px 0 8px; border-radius: 50%; background: var(--status); }
+nav [data-status="none"] { --status: #e0524a; }
+nav [data-status="some"] { --status: #f0982d; }
+nav [data-status="all"] { --status: #4fb35a; }
+
 main { padding: 32px clamp(16px, 4vw, 56px) 96px; max-width: 1080px; }
 h1 { font-size: 38px; margin: 0 0 24px; }
 .group { font-size: 22px; margin: 32px 0 12px; }
@@ -53,6 +59,9 @@ figure img { width: 96px; height: 96px; display: block; }
 .recipe p { margin: 0; }
 .machine { display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 32px; }
 .machine img { width: 32px; height: 32px; }
+.approve { display: inline-grid; place-items: center; width: 32px; height: 32px; cursor: pointer; }
+.approve[hidden] { display: none; }
+.approve input { width: 20px; height: 20px; margin: 0; accent-color: #3f9a4a; cursor: pointer; }
 .heat { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; color: var(--soft); }
 .craft { display: flex; align-items: center; gap: 14px; margin: 10px 0; }
 .grid { display: grid; grid-template-columns: repeat(3, 52px); gap: 2px; }
@@ -65,6 +74,7 @@ figure img { width: 96px; height: 96px; display: block; }
 .arrow { width: 34px; height: 22px; background: var(--slot-dark); clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%); flex: none; }
 .words { color: var(--soft); font-size: 14px; max-width: 330px; }
 .none { color: var(--soft); }
+.note { margin: 0 0 12px; color: var(--soft); }
 .swaps { width: 100%; max-width: 820px; table-layout: fixed; border-collapse: collapse; }
 .swaps td { padding: 5px 0; border-bottom: 1px solid var(--line); }
 .swaps tr:last-child td { border-bottom: 0; }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create_trucksandstuff:industrial_steel_frame"
+    },
+    {
+      "tag": "minecraft:planks"
+    }
+  ],
+  "result": {
+    "id": "create_trucksandstuff:industrial_truck_flatbed",
+    "count": 1
+  }
+}

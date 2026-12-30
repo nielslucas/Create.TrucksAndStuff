@@ -1,5 +1,0 @@
-{
-  "type": "create_trucksandstuff:fitting",
-  "ingredient": {"item": "create_trucksandstuff:industrial_truck_glass_edge_pane"},
-  "result": {"id": "create_trucksandstuff:truck_glass_edge_pane", "count": 1}
-}

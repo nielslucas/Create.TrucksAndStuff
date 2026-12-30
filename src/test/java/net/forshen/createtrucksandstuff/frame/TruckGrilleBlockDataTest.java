@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The Truck Grille Block is the grille as a full block, drawn facing north: the rim flush with the block's front, the
- * slats 2 px in, and behind them a body whose front is the dark back plate and whose other sides are Truck Casing. The
- * Grille Block is welded from a Truck Casing and a Truck Grille (see WeldingRecipesDataTest).
+ * slats 2 px in, and behind them a body whose front is the dark back plate and whose other sides are Steel Block. The
+ * Grille Block is welded from Steel Ingots and a Truck Grille (see WeldingRecipesDataTest).
  */
 class TruckGrilleBlockDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");

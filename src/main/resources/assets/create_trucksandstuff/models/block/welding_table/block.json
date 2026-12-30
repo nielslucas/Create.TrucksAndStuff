@@ -1,9 +1,9 @@
 {
   "parent": "block/block",
   "textures": {
-    "particle": "create_trucksandstuff:block/truck_casing",
-    "steel": "create_trucksandstuff:block/truck_casing",
-    "plate": "create_trucksandstuff:block/truck_steel_deck_top",
+    "particle": "create_trucksandstuff:block/steel_block",
+    "steel": "create_trucksandstuff:block/steel_block",
+    "plate": "create_trucksandstuff:block/steel_deck_top",
     "top": "create_trucksandstuff:block/welding_table_top",
     "copper": "minecraft:block/cut_copper"
   },

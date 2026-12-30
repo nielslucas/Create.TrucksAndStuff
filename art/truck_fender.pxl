@@ -1,6 +1,6 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The Truck Fender: a steel body panel in the Truck Casing's steel. The whole square is the panel, so every crop the
+# The Truck Fender: a steel panel in the Steel Block's steel. The whole square is the panel, so every crop the
 # fender models take reads as steel: a light rim on columns 0-1 and 14-15, and a light band on rows 14-15 that
 # the 2 px edges read (models use v 14-16 for them). Rows 0-1 are plain plate: the flat half shows them where two fenders
 # join, so no rim there. Inside, a recessed dark blue-grey plate with per-pixel noise: shadow along the left of the rim,
