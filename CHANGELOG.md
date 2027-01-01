@@ -10,8 +10,10 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 - Steel Frame: an open window, the rim of a Steel Glass Pane without the glass. Cut it from a Steel Sheet with the Waterjet, or make it at the Fitting Table. Craft it with glass for Steel Glass Panes, or with planks for Truck Flatbeds. The Fitting Table turns a Steel Glass Pane into an Edge Pane and back.
 - Steel Fluid Pipe: works like the Fluid Pipe and joins it. Wrench it for a window, or put a Truck Casing around it. Also what the truck exhausts are made of.
 - Fitting Table: also makes truck parts out of only Steel Ingots or Steel Sheets. No machine needed, but it takes more steel than the Welder or the Waterjet.
+- Soft Dirt and Soft Grass, also as slabs: a road over them presses shallow tracks into the ground.
 - Soft Mud and Deep Mud, also as slabs: ground that trucks, players and animals sink into. A road over it leaves muddy tracks.
 - Soft Sand and Deep Sand, also as slabs: the same for deserts and beaches.
+- The Mechanical Roller, and blocks in your off hand, now put the ground right under every step of a road slope.
 - Truck Casing: put it on road track at a station in assembly mode to place a truck axle.
 - Right-click a truck axle with a wrench to set its axles, tyres, tyre shape and driven.
 - Truck axles stay straight under the truck in a bend. Set an axle to Steering or Fixed in the axle screen: on a steering axle the wheels turn.

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A slab of mud or sand, for the half steps of a slope. Two of them in one block are like the whole block. */
+/** A slab of ground to sink into, for the half steps of a slope. Two of them in one block are like the whole block. */
 public final class SinkingSlabBlock extends SlabBlock implements SinkingGround {
     private static final double PIXELS = 16;
     private static final double HALF = 8;

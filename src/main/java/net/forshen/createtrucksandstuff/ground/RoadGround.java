@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Ground to build up the terrain under roads: slabs, and mud and sand to sink into. */
+/** Ground to build up the terrain under roads: slabs, and ground to sink into. */
 public final class RoadGround {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
@@ -26,6 +26,9 @@ public final class RoadGround {
     private static final Material DARK_MUD =
         new Material(RutProfile.MUD, MapColor.TERRACOTTA_BROWN, SoundType.MUD);
     private static final Material SAND = new Material(RutProfile.SAND, MapColor.SAND, SoundType.SAND);
+
+    private static final Material EARTH = new Material(RutProfile.EARTH, MapColor.DIRT, SoundType.GRAVEL);
+    private static final Material GRASS = new Material(RutProfile.EARTH, MapColor.GRASS, SoundType.GRASS);
 
     public static final DeferredBlock<SlabBlock> GRASS_SLAB = slab("grass_slab", MapColor.GRASS, SoundType.GRASS);
     public static final DeferredBlock<SlabBlock> DIRT_SLAB = slab("dirt_slab", MapColor.DIRT, SoundType.GRAVEL);
@@ -42,6 +45,12 @@ public final class RoadGround {
     public static final DeferredBlock<SinkingSlabBlock> SOFT_SAND_SLAB = sinkingSlab("soft_sand_slab", SAND, 8, 8);
     public static final DeferredBlock<SinkingSlabBlock> DEEP_SAND_SLAB = sinkingSlab("deep_sand_slab", SAND, 12, 0);
 
+    // firm enough to walk on
+    public static final DeferredBlock<SinkingBlock> SOFT_DIRT = sinking("soft_dirt", EARTH, 2, 16);
+    public static final DeferredBlock<SinkingBlock> SOFT_GRASS = sinking("soft_grass", GRASS, 2, 16);
+    public static final DeferredBlock<SinkingSlabBlock> SOFT_DIRT_SLAB = sinkingSlab("soft_dirt_slab", EARTH, 2, 16);
+    public static final DeferredBlock<SinkingSlabBlock> SOFT_GRASS_SLAB = sinkingSlab("soft_grass_slab", GRASS, 2, 16);
+
     public static final DeferredItem<BlockItem> GRASS_SLAB_ITEM = ITEMS.registerSimpleBlockItem(GRASS_SLAB);
     public static final DeferredItem<BlockItem> DIRT_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DIRT_SLAB);
     public static final DeferredItem<BlockItem> GRAVEL_SLAB_ITEM = ITEMS.registerSimpleBlockItem(GRAVEL_SLAB);
@@ -53,6 +62,10 @@ public final class RoadGround {
     public static final DeferredItem<BlockItem> DEEP_SAND_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SAND);
     public static final DeferredItem<BlockItem> SOFT_SAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_SAND_SLAB);
     public static final DeferredItem<BlockItem> DEEP_SAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SAND_SLAB);
+    public static final DeferredItem<BlockItem> SOFT_DIRT_ITEM = ITEMS.registerSimpleBlockItem(SOFT_DIRT);
+    public static final DeferredItem<BlockItem> SOFT_GRASS_ITEM = ITEMS.registerSimpleBlockItem(SOFT_GRASS);
+    public static final DeferredItem<BlockItem> SOFT_DIRT_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_DIRT_SLAB);
+    public static final DeferredItem<BlockItem> SOFT_GRASS_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_GRASS_SLAB);
 
     private static final double HALF = 0.5;
 

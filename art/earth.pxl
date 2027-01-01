@@ -1,0 +1,30 @@
+# The bottom of the ruts in Soft Dirt and Soft Grass: vanilla dirt's noise, a little darker where tyres pressed it.
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+image block/soft_dirt_rut.png
+base vanilla:block/dirt
+gradient 46311f 69492f 876246
+palette
+  w 4f3823
+  v 5c4029
+  l 7f5c40
+end
+blend 0.6
+grid
+..vv....l.......
+.vwwv..ll...vv..
+..vv........vwv.
+....v...v....v..
+.l.....vwv......
+ll....vwwv...l..
+.......vv...ll..
+...v........l...
+..vwv...........
+.vwwv.....vv....
+..vv.....vwwv..l
+..........vv...l
+.l...l..........
+....ll....l.....
+vv.......ll..v..
+wv..........vwv.
+end

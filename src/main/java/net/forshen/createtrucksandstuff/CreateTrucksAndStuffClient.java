@@ -70,7 +70,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 
 @Mod(value = CreateTrucksAndStuff.MOD_ID, dist = Dist.CLIENT)
 public final class CreateTrucksAndStuffClient {
-    // tint index 0 is grass: the grass of the Grass Slab and of the earth wedge under a steep road slope
+    // tint index 0 is grass: the grass of the Grass Slab, of Soft Grass and of the earth wedge under a steep road slope
     private static final int GRASS_TINT = 0;
     // truck casings next to each other join into one steel panel, like Create's Train Casing, and so do steel blocks; the
     // Industrial ones join each other the same way, and not the light ones. The sheets are made by art/CasingConnected.java
@@ -85,6 +85,10 @@ public final class CreateTrucksAndStuffClient {
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
             .register(modResource("dirt_wheel_ruts"), WheelRutsModel::new);
 
+        registerMudModel(RoadGround.SOFT_DIRT, RoadGround.SOFT_DIRT);
+        registerMudModel(RoadGround.SOFT_DIRT_SLAB, RoadGround.SOFT_DIRT);
+        registerMudModel(RoadGround.SOFT_GRASS, RoadGround.SOFT_DIRT);
+        registerMudModel(RoadGround.SOFT_GRASS_SLAB, RoadGround.SOFT_DIRT);
         registerMudModel(RoadGround.SOFT_MUD, RoadGround.SOFT_MUD);
         registerMudModel(RoadGround.SOFT_MUD_SLAB, RoadGround.SOFT_MUD);
         registerMudModel(RoadGround.DEEP_MUD, RoadGround.DEEP_MUD);
@@ -239,11 +243,12 @@ public final class CreateTrucksAndStuffClient {
             }
 
             return BiomeColors.getAverageGrassColor(level, position);
-        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get());
+        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get(), RoadGround.SOFT_GRASS.get(),
+            RoadGround.SOFT_GRASS_SLAB.get());
     }
 
     private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> tintIndex == GRASS_TINT ? GrassColor.getDefaultColor() : -1,
-            RoadGround.GRASS_SLAB_ITEM.get());
+            RoadGround.GRASS_SLAB_ITEM.get(), RoadGround.SOFT_GRASS_ITEM.get(), RoadGround.SOFT_GRASS_SLAB_ITEM.get());
     }
 }

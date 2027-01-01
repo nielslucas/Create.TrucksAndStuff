@@ -62,6 +62,11 @@ final class MudCheck {
             result("sand ruts in a slab of sand", profile(mud("deep_sand_slab")) == RutProfile.SAND),
             result("mud ruts in mud", profile(softMud) == RutProfile.MUD),
             result("Minecraft's sand stays firm", sinkDepth(Blocks.SAND.defaultBlockState(), air, 2) == 0),
+            result("you walk on top of Soft Dirt", standingHeight(mud("soft_dirt"), air) == 1),
+            result("you walk on top of a Soft Grass Slab", standingHeight(mud("soft_grass_slab"), air) == 0.5),
+            result("a truck sinks a little into Soft Dirt", sinkDepth(mud("soft_dirt"), air, 2) == 0.125),
+            result("a truck sinks as little into a Soft Grass Slab", sinkDepth(dirt, mud("soft_grass_slab"), 3) == 0.125),
+            result("Minecraft's dirt stays firm", sinkDepth(dirt, air, 2) == 0),
             result("a slab's top is not at the top of its block", sinkDepth(dirt, softSlab, 4) == 0));
     }
 

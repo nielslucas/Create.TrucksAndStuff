@@ -1,6 +1,6 @@
 package net.forshen.createtrucksandstuff.ground;
 
-/** A block or slab of mud or sand that trucks, players and animals sink into. */
+/** A block or slab of ground that trucks sink into, and mostly players and animals too. */
 public interface SinkingGround {
     /** How far a truck sinks into it, in blocks. */
     double sinkDepth();

@@ -33,6 +33,7 @@ public final class MixinCheckMod {
                 new ArrayList<>(MixinCheck.checkAll("create_trucksandstuff.mixins.json"));
 
             results.addAll(MudCheck.checkAll());
+            results.addAll(PavingCheck.checkAll());
             allFit = report(results);
         } catch (IOException exception) {
             LOGGER.error("The mixin check broke off", exception);

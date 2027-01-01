@@ -40,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * Mud or sand with the grooves of the road over it. Worked out when the chunk is drawn, from the road blocks close by and the
+ * Ground to sink into, with the grooves of the road over it. Worked out when the chunk is drawn, from the road blocks close by and the
  * bends in {@link BendGrooves}.
  */
 public final class MudModel extends BakedModelWrapper<BakedModel> {
@@ -49,12 +49,13 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     private static final ModelProperty<Grooved> GROOVED = new ModelProperty<>();
     private static final FaceBakery BAKERY = new FaceBakery();
     private static final int SIZE = 16;
-    /** From this deep on, in pixels, the bottom is wet mud or the darker sand from below; the sides of a groove look like the mud itself. */
-    private static final int WET_DEPTH = 2;
     /** In pixels. Faces of different sizes meet along their edges, which lets the sky shine through in tiny dots. */
     private static final float OVERLAP = 0.02F;
     private static final int VERTEX_SIZE = 8;
+    private static final int V_OFFSET = 5;
     private static final int LIGHT_OFFSET = 6;
+    private static final int CORNERS = 4;
+    private static final int NO_TINT = -1;
 
     private final ResourceLocation bottomTexture;
 
@@ -224,8 +225,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
     private Grooved bake(MudSurface surface, int light, BlockState state) {
         int top = topPixels(state);
-        boolean hasShadedSteps = RoadGround.rutProfile(state).hasShadedSteps;
-        TextureAtlasSprite mud = originalModel.getParticleIcon(ModelData.EMPTY);
+        RutProfile profile = RoadGround.rutProfile(state);
+        TextureAtlasSprite ground = originalModel.getParticleIcon(ModelData.EMPTY);
         TextureAtlasSprite bottom = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(bottomTexture);
         Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
         List<BakedQuad> inside = new ArrayList<>();
@@ -235,42 +236,72 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
             if (face.isInside()) {
                 // the sides of smooth steps go with the bottom they come from
-                boolean isLikeBottom = side == Direction.UP || !hasShadedSteps;
-                boolean isFromBelow = isLikeBottom && top - face.fromY() >= WET_DEPTH;
-                BakedQuad quad = bake(face, side, isFromBelow ? bottom : mud, hasShadedSteps);
+                boolean isLikeBottom = side == Direction.UP || !profile.hasShadedSteps;
+                boolean isFromBelow = isLikeBottom && top - face.fromY() >= profile.bottomFrom;
+                BakedQuad quad = bake(face, side, isFromBelow ? bottom : ground, NO_TINT, SIZE - face.toY(),
+                    profile.hasShadedSteps);
 
-                for (int corner = 0; corner < 4; corner++) {
+                for (int corner = 0; corner < CORNERS; corner++) {
                     quad.getVertices()[corner * VERTEX_SIZE + LIGHT_OFFSET] = light;
                 }
 
                 inside.add(quad);
-            } else if (side == Direction.UP && top < SIZE) {
-                // a block above does not hide the top of a low slab
-                inside.add(bake(face, side, mud, true));
-            } else {
-                sides.computeIfAbsent(side, key -> new ArrayList<>()).add(bake(face, side, mud, true));
+                continue;
+            }
+
+            // a block above does not hide the top of a low slab
+            List<BakedQuad> quads =
+                side == Direction.UP && top < SIZE ? inside : sides.computeIfAbsent(side, key -> new ArrayList<>());
+
+            for (BakedQuad original : originals(state, side)) {
+                quads.add(bake(face, side, original.getSprite(), original.getTintIndex(),
+                    textureTop(original) + top - face.toY(), true));
             }
         }
 
         return new Grooved(sides, inside);
     }
 
-    private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite,
-        boolean isShaded) {
-        BlockFaceUV texture = new BlockFaceUV(texturePlace(face), 0);
+    /** The quads of the whole block on a side: grass has two on top of each other. */
+    private List<BakedQuad> originals(BlockState state, Direction side) {
+        List<BakedQuad> quads = new ArrayList<>();
+
+        for (Direction place : new Direction[] {side, null}) {
+            originalModel.getQuads(state, place, RandomSource.create(0), ModelData.EMPTY, null).stream()
+                .filter(quad -> quad.getDirection() == side)
+                .forEach(quads::add);
+        }
+
+        return quads;
+    }
+
+    /** The row of its texture that the top of a quad starts at. */
+    private static int textureTop(BakedQuad quad) {
+        TextureAtlasSprite sprite = quad.getSprite();
+        float top = Float.MAX_VALUE;
+
+        for (int corner = 0; corner < CORNERS; corner++) {
+            top = Math.min(top, Float.intBitsToFloat(quad.getVertices()[corner * VERTEX_SIZE + V_OFFSET]));
+        }
+
+        return Math.round((top - sprite.getV0()) / (sprite.getV1() - sprite.getV0()) * SIZE);
+    }
+
+    private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite, int tint,
+        int textureTop, boolean isShaded) {
+        BlockFaceUV texture = new BlockFaceUV(texturePlace(face, textureTop), 0);
         // only within its own plane
         Vector3f overlap = new Vector3f(side.getStepX() == 0 ? OVERLAP : 0, side.getStepY() == 0 ? OVERLAP : 0,
             side.getStepZ() == 0 ? OVERLAP : 0);
 
         return BAKERY.bakeQuad(new Vector3f(face.fromX(), face.fromY(), face.fromZ()).sub(overlap),
-            new Vector3f(face.toX(), face.toY(), face.toZ()).add(overlap), new BlockElementFace(null, -1, "", texture), sprite, side,
-            BlockModelRotation.X0_Y0, null, isShaded);
+            new Vector3f(face.toX(), face.toY(), face.toZ()).add(overlap), new BlockElementFace(null, tint, "", texture),
+            sprite, side, BlockModelRotation.X0_Y0, null, isShaded);
     }
 
-    /** The part of the texture that lies there on a whole block. */
-    private static float[] texturePlace(MudSurface.Face face) {
-        float top = SIZE - face.toY();
-        float bottom = SIZE - face.fromY();
+    /** The part of the texture that lies there on a whole block; an upright face starts at the given row. */
+    private static float[] texturePlace(MudSurface.Face face, float top) {
+        float bottom = top + face.toY() - face.fromY();
 
         return switch (face.side()) {
             case UP -> new float[] {face.fromX(), face.fromZ(), face.toX(), face.toZ()};
