@@ -5,7 +5,10 @@
       "item": "create_trucksandstuff:truck_casing"
     },
     {
-      "item": "minecraft:lever"
+      "item": "create:black_valve_handle"
+    },
+    {
+      "item": "create:precision_mechanism"
     },
     {
       "type": "neoforge:single",

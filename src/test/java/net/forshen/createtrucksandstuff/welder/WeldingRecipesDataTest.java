@@ -68,16 +68,38 @@ class WeldingRecipesDataTest {
     }
 
     @Test
-    void aSteeringWheelIsWeldedFromACasingAndALever() throws IOException {
+    void aSteeringWheelIsWeldedFromTheSameItemsAsOnACraftingTable() throws IOException {
         for (String wheel : STEERING_WHEELS) {
             String text = read(WELDS.resolve(wheel + ".json"));
             String casing = wheel.replace("steering_wheel", "casing");
 
             assertTrue(text.contains("\"type\":\"create_trucksandstuff:welding\""), wheel);
             assertTrue(text.contains("\"ingredients\":[{\"item\":\"create_trucksandstuff:" + casing
-                + "\"},{\"item\":\"minecraft:lever\"}," + LAVA + "]"), wheel + " ingredients");
+                + "\"},{\"item\":\"create:black_valve_handle\"},{\"item\":\"create:precision_mechanism\"},"
+                + LAVA + "]"), wheel + " ingredients");
             assertTrue(text.contains("\"processing_time\":240"), wheel + " time");
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + wheel + "\"}]"), wheel + " result");
+        }
+    }
+
+    /** Like Create's Train Controls, with a Black Valve Handle as the wheel instead of a lever. */
+    @Test
+    void aSteeringWheelIsCraftedLikeTrainControls() throws IOException {
+        Map<String, String> crafts = Map.of(
+            "truck_steering_wheel", "truck_steering_wheel",
+            "industrial_truck_steering_wheel_from_industrial_casing", "industrial_truck_steering_wheel");
+
+        for (Map.Entry<String, String> craft : crafts.entrySet()) {
+            String text = read(RECIPES.resolve(craft.getKey() + ".json"));
+            String wheel = craft.getValue();
+            String casing = wheel.replace("steering_wheel", "casing");
+
+            assertTrue(text.contains("\"type\":\"minecraft:crafting_shaped\""), wheel);
+            assertTrue(text.contains("\"pattern\":[\"W\",\"C\",\"P\"]"), wheel + " pattern");
+            assertTrue(text.contains("\"W\":{\"item\":\"create:black_valve_handle\"}"), wheel + " handle");
+            assertTrue(text.contains("\"C\":{\"item\":\"create_trucksandstuff:" + casing + "\"}"), wheel + " casing");
+            assertTrue(text.contains("\"P\":{\"item\":\"create:precision_mechanism\"}"), wheel + " mechanism");
+            assertTrue(text.contains("\"id\":\"create_trucksandstuff:" + wheel + "\""), wheel + " result");
         }
     }
 

@@ -1,14 +1,22 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
+  "pattern": [
+    "W",
+    "C",
+    "P"
+  ],
+  "key": {
+    "W": {
+      "item": "create:black_valve_handle"
+    },
+    "C": {
       "item": "create_trucksandstuff:truck_casing"
     },
-    {
-      "item": "minecraft:lever"
+    "P": {
+      "item": "create:precision_mechanism"
     }
-  ],
+  },
   "result": {
     "count": 1,
     "id": "create_trucksandstuff:truck_steering_wheel"
