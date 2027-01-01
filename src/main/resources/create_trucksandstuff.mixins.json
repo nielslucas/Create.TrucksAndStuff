@@ -19,7 +19,8 @@
     "CarriageLoadFrontFirstMixin",
     "ContraptionPalletTowerMixin",
     "MountedStorageSlimPalletMixin",
-    "GlobalStationSettleLoadMixin"
+    "GlobalStationSettleLoadMixin",
+    "TrainStatusTruckTextsMixin"
   ],
   "client": [
     "AssemblyScreenButtonIconMixin",
@@ -38,6 +39,7 @@
     "TrackPonderScenesMixin",
     "TrackRendererMixin",
     "TrackVisualMixin",
+    "TrainRelocatorTruckTextsMixin",
     "TruckBogeyPoseMixin"
   ],
   "injectors": {
