@@ -38,7 +38,7 @@ const MACHINES = {
 const GROUPS = [
   ['Materials', 'steel_ingot steel_sheet steel_pipe steel_frame truck_casing steel_block steel_stairs steel_stairs_connected steel_slab steel_slab_connected steel_beam steel_beam_connected'],
   ['Machines', 'waterjet cutting_table welder welding_table fitting_table'],
-  ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
+  ['Road', 'dirt_wheel_ruts mud_wheel_ruts dirt_slab grass_slab gravel_slab soft_mud deep_mud'],
   ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],
   ['Load Floor', 'truck_flatbed steel_deck steel_deck_corner steel_deck_step steel_deck_raised_step cargo_pallet'],
   ['Cab', 'steel_panel smooth_steel_panel truck_cab_door steel_glass_pane steel_glass_edge_pane truck_steering_wheel'],
