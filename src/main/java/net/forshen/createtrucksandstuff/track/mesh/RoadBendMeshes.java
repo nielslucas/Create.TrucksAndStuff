@@ -27,10 +27,6 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class RoadBendMeshes {
     private static final int VERTEX_SIZE = 8;
     private static final int UV_OFFSET = 4;
-    private static final double LAYER_HEIGHT = 1 / 512.0;
-    private static final int LAYER_COUNT = 15;
-    /** Bends at a fork draw over each other, so they take turns: each has every third layer. */
-    private static final int BENDS_APART = 3;
 
     private RoadBendMeshes() {}
 
@@ -121,45 +117,45 @@ public final class RoadBendMeshes {
         return build(connection, ruts, heights);
     }
 
-    /** The ruts beside the main ones. Each line lies a little lower than the one before it, or they would flicker. */
+    /** The ruts beside the main ones. */
     private static List<MeshQuad> buildFixedAxleRuts(BezierConnection connection) {
         TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
         List<RoadBendMesh.Rut> ruts = new ArrayList<>();
         FixedAxleLines fixedAxles = FixedAxleLines.of(connection);
-        int layer = fixedAxles.rank % BENDS_APART;
+        int lineIndex = 0;
 
         for (FixedAxleLines.Line line : fixedAxles.lines) {
-            double sink = (layer % LAYER_COUNT + 1) * LAYER_HEIGHT;
+            double lift = RutLayers.lift(fixedAxles.rank, lineIndex);
 
-            ruts.add(rut(line, 1, sink, models.leftSegment()));
-            ruts.add(rut(line, -1, sink, models.rightSegment()));
-            layer += BENDS_APART;
+            ruts.add(rut(line, 1, lift, models.leftSegment()));
+            ruts.add(rut(line, -1, lift, models.rightSegment()));
+            lineIndex++;
         }
 
         return build(connection, ruts, heights);
     }
 
-    private static RoadBendMesh.Rut rut(FixedAxleLines.Line line, int side, double sink, PartialModel model) {
+    private static RoadBendMesh.Rut rut(FixedAxleLines.Line line, int side, double lift, PartialModel model) {
         double[][] rail = line.rail(side);
         RailLine railLine = RailLine.of(rail[0], rail[1]);
         BlockPath path = BlockPath.of(rail[0], rail[1]);
         DoubleUnaryOperator height = distance -> line.heightAt(path.tAt(distance));
 
-        return new RoadBendMesh.Rut(railLine, lowered(modelQuads(model), sink), height);
+        return new RoadBendMesh.Rut(railLine, lifted(modelQuads(model), lift), height);
     }
 
-    private static List<ModelQuad> lowered(List<ModelQuad> quads, double sink) {
-        List<ModelQuad> lowered = new ArrayList<>();
+    private static List<ModelQuad> lifted(List<ModelQuad> quads, double lift) {
+        List<ModelQuad> lifted = new ArrayList<>();
 
         for (ModelQuad quad : quads) {
-            lowered.add(new ModelQuad(quad.corners().stream()
-                .map(corner -> new MeshVertex(corner.x(), corner.y() - sink, corner.z(), corner.u(), corner.v(), corner.along()))
+            lifted.add(new ModelQuad(quad.corners().stream()
+                .map(corner -> new MeshVertex(corner.x(), corner.y() + lift, corner.z(), corner.u(), corner.v(), corner.along()))
                 .toList()));
         }
 
-        return lowered;
+        return lifted;
     }
 
     private static List<MeshQuad> build(BezierConnection connection, List<RoadBendMesh.Rut> ruts, CellHeights heights) {
