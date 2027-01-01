@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Ground slabs to build up the terrain under roads. */
+/** Ground to build up the terrain under roads: slabs, and mud to sink into. */
 public final class RoadGround {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
@@ -20,9 +20,14 @@ public final class RoadGround {
     public static final DeferredBlock<SlabBlock> DIRT_SLAB = slab("dirt_slab", MapColor.DIRT, SoundType.GRAVEL);
     public static final DeferredBlock<SlabBlock> GRAVEL_SLAB = slab("gravel_slab", MapColor.STONE, SoundType.GRAVEL);
 
+    public static final DeferredBlock<TruckMudBlock> SOFT_MUD = mud("soft_mud", MapColor.DIRT, 8, 8);
+    public static final DeferredBlock<TruckMudBlock> DEEP_MUD = mud("deep_mud", MapColor.TERRACOTTA_BROWN, 12, 0);
+
     public static final DeferredItem<BlockItem> GRASS_SLAB_ITEM = ITEMS.registerSimpleBlockItem(GRASS_SLAB);
     public static final DeferredItem<BlockItem> DIRT_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DIRT_SLAB);
     public static final DeferredItem<BlockItem> GRAVEL_SLAB_ITEM = ITEMS.registerSimpleBlockItem(GRAVEL_SLAB);
+    public static final DeferredItem<BlockItem> SOFT_MUD_ITEM = ITEMS.registerSimpleBlockItem(SOFT_MUD);
+    public static final DeferredItem<BlockItem> DEEP_MUD_ITEM = ITEMS.registerSimpleBlockItem(DEEP_MUD);
 
     private RoadGround() {
     }
@@ -37,5 +42,16 @@ public final class RoadGround {
             .mapColor(mapColor)
             .strength(0.5F)
             .sound(sound)));
+    }
+
+    // dynamic: what you stand on in the mud depends on the block above it
+    private static DeferredBlock<TruckMudBlock> mud(String name, MapColor mapColor, int sinkPixels,
+        int collisionPixels) {
+        return BLOCKS.register(name, () -> new TruckMudBlock(BlockBehaviour.Properties.of()
+            .mapColor(mapColor)
+            .strength(0.5F)
+            .isRedstoneConductor((state, level, position) -> true)
+            .dynamicShape()
+            .sound(SoundType.MUD), sinkPixels, collisionPixels));
     }
 }

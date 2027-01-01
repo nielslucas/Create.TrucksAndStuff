@@ -1,0 +1,61 @@
+# Soft Mud and Deep Mud: vanilla mud's noise in warm earth tones, with wet patches drawn over it.
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+image block/soft_mud.png
+base vanilla:block/mud
+gradient 3f2d20 5a4130 6f523c
+palette
+  w 4a3526
+  v 523b2b
+  l 7d5f46
+  m 755740
+end
+blend 0.8
+grid
+......ww........
+.....wvvw...m...
+....wvvw...lm...
+.....ww.........
+..m.........ww..
+.lm........wvvw.
+..........wvvw..
+...........ww...
+................
+....ww......m...
+...wvvw....ml...
+...wvvvw....m...
+....wvw.........
+.....w.......ww.
+.m..........wvvw
+.ml.....m....ww.
+end
+
+# darker and wetter: bigger pools with a dull shine on their upper left
+image block/deep_mud.png
+base vanilla:block/mud
+gradient 21170f 33241a 443123
+palette
+  w 1d140e
+  v 241912
+  s 46362a
+  t 3c2d21
+end
+blend 0.85
+grid
+....wwwww.......
+...wtsvvvw......
+..wtsvvvvw...t..
+...wvvvvw.......
+....wwww....ww..
+..t........wtvw.
+..........wtsvvw
+w.........wsvvvw
+vw.......wvvvvww
+vw...w....wwww..
+w...wtw.........
+...wtsvww....t..
+...wsvvvvw......
+....wvvvw.....w.
+.t...www.....wtw
+..............w.
+end
