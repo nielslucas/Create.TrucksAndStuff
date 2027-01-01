@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -30,10 +31,16 @@ class WeldingRecipesDataTest {
         "truck_fender", new Weld(1, "", 0, 1),
         "truck_grille_block", new Weld(0, "create_trucksandstuff:truck_grille", 1, 1));
 
+    // also made on a crafting table, from the same items
+    private static final List<String> STEERING_WHEELS = List.of("truck_steering_wheel", "industrial_truck_steering_wheel");
+
+    // also made on a crafting table, from frames
+    private static final String GLASS_PANE = "steel_glass_pane";
+
     @Test
     void everyPartIsWeldedFromItsOwnSheets() throws IOException {
         try (Stream<Path> files = Files.list(WELDS)) {
-            assertEquals(PARTS.size(), files.count());
+            assertEquals(PARTS.size() + STEERING_WHEELS.size() + 1, files.count());
         }
 
         for (Map.Entry<String, Weld> part : PARTS.entrySet()) {
@@ -58,6 +65,52 @@ class WeldingRecipesDataTest {
         String text = read(WELDS.resolve("truck_grille_block.json"));
 
         assertEquals(1, count(text, "{\"tag\":\"c:ingots/steel\"}"));
+    }
+
+    @Test
+    void aSteeringWheelIsWeldedFromTheSameItemsAsOnACraftingTable() throws IOException {
+        for (String wheel : STEERING_WHEELS) {
+            String text = read(WELDS.resolve(wheel + ".json"));
+            String casing = wheel.replace("steering_wheel", "casing");
+
+            assertTrue(text.contains("\"type\":\"create_trucksandstuff:welding\""), wheel);
+            assertTrue(text.contains("\"ingredients\":[{\"item\":\"create_trucksandstuff:" + casing
+                + "\"},{\"item\":\"create:copper_valve_handle\"},{\"item\":\"create:precision_mechanism\"},"
+                + LAVA + "]"), wheel + " ingredients");
+            assertTrue(text.contains("\"processing_time\":240"), wheel + " time");
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + wheel + "\"}]"), wheel + " result");
+        }
+    }
+
+    /** Like Create's Train Controls, with a Copper Valve Handle as the wheel instead of a lever. */
+    @Test
+    void aSteeringWheelIsCraftedLikeTrainControls() throws IOException {
+        Map<String, String> crafts = Map.of(
+            "truck_steering_wheel", "truck_steering_wheel",
+            "industrial_truck_steering_wheel_from_industrial_casing", "industrial_truck_steering_wheel");
+
+        for (Map.Entry<String, String> craft : crafts.entrySet()) {
+            String text = read(RECIPES.resolve(craft.getKey() + ".json"));
+            String wheel = craft.getValue();
+            String casing = wheel.replace("steering_wheel", "casing");
+
+            assertTrue(text.contains("\"type\":\"minecraft:crafting_shaped\""), wheel);
+            assertTrue(text.contains("\"pattern\":[\"W\",\"C\",\"P\"]"), wheel + " pattern");
+            assertTrue(text.contains("\"W\":{\"item\":\"create:copper_valve_handle\"}"), wheel + " handle");
+            assertTrue(text.contains("\"C\":{\"item\":\"create_trucksandstuff:" + casing + "\"}"), wheel + " casing");
+            assertTrue(text.contains("\"P\":{\"item\":\"create:precision_mechanism\"}"), wheel + " mechanism");
+            assertTrue(text.contains("\"id\":\"create_trucksandstuff:" + wheel + "\""), wheel + " result");
+        }
+    }
+
+    @Test
+    void aGlassPaneIsWeldedFromSheetsAndGlass() throws IOException {
+        String text = read(WELDS.resolve(GLASS_PANE + ".json"));
+
+        assertTrue(text.contains("\"type\":\"create_trucksandstuff:welding\""));
+        assertTrue(text.contains("\"ingredients\":[" + STEEL + "," + STEEL + ",{\"item\":\"minecraft:glass\"}," + LAVA + "]"));
+        assertTrue(text.contains("\"processing_time\":240"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + GLASS_PANE + "\",\"count\":8}]"));
     }
 
     @Test

@@ -1,0 +1,25 @@
+{
+  "type": "create_trucksandstuff:welding",
+  "ingredients": [
+    {
+      "item": "create_trucksandstuff:industrial_truck_casing"
+    },
+    {
+      "item": "create:copper_valve_handle"
+    },
+    {
+      "item": "create:precision_mechanism"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "minecraft:lava"
+    }
+  ],
+  "processing_time": 240,
+  "results": [
+    {
+      "id": "create_trucksandstuff:industrial_truck_steering_wheel"
+    }
+  ]
+}

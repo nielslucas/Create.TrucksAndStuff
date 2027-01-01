@@ -30,7 +30,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(16, cuts.size());
+        assertEquals(19, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -73,6 +73,25 @@ class WaterjetRecipesDataTest {
 
         assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
         assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:steel_frame\",\"count\":4}]"));
+    }
+
+    // twice as many as at the Fitting Table
+    @Test
+    void aSteelSheetIsCutIntoSixteenPanels() throws IOException {
+        String text = read(CUTS.resolve("steel_panel.json"));
+
+        assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:steel_panel\",\"count\":16}]"));
+    }
+
+    @Test
+    void aPanelIsCutSmooth() throws IOException {
+        for (String prefix : PREFIXES) {
+            String text = read(CUTS.resolve(prefix + "smooth_steel_panel.json"));
+
+            assertTrue(text.contains("{\"item\":\"create_trucksandstuff:" + prefix + "steel_panel\"}"));
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + prefix + "smooth_steel_panel\"}]"));
+        }
     }
 
     // without a filter the Waterjet does the first cut by name: a Steel Block must still become a fender
