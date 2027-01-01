@@ -12,12 +12,12 @@ import org.joml.Vector3fc;
  * drawn unrotated they match it. The model faces north: the driver sits at z = 0, the dashboard box is at the south
  * side. Pivots are in block pixels (0..16); the wheel rises above the block, to about 20.
  *
- * <p>The partial JSONs are copies of the matching elements in block.json: keep them in sync. WHEEL_TILT_DEGREES must
- * match the 22.5 degree x rotation of the wheel and column elements in those JSONs: the renderer derives the column
- * tilt from it.
+ * <p>block.json puts the base and these parts together. The wheel is a mesh made by art/SteeringWheelObj.java.
+ * WHEEL_TILT_DEGREES must match the 22.5 degree tilt there and that of the column elements in base.json: the renderer
+ * derives the column tilt from it.
  */
 public final class TruckSteeringWheelPartials {
-    /** The wheel standing straight: rim, three spokes (left, right, down) and the brass hub. */
+    /** The wheel standing straight: a copper ring, four spokes and a steel hub, like Create's Copper Valve Handle. */
     private static final Looks<PartialModel> WHEEL = PartModels.of("truck_steering_wheel", "wheel");
 
     /**

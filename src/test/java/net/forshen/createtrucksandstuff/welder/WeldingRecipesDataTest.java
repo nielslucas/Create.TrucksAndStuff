@@ -75,14 +75,14 @@ class WeldingRecipesDataTest {
 
             assertTrue(text.contains("\"type\":\"create_trucksandstuff:welding\""), wheel);
             assertTrue(text.contains("\"ingredients\":[{\"item\":\"create_trucksandstuff:" + casing
-                + "\"},{\"item\":\"create:black_valve_handle\"},{\"item\":\"create:precision_mechanism\"},"
+                + "\"},{\"item\":\"create:copper_valve_handle\"},{\"item\":\"create:precision_mechanism\"},"
                 + LAVA + "]"), wheel + " ingredients");
             assertTrue(text.contains("\"processing_time\":240"), wheel + " time");
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + wheel + "\"}]"), wheel + " result");
         }
     }
 
-    /** Like Create's Train Controls, with a Black Valve Handle as the wheel instead of a lever. */
+    /** Like Create's Train Controls, with a Copper Valve Handle as the wheel instead of a lever. */
     @Test
     void aSteeringWheelIsCraftedLikeTrainControls() throws IOException {
         Map<String, String> crafts = Map.of(
@@ -96,7 +96,7 @@ class WeldingRecipesDataTest {
 
             assertTrue(text.contains("\"type\":\"minecraft:crafting_shaped\""), wheel);
             assertTrue(text.contains("\"pattern\":[\"W\",\"C\",\"P\"]"), wheel + " pattern");
-            assertTrue(text.contains("\"W\":{\"item\":\"create:black_valve_handle\"}"), wheel + " handle");
+            assertTrue(text.contains("\"W\":{\"item\":\"create:copper_valve_handle\"}"), wheel + " handle");
             assertTrue(text.contains("\"C\":{\"item\":\"create_trucksandstuff:" + casing + "\"}"), wheel + " casing");
             assertTrue(text.contains("\"P\":{\"item\":\"create:precision_mechanism\"}"), wheel + " mechanism");
             assertTrue(text.contains("\"id\":\"create_trucksandstuff:" + wheel + "\""), wheel + " result");
