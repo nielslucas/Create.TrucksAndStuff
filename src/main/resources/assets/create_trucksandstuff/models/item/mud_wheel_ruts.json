@@ -1,0 +1,7 @@
+{
+  "parent": "create_trucksandstuff:item/dirt_wheel_ruts",
+  "textures": {
+    "ruts": "create_trucksandstuff:block/mud_wheel_ruts",
+    "particle": "create_trucksandstuff:block/mud_wheel_ruts"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:composite",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "particle": "create_trucksandstuff:block/mud_wheel_ruts"
+  },
+  "children": {
+    "fill": {"parent": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending_fill"},
+    "ruts": {"parent": "create_trucksandstuff:block/track/mud_wheel_ruts/ascending_ruts"}
+  }
+}

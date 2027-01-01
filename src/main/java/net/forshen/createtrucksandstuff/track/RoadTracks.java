@@ -48,6 +48,27 @@ public final class RoadTracks {
     public static final DeferredItem<TrackBlockItem> DIRT_WHEEL_RUTS_ITEM = ITEMS.register("dirt_wheel_ruts",
         () -> new TrackBlockItem(DIRT_WHEEL_RUTS_BLOCK.get(), new Item.Properties()));
 
+    public static final TrackMaterial MUD_WHEEL_RUTS = TrackMaterialFactory.make(id("mud_wheel_ruts"))
+        .lang("Wheel Mud Ruts")
+        .block(NonNullSupplier.lazy(() -> RoadTracks.MUD_WHEEL_RUTS_BLOCK::get))
+        .particle(id("block/mud_wheel_ruts"))
+        .trackType(ROAD)
+        .noRecipeGen()
+        .defaultModels()
+        .standardModels()
+        .build();
+
+    public static final DeferredBlock<TrackBlock> MUD_WHEEL_RUTS_BLOCK = BLOCKS.register("mud_wheel_ruts",
+        () -> MUD_WHEEL_RUTS.createBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.DIRT)
+            .strength(0.8F)
+            .sound(SoundType.MUD)
+            .noOcclusion()
+            .forceSolidOn()));
+
+    public static final DeferredItem<TrackBlockItem> MUD_WHEEL_RUTS_ITEM = ITEMS.register("mud_wheel_ruts",
+        () -> new TrackBlockItem(MUD_WHEEL_RUTS_BLOCK.get(), new Item.Properties()));
+
     private RoadTracks() {
     }
 

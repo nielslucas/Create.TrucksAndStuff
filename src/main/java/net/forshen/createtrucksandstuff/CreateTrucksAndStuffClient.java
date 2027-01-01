@@ -75,8 +75,10 @@ public final class CreateTrucksAndStuffClient {
 
     public CreateTrucksAndStuffClient(IEventBus modEventBus) {
         // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes
-        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-            .register(modResource("dirt_wheel_ruts"), TrackModel::new);
+        for (String ruts : List.of("dirt_wheel_ruts", "mud_wheel_ruts")) {
+            CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+                .register(modResource(ruts), TrackModel::new);
+        }
 
         for (boolean industrial : List.of(false, true)) {
             registerConnectedModels(industrial);
@@ -174,7 +176,8 @@ public final class CreateTrucksAndStuffClient {
     }
 
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerBlock(new TrackBlock.RenderProperties(), RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get());
+        event.registerBlock(new TrackBlock.RenderProperties(), RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(),
+            RoadTracks.MUD_WHEEL_RUTS_BLOCK.get());
     }
 
     private static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
@@ -188,7 +191,7 @@ public final class CreateTrucksAndStuffClient {
             }
 
             return BiomeColors.getAverageGrassColor(level, position);
-        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get());
+        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadTracks.MUD_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get());
     }
 
     private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {

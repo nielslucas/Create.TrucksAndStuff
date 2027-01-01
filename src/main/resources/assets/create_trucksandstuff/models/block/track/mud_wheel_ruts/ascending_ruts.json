@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "create_trucksandstuff:models/block/track/mud_wheel_ruts/ascending_ruts.obj",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "ruts": "create_trucksandstuff:block/mud_wheel_ruts",
+    "particle": "create_trucksandstuff:block/mud_wheel_ruts"
+  }
+}
