@@ -51,6 +51,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     private static final int SIZE = 16;
     /** In pixels. Faces of different sizes meet along their edges, which lets the sky shine through in tiny dots. */
     private static final float OVERLAP = 0.02F;
+    /** How high flat ruts lie above the ground, in pixels: without a wall up to there the ground shows below their end. */
+    private static final float FLAT_RUT_HEIGHT = 0.2F;
     private static final int VERTEX_SIZE = 8;
     private static final int V_OFFSET = 5;
     private static final int LIGHT_OFFSET = 6;
@@ -239,7 +241,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
                 boolean isLikeBottom = side == Direction.UP || !profile.hasShadedSteps;
                 boolean isFromBelow = isLikeBottom && top - face.fromY() >= profile.bottomFrom;
                 BakedQuad quad = bake(face, side, isFromBelow ? bottom : ground, NO_TINT, SIZE - face.toY(),
-                    profile.hasShadedSteps);
+                    surface.endsUnderFlatRut(face) ? FLAT_RUT_HEIGHT : 0, profile.hasShadedSteps);
 
                 for (int corner = 0; corner < CORNERS; corner++) {
                     quad.getVertices()[corner * VERTEX_SIZE + LIGHT_OFFSET] = light;
@@ -255,7 +257,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
             for (BakedQuad original : originals(state, side)) {
                 quads.add(bake(face, side, original.getSprite(), original.getTintIndex(),
-                    textureTop(original) + top - face.toY(), true));
+                    textureTop(original) + top - face.toY(), 0, true));
             }
         }
 
@@ -288,14 +290,14 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     }
 
     private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite, int tint,
-        int textureTop, boolean isShaded) {
+        int textureTop, float raised, boolean isShaded) {
         BlockFaceUV texture = new BlockFaceUV(texturePlace(face, textureTop), 0);
         // only within its own plane
         Vector3f overlap = new Vector3f(side.getStepX() == 0 ? OVERLAP : 0, side.getStepY() == 0 ? OVERLAP : 0,
             side.getStepZ() == 0 ? OVERLAP : 0);
 
         return BAKERY.bakeQuad(new Vector3f(face.fromX(), face.fromY(), face.fromZ()).sub(overlap),
-            new Vector3f(face.toX(), face.toY(), face.toZ()).add(overlap), new BlockElementFace(null, tint, "", texture),
+            new Vector3f(face.toX(), face.toY() + raised, face.toZ()).add(overlap), new BlockElementFace(null, tint, "", texture),
             sprite, side, BlockModelRotation.X0_Y0, null, isShaded);
     }
 

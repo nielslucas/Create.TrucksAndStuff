@@ -77,6 +77,17 @@ public final class MudSurface {
         return faces;
     }
 
+    /** A wall on the edge of the block, up to firm ground beside it: a road goes on there with flat ruts on top. */
+    public boolean endsUnderFlatRut(Face face) {
+        if (!face.isInside || face.side == Side.UP || face.toY != top) {
+            return false;
+        }
+
+        int plane = face.side.stepX != 0 ? face.fromX : face.fromZ;
+
+        return plane == 0 || plane == SIZE;
+    }
+
     private int depth(int x, int z) {
         return depths[x + 1][z + 1];
     }
