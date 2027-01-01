@@ -44,7 +44,8 @@ public final class RoadGround {
             .sound(sound)));
     }
 
-    // dynamic: what you stand on in the mud depends on the block above it
+    // dynamic: what you stand on in the mud depends on the block above it; such a block only keeps water out when it is
+    // forced to be solid
     private static DeferredBlock<TruckMudBlock> mud(String name, MapColor mapColor, int sinkPixels,
         int collisionPixels) {
         return BLOCKS.register(name, () -> new TruckMudBlock(BlockBehaviour.Properties.of()
@@ -52,6 +53,7 @@ public final class RoadGround {
             .strength(0.5F)
             .isRedstoneConductor((state, level, position) -> true)
             .dynamicShape()
+            .forceSolidOn()
             .sound(SoundType.MUD), sinkPixels, collisionPixels));
     }
 }

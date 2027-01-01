@@ -28,15 +28,14 @@ public final class TruckMudBlock extends Block {
         collision = bottomless ? Shapes.empty() : box(0, 0, 0, PIXELS, collisionPixels, PIXELS);
     }
 
-    // solid under more of the same: out of two blocks of mud you could not jump
+    // solid under mud you sink through: out of more than one block of mud you could not jump
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos position,
         CollisionContext context) {
-        if (bottomless && level.getBlockState(position.above()).is(this)) {
-            return Shapes.block();
-        }
+        boolean isUnderBottomless = level.getBlockState(position.above()).getBlock() instanceof TruckMudBlock above
+            && above.bottomless;
 
-        return collision;
+        return isUnderBottomless ? Shapes.block() : collision;
     }
 
     @Override

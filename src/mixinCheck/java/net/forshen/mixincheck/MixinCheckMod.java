@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -12,7 +13,10 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import org.slf4j.Logger;
 
-/** Only in the dev run of the Gradle task checkMixins: checks the mixins of Trucks and Stuff, writes a report and exits. */
+/**
+ * Only in the dev run of the Gradle task checkMixins: checks the mixins and the mud blocks of Trucks and Stuff, writes a
+ * report and exits.
+ */
 @Mod("mixin_check")
 public final class MixinCheckMod {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -25,8 +29,10 @@ public final class MixinCheckMod {
         boolean allFit = false;
 
         try {
-            List<MixinCheck.Result> results = MixinCheck.checkAll("create_trucksandstuff.mixins.json");
+            List<MixinCheck.Result> results =
+                new ArrayList<>(MixinCheck.checkAll("create_trucksandstuff.mixins.json"));
 
+            results.addAll(MudCheck.checkAll());
             allFit = report(results);
         } catch (IOException exception) {
             LOGGER.error("The mixin check broke off", exception);

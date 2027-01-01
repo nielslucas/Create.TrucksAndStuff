@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.ground;
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
 import com.simibubi.create.content.trains.entity.CarriageBogey;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import java.util.Optional;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
@@ -69,6 +70,24 @@ public final class TruckMud {
         double[] depths = pointDepths(carriage.leadingBogey(), level);
 
         return new BodyDepth(depths[0], leading, depths[1]);
+    }
+
+    /** How much lower mud puts this place on a carriage. */
+    public static double bodyAt(CarriageContraptionEntity entity, Vec3 place) {
+        Carriage carriage = entity.getCarriage();
+        DimensionalCarriageEntity dimensional =
+            carriage == null ? null : carriage.getDimensionalIfPresent(entity.level().dimension());
+
+        if (dimensional == null || dimensional.rotationAnchors.either(anchor -> anchor == null)) {
+            return 0;
+        }
+
+        Vec3 heading = dimensional.rotationAnchors.getFirst()
+            .subtract(dimensional.rotationAnchors.getSecond())
+            .multiply(1, 0, 1);
+        double blocksAhead = place.subtract(entity.position()).dot(heading.normalize());
+
+        return body(carriage, entity.level()).ahead(blocksAhead, heading.length());
     }
 
     private static double saddleDepth(TrailerLink link, Level level) {

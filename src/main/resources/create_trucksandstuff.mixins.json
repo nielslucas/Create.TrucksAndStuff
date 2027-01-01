@@ -12,6 +12,7 @@
     "SuperGlueRaisedStepMixin",
     "CarriageTrailerAnchorsMixin",
     "CarriageMudMixin",
+    "StorageInterfaceInMudMixin",
     "TrainDisassembleInMudMixin",
     "NavigationWaitForEngineMixin",
     "StationMarkerMixin",
