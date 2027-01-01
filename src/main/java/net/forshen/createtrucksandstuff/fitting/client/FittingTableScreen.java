@@ -32,7 +32,15 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
     // the result's frame is this much wider than a normal slot on every side
     private static final int RESULT_MARGIN = 4;
     private static final int ARROW_WIDTH = 8;
-    private static final int TOO_FEW_HAZE = 0xA0ADADAD;
+    // the results look like the Stonecutter's, tan buttons on a dark ground, in the Stock Keeper's own browns
+    private static final int GROUND = 0xFF553A1F;
+    private static final int GROUND_DARK_EDGE = 0xFF3E2812;
+    private static final int GROUND_LIGHT_EDGE = 0xFF70522E;
+    private static final int BUTTON = 0xFFB59370;
+    private static final int BUTTON_HOVER = 0xFFCDBCA8;
+    private static final int BUTTON_LIGHT_EDGE = 0xFFEDD8BB;
+    private static final int BUTTON_DARK_EDGE = 0xFF8C5D4B;
+    private static final int TOO_FEW_HAZE = 0xA0B59370;
     private static final int NOTHING = -1;
 
     private int firstRow;
@@ -109,7 +117,9 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
         int hovered = choiceAt(mouseX, mouseY);
         int named = hovered == NOTHING ? menu.chosenResult() : hovered;
 
-        CreateStyle.pane(graphics, new Box(x, y, CHOICES_WIDTH, CHOICES_HEIGHT));
+        // one pixel around the buttons, so its edge stays in view behind a full row
+        renderFramed(graphics, new Box(x - 1, y - 1, CHOICES_WIDTH + 2, CHOICES_HEIGHT + 2), GROUND, GROUND_DARK_EDGE,
+            GROUND_LIGHT_EDGE);
 
         for (int place = 0; place < COLUMNS * ROWS; place++) {
             int choice = firstRow * COLUMNS + place;
@@ -145,10 +155,10 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
 
     private void renderChoice(GuiGraphics graphics, ItemStack result, int x, int y, int choice, boolean hovered) {
         boolean chosen = choice == menu.chosenResult();
-        int fill = hovered ? CreateStyle.METAL_HOVER : CreateStyle.METAL;
+        int fill = hovered ? BUTTON_HOVER : BUTTON;
 
-        CreateStyle.bevel(graphics, x, y, SLOT_SIZE, SLOT_SIZE, chosen ? CreateStyle.ROW_CHOSEN : fill,
-            CreateStyle.METAL_LIGHT, CreateStyle.METAL_DARK);
+        renderFramed(graphics, new Box(x, y, SLOT_SIZE, SLOT_SIZE), chosen ? CreateStyle.ROW_CHOSEN : fill,
+            BUTTON_LIGHT_EDGE, BUTTON_DARK_EDGE);
         graphics.renderItem(result, x + 1, y + 1);
         graphics.renderItemDecorations(font, result, x + 1, y + 1);
 
@@ -160,6 +170,13 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
         graphics.fill(RenderType.guiOverlay(), x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, TOO_FEW_HAZE);
     }
 
+    /** A filled box with a one pixel edge: one colour at the top and left, another at the bottom and right. */
+    private static void renderFramed(GuiGraphics graphics, Box box, int fill, int topLeft, int bottomRight) {
+        graphics.fill(box.x(), box.y(), box.right(), box.bottom(), bottomRight);
+        graphics.fill(box.x(), box.y(), box.right() - 1, box.bottom() - 1, topLeft);
+        graphics.fill(box.x() + 1, box.y() + 1, box.right() - 1, box.bottom() - 1, fill);
+    }
+
     // only a data pack can give an item more results than fit: a thin bar below them shows which rows are in view
     private void renderScrollBar(GuiGraphics graphics, int results) {
         int rows = rowsFor(results);
@@ -169,7 +186,7 @@ public class FittingTableScreen extends AbstractContainerScreen<FittingTableMenu
         }
 
         int x = leftPos + CHOICES_X;
-        int y = topPos + CHOICES_Y + CHOICES_HEIGHT + 1;
+        int y = topPos + CHOICES_Y + CHOICES_HEIGHT + 2;
 
         graphics.fill(x, y, x + CHOICES_WIDTH, y + 2, CreateStyle.PANE_DARK_EDGE);
         graphics.fill(x + firstRow * CHOICES_WIDTH / rows, y,
