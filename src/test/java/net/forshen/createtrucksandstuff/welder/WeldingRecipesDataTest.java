@@ -34,10 +34,13 @@ class WeldingRecipesDataTest {
     // also made on a crafting table, from the same items
     private static final List<String> STEERING_WHEELS = List.of("truck_steering_wheel", "industrial_truck_steering_wheel");
 
+    // also made on a crafting table, from frames
+    private static final String GLASS_PANE = "steel_glass_pane";
+
     @Test
     void everyPartIsWeldedFromItsOwnSheets() throws IOException {
         try (Stream<Path> files = Files.list(WELDS)) {
-            assertEquals(PARTS.size() + STEERING_WHEELS.size(), files.count());
+            assertEquals(PARTS.size() + STEERING_WHEELS.size() + 1, files.count());
         }
 
         for (Map.Entry<String, Weld> part : PARTS.entrySet()) {
@@ -76,6 +79,16 @@ class WeldingRecipesDataTest {
             assertTrue(text.contains("\"processing_time\":240"), wheel + " time");
             assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + wheel + "\"}]"), wheel + " result");
         }
+    }
+
+    @Test
+    void aGlassPaneIsWeldedFromSheetsAndGlass() throws IOException {
+        String text = read(WELDS.resolve(GLASS_PANE + ".json"));
+
+        assertTrue(text.contains("\"type\":\"create_trucksandstuff:welding\""));
+        assertTrue(text.contains("\"ingredients\":[" + STEEL + "," + STEEL + ",{\"item\":\"minecraft:glass\"}," + LAVA + "]"));
+        assertTrue(text.contains("\"processing_time\":240"));
+        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + GLASS_PANE + "\",\"count\":8}]"));
     }
 
     @Test
