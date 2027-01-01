@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,shield_above=false,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/single"},
+    "facing=north,shield_above=true,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/bottom"},
+    "facing=north,shield_above=true,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/middle"},
+    "facing=north,shield_above=false,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/top"},
+    "facing=east,shield_above=false,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/single", "y": 90},
+    "facing=east,shield_above=true,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/bottom", "y": 90},
+    "facing=east,shield_above=true,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/middle", "y": 90},
+    "facing=east,shield_above=false,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/top", "y": 90},
+    "facing=south,shield_above=false,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/single", "y": 180},
+    "facing=south,shield_above=true,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/bottom", "y": 180},
+    "facing=south,shield_above=true,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/middle", "y": 180},
+    "facing=south,shield_above=false,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/top", "y": 180},
+    "facing=west,shield_above=false,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/single", "y": 270},
+    "facing=west,shield_above=true,shield_below=false": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/bottom", "y": 270},
+    "facing=west,shield_above=true,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/middle", "y": 270},
+    "facing=west,shield_above=false,shield_below=true": {"model": "create_trucksandstuff:block/copper_truck_exhaust_heat_shield/top", "y": 270}
+  }
+}

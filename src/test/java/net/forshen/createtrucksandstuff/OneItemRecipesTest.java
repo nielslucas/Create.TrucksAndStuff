@@ -27,7 +27,7 @@ class OneItemRecipesTest {
         + "\"ingredient\":\\{\"item\":\"([^\"]+)\"},\"result\":\\{\"id\":\"([^\"]+)\",\"count\":\\d+}}");
     private static final Pattern ONE_ITEM_ELSEWHERE = Pattern.compile(
         "\"type\":\"minecraft:stonecutting\"|\"type\":\"minecraft:crafting_shapeless\".*\"ingredients\":\\[\\{[^}]*}]");
-    private static final int FITTING_RECIPES = 92;
+    private static final int FITTING_RECIPES = 102;
 
     @Test
     void oneItemRecipesAreAtTheFittingTable() throws IOException {

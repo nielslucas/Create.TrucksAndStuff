@@ -1,0 +1,6 @@
+{
+  "parent": "create_trucksandstuff:block/industrial_truck_exhaust_heat_shield/single",
+  "display": {
+    "gui": {"rotation": [30, 225, 0], "translation": [-1.77, 0.88, 0], "scale": [0.625, 0.625, 0.625]}
+  }
+}

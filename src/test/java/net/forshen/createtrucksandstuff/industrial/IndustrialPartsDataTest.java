@@ -22,7 +22,8 @@ class IndustrialPartsDataTest {
     // the light parts that have an Industrial twin so far; each task adds its parts here
     private static final List<String> DONE = List.of("truck_casing", "steel_block", "steel_panel", "smooth_steel_panel",
         "steel_frame", "steel_glass_edge_pane", "steel_glass_pane", "truck_frame", "truck_fender", "truck_fender_half_block", "truck_fender_full_block", "truck_fuel_tank", "truck_saddle", "truck_kingpin", "truck_flatbed", "steel_deck", "steel_deck_corner", "steel_deck_step", "steel_deck_raised_step", "truck_grille", "truck_grille_block",
-        "truck_bull_bar", "truck_exhaust_pipe", "truck_depot", "truck_steering_wheel", "truck_cab_door");
+        "truck_bull_bar", "truck_exhaust_pipe", "truck_exhaust_elbow", "truck_exhaust_tip", "truck_exhaust_heat_shield",
+        "shielded_truck_exhaust_elbow", "shielded_truck_exhaust_tip", "truck_depot", "truck_steering_wheel", "truck_cab_door");
     // Industrial twins that are not crafted from the light part: their one-item recipe already makes another block (see
     // OneItemRecipesTest)
     private static final List<String> WITHOUT_CONVERSION = List.of("steel_stairs_connected",

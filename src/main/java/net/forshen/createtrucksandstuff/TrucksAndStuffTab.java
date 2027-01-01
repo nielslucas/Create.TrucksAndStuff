@@ -33,6 +33,7 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.GRAVEL_SLAB_ITEM.get());
                 output.accept(TruckMaterials.STEEL_INGOT.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
+                output.accept(TruckMaterials.STEEL_PIPE.get());
                 output.accept(Waterjets.WATERJET_ITEM.get());
                 output.accept(Waterjets.CUTTING_TABLE_ITEM.get());
                 output.accept(Welders.WELDER_ITEM.get());
@@ -41,6 +42,7 @@ public final class TrucksAndStuffTab {
                 acceptLight(output, TruckFrames.PARTS);
                 output.accept(CargoPallets.CARGO_PALLET_ITEM.get());
                 acceptLight(output, TruckExhausts.PARTS);
+                TruckExhausts.COPPER_ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                 acceptLight(output, TruckDepots.BODY_PARTS);
                 acceptLight(output, TruckDepots.DEPOT_PARTS);
                 acceptLight(output, TruckSteeringWheels.PARTS);

@@ -1,0 +1,13 @@
+{
+  "parent": "block/block",
+  "textures": {"pipe": "create_trucksandstuff:block/copper_truck_exhaust_pipe", "particle": "create_trucksandstuff:block/copper_truck_exhaust_pipe"},
+  "elements": [
+    {"name": "heat_shield", "from": [5.5,5,1.75], "to": [10.5,12,6.5], "faces": {"north": {"uv": [4,0,9,7], "texture": "#pipe"}, "east": {"uv": [4,0,8.75,7], "texture": "#pipe"}, "south": {"uv": [4,0,9,7], "texture": "#pipe"}, "west": {"uv": [4,0,8.75,7], "texture": "#pipe"}, "down": {"uv": [4,11,9,15.75], "texture": "#pipe"}}},
+    {"name": "heat_shield", "from": [5.5,12,1.75], "to": [10.5,16,6.5], "faces": {"north": {"uv": [4,4,9,8], "texture": "#pipe"}, "east": {"uv": [4,4,8.75,8], "texture": "#pipe"}, "south": {"uv": [4,4,9,8], "texture": "#pipe"}, "west": {"uv": [4,4,8.75,8], "texture": "#pipe"}}},
+    {"name": "clamp_arm", "from": [7,13,0], "to": [9,14,1.75], "faces": {"north": {"uv": [9,5,11,6], "texture": "#pipe"}, "east": {"uv": [9,5,10.75,6], "texture": "#pipe"}, "west": {"uv": [9,5,10.75,6], "texture": "#pipe"}, "up": {"uv": [9,4,11,5.75], "texture": "#pipe"}, "down": {"uv": [9,4,11,5.75], "texture": "#pipe"}}},
+    {"name": "pipe", "from": [6,4,2], "to": [10,5,6], "faces": {"north": {"uv": [0,11,4,12], "texture": "#pipe"}, "east": {"uv": [0,11,4,12], "texture": "#pipe"}, "south": {"uv": [0,11,4,12], "texture": "#pipe"}, "west": {"uv": [0,11,4,12], "texture": "#pipe"}, "down": {"uv": [9,8,13,12], "texture": "#pipe"}}},
+    {"name": "bend", "from": [6,3,2], "to": [10,4,5], "faces": {"east": {"uv": [1,12,4,13], "texture": "#pipe"}, "south": {"uv": [0,12,4,13], "texture": "#pipe"}, "west": {"uv": [0,12,3,13], "texture": "#pipe"}, "down": {"uv": [9,9,13,12], "texture": "#pipe"}}},
+    {"name": "into_cab", "from": [6,3,1], "to": [10,7,2], "faces": {"east": {"uv": [3,9,4,13], "texture": "#pipe"}, "west": {"uv": [0,9,1,13], "texture": "#pipe"}, "up": {"uv": [9,8,13,9], "texture": "#pipe"}, "down": {"uv": [9,12,13,13], "texture": "#pipe"}}},
+    {"name": "wall_plate", "from": [5.5,2.5,0], "to": [10.5,7.5,1], "faces": {"north": {"uv": [9,4,14,8], "texture": "#pipe"}, "south": {"uv": [9,4,14,8], "texture": "#pipe"}, "east": {"uv": [9,4,10,8], "texture": "#pipe"}, "west": {"uv": [13,4,14,8], "texture": "#pipe"}, "up": {"uv": [9,5,14,6], "texture": "#pipe"}, "down": {"uv": [9,5,14,6], "texture": "#pipe"}}}
+  ]
+}

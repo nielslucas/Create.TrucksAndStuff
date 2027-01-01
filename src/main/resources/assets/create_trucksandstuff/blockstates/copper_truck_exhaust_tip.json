@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,opening=north": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/north"},
+    "facing=north,opening=east": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/east"},
+    "facing=north,opening=south": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/south"},
+    "facing=north,opening=west": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/west"},
+    "facing=east,opening=north": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/west", "y": 90},
+    "facing=east,opening=east": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/north", "y": 90},
+    "facing=east,opening=south": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/east", "y": 90},
+    "facing=east,opening=west": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/south", "y": 90},
+    "facing=south,opening=north": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/south", "y": 180},
+    "facing=south,opening=east": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/west", "y": 180},
+    "facing=south,opening=south": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/north", "y": 180},
+    "facing=south,opening=west": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/east", "y": 180},
+    "facing=west,opening=north": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/east", "y": 270},
+    "facing=west,opening=east": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/south", "y": 270},
+    "facing=west,opening=south": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/west", "y": 270},
+    "facing=west,opening=west": {"model": "create_trucksandstuff:block/copper_truck_exhaust_tip/north", "y": 270}
+  }
+}

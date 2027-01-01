@@ -99,8 +99,7 @@ public abstract class StationScreenEngineMixin extends AbstractStationScreen {
         graphics.blit(texture.location, x + createTrucksAndStuff$LEFT_WIDTH, y,
             texture.getStartX() + createTrucksAndStuff$DOOR_END_X - createTrucksAndStuff$RIGHT_WIDTH, textureY,
             createTrucksAndStuff$RIGHT_WIDTH, createTrucksAndStuff$ROW_HEIGHT);
-        // the pipe stands right of the middle in its own icon
-        graphics.renderItem(new ItemStack(TruckExhausts.TRUCK_EXHAUST_PIPE.light()), x - 3, y + 1);
+        graphics.renderItem(new ItemStack(TruckExhausts.SHIELDED_TRUCK_EXHAUST_TIP.light()), x - 1, y + 2);
     }
 
     @Inject(method = "removed", at = @At("HEAD"))

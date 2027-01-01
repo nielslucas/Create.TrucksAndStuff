@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "create_trucksandstuff:block/copper_truck_exhaust_pipe"},
+    "facing=east": {"model": "create_trucksandstuff:block/copper_truck_exhaust_pipe", "y": 90},
+    "facing=south": {"model": "create_trucksandstuff:block/copper_truck_exhaust_pipe", "y": 180},
+    "facing=west": {"model": "create_trucksandstuff:block/copper_truck_exhaust_pipe", "y": 270}
+  }
+}

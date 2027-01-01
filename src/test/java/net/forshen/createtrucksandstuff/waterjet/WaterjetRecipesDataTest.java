@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -30,7 +31,7 @@ class WaterjetRecipesDataTest {
     void everyCutTakesWaterAndTime() throws IOException {
         List<Path> cuts = recipesIn(CUTS);
 
-        assertEquals(19, cuts.size());
+        assertEquals(22, cuts.size());
 
         for (Path cut : cuts) {
             String text = read(cut);
@@ -60,11 +61,30 @@ class WaterjetRecipesDataTest {
     }
 
     @Test
-    void theGrilleIsCutFromASteelSheet() throws IOException {
-        String text = read(CUTS.resolve("truck_grille.json"));
+    void theGrilleAndTheBullBarAreCutFromASteelSheet() throws IOException {
+        for (String part : List.of("truck_grille", "truck_bull_bar")) {
+            String text = read(CUTS.resolve(part + ".json"));
 
-        assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"));
-        assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:truck_grille\"}]"));
+            assertTrue(text.contains("\"ingredients\":[{\"tag\":\"c:plates/steel\"},"), part + " ingredient");
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + part + "\"}]"), part + " result");
+        }
+
+        assertFalse(Files.exists(RECIPES.resolve("welding/truck_bull_bar.json")));
+    }
+
+    @Test
+    void anExhaustPipeIsCutFromAPipeOfItsMaterial() throws IOException {
+        Map<String, String> pipes = Map.of("truck_exhaust_pipe", "create_trucksandstuff:steel_pipe",
+            "copper_truck_exhaust_pipe", "create:fluid_pipe");
+
+        for (Map.Entry<String, String> cut : pipes.entrySet()) {
+            String text = read(CUTS.resolve(cut.getKey() + ".json"));
+
+            assertTrue(text.contains("\"ingredients\":[{\"item\":\"" + cut.getValue() + "\"},"), cut.getKey());
+            assertTrue(text.contains("\"results\":[{\"id\":\"create_trucksandstuff:" + cut.getKey() + "\"}]"), cut.getKey());
+        }
+
+        assertFalse(Files.exists(RECIPES.resolve("welding/truck_exhaust_pipe.json")));
     }
 
     @Test

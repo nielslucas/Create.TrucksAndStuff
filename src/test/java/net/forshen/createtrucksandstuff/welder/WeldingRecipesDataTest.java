@@ -25,9 +25,7 @@ class WeldingRecipesDataTest {
     private static final Map<String, Weld> PARTS = Map.of(
         "truck_fuel_tank", new Weld(2, "", 0, 1),
         "truck_frame", new Weld(3, "", 0, 2),
-        "truck_exhaust_pipe", new Weld(1, "", 0, 1),
         "truck_cab_door", new Weld(4, "create_trucksandstuff:steel_glass_pane", 2, 3),
-        "truck_bull_bar", new Weld(2, "", 0, 1),
         "truck_fender", new Weld(1, "", 0, 1),
         "truck_grille_block", new Weld(0, "create_trucksandstuff:truck_grille", 1, 1));
 

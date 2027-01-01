@@ -1,0 +1,12 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": [
+    {"item": "create:fluid_pipe"},
+    {"item": "create_trucksandstuff:copper_truck_exhaust_pipe"},
+    {"item": "create_trucksandstuff:copper_truck_exhaust_tip"},
+    {"item": "create_trucksandstuff:copper_truck_exhaust_heat_shield"},
+    {"item": "create_trucksandstuff:copper_shielded_truck_exhaust_elbow"},
+    {"item": "create_trucksandstuff:copper_shielded_truck_exhaust_tip"}
+  ],
+  "result": {"id": "create_trucksandstuff:copper_truck_exhaust_elbow", "count": 1}
+}

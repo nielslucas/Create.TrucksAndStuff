@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Steel Ingot and Steel Sheet: names, models, textures, recipes and common tags. */
@@ -57,8 +58,7 @@ public class SteelDataTest {
     void truckPartsUseSteelPlates() throws IOException {
         for (String part : new String[] {
             "waterjet_cutting/steel_frame", "steel_deck", "welding/truck_frame", "welding/truck_fuel_tank",
-            "welding/truck_exhaust_pipe",
-            "waterjet_cutting/truck_grille", "welding/truck_bull_bar", "welding/truck_cab_door"
+            "waterjet_cutting/truck_grille", "waterjet_cutting/truck_bull_bar", "welding/truck_cab_door"
         }) {
             String recipe = Files.readString(RECIPES.resolve(part + ".json"));
 
@@ -66,6 +66,21 @@ public class SteelDataTest {
             assertFalse(recipe.contains("create:iron_sheet"), part);
             assertFalse(recipe.contains("c:plates/iron"), part);
             assertFalse(recipe.contains("create_trucksandstuff:steel_sheet"), part);
+        }
+    }
+
+    /** Like Create's Fluid Pipe, in steel. */
+    @Test
+    void aSteelPipeIsCraftedLikeAFluidPipe() throws IOException {
+        Map<String, String> patterns = Map.of("steel_pipe", "[\"SIS\"]", "steel_pipe_vertical", "[\"S\",\"I\",\"S\"]");
+
+        for (Map.Entry<String, String> pattern : patterns.entrySet()) {
+            String recipe = Files.readString(RECIPES.resolve(pattern.getKey() + ".json")).replaceAll("\\s+", "");
+
+            assertTrue(recipe.contains("\"pattern\":" + pattern.getValue()), pattern.getKey());
+            assertTrue(recipe.contains("\"key\":{\"I\":{\"tag\":\"c:ingots/steel\"},\"S\":{\"tag\":\"c:plates/steel\"}}"),
+                pattern.getKey());
+            assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_pipe\",\"count\":4"), pattern.getKey());
         }
     }
 

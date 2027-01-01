@@ -1,0 +1,5 @@
+{
+  "type": "create_trucksandstuff:fitting",
+  "ingredient": {"item": "create_trucksandstuff:shielded_truck_exhaust_tip"},
+  "result": {"id": "create_trucksandstuff:industrial_shielded_truck_exhaust_tip", "count": 1}
+}

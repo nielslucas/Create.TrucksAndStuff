@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Puffs smoke out of the cut end of an exhaust pipe on a moving contraption, on the client: none while it stands, more
+ * Puffs smoke out of the cut end of a Truck Exhaust Tip, shielded or not, on a moving contraption, on the client: none while it stands, more
  * the faster it drives.
  */
 public final class TruckExhaustPipeMovement implements MovementBehaviour {
@@ -28,7 +28,7 @@ public final class TruckExhaustPipeMovement implements MovementBehaviour {
 
     @Override
     public void tick(MovementContext context) {
-        if (!context.world.isClientSide || !context.state.getValue(TruckExhaustPipeBlock.TIP)) {
+        if (!context.world.isClientSide) {
             return;
         }
 

@@ -1,0 +1,49 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+# The Copper Truck Exhaust Pipe: one 16x16 sheet, 1 texel per model pixel.
+#   x  0- 3, y  0-15  pipe side: noisy copper, lightest left of the middle (light from the top left); it runs on into the next block
+#   x  4- 8, y  0-10  heat shield side: copper with a staggered grid of holes, a plain rim at top and bottom
+#   x  4- 8, y 11-15  heat shield top
+#   x  9-15, y  0- 3  inside of the pipe (the up faces of the cut end), sooty dark
+#   x  9-15, y  4- 7  clamp steel (y 5 is the 1 px band)
+#   x  9-15, y  8-15  plain copper (pipe bottom, clamp arms' ends)
+palette
+  # copper, the colours of Create's Fluid Pipe, light to dark
+  B e3826c
+  b d67b5b
+  a c87456
+  A c26b4c
+  C b26247
+  c a75a40
+  d 9a5038
+  D 904931
+  # holes in the heat shield
+  o 2b3033
+  # inside of the pipe
+  k 1d2023
+  K 2a2e31
+  # clamp steel (the Steel Block's dark steel)
+  l 6f7982
+  m 5b646e
+  n 48505a
+end
+
+image block/copper_truck_exhaust_pipe.png
+grid
+AbCdabBbckKKkkkk
+abAcAobodKkkKkkk
+ABAdabbCDkKkkkKk
+CBCdAboCdkkKkkkk
+CbaDCbaAdlllllll
+AbAdAoaodmmmmmmm
+AaCcaBbCDmnnnnnm
+abCdCaocdnnnnnnn
+ABAdAbbAdCCACcCC
+AbAcAoboDACaCCAC
+CbCDCaACdCcCCACC
+CBadCbaACCCCaCCc
+AbadACCACACCcCAC
+abCcCcAaCCaCCCCC
+AaCdAaCCcCCAcCaC
+AbAdCCAcCcCCCACC
+end

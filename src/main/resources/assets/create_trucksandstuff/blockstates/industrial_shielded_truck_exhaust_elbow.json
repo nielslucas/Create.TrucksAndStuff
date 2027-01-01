@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,shield_above=false": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/single"},
+    "facing=north,shield_above=true": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/joined"},
+    "facing=east,shield_above=false": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/single", "y": 90},
+    "facing=east,shield_above=true": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/joined", "y": 90},
+    "facing=south,shield_above=false": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/single", "y": 180},
+    "facing=south,shield_above=true": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/joined", "y": 180},
+    "facing=west,shield_above=false": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/single", "y": 270},
+    "facing=west,shield_above=true": {"model": "create_trucksandstuff:block/industrial_shielded_truck_exhaust_elbow/joined", "y": 270}
+  }
+}

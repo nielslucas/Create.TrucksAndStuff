@@ -1,6 +1,12 @@
 {
   "type": "create_trucksandstuff:fitting",
-  "ingredient": [{"tag": "c:ingots/steel"}, {"tag": "c:plates/steel"}],
-  "ingredient_count": 2,
+  "ingredient": [
+    {"item": "create_trucksandstuff:steel_pipe"},
+    {"item": "create_trucksandstuff:truck_exhaust_elbow"},
+    {"item": "create_trucksandstuff:truck_exhaust_tip"},
+    {"item": "create_trucksandstuff:truck_exhaust_heat_shield"},
+    {"item": "create_trucksandstuff:shielded_truck_exhaust_elbow"},
+    {"item": "create_trucksandstuff:shielded_truck_exhaust_tip"}
+  ],
   "result": {"id": "create_trucksandstuff:truck_exhaust_pipe", "count": 1}
 }

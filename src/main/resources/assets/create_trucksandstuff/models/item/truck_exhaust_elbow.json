@@ -1,0 +1,6 @@
+{
+  "parent": "create_trucksandstuff:block/truck_exhaust_elbow",
+  "display": {
+    "gui": {"rotation": [30, 225, 0], "translation": [-2.1, 0.48, 0], "scale": [0.625, 0.625, 0.625]}
+  }
+}

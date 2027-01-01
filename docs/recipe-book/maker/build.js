@@ -36,17 +36,17 @@ const MACHINES = {
   [MOD + ':fitting']: [MOD + ':fitting_table', 'Fitting Table'],
 };
 const GROUPS = [
-  ['Materials', 'steel_ingot steel_sheet steel_frame truck_casing steel_block steel_stairs steel_stairs_connected steel_slab steel_slab_connected steel_beam steel_beam_connected'],
+  ['Materials', 'steel_ingot steel_sheet steel_pipe steel_frame truck_casing steel_block steel_stairs steel_stairs_connected steel_slab steel_slab_connected steel_beam steel_beam_connected'],
   ['Machines', 'waterjet cutting_table welder welding_table fitting_table'],
   ['Road', 'dirt_wheel_ruts dirt_slab grass_slab gravel_slab'],
   ['Chassis', 'truck_frame truck_fender_full_block truck_fender_half_block truck_fender truck_fuel_tank truck_saddle truck_kingpin'],
   ['Load Floor', 'truck_flatbed steel_deck steel_deck_corner steel_deck_step steel_deck_raised_step cargo_pallet'],
   ['Cab', 'steel_panel smooth_steel_panel truck_cab_door steel_glass_pane steel_glass_edge_pane truck_steering_wheel'],
-  ['Front and Exhaust', 'truck_grille truck_grille_block truck_bull_bar truck_exhaust_pipe'],
+  ['Front and Exhaust', 'truck_grille truck_grille_block truck_bull_bar truck_exhaust_pipe truck_exhaust_elbow truck_exhaust_tip truck_exhaust_heat_shield shielded_truck_exhaust_elbow shielded_truck_exhaust_tip copper_truck_exhaust_pipe copper_truck_exhaust_elbow copper_truck_exhaust_tip copper_truck_exhaust_heat_shield copper_shielded_truck_exhaust_elbow copper_shielded_truck_exhaust_tip'],
   ['Depot', 'truck_depot'],
 ].map(([name, items]) => ({ name, items: items.split(' ') }));
 
-const plainLook = id => id.replace(/industrial_|smooth_|_connected|_edge/g, '');
+const plainLook = id => id.replace(/industrial_|smooth_|_connected|_edge/g, '').replace(/(?:shielded_)?(truck_exhaust)_(pipe|elbow|heat_shield|tip)/, '$1');
 const own = item => `${MOD}:${item}`;
 const files = folder => fs.readdirSync(folder, { withFileTypes: true })
   .flatMap(entry => entry.isDirectory() ? files(path.join(folder, entry.name)) : [path.join(folder, entry.name)]);
@@ -57,7 +57,7 @@ function ingredient(json) {
   if (Array.isArray(json)) {
     const parts = json.map(ingredient);
 
-    return { ...parts[0], label: parts.map(part => part.label || nameOf(part.id)).join(' or ') };
+    return parts.every(part => part.label) ? { ...parts[0], label: parts.map(part => part.label).join(' or ') } : { ...parts[0], oneOf: parts };
   }
 
   if (typeof json === 'string') return json.startsWith('#') ? ingredient({ tag: json.slice(1) }) : { id: json, count: 1 };
@@ -184,6 +184,10 @@ const otherNames = Object.assign({}, ...JSON.parse(fs.readFileSync(IMAGES + 'nam
 
 fs.unlinkSync(IMAGES + 'names.json');
 
+// only now every item has its name
+recipes.flatMap(recipe => [...recipe.inputs, ...(recipe.grid || [])]).filter(part => part && part.oneOf)
+  .forEach(part => { part.label = part.oneOf.map(one => one.label || nameOf(one.id)).join(' or '); });
+
 // ---------------------------------------------------------------- ponders
 
 // which scene opens from which items, read from the Java code that registers them
@@ -300,9 +304,9 @@ function recipeBlock(recipe) {
 }
 
 function swapRow(recipe) {
-  const cell = id => `<td><span class="swap-item"><img src="${image(id)}" alt="">${pageOf[id] ? `<a href="${pageOf[id]}">${escape(nameOf(id))}</a>` : escape(nameOf(id))}</span></td>`;
+  const cell = (id, label) => `<td><span class="swap-item"><img src="${image(id)}" alt="">${pageOf[id] && !label ? `<a href="${pageOf[id]}">${escape(nameOf(id))}</a>` : escape(label || nameOf(id))}</span></td>`;
 
-  return `<tr>${cell(recipe.inputs[0].id)}<td class="to">→</td>${cell(recipe.outputs[0].id)}<td class="where">${MACHINES[recipe.type][1]}</td></tr>`;
+  return `<tr>${cell(recipe.inputs[0].id, recipe.inputs[0].label)}<td class="to">→</td>${cell(recipe.outputs[0].id)}<td class="where">${MACHINES[recipe.type][1]}</td></tr>`;
 }
 
 function alternatives(made) {
@@ -313,7 +317,8 @@ function alternatives(made) {
   const steel = amount => String(Math.round(amount * 100) / 100);
   const here = steelPerItem(others[0]);
   const usual = steelIn(others[0].outputs[0].id);
-  const price = here > usual ? `One costs ${steel(here)} steel here, instead of ${steel(usual)}.` : 'It costs the same steel here.';
+  const same = usual > 0 ? 'It costs the same steel here.' : 'It costs the same here.';
+  const price = here > usual ? `One costs ${steel(here)} steel here, instead of ${steel(usual)}.` : same;
 
   return `<h3>Alternative</h3><p class="note">${price}</p><div class="recipes">${others.map(recipeBlock).join('')}</div>`;
 }
