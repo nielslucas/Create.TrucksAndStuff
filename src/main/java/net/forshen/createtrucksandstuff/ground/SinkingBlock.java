@@ -9,21 +9,28 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Mud that looks like a full block, like Minecraft's own, but trucks, players and animals sink into it. */
-public final class TruckMudBlock extends Block implements TruckMudGround {
+/** Mud or sand that looks like a full block, but trucks, players and animals sink into it. */
+public final class SinkingBlock extends Block implements SinkingGround {
     private static final double PIXELS = 16;
     static final float SHADE_BRIGHTNESS = 0.2F;
 
+    private final RutProfile rutProfile;
     private final double sinkDepth;
     private final boolean isBottomless;
     private final VoxelShape collision;
 
     /** @param collisionPixels how high you stand in it; 0 sinks to the block below */
-    public TruckMudBlock(Properties properties, int sinkPixels, int collisionPixels) {
+    public SinkingBlock(Properties properties, RutProfile rutProfile, int sinkPixels, int collisionPixels) {
         super(properties);
+        this.rutProfile = rutProfile;
         sinkDepth = sinkPixels / PIXELS;
         isBottomless = collisionPixels == 0;
         collision = isBottomless ? Shapes.empty() : box(0, 0, 0, PIXELS, collisionPixels, PIXELS);
+    }
+
+    @Override
+    public RutProfile rutProfile() {
+        return rutProfile;
     }
 
     @Override
@@ -40,7 +47,7 @@ public final class TruckMudBlock extends Block implements TruckMudGround {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos position,
         CollisionContext context) {
-        return RoadGround.isUnderBottomlessMud(level, position) ? Shapes.block() : collision;
+        return RoadGround.isUnderBottomless(level, position) ? Shapes.block() : collision;
     }
 
     @Override

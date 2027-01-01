@@ -19,7 +19,10 @@ class RutGroovesTest {
     private static final int MIDDLE = 25;
     private static final int LENGTH = 64;
 
+    private static final RutGrooves.Profiles ALL_MUD = (x, z) -> RutProfile.MUD;
+
     private final Map<String, Integer> depths = new HashMap<>();
+    private RutGrooves.Profiles profiles = ALL_MUD;
 
     @Test
     void firmGroundGetsNoGroove() {
@@ -54,6 +57,41 @@ class RutGroovesTest {
         assertTrue(meanDepth(MIDDLE + 6) > meanDepth(MIDDLE + 8) + 0.5);
         assertTrue(meanDepth(MIDDLE) > meanDepth(MIDDLE - 6) + 0.5);
         assertEquals(0, meanDepth(MIDDLE + 12));
+    }
+
+    /** Dry sand runs back from the sides: the middle is as deep, but it comes up sooner and further. */
+    @Test
+    void sandHasSofterSides() {
+        road(SOFT_MUD);
+
+        double mudMiddle = meanDepth(MIDDLE);
+        double mudSide = meanDepth(MIDDLE + 5);
+
+        depths.clear();
+        profiles = (x, z) -> RutProfile.SAND;
+        road(SOFT_MUD);
+
+        assertEquals(mudMiddle, meanDepth(MIDDLE), 0.5);
+        assertTrue(meanDepth(MIDDLE + 5) < mudSide - 0.4);
+        assertTrue(meanDepth(MIDDLE + 3) > meanDepth(MIDDLE + 6) + 0.5);
+    }
+
+    /** Where sand meets mud, each block draws its own side, so a pixel goes by the block it lies in. */
+    @Test
+    void eachBlockKeepsItsOwnProfile() {
+        road(SOFT_MUD);
+
+        Map<String, Integer> mud = new HashMap<>(depths);
+
+        depths.clear();
+        profiles = (x, z) -> z >= 2 ? RutProfile.SAND : RutProfile.MUD;
+        road(SOFT_MUD);
+
+        for (int x = 0; x < 48; x++) {
+            for (int z = 0; z < 32; z++) {
+                assertEquals(mud.getOrDefault(x + "," + z, 0), depth(x, z), x + "," + z);
+            }
+        }
     }
 
     @Test
@@ -102,7 +140,7 @@ class RutGroovesTest {
     @Test
     void diagonalRoadHasNoHoles() {
         for (int block = -3; block <= 3; block++) {
-            RutGrooves.straight(block + 0.5, 64, block + 0.5, 1, 1, SOFT_MUD, this::cut);
+            RutGrooves.straight(block + 0.5, 64, block + 0.5, 1, 1, SOFT_MUD, ALL_MUD, this::cut);
         }
 
         for (int x = 0; x < 16; x++) {
@@ -117,7 +155,7 @@ class RutGroovesTest {
     /** Four road blocks in a row along z. */
     private void road(MudDepth.Ground ground) {
         for (int block = 0; block < LENGTH / 16; block++) {
-            RutGrooves.straight(0.5, 64, block + 0.5, 0, 1, ground, this::cut);
+            RutGrooves.straight(0.5, 64, block + 0.5, 0, 1, ground, profiles, this::cut);
         }
     }
 

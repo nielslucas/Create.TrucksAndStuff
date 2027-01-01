@@ -36,6 +36,6 @@ public abstract class LevelRendererMudMixin {
     }
 
     private static boolean createTrucksAndStuff$shapesGrooves(BlockState state) {
-        return RoadGround.isMud(state) || state.getBlock() instanceof RoadTrackBlock;
+        return RoadGround.isSinking(state) || state.getBlock() instanceof RoadTrackBlock;
     }
 }

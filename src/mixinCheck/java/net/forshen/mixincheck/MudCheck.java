@@ -4,6 +4,7 @@ import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackShape;
 import java.util.List;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.ground.RutProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,6 +52,16 @@ final class MudCheck {
             result("mud under a Dirt Slab does not count", sinkDepth(softMud, mud("dirt_slab"), 2) == 0),
             result("mud under a road counts", sinkDepth(softMud, mud("dirt_wheel_ruts"), 2) == 0.5),
             result("mud under a steep road does not count", sinkDepth(softMud, steepRoad(), 2) == 0),
+            result("you stand halfway in Soft Sand", standingHeight(mud("soft_sand"), air) == 0.5),
+            result("you sink through Deep Sand", standingHeight(mud("deep_sand"), air) == 0),
+            result("a truck sinks into Soft Sand", sinkDepth(mud("soft_sand"), air, 2) == 0.5),
+            result("a truck sinks deeper into Deep Sand", sinkDepth(mud("deep_sand"), air, 2) == 0.75),
+            result("a truck sinks through a Soft Sand Slab", sinkDepth(dirt, mud("soft_sand_slab"), 3) == 0.5),
+            result("a Deep Sand Slab on Deep Sand is as deep", sinkDepth(mud("deep_sand"), mud("deep_sand_slab"), 3) == 0.75),
+            result("sand ruts in sand", profile(mud("soft_sand")) == RutProfile.SAND),
+            result("sand ruts in a slab of sand", profile(mud("deep_sand_slab")) == RutProfile.SAND),
+            result("mud ruts in mud", profile(softMud) == RutProfile.MUD),
+            result("Minecraft's sand stays firm", sinkDepth(Blocks.SAND.defaultBlockState(), air, 2) == 0),
             result("a slab's top is not at the top of its block", sinkDepth(dirt, softSlab, 4) == 0));
     }
 
@@ -70,6 +81,10 @@ final class MudCheck {
     /** How deep a truck sinks into the mud whose top is at this height, in half blocks. */
     private static double sinkDepth(BlockState lower, BlockState upper, int halfY) {
         return RoadGround.sinkDepth(new TwoBlocks(lower, upper), 0, halfY, 0);
+    }
+
+    private static RutProfile profile(BlockState state) {
+        return RoadGround.rutProfile(state);
     }
 
     private static MixinCheck.Result result(String rule, boolean holds) {

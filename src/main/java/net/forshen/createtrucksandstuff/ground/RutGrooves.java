@@ -3,19 +3,12 @@ package net.forshen.createtrucksandstuff.ground;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 
 /**
- * The tracks a road leaves in mud, pixel by pixel: a lumpy hollow under both ruts. Mud has run back into it, so the tyres
+ * The tracks a road leaves in mud or sand, pixel by pixel: a lumpy hollow under both ruts. It has partly filled up again, so the tyres
  * sink further than its bottom. Pure logic: no Minecraft types.
  */
 public final class RutGrooves {
     private static final double PIXELS = 16;
-    /** To each side the middle of a track is flat this far, and from there it comes up to the edge; in pixels. */
-    private static final double FLAT = 4.5;
-    private static final double HALF_WIDTH = 9.5;
-    /** How far the edge wanders in and out, in pixels. */
-    private static final double EDGE_LUMPS = 1.5;
-    /** How much the bottom goes up and down, in pixels. */
-    private static final double BOTTOM_LUMPS = 1.1;
-    /** How much of the way a truck sinks is left open; the rest has filled up with mud. */
+    /** How much of the way a truck sinks is left open; the rest has filled up again. */
     private static final double OPEN_SHARE = 0.4;
     /** Lumps are about this many pixels wide. */
     private static final int LUMP_SIZE = 3;
@@ -29,6 +22,12 @@ public final class RutGrooves {
     @FunctionalInterface
     public interface Pixels {
         void cut(int pixelX, int pixelZ, int depth);
+    }
+
+    /** The shape of a track in each block, so the two sides of a border between mud and sand fit. */
+    @FunctionalInterface
+    public interface Profiles {
+        RutProfile at(int blockX, int blockZ);
     }
 
     /** Whether a block at the height of the groove is firm ground, so neither mud nor open. */
@@ -75,7 +74,7 @@ public final class RutGrooves {
      * @param axisX the way the road runs: 0, 1 or -1, as is axisZ
      */
     public static void straight(double middleX, int roadY, double middleZ, double axisX, double axisZ,
-        MudDepth.Ground ground, Pixels pixels) {
+        MudDepth.Ground ground, Profiles profiles, Pixels pixels) {
         double length = Math.hypot(axisX, axisZ);
         double forwardX = axisX / length;
         double forwardZ = axisZ / length;
@@ -96,7 +95,7 @@ public final class RutGrooves {
                 double aheadZ = forwardZ * ahead;
                 double depth = depth(middleX + aheadX, roadY, middleZ + aheadZ, forwardX, forwardZ, ground);
 
-                across(railX + aheadX, railZ + aheadZ, forwardX, forwardZ, depth, pixels);
+                across(railX + aheadX, railZ + aheadZ, forwardX, forwardZ, depth, profiles, pixels);
             }
         }
     }
@@ -109,16 +108,17 @@ public final class RutGrooves {
 
     /** Cuts one line across a track; the lines of a whole track lie half a pixel apart. */
     public static void across(double railX, double railZ, double forwardX, double forwardZ, double depth,
-        Pixels pixels) {
-        double reach = HALF_WIDTH + EDGE_LUMPS + 1;
+        Profiles profiles, Pixels pixels) {
+        int size = (int) PIXELS;
 
-        for (double offset = -reach; offset <= reach; offset += STEP) {
+        for (double offset = -RutProfile.REACH; offset <= RutProfile.REACH; offset += STEP) {
             int pixelX = (int) Math.floor(railX * PIXELS + forwardZ * offset);
             int pixelZ = (int) Math.floor(railZ * PIXELS - forwardX * offset);
+            RutProfile profile = profiles.at(Math.floorDiv(pixelX, size), Math.floorDiv(pixelZ, size));
             double sideways = (pixelX + 0.5 - railX * PIXELS) * forwardZ - (pixelZ + 0.5 - railZ * PIXELS) * forwardX;
-            double fromMiddle = Math.abs(sideways) + EDGE_LUMPS * lump(pixelX, pixelZ, 1);
-            double openness = Math.clamp((HALF_WIDTH - fromMiddle) / (HALF_WIDTH - FLAT), 0, 1);
-            double lumpy = openness * (depth + BOTTOM_LUMPS * lump(pixelX, pixelZ, 2));
+            double fromMiddle = Math.abs(sideways) + profile.edgeLumps * lump(pixelX, pixelZ, 1);
+            double openness = Math.clamp((profile.halfWidth - fromMiddle) / (profile.halfWidth - profile.flat), 0, 1);
+            double lumpy = openness * (depth + profile.bottomLumps * lump(pixelX, pixelZ, 2));
             int pixelDepth = (int) Math.round(lumpy);
 
             if (pixelDepth > 0) {

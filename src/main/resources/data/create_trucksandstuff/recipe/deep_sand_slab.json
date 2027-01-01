@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "create_trucksandstuff:deep_sand"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:deep_sand_slab",
+    "count": 6
+  }
+}

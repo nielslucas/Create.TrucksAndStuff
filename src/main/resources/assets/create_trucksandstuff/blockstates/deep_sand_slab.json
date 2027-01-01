@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": {"model": "create_trucksandstuff:block/deep_sand_slab"},
+    "type=double": {"model": "create_trucksandstuff:block/deep_sand"},
+    "type=top": {"model": "create_trucksandstuff:block/deep_sand_slab_top"}
+  }
+}
