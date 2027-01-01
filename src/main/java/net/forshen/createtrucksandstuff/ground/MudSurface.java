@@ -4,13 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A mud block with grooves in it: how deep each of its 16 x 16 pixels is cut, and the faces that takes. It also knows
+ * A block or slab of mud with grooves in it: how deep each of its 16 x 16 pixels is cut, and the faces that takes. It also knows
  * the row of pixels around it, to leave out the walls where a groove goes on. Pure logic: no Minecraft types.
  */
 public final class MudSurface {
     private static final int SIZE = 16;
     private static final int OPEN = SIZE;
 
+    private final int bottom;
+    private final int top;
     private final int[][] depths = new int[SIZE + 2][SIZE + 2];
 
     /** Where a face looks. */
@@ -28,6 +30,12 @@ public final class MudSurface {
 
     /** A flat face in pixels; inside is the bottom or a wall of a groove, otherwise it lies on the side of the block. */
     public record Face(Side side, boolean isInside, int fromX, int fromY, int fromZ, int toX, int toY, int toZ) {
+    }
+
+    /** Mud from one height in its block to another, in pixels. */
+    public MudSurface(int bottom, int top) {
+        this.bottom = bottom;
+        this.top = top;
     }
 
     /** Cuts a pixel at least this deep. From -1 to 16: the row around the block counts too. */
@@ -102,7 +110,7 @@ public final class MudSurface {
                     }
                 }
 
-                faces.add(new Face(Side.UP, depth > 0, x, SIZE - depth, z, endX, SIZE - depth, endZ));
+                faces.add(new Face(Side.UP, depth > 0, x, top - depth, z, endX, top - depth, endZ));
             }
         }
     }
@@ -130,7 +138,7 @@ public final class MudSurface {
                 continue;
             }
 
-            faces.add(upright(side, false, isFarSide ? SIZE : 0, start, along, 0, SIZE - depth));
+            faces.add(upright(side, false, isFarSide ? SIZE : 0, start, along, bottom, top - depth));
             start = along;
         }
     }
@@ -149,7 +157,7 @@ public final class MudSurface {
             }
 
             if (behind < depth) {
-                faces.add(upright(side, true, step > 0 ? row : row + 1, start, along, SIZE - depth, SIZE - behind));
+                faces.add(upright(side, true, step > 0 ? row : row + 1, start, along, top - depth, top - behind));
             }
 
             start = along;

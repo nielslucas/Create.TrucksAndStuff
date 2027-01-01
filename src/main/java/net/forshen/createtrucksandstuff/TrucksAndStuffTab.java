@@ -33,6 +33,8 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.GRAVEL_SLAB_ITEM.get());
                 output.accept(RoadGround.SOFT_MUD_ITEM.get());
                 output.accept(RoadGround.DEEP_MUD_ITEM.get());
+                output.accept(RoadGround.SOFT_MUD_SLAB_ITEM.get());
+                output.accept(RoadGround.DEEP_MUD_SLAB_ITEM.get());
                 output.accept(TruckMaterials.STEEL_INGOT.get());
                 output.accept(TruckMaterials.STEEL_SHEET.get());
                 output.accept(TruckMaterials.STEEL_PIPE.get());

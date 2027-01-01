@@ -28,20 +28,20 @@ public final class RutGrooves {
     /** Takes one pixel of a groove, in pixels of the world. */
     @FunctionalInterface
     public interface Pixels {
-        void cut(int pixelX, int blockY, int pixelZ, int depth);
+        void cut(int pixelX, int pixelZ, int depth);
     }
 
-    /** Whether a block at the height of the groove is mud. */
+    /** Whether a block at the height of the groove is firm ground, so neither mud nor open. */
     @FunctionalInterface
-    public interface MudBlocks {
-        boolean isMud(int blockX, int blockZ);
+    public interface Surroundings {
+        boolean isFirm(int blockX, int blockZ);
     }
 
     private RutGrooves() {
     }
 
     /** How deep a pixel can be at most: the mud comes up to firm ground beside it, one pixel for each step. */
-    public static int deepestBesideFirmGround(int pixelX, int pixelZ, MudBlocks mud) {
+    public static int deepestBesideFirmGround(int pixelX, int pixelZ, Surroundings ground) {
         int size = (int) PIXELS;
         int blockX = Math.floorDiv(pixelX, size);
         int blockZ = Math.floorDiv(pixelZ, size);
@@ -49,19 +49,19 @@ public final class RutGrooves {
         int z = Math.floorMod(pixelZ, size);
         int deepest = NO_LIMIT;
 
-        if (!mud.isMud(blockX - 1, blockZ)) {
+        if (ground.isFirm(blockX - 1, blockZ)) {
             deepest = Math.min(deepest, x + 1);
         }
 
-        if (!mud.isMud(blockX + 1, blockZ)) {
+        if (ground.isFirm(blockX + 1, blockZ)) {
             deepest = Math.min(deepest, size - x);
         }
 
-        if (!mud.isMud(blockX, blockZ - 1)) {
+        if (ground.isFirm(blockX, blockZ - 1)) {
             deepest = Math.min(deepest, z + 1);
         }
 
-        if (!mud.isMud(blockX, blockZ + 1)) {
+        if (ground.isFirm(blockX, blockZ + 1)) {
             deepest = Math.min(deepest, size - z);
         }
 
@@ -84,7 +84,7 @@ public final class RutGrooves {
         for (int side = -1; side <= 1; side += 2) {
             double railX = middleX + side * forwardZ * RoadSlopes.RAIL_OFFSET;
             double railZ = middleZ - side * forwardX * RoadSlopes.RAIL_OFFSET;
-            boolean isOnMud = ground.sinkDepth((int) Math.floor(railX), roadY - 1, (int) Math.floor(railZ)) > 0;
+            boolean isOnMud = ground.sinkDepth((int) Math.floor(railX), 2 * roadY, (int) Math.floor(railZ)) > 0;
 
             if (!isOnMud) {
                 continue;
@@ -96,7 +96,7 @@ public final class RutGrooves {
                 double aheadZ = forwardZ * ahead;
                 double depth = depth(middleX + aheadX, roadY, middleZ + aheadZ, forwardX, forwardZ, ground);
 
-                across(railX + aheadX, railZ + aheadZ, forwardX, forwardZ, roadY - 1, depth, pixels);
+                across(railX + aheadX, railZ + aheadZ, forwardX, forwardZ, depth, pixels);
             }
         }
     }
@@ -108,7 +108,7 @@ public final class RutGrooves {
     }
 
     /** Cuts one line across a track; the lines of a whole track lie half a pixel apart. */
-    public static void across(double railX, double railZ, double forwardX, double forwardZ, int blockY, double depth,
+    public static void across(double railX, double railZ, double forwardX, double forwardZ, double depth,
         Pixels pixels) {
         double reach = HALF_WIDTH + EDGE_LUMPS + 1;
 
@@ -122,7 +122,7 @@ public final class RutGrooves {
             int pixelDepth = (int) Math.round(lumpy);
 
             if (pixelDepth > 0) {
-                pixels.cut(pixelX, blockY, pixelZ, pixelDepth);
+                pixels.cut(pixelX, pixelZ, pixelDepth);
             }
         }
     }

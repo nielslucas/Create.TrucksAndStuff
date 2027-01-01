@@ -37,7 +37,7 @@ public final class WheelRutsModel extends TrackModel {
 
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
-                if (RoadGround.isMud(level.getBlockState(position.offset(x, -1, z)))) {
+                if (RoadGround.sinkDepth(level, position.getX() + x, 2 * position.getY(), position.getZ() + z) > 0) {
                     mud |= bit(x, z);
                 }
             }

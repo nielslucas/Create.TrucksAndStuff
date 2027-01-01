@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.track.mesh;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.DoubleStream;
 import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,22 +11,22 @@ import org.jetbrains.annotations.Nullable;
  * types.
  */
 public final class BendMesh {
-    /** A quad higher above its block than this lies on something else than the ground. */
-    private static final double ON_GROUND = 0.25;
-
     private final List<MeshQuad> quads;
+    private final int originY;
     private final Set<Cell> cells = new HashSet<>();
     private volatile @Nullable Drawn drawn;
 
-    /** Whether the block at a place in the world is mud. */
+    /** Whether there is mud with its top at a height in the world, in half blocks. */
     @FunctionalInterface
     public interface Ground {
-        boolean isMud(int x, int y, int z);
+        boolean isMud(int x, int halfY, int z);
     }
 
-    public BendMesh(List<MeshQuad> quads) {
+    /** @param originY the height in the world that the corners of the quads count from */
+    public BendMesh(List<MeshQuad> quads, int originY) {
         this.quads = quads;
-        quads.stream().filter(BendMesh::isOnGround).forEach(quad -> cells.add(Cell.of(quad)));
+        this.originY = originY;
+        quads.forEach(quad -> cells.add(cell(quad)));
     }
 
     /** The quads to draw on this ground: the same list as last time when nothing changed. */
@@ -38,7 +39,7 @@ public final class BendMesh {
         }
 
         List<MeshQuad> shown = quads.stream()
-            .filter(quad -> !isOnGround(quad) || !muddy.contains(Cell.of(quad)))
+            .filter(quad -> !muddy.contains(cell(quad)))
             .toList();
         Drawn now = new Drawn(muddy, shown);
 
@@ -54,15 +55,22 @@ public final class BendMesh {
         return last != null && !last.muddy.equals(muddyCells(ground));
     }
 
-    private static boolean isOnGround(MeshQuad quad) {
-        return quad.normalY() > 0 && quad.a().y() - quad.cellY() < ON_GROUND;
+    /** The ground a quad lies on. The upright ones of a step lie against the higher ground behind them. */
+    private Cell cell(MeshQuad quad) {
+        boolean isUpright = Math.abs(quad.normalY()) < Math.hypot(quad.normalX(), quad.normalZ());
+        int behindX = isUpright ? (int) Math.round(quad.normalX()) : 0;
+        int behindZ = isUpright ? (int) Math.round(quad.normalZ()) : 0;
+        double top = DoubleStream.of(quad.a().y(), quad.b().y(), quad.c().y(), quad.d().y()).max().orElseThrow();
+
+        // a rut lies a little above its ground
+        return new Cell(quad.cellX() - behindX, (int) Math.floor((originY + top) * 2), quad.cellZ() - behindZ);
     }
 
     private Set<Cell> muddyCells(Ground ground) {
         Set<Cell> muddy = new HashSet<>();
 
         for (Cell cell : cells) {
-            if (ground.isMud(cell.x, cell.y - 1, cell.z)) {
+            if (ground.isMud(cell.x, cell.halfY, cell.z)) {
                 muddy.add(cell);
             }
         }
@@ -70,11 +78,8 @@ public final class BendMesh {
         return muddy;
     }
 
-    /** The block the road lies in. */
-    private record Cell(int x, int y, int z) {
-        static Cell of(MeshQuad quad) {
-            return new Cell(quad.cellX(), quad.cellY(), quad.cellZ());
-        }
+    /** A block column and the height of its ground, in half blocks. */
+    private record Cell(int x, int halfY, int z) {
     }
 
     private record Drawn(Set<Cell> muddy, List<MeshQuad> quads) {

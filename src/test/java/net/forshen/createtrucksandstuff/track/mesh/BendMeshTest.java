@@ -17,9 +17,15 @@ class BendMeshTest {
     private static final MeshQuad RAISED = quad(1, 64.55);
     private static final BendMesh.Ground FIRM = (x, y, z) -> false;
     /** Mud in the block under the second column: the road itself lies at y 64. */
-    private static final BendMesh.Ground SECOND_IS_MUD = (x, y, z) -> x == 1 && y == 63 && z == 5;
+    private static final BendMesh.Ground SECOND_IS_MUD = (x, halfY, z) -> x == 1 && halfY == 128 && z == 5;
 
-    private final BendMesh mesh = new BendMesh(List.of(FIRST, SECOND));
+    /** Against the second column, from half a block up down to the first column. */
+    private static final MeshQuad RISER = MeshQuad.of(new MeshVertex(1, 64.55, 5, 0, 0, 0),
+        new MeshVertex(1, 64.05, 5, 0, 1, 0), new MeshVertex(1, 64.05, 6, 1, 1, 0), new MeshVertex(1, 64.55, 6, 1, 0, 0), 0,
+        64, 5);
+    private static final BendMesh.Ground SECOND_IS_MUD_SLAB = (x, halfY, z) -> x == 1 && halfY == 129 && z == 5;
+
+    private final BendMesh mesh = new BendMesh(List.of(FIRST, SECOND), 0);
 
     @Test
     void firmGroundShowsEverything() {
@@ -33,7 +39,25 @@ class BendMeshTest {
 
     @Test
     void keepsWhatLiesAboveTheMud() {
-        assertEquals(List.of(FIRST, RAISED), new BendMesh(List.of(FIRST, RAISED)).on(SECOND_IS_MUD));
+        assertEquals(List.of(FIRST, RAISED), new BendMesh(List.of(FIRST, RAISED), 0).on(SECOND_IS_MUD));
+    }
+
+    @Test
+    void leavesOutTheStepOnAMudSlab() {
+        BendMesh slope = new BendMesh(List.of(FIRST, RISER, RAISED), 0);
+
+        assertEquals(List.of(FIRST), slope.on(SECOND_IS_MUD_SLAB));
+        assertEquals(List.of(FIRST, RISER, RAISED), slope.on(SECOND_IS_MUD));
+    }
+
+    /** The quads count their height from the first block of the bend, which can lie below zero. */
+    @Test
+    void countsFromTheBendsOwnHeight() {
+        MeshQuad low = quad(1, 0.05);
+        MeshQuad belowZero = new MeshQuad(low.a(), low.b(), low.c(), low.d(), 0, 1, 0, 1, -60, 5);
+        BendMesh bend = new BendMesh(List.of(belowZero), -60);
+
+        assertEquals(List.of(), bend.on((x, halfY, z) -> x == 1 && halfY == -120));
     }
 
     /** The Flywheel model is kept as long as the list is the same object. */

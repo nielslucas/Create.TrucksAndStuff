@@ -1,14 +1,19 @@
 package net.forshen.mixincheck;
 
+import com.simibubi.create.content.trains.track.TrackBlock;
+import com.simibubi.create.content.trains.track.TrackShape;
 import java.util.List;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,6 +25,9 @@ final class MudCheck {
     static List<MixinCheck.Result> checkAll() {
         BlockState softMud = mud("soft_mud");
         BlockState deepMud = mud("deep_mud");
+        BlockState softSlab = mud("soft_mud_slab");
+        BlockState deepSlab = mud("deep_mud_slab");
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
         return List.of(
@@ -29,12 +37,39 @@ final class MudCheck {
             result("you sink through Deep Mud", standingHeight(deepMud, air) == 0),
             result("Deep Mud under Deep Mud is solid", standingHeight(deepMud, deepMud) == 1),
             result("Soft Mud under Deep Mud is solid", standingHeight(softMud, deepMud) == 1),
-            result("you sink through Deep Mud under Soft Mud", standingHeight(deepMud, softMud) == 0));
+            result("you sink through Deep Mud under Soft Mud", standingHeight(deepMud, softMud) == 0),
+            result("water does not wash a mud slab away", softSlab.blocksMotion() && deepSlab.blocksMotion()),
+            result("you stand halfway in a Soft Mud Slab", standingHeight(softSlab, air) == 0.25),
+            result("you sink through a Deep Mud Slab", standingHeight(deepSlab, air) == 0),
+            result("Deep Mud under a Deep Mud Slab is solid", standingHeight(deepMud, deepSlab) == 1),
+            result("two Deep Mud Slabs are like Deep Mud", standingHeight(doubled(deepSlab), air) == 0),
+            result("a truck sinks through a Soft Mud Slab", sinkDepth(dirt, softSlab, 3) == 0.5),
+            result("a truck stops under a Deep Mud Slab on firm ground", sinkDepth(dirt, deepSlab, 3) == 0.5),
+            result("a truck sinks on into Deep Mud under a slab", sinkDepth(deepMud, deepSlab, 3) == 0.75),
+            result("two Deep Mud Slabs are as deep as Deep Mud", sinkDepth(doubled(deepSlab), air, 2) == 0.75),
+            result("mud under a slab does not count", sinkDepth(deepMud, deepSlab, 2) == 0),
+            result("mud under a Dirt Slab does not count", sinkDepth(softMud, mud("dirt_slab"), 2) == 0),
+            result("mud under a road counts", sinkDepth(softMud, mud("dirt_wheel_ruts"), 2) == 0.5),
+            result("mud under a steep road does not count", sinkDepth(softMud, steepRoad(), 2) == 0),
+            result("a slab's top is not at the top of its block", sinkDepth(dirt, softSlab, 4) == 0));
     }
 
     private static BlockState mud(String name) {
         return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create_trucksandstuff", name))
             .defaultBlockState();
+    }
+
+    private static BlockState doubled(BlockState slab) {
+        return slab.setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+    }
+
+    private static BlockState steepRoad() {
+        return mud("dirt_wheel_ruts").setValue(TrackBlock.SHAPE, TrackShape.AN);
+    }
+
+    /** How deep a truck sinks into the mud whose top is at this height, in half blocks. */
+    private static double sinkDepth(BlockState lower, BlockState upper, int halfY) {
+        return RoadGround.sinkDepth(new TwoBlocks(lower, upper), 0, halfY, 0);
     }
 
     private static MixinCheck.Result result(String rule, boolean holds) {

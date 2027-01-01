@@ -80,8 +80,10 @@ public final class CreateTrucksAndStuffClient {
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
             .register(modResource("dirt_wheel_ruts"), WheelRutsModel::new);
 
-        registerMudModel(RoadGround.SOFT_MUD);
-        registerMudModel(RoadGround.DEEP_MUD);
+        registerMudModel(RoadGround.SOFT_MUD, RoadGround.SOFT_MUD);
+        registerMudModel(RoadGround.SOFT_MUD_SLAB, RoadGround.SOFT_MUD);
+        registerMudModel(RoadGround.DEEP_MUD, RoadGround.DEEP_MUD);
+        registerMudModel(RoadGround.DEEP_MUD_SLAB, RoadGround.DEEP_MUD);
 
         for (boolean industrial : List.of(false, true)) {
             registerConnectedModels(industrial);
@@ -103,11 +105,11 @@ public final class CreateTrucksAndStuffClient {
         NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
     }
 
-    private static void registerMudModel(DeferredBlock<?> mud) {
+    private static void registerMudModel(DeferredBlock<?> block, DeferredBlock<?> mud) {
         ResourceLocation bottomTexture = mud.getId().withPath(name -> "block/" + name + "_rut");
 
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-            .register(mud.getId(), model -> new MudModel(model, bottomTexture));
+            .register(block.getId(), model -> new MudModel(model, bottomTexture));
     }
 
     // the Truck Grille Block looks like a Steel Block on every side but its front, and joins it there; a Steel Panel joins

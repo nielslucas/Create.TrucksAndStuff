@@ -25,7 +25,7 @@ class MudDataTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"soft_mud", "deep_mud"})
+    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_mud_slab", "deep_mud_slab"})
     void hasANameAndATooltip(String mud) throws IOException {
         String language = read(ASSETS.resolve("lang/en_us.json"));
 
@@ -34,7 +34,7 @@ class MudDataTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"soft_mud", "deep_mud"})
+    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_mud_slab", "deep_mud_slab"})
     void isDugWithAShovel(String mud) throws IOException {
         String shovel = read(DATA.resolve("minecraft/tags/block/mineable/shovel.json"));
 
@@ -49,6 +49,31 @@ class MudDataTest {
         assertTrue(recipe.contains("\"pattern\":[\"MM\",\"MM\"]"), "pattern");
         assertTrue(recipe.contains("\"M\":{\"item\":\"" + ingredient + "\"}"), "ingredient");
         assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:" + mud + "\",\"count\":4"), "result");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"soft_mud", "deep_mud"})
+    void slabHasItsFiles(String mud) throws IOException {
+        String slab = mud + "_slab";
+
+        assertExists(ASSETS.resolve("blockstates/" + slab + ".json"));
+        assertExists(ASSETS.resolve("models/block/" + slab + ".json"));
+        assertExists(ASSETS.resolve("models/block/" + slab + "_top.json"));
+        assertExists(ASSETS.resolve("models/item/" + slab + ".json"));
+        assertTrue(read(DATA.resolve("create_trucksandstuff/loot_table/blocks/" + slab + ".json")).contains(
+            "\"type\":\"double\""), "a double slab drops two");
+        assertTrue(read(DATA.resolve("minecraft/tags/block/slabs.json")).contains(slab), "block tag");
+        assertTrue(read(DATA.resolve("minecraft/tags/item/slabs.json")).contains(slab), "item tag");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"soft_mud", "deep_mud"})
+    void threeInARowMakeSixSlabs(String mud) throws IOException {
+        String recipe = read(DATA.resolve("create_trucksandstuff/recipe/" + mud + "_slab.json"));
+
+        assertTrue(recipe.contains("\"pattern\":[\"MMM\"]"), "pattern");
+        assertTrue(recipe.contains("\"M\":{\"item\":\"create_trucksandstuff:" + mud + "\"}"), "ingredient");
+        assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:" + mud + "_slab\",\"count\":6"), "result");
     }
 
     private static void assertExists(Path path) {

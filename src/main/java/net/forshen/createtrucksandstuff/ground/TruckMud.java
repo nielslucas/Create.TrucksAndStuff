@@ -27,7 +27,7 @@ public final class TruckMud {
     /** The depth at one of Create's points on a road that runs in the given direction there. */
     public static double at(Level level, Vec3 point, double headingX, double headingZ) {
         return MudDepth.at(point.x, point.y - POINT_ABOVE_ROAD, point.z, headingX, headingZ,
-            (blockX, blockY, blockZ) -> sinkDepth(level, new BlockPos(blockX, blockY, blockZ)));
+            (blockX, halfY, blockZ) -> sinkDepth(level, blockX, halfY, blockZ));
     }
 
     /** The depths at the leading and the trailing point of a bogey; 0 when it is no truck axle on a road here. */
@@ -103,7 +103,9 @@ public final class TruckMud {
         return body(link.tractor(), level).ahead(link.saddleAhead(), Math.hypot(first.x - second.x, first.z - second.z));
     }
 
-    private static double sinkDepth(Level level, BlockPos position) {
-        return level.isLoaded(position) ? RoadGround.sinkDepth(level.getBlockState(position)) : 0;
+    private static double sinkDepth(Level level, int blockX, int halfY, int blockZ) {
+        boolean isLoaded = level.isLoaded(new BlockPos(blockX, Math.floorDiv(halfY, 2), blockZ));
+
+        return isLoaded ? RoadGround.sinkDepth(level, blockX, halfY, blockZ) : 0;
     }
 }

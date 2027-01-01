@@ -11,7 +11,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     // a mod for the dev run checkMixins only; never in the jar
-    mixinCheck
+    mixinCheck {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
 }
 
 def mixinCheckReport = layout.buildDirectory.file('mixin-check/report.txt')

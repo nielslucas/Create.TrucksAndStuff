@@ -42,7 +42,7 @@ public final class RoadBendMeshes {
     }
 
     private static BendMesh.Ground ground(Level level) {
-        return (x, y, z) -> RoadGround.isMud(level.getBlockState(new BlockPos(x, y, z)));
+        return (x, halfY, z) -> RoadGround.sinkDepth(level, x, halfY, z) > 0;
     }
 
     /**
@@ -71,7 +71,7 @@ public final class RoadBendMeshes {
             return cached.value;
         }
 
-        BuiltFrom<BendMesh> built = new BuiltFrom<>(new BendMesh(build(connection)), sources);
+        BuiltFrom<BendMesh> built = new BuiltFrom<>(new BendMesh(build(connection), connection.bePositions.getFirst().getY()), sources);
 
         bezier.createTrucksAndStuff$bendMesh(built);
 

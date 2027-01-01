@@ -11,28 +11,29 @@ import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
  */
 public final class MudDepth {
     private static final double SMALLEST_LENGTH = 1e-6;
+    /** Mud counts fully up to one step of a slope above or below the road, and not at all from this much further. */
+    private static final double STEP = 0.5;
+    private static final double FADE = 0.25;
 
-    /** How deep the mud of a block is, in blocks; 0 for anything that is not mud. */
+    /** How deep a truck sinks into the mud whose top is at a height in half blocks; 0 when there is none. */
     @FunctionalInterface
     public interface Ground {
-        double sinkDepth(int blockX, int blockY, int blockZ);
+        double sinkDepth(int blockX, int halfY, int blockZ);
     }
 
     private MudDepth() {
     }
 
     /**
-     * The depth in blocks for a wheel on each rut; the shallower rut holds the truck up. Mud only counts when its top
-     * is level with the road: halfway to the next block height nothing is left of it.
+     * The depth in blocks for a wheel on each rut; the shallower rut holds the truck up. A slope goes up in steps
+     * of half a block, so close to a step the mud can lie half a block above or below the road.
      *
      * @param roadY the height of the road surface
      */
     public static double at(double x, double roadY, double z, double headingX, double headingZ, Ground ground) {
         double length = Math.hypot(headingX, headingZ);
-        long top = Math.round(roadY);
-        double levelWithMud = Math.max(0, 1 - 2 * Math.abs(roadY - top));
 
-        if (length < SMALLEST_LENGTH || levelWithMud == 0) {
+        if (length < SMALLEST_LENGTH) {
             return 0;
         }
 
@@ -40,15 +41,15 @@ public final class MudDepth {
         double forwardZ = headingZ / length;
         double sideX = forwardZ * RoadSlopes.RAIL_OFFSET;
         double sideZ = -forwardX * RoadSlopes.RAIL_OFFSET;
-        int blockY = (int) top - 1;
-        double firstRut = meanDepth(x + sideX, z + sideZ, forwardX, forwardZ, blockY, ground);
-        double secondRut = meanDepth(x - sideX, z - sideZ, forwardX, forwardZ, blockY, ground);
+        double firstRut = meanDepth(x + sideX, roadY, z + sideZ, forwardX, forwardZ, ground);
+        double secondRut = meanDepth(x - sideX, roadY, z - sideZ, forwardX, forwardZ, ground);
 
-        return Math.min(firstRut, secondRut) * levelWithMud;
+        return Math.min(firstRut, secondRut);
     }
 
     /** The mean over one block of road around the point: the ramp into and out of the mud. */
-    private static double meanDepth(double x, double z, double forwardX, double forwardZ, int blockY, Ground ground) {
+    private static double meanDepth(double x, double roadY, double z, double forwardX, double forwardZ,
+        Ground ground) {
         List<Double> cuts = new ArrayList<>(List.of(-0.5, 0.5));
         double mean = 0;
 
@@ -63,10 +64,24 @@ public final class MudDepth {
             int blockX = (int) Math.floor(x + forwardX * middle);
             int blockZ = (int) Math.floor(z + forwardZ * middle);
 
-            mean += (end - start) * ground.sinkDepth(blockX, blockY, blockZ);
+            mean += (end - start) * columnDepth(blockX, roadY, blockZ, ground);
         }
 
         return mean;
+    }
+
+    /** How deep one block column is for a road at this height. */
+    private static double columnDepth(int blockX, double roadY, int blockZ, Ground ground) {
+        double reach = STEP + FADE;
+        double deepest = 0;
+
+        for (int halfY = (int) Math.ceil((roadY - reach) * 2); halfY <= (roadY + reach) * 2; halfY++) {
+            double counts = Math.min(1, (reach - Math.abs(roadY - halfY / 2.0)) / FADE);
+
+            deepest = Math.max(deepest, counts * ground.sinkDepth(blockX, halfY, blockZ));
+        }
+
+        return deepest;
     }
 
     /** The distances along the line, from half a block behind to half a block ahead, where it enters another block. */

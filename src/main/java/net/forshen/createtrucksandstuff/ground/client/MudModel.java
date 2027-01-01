@@ -27,7 +27,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -66,13 +68,16 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos position, BlockState state, ModelData data) {
         ModelData original = super.getModelData(level, position, state, data);
-        MudSurface surface = surface(level, position);
+        MudSurface surface = surface(level, position, state);
 
         if (!surface.isCut()) {
             return original;
         }
 
-        return original.derive().with(GROOVED, bake(surface, light(level, position.above()))).build();
+        boolean isLowSlab = RoadGround.isMudSlab(state, SlabType.BOTTOM);
+        int light = light(level, isLowSlab ? position : position.above());
+
+        return original.derive().with(GROOVED, bake(surface, light, topPixels(state))).build();
     }
 
     @Override
@@ -84,7 +89,18 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             return super.getQuads(state, side, random, data, renderType);
         }
 
-        return side == null ? grooved.inside : grooved.sides.getOrDefault(side, List.of());
+        if (side != null) {
+            return grooved.sides.getOrDefault(side, List.of());
+        }
+
+        // the bottom of a slab in the top half is not on the side of its block
+        List<BakedQuad> quads = new ArrayList<>(grooved.inside);
+
+        super.getQuads(state, null, random, data, renderType).stream()
+            .filter(quad -> quad.getDirection() == Direction.DOWN)
+            .forEach(quads::add);
+
+        return quads;
     }
 
     // the light inside a groove is baked into it, which only the flat way of lighting uses as it is
@@ -93,42 +109,55 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
         return data.has(GROOVED) ? TriState.FALSE : super.useAmbientOcclusion(state, data, renderType);
     }
 
-    private static MudSurface surface(BlockAndTintGetter level, BlockPos position) {
-        MudSurface surface = new MudSurface();
+    /** The height of the top of the mud in its block. */
+    private static int topPixels(BlockState state) {
+        return RoadGround.isMudSlab(state, SlabType.BOTTOM) ? SIZE / 2 : SIZE;
+    }
+
+    private static MudSurface surface(BlockAndTintGetter level, BlockPos position, BlockState state) {
+        int bottom = RoadGround.isMudSlab(state, SlabType.TOP) ? SIZE / 2 : 0;
+        MudSurface surface = new MudSurface(bottom, topPixels(state));
         boolean[][] isMud = new boolean[5][5];
+        boolean[][] isFirm = new boolean[5][5];
 
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
-                isMud[x + 2][z + 2] = RoadGround.isMud(level.getBlockState(position.offset(x, 0, z)));
+                BlockState beside = level.getBlockState(position.offset(x, 0, z));
+
+                isMud[x + 2][z + 2] = RoadGround.isMud(beside);
+                isFirm[x + 2][z + 2] = !RoadGround.isMud(beside) && beside.canOcclude();
             }
         }
 
-        RutGrooves.MudBlocks mudBlocks = (x, z) -> isMud[x + 2][z + 2];
-
         int startX = position.getX() * SIZE;
         int startZ = position.getZ() * SIZE;
-        RutGrooves.Pixels pixels = (pixelX, blockY, pixelZ, depth) -> {
+        RutGrooves.Pixels pixels = (pixelX, pixelZ, depth) -> {
             int x = pixelX - startX;
             int z = pixelZ - startZ;
             boolean isNear = x >= -1 && x <= SIZE && z >= -1 && z <= SIZE;
 
-            if (isNear && mudBlocks.isMud(Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE))) {
-                surface.cut(x, z, Math.min(depth, RutGrooves.deepestBesideFirmGround(x, z, mudBlocks)));
+            if (isNear && isMud[Math.floorDiv(x, SIZE) + 2][Math.floorDiv(z, SIZE) + 2]) {
+                int deepest = RutGrooves.deepestBesideFirmGround(x, z, (blockX, blockZ) -> isFirm[blockX + 2][blockZ + 2]);
+
+                surface.cut(x, z, Math.min(depth, deepest));
             }
         };
 
-        cutUnderRoadBlocks(level, position, pixels);
+        if (!RoadGround.isMudSlab(state, SlabType.BOTTOM)) {
+            cutUnderRoadBlocks(level, position, pixels);
+        }
+
         BendGrooves.cut(position, pixels);
 
         if (surface.isCut()) {
-            openBesideGaps(level, position, surface);
+            openBesideGaps(level, position, state, surface);
         }
 
         return surface;
     }
 
     private static void cutUnderRoadBlocks(BlockAndTintGetter level, BlockPos position, RutGrooves.Pixels pixels) {
-        MudDepth.Ground ground = (x, y, z) -> RoadGround.sinkDepth(level.getBlockState(new BlockPos(x, y, z)));
+        MudDepth.Ground ground = (x, halfY, z) -> RoadGround.sinkDepth(level, x, halfY, z);
 
         for (BlockPos road : BlockPos.betweenClosed(position.offset(-ROAD_REACH, 1, -ROAD_REACH),
             position.offset(ROAD_REACH, 1, ROAD_REACH))) {
@@ -149,11 +178,19 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     }
 
     /** Beside a block that shows its own side, a wall of mud would stand in the air. */
-    private static void openBesideGaps(BlockAndTintGetter level, BlockPos position, MudSurface surface) {
+    private static void openBesideGaps(BlockAndTintGetter level, BlockPos position, BlockState state,
+        MudSurface surface) {
+        boolean isWhole = state.isSolidRender(level, position);
+
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos beside = position.relative(side);
 
-            if (level.getBlockState(beside).isSolidRender(level, beside)) {
+            BlockState besideState = level.getBlockState(beside);
+            // the side of a slab is hidden too, but it is too low for the top of a whole block
+            boolean isHidden = isWhole ? besideState.isSolidRender(level, beside)
+                : !Block.shouldRenderFace(besideState, level, beside, side.getOpposite(), position);
+
+            if (isHidden) {
                 continue;
             }
 
@@ -166,13 +203,13 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
         }
     }
 
-    /** The light above the mud: inside the block itself it is dark. */
+    /** The light at the top of the mud: inside a whole block it is dark. */
     private static int light(BlockAndTintGetter level, BlockPos position) {
         return LightTexture.pack(level.getBrightness(LightLayer.BLOCK, position),
             level.getBrightness(LightLayer.SKY, position));
     }
 
-    private Grooved bake(MudSurface surface, int light) {
+    private Grooved bake(MudSurface surface, int light, int top) {
         TextureAtlasSprite mud = originalModel.getParticleIcon(ModelData.EMPTY);
         TextureAtlasSprite bottom = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(bottomTexture);
         Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
@@ -182,7 +219,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             Direction side = direction(face.side());
 
             if (face.isInside()) {
-                boolean isWet = side == Direction.UP && SIZE - face.toY() >= WET_DEPTH;
+                boolean isWet = side == Direction.UP && top - face.toY() >= WET_DEPTH;
                 BakedQuad quad = bake(face, side, isWet ? bottom : mud);
 
                 for (int corner = 0; corner < 4; corner++) {
@@ -190,6 +227,9 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
                 }
 
                 inside.add(quad);
+            } else if (side == Direction.UP && top < SIZE) {
+                // a block above does not hide the top of a low slab
+                inside.add(bake(face, side, mud));
             } else {
                 sides.computeIfAbsent(side, key -> new ArrayList<>()).add(bake(face, side, mud));
             }

@@ -10,12 +10,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 class MudDepthTest {
     private static final double SOFT = 0.5;
     private static final double TOLERANCE = 1e-9;
-    private static final MudDepth.Ground MUD_EVERYWHERE = (blockX, blockY, blockZ) -> SOFT;
-    private static final MudDepth.Ground MUD_FROM_TEN = (blockX, blockY, blockZ) -> blockX >= 10 ? SOFT : 0;
+    private static final MudDepth.Ground MUD_EVERYWHERE = (blockX, halfY, blockZ) -> halfY == 128 ? SOFT : 0;
+    private static final MudDepth.Ground MUD_FROM_TEN = (blockX, halfY, blockZ) -> halfY == 128 && blockX >= 10 ? SOFT : 0;
 
     @Test
     void firmGroundIsZero() {
-        assertEquals(0, alongX(0.3, 64, (blockX, blockY, blockZ) -> 0), 0);
+        assertEquals(0, alongX(0.3, 64, (blockX, halfY, blockZ) -> 0), 0);
     }
 
     @Test
@@ -25,7 +25,7 @@ class MudDepthTest {
 
     @Test
     void readsTheLayerUnderTheRoad() {
-        MudDepth.Ground oneLayer = (blockX, blockY, blockZ) -> blockY == 63 ? SOFT : 0;
+        MudDepth.Ground oneLayer = (blockX, halfY, blockZ) -> halfY == 128 ? SOFT : 0;
 
         assertEquals(SOFT, alongX(0.3, 64, oneLayer), TOLERANCE);
         assertEquals(0, alongX(0.3, 65, oneLayer), TOLERANCE);
@@ -45,28 +45,46 @@ class MudDepthTest {
 
     @Test
     void oneRutOnFirmGroundHoldsTheTruckUp() {
-        assertEquals(0, alongX(0.3, 64, (blockX, blockY, blockZ) -> blockZ == -1 ? SOFT : 0), TOLERANCE);
+        assertEquals(0, alongX(0.3, 64, (blockX, halfY, blockZ) -> blockZ == -1 ? SOFT : 0), TOLERANCE);
     }
 
     @Test
     void shallowerRutDecides() {
-        assertEquals(SOFT, alongX(0.3, 64, (blockX, blockY, blockZ) -> blockZ == -1 ? 0.75 : SOFT), TOLERANCE);
-        assertEquals(SOFT, alongX(0.3, 64, (blockX, blockY, blockZ) -> blockZ == 1 ? 0.75 : SOFT), TOLERANCE);
+        assertEquals(SOFT, alongX(0.3, 64, (blockX, halfY, blockZ) -> blockZ == -1 ? 0.75 : SOFT), TOLERANCE);
+        assertEquals(SOFT, alongX(0.3, 64, (blockX, halfY, blockZ) -> blockZ == 1 ? 0.75 : SOFT), TOLERANCE);
+    }
+
+    /** One step of half a block per block, the way a gentle slope goes: blocks and slabs of mud in turn. */
+    @Test
+    void sinksEquallyDeepAllTheWayUpASlope() {
+        MudDepth.Ground steps = (blockX, halfY, blockZ) -> halfY == 128 + blockX ? SOFT : 0;
+
+        for (int step = 0; step <= 400; step++) {
+            double x = 1 + step * 0.01;
+            double edge = Math.round(x);
+            // flat, with a ramp of half a block over each edge
+            double roadY = 64 + (edge - 1) / 2 + 0.25 + Math.clamp(x - edge, -0.25, 0.25);
+
+            assertEquals(SOFT, alongX(x, roadY, steps), TOLERANCE, "x " + x);
+        }
     }
 
     @Test
-    void halfHeightRoadDoesNotSink() {
-        assertEquals(0, alongX(0.3, 64.5, MUD_EVERYWHERE), TOLERANCE);
+    void firmSlabsBetweenTheMudHoldTheTruckUp() {
+        MudDepth.Ground mudThenFirm = (blockX, halfY, blockZ) -> blockX < 1 && halfY == 128 ? SOFT : 0;
+
+        assertEquals(SOFT, alongX(0.5, 64, mudThenFirm), TOLERANCE);
+        assertEquals(0, alongX(1.5, 64.5, mudThenFirm), TOLERANCE);
     }
 
     @Test
     void comesDownSmoothlyAtTheEndOfASlope() {
-        double previous = alongX(0.3, 64.5, MUD_EVERYWHERE);
+        double previous = alongX(0.3, 65, MUD_EVERYWHERE);
 
-        for (int step = 1; step <= 50; step++) {
-            double depth = alongX(0.3, 64.5 - step * 0.01, MUD_EVERYWHERE);
+        for (int step = 1; step <= 100; step++) {
+            double depth = alongX(0.3, 65 - step * 0.01, MUD_EVERYWHERE);
 
-            assertEquals(previous, depth, 0.011, "step " + step);
+            assertEquals(previous, depth, 0.021, "step " + step);
             previous = depth;
         }
 

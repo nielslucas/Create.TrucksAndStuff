@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "create_trucksandstuff:deep_mud"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:deep_mud_slab",
+    "count": 6
+  }
+}

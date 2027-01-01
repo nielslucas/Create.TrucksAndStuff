@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 
 /** The track a road block leaves in the mud: a lumpy hollow under each rut, that the tyres sink into a bit further. */
 class RutGroovesTest {
-    private static final MudDepth.Ground SOFT_MUD = (x, y, z) -> y == 63 ? 0.5 : 0;
-    private static final MudDepth.Ground DEEP_MUD = (x, y, z) -> y == 63 ? 0.75 : 0;
+    private static final MudDepth.Ground SOFT_MUD = (x, y, z) -> y == 128 ? 0.5 : 0;
+    private static final MudDepth.Ground DEEP_MUD = (x, y, z) -> y == 128 ? 0.75 : 0;
     private static final MudDepth.Ground FIRM = (x, y, z) -> 0;
     /** The middle of the right rut of a road along z in block 0, 0. */
     private static final int MIDDLE = 25;
@@ -81,7 +81,7 @@ class RutGroovesTest {
     /** The truck does not sink there, but its wheel does leave a track. */
     @Test
     void mudUnderOneRutGetsAShallowTrack() {
-        road((x, y, z) -> x == 1 ? 0.5 : 0);
+        road((x, y, z) -> y == 128 && x == 1 ? 0.5 : 0);
 
         assertEquals(2, meanDepth(MIDDLE), 0.6);
         assertFalse(depths.containsKey("-10,8"));
@@ -91,7 +91,7 @@ class RutGroovesTest {
     @Test
     void mudComesUpToFirmGround() {
         // blocks 0 and 1 are mud, the blocks before and after them are not
-        RutGrooves.MudBlocks mud = (x, z) -> x == 0 || x == 1;
+        RutGrooves.Surroundings mud = (x, z) -> x != 0 && x != 1;
 
         assertEquals(1, RutGrooves.deepestBesideFirmGround(0, 8, mud));
         assertEquals(4, RutGrooves.deepestBesideFirmGround(3, 8, mud));
@@ -121,8 +121,7 @@ class RutGroovesTest {
         }
     }
 
-    private void cut(int pixelX, int blockY, int pixelZ, int depth) {
-        assertEquals(63, blockY);
+    private void cut(int pixelX, int pixelZ, int depth) {
         depths.merge(pixelX + "," + pixelZ, depth, Math::max);
     }
 

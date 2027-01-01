@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** The faces of a mud block with a groove in it: no holes, and no walls where it is open. */
 class MudSurfaceTest {
-    private final MudSurface surface = new MudSurface();
+    private final MudSurface surface = new MudSurface(0, 16);
 
     /** A groove along z over pixels 4 to 11, going on in the blocks before and behind it. */
     private void groove() {
@@ -47,6 +47,27 @@ class MudSurfaceTest {
         assertEquals(256 - 8 * 8, area(Side.NORTH));
         assertEquals(256 - 8 * 8, area(Side.SOUTH));
         assertEquals(256, area(Side.EAST));
+    }
+
+    @Test
+    void slabIsHalfAsHigh() {
+        MudSurface slab = new MudSurface(0, 8);
+
+        for (int x = 4; x < 12; x++) {
+            for (int z = -1; z <= 16; z++) {
+                slab.cut(x, z, 3);
+            }
+        }
+
+        assertTrue(slab.faces().contains(new Face(Side.UP, true, 4, 5, 0, 12, 5, 16)));
+        assertTrue(slab.faces().contains(new Face(Side.UP, false, 0, 8, 0, 4, 8, 16)));
+        assertTrue(slab.faces().contains(new Face(Side.WEST, true, 12, 5, 0, 12, 8, 16)));
+        assertTrue(slab.faces().contains(new Face(Side.WEST, false, 0, 0, 0, 0, 8, 16)));
+    }
+
+    @Test
+    void upperSlabHangsInTheTopHalf() {
+        assertTrue(new MudSurface(8, 16).faces().contains(new Face(Side.WEST, false, 0, 8, 0, 0, 16, 16)));
     }
 
     /** Firm ground beside the groove: the mud draws the wall, because the face of that ground is hidden. */
