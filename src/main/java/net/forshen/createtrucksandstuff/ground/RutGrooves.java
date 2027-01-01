@@ -3,18 +3,27 @@ package net.forshen.createtrucksandstuff.ground;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 
 /**
- * The grooves a road presses into mud, pixel by pixel: under both ruts, as deep as a truck sinks there, so its wheels
- * stand on the bottom. Pure logic: no Minecraft types.
+ * The tracks a road leaves in mud, pixel by pixel: a lumpy hollow under both ruts. Mud has run back into it, so the tyres
+ * sink further than its bottom. Pure logic: no Minecraft types.
  */
 public final class RutGrooves {
     private static final double PIXELS = 16;
-    /** Half of 18 pixels: the twin tyres are 17 wide. */
-    private static final double HALF_WIDTH = 9;
+    /** To each side the middle of a track is flat this far, and from there it comes up to the edge; in pixels. */
+    private static final double FLAT = 4.5;
+    private static final double HALF_WIDTH = 9.5;
+    /** How far the edge wanders in and out, in pixels. */
+    private static final double EDGE_LUMPS = 1.5;
+    /** How much the bottom goes up and down, in pixels. */
+    private static final double BOTTOM_LUMPS = 1.1;
+    /** How much of the way a truck sinks is left open; the rest has filled up with mud. */
+    private static final double OPEN_SHARE = 0.4;
+    /** Lumps are about this many pixels wide. */
+    private static final int LUMP_SIZE = 3;
     /** In pixels; less than one, so no pixel is skipped. */
     private static final double STEP = 0.5;
     /** Where the truck does not sink, because its other wheel stands on firm ground. */
-    private static final int SHALLOWEST = 2;
-    private static final int DEEPEST = 15;
+    private static final double SHALLOWEST = 2;
+    private static final int NO_LIMIT = 16;
 
     /** Takes one pixel of a groove, in pixels of the world. */
     @FunctionalInterface
@@ -22,7 +31,41 @@ public final class RutGrooves {
         void cut(int pixelX, int blockY, int pixelZ, int depth);
     }
 
+    /** Whether a block at the height of the groove is mud. */
+    @FunctionalInterface
+    public interface MudBlocks {
+        boolean isMud(int blockX, int blockZ);
+    }
+
     private RutGrooves() {
+    }
+
+    /** How deep a pixel can be at most: the mud comes up to firm ground beside it, one pixel for each step. */
+    public static int deepestBesideFirmGround(int pixelX, int pixelZ, MudBlocks mud) {
+        int size = (int) PIXELS;
+        int blockX = Math.floorDiv(pixelX, size);
+        int blockZ = Math.floorDiv(pixelZ, size);
+        int x = Math.floorMod(pixelX, size);
+        int z = Math.floorMod(pixelZ, size);
+        int deepest = NO_LIMIT;
+
+        if (!mud.isMud(blockX - 1, blockZ)) {
+            deepest = Math.min(deepest, x + 1);
+        }
+
+        if (!mud.isMud(blockX + 1, blockZ)) {
+            deepest = Math.min(deepest, size - x);
+        }
+
+        if (!mud.isMud(blockX, blockZ - 1)) {
+            deepest = Math.min(deepest, z + 1);
+        }
+
+        if (!mud.isMud(blockX, blockZ + 1)) {
+            deepest = Math.min(deepest, size - z);
+        }
+
+        return deepest;
     }
 
     /**
@@ -51,32 +94,57 @@ public final class RutGrooves {
                 double ahead = ((step + 0.5) / steps - 0.5) * length;
                 double aheadX = forwardX * ahead;
                 double aheadZ = forwardZ * ahead;
-                int depth = depth(middleX + aheadX, roadY, middleZ + aheadZ, forwardX, forwardZ, ground);
+                double depth = depth(middleX + aheadX, roadY, middleZ + aheadZ, forwardX, forwardZ, ground);
 
                 across(railX + aheadX, railZ + aheadZ, forwardX, forwardZ, roadY - 1, depth, pixels);
             }
         }
     }
 
-    /** How deep the groove is at a point in the middle of the road, in pixels. */
-    public static int depth(double x, double roadY, double z, double headingX, double headingZ,
+    /** How deep the middle of a track is at a point in the middle of the road, in pixels and without its lumps. */
+    public static double depth(double x, double roadY, double z, double headingX, double headingZ,
         MudDepth.Ground ground) {
-        long pixels = Math.round(MudDepth.at(x, roadY, z, headingX, headingZ, ground) * PIXELS);
-
-        return Math.clamp(pixels, SHALLOWEST, DEEPEST);
+        return Math.max(SHALLOWEST, MudDepth.at(x, roadY, z, headingX, headingZ, ground) * PIXELS * OPEN_SHARE);
     }
 
-    /** Cuts one line across a rut; the lines of a whole rut lie half a pixel apart. */
-    public static void across(double railX, double railZ, double forwardX, double forwardZ, int blockY, int depth,
+    /** Cuts one line across a track; the lines of a whole track lie half a pixel apart. */
+    public static void across(double railX, double railZ, double forwardX, double forwardZ, int blockY, double depth,
         Pixels pixels) {
-        for (double offset = -HALF_WIDTH - 1; offset <= HALF_WIDTH + 1; offset += STEP) {
+        double reach = HALF_WIDTH + EDGE_LUMPS + 1;
+
+        for (double offset = -reach; offset <= reach; offset += STEP) {
             int pixelX = (int) Math.floor(railX * PIXELS + forwardZ * offset);
             int pixelZ = (int) Math.floor(railZ * PIXELS - forwardX * offset);
             double sideways = (pixelX + 0.5 - railX * PIXELS) * forwardZ - (pixelZ + 0.5 - railZ * PIXELS) * forwardX;
+            double fromMiddle = Math.abs(sideways) + EDGE_LUMPS * lump(pixelX, pixelZ, 1);
+            double openness = Math.clamp((HALF_WIDTH - fromMiddle) / (HALF_WIDTH - FLAT), 0, 1);
+            double lumpy = openness * (depth + BOTTOM_LUMPS * lump(pixelX, pixelZ, 2));
+            int pixelDepth = (int) Math.round(lumpy);
 
-            if (Math.abs(sideways) <= HALF_WIDTH) {
-                pixels.cut(pixelX, blockY, pixelZ, depth);
+            if (pixelDepth > 0) {
+                pixels.cut(pixelX, blockY, pixelZ, pixelDepth);
             }
         }
+    }
+
+    /** From -1 to 1, flowing from one lump to the next and always the same at the same place. */
+    private static double lump(int pixelX, int pixelZ, int kind) {
+        int lumpX = Math.floorDiv(pixelX, LUMP_SIZE);
+        int lumpZ = Math.floorDiv(pixelZ, LUMP_SIZE);
+        double partX = Math.floorMod(pixelX, LUMP_SIZE) / (double) LUMP_SIZE;
+        double partZ = Math.floorMod(pixelZ, LUMP_SIZE) / (double) LUMP_SIZE;
+        double near = random(lumpX, lumpZ, kind) * (1 - partX) + random(lumpX + 1, lumpZ, kind) * partX;
+        double far = random(lumpX, lumpZ + 1, kind) * (1 - partX) + random(lumpX + 1, lumpZ + 1, kind) * partX;
+
+        return near * (1 - partZ) + far * partZ;
+    }
+
+    private static double random(int x, int z, int kind) {
+        long mixed = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ kind * 0x165667B19E3779F9L;
+
+        mixed = (mixed ^ mixed >>> 32) * 0xD6E8FEB86659FD93L;
+        mixed = (mixed ^ mixed >>> 32) * 0xD6E8FEB86659FD93L;
+
+        return (mixed >>> 40) / (double) (1 << 23) - 1;
     }
 }

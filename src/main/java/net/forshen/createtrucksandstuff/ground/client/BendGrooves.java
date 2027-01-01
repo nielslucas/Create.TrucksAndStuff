@@ -177,7 +177,7 @@ public final class BendGrooves {
         Vec3 derivative = RoadSlopes.smoothDerivative(connection, t);
         Vec3 forward = new Vec3(derivative.x, 0, derivative.z).normalize();
         Vec3 side = RoadSlopes.railSide(connection, t);
-        int depth = RutGrooves.depth(middle.x, roadY, middle.z, forward.x, forward.z, ground);
+        double depth = RutGrooves.depth(middle.x, roadY, middle.z, forward.x, forward.z, ground);
 
         RutGrooves.across(middle.x + side.x, middle.z + side.z, forward.x, forward.z, (int) roadY - 1, depth, pixels);
         RutGrooves.across(middle.x - side.x, middle.z - side.z, forward.x, forward.z, (int) roadY - 1, depth, pixels);

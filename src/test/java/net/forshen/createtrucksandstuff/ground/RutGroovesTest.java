@@ -5,56 +5,98 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The groove a road block presses into the mud: under its ruts, as deep as the truck sinks there. */
+/** The track a road block leaves in the mud: a lumpy hollow under each rut, that the tyres sink into a bit further. */
 class RutGroovesTest {
     private static final MudDepth.Ground SOFT_MUD = (x, y, z) -> y == 63 ? 0.5 : 0;
+    private static final MudDepth.Ground DEEP_MUD = (x, y, z) -> y == 63 ? 0.75 : 0;
     private static final MudDepth.Ground FIRM = (x, y, z) -> 0;
+    /** The middle of the right rut of a road along z in block 0, 0. */
+    private static final int MIDDLE = 25;
+    private static final int LENGTH = 64;
 
-    /** Keyed by pixel, in world pixels. */
     private final Map<String, Integer> depths = new HashMap<>();
-
-    /** The ruts of a road along z in block 0, 0: middles at 8 +- 17.94 pixels, 18 pixels wide. */
-    @Test
-    void liesUnderBothRuts() {
-        straight(0, 1, SOFT_MUD);
-
-        for (int z = 0; z < 16; z++) {
-            assertEquals(8, depth(17, z));
-            assertEquals(8, depth(34, z));
-            assertEquals(8, depth(-2, z));
-            assertEquals(8, depth(-19, z));
-        }
-
-        assertEquals(2 * 18 * 16, depths.size());
-    }
 
     @Test
     void firmGroundGetsNoGroove() {
-        straight(0, 1, FIRM);
+        road(FIRM);
 
         assertTrue(depths.isEmpty());
     }
 
+    /** The truck sinks 8 pixels: the track is filled up with mud, and the tyres stand in that. */
+    @Test
+    void softMudFillsMostOfTheTrack() {
+        road(SOFT_MUD);
+
+        assertEquals(3.2, meanDepth(MIDDLE), 0.6);
+        assertTrue(depths.values().stream().allMatch(depth -> depth >= 1 && depth <= 5));
+    }
+
+    @Test
+    void deepMudIsDeeper() {
+        road(DEEP_MUD);
+
+        assertEquals(4.8, meanDepth(MIDDLE), 0.6);
+        assertTrue(depths.values().stream().allMatch(depth -> depth >= 1 && depth <= 7));
+    }
+
+    /** No square box: the sides come up over several pixels. */
+    @Test
+    void sidesSlope() {
+        road(SOFT_MUD);
+
+        assertTrue(meanDepth(MIDDLE) > meanDepth(MIDDLE + 6) + 0.5);
+        assertTrue(meanDepth(MIDDLE + 6) > meanDepth(MIDDLE + 8) + 0.5);
+        assertTrue(meanDepth(MIDDLE) > meanDepth(MIDDLE - 6) + 0.5);
+        assertEquals(0, meanDepth(MIDDLE + 12));
+    }
+
+    @Test
+    void edgeAndBottomAreUneven() {
+        Set<Integer> edges = new HashSet<>();
+        Set<Integer> bottoms = new HashSet<>();
+
+        road(SOFT_MUD);
+
+        for (int z = 0; z < LENGTH; z++) {
+            int x = MIDDLE;
+
+            while (depth(x, z) > 0) {
+                x++;
+            }
+
+            edges.add(x);
+            bottoms.add(depth(MIDDLE, z));
+        }
+
+        assertTrue(edges.size() >= 3, "edges " + edges);
+        assertTrue(bottoms.size() >= 2, "bottoms " + bottoms);
+    }
+
     /** The truck does not sink there, but its wheel does leave a track. */
     @Test
-    void mudUnderOneRutGetsAShallowGroove() {
-        straight(0, 1, (x, y, z) -> x == 1 ? 0.5 : 0);
+    void mudUnderOneRutGetsAShallowTrack() {
+        road((x, y, z) -> x == 1 ? 0.5 : 0);
 
-        assertEquals(2, depth(25, 8));
+        assertEquals(2, meanDepth(MIDDLE), 0.6);
         assertFalse(depths.containsKey("-10,8"));
     }
 
-    /** Mud from z = 0 on: half the depth at its edge, all of it half a block further. */
+    /** Against firm ground the mud comes up to it, so no wall stands there. */
     @Test
-    void goesDownLikeTheTruck() {
-        straight(0, 1, (x, y, z) -> z >= 0 ? 0.5 : 0);
+    void mudComesUpToFirmGround() {
+        // blocks 0 and 1 are mud, the blocks before and after them are not
+        RutGrooves.MudBlocks mud = (x, z) -> x == 0 || x == 1;
 
-        assertEquals(4, depth(25, 0));
-        assertEquals(6, depth(25, 4));
-        assertEquals(8, depth(25, 9));
+        assertEquals(1, RutGrooves.deepestBesideFirmGround(0, 8, mud));
+        assertEquals(4, RutGrooves.deepestBesideFirmGround(3, 8, mud));
+        assertEquals(1, RutGrooves.deepestBesideFirmGround(31, 8, mud));
+        assertTrue(RutGrooves.deepestBesideFirmGround(15, 8, mud) >= 9);
     }
 
     @Test
@@ -65,21 +107,33 @@ class RutGroovesTest {
 
         for (int x = 0; x < 16; x++) {
             for (int z = -32; z < 16; z++) {
-                double fromMiddle = Math.abs(x - z) / Math.sqrt(2);
-                boolean isUnderRut = Math.abs(fromMiddle - 17.94) < 8.9;
-
-                assertEquals(isUnderRut || Math.abs(fromMiddle - 17.94) <= 9, depths.containsKey(x + "," + z), x + "," + z);
+                if (Math.abs(Math.abs(x - z) / Math.sqrt(2) - 17.94) < 5) {
+                    assertTrue(depth(x, z) >= 2, x + "," + z);
+                }
             }
         }
     }
 
-    private void straight(double axisX, double axisZ, MudDepth.Ground ground) {
-        RutGrooves.straight(0.5, 64, 0.5, axisX, axisZ, ground, this::cut);
+    /** Four road blocks in a row along z. */
+    private void road(MudDepth.Ground ground) {
+        for (int block = 0; block < LENGTH / 16; block++) {
+            RutGrooves.straight(0.5, 64, block + 0.5, 0, 1, ground, this::cut);
+        }
     }
 
     private void cut(int pixelX, int blockY, int pixelZ, int depth) {
         assertEquals(63, blockY);
         depths.merge(pixelX + "," + pixelZ, depth, Math::max);
+    }
+
+    private double meanDepth(int pixelX) {
+        double sum = 0;
+
+        for (int z = 0; z < LENGTH; z++) {
+            sum += depth(pixelX, z);
+        }
+
+        return sum / LENGTH;
     }
 
     private int depth(int pixelX, int pixelZ) {

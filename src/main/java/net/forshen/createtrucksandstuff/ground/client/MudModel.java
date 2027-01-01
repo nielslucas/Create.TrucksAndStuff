@@ -46,6 +46,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     private static final ModelProperty<Grooved> GROOVED = new ModelProperty<>();
     private static final FaceBakery BAKERY = new FaceBakery();
     private static final int SIZE = 16;
+    /** From this deep on, in pixels, water stands in the mud; the sides of a groove look like the mud itself. */
+    private static final int WET_DEPTH = 2;
     private static final int VERTEX_SIZE = 8;
     private static final int LIGHT_OFFSET = 6;
 
@@ -93,13 +95,15 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
     private static MudSurface surface(BlockAndTintGetter level, BlockPos position) {
         MudSurface surface = new MudSurface();
-        boolean[][] isMud = new boolean[3][3];
+        boolean[][] isMud = new boolean[5][5];
 
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                isMud[x + 1][z + 1] = RoadGround.isMud(level.getBlockState(position.offset(x, 0, z)));
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                isMud[x + 2][z + 2] = RoadGround.isMud(level.getBlockState(position.offset(x, 0, z)));
             }
         }
+
+        RutGrooves.MudBlocks mudBlocks = (x, z) -> isMud[x + 2][z + 2];
 
         int startX = position.getX() * SIZE;
         int startZ = position.getZ() * SIZE;
@@ -108,8 +112,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             int z = pixelZ - startZ;
             boolean isNear = x >= -1 && x <= SIZE && z >= -1 && z <= SIZE;
 
-            if (isNear && isMud[Math.floorDiv(x, SIZE) + 1][Math.floorDiv(z, SIZE) + 1]) {
-                surface.cut(x, z, depth);
+            if (isNear && mudBlocks.isMud(Math.floorDiv(x, SIZE), Math.floorDiv(z, SIZE))) {
+                surface.cut(x, z, Math.min(depth, RutGrooves.deepestBesideFirmGround(x, z, mudBlocks)));
             }
         };
 
@@ -178,7 +182,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             Direction side = direction(face.side());
 
             if (face.isInside()) {
-                BakedQuad quad = bake(face, side, side == Direction.UP ? bottom : mud);
+                boolean isWet = side == Direction.UP && SIZE - face.toY() >= WET_DEPTH;
+                BakedQuad quad = bake(face, side, isWet ? bottom : mud);
 
                 for (int corner = 0; corner < 4; corner++) {
                     quad.getVertices()[corner * VERTEX_SIZE + LIGHT_OFFSET] = light;
