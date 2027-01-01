@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "create_trucksandstuff:soft_sand"
+    }
+  },
+  "result": {
+    "id": "create_trucksandstuff:deep_sand",
+    "count": 4
+  }
+}

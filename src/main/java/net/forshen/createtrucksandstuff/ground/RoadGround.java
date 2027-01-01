@@ -17,21 +17,30 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Ground to build up the terrain under roads: slabs, and mud to sink into. */
+/** Ground to build up the terrain under roads: slabs, and mud and sand to sink into. */
 public final class RoadGround {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrucksAndStuff.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateTrucksAndStuff.MOD_ID);
+
+    private static final Material MUD = new Material(RutProfile.MUD, MapColor.DIRT, SoundType.MUD);
+    private static final Material DARK_MUD =
+        new Material(RutProfile.MUD, MapColor.TERRACOTTA_BROWN, SoundType.MUD);
+    private static final Material SAND = new Material(RutProfile.SAND, MapColor.SAND, SoundType.SAND);
 
     public static final DeferredBlock<SlabBlock> GRASS_SLAB = slab("grass_slab", MapColor.GRASS, SoundType.GRASS);
     public static final DeferredBlock<SlabBlock> DIRT_SLAB = slab("dirt_slab", MapColor.DIRT, SoundType.GRAVEL);
     public static final DeferredBlock<SlabBlock> GRAVEL_SLAB = slab("gravel_slab", MapColor.STONE, SoundType.GRAVEL);
 
-    public static final DeferredBlock<TruckMudBlock> SOFT_MUD = mud("soft_mud", MapColor.DIRT, 8, 8);
-    public static final DeferredBlock<TruckMudBlock> DEEP_MUD = mud("deep_mud", MapColor.TERRACOTTA_BROWN, 12, 0);
+    public static final DeferredBlock<SinkingBlock> SOFT_MUD = sinking("soft_mud", MUD, 8, 8);
+    public static final DeferredBlock<SinkingBlock> DEEP_MUD = sinking("deep_mud", DARK_MUD, 12, 0);
 
-    public static final DeferredBlock<TruckMudSlabBlock> SOFT_MUD_SLAB = mudSlab("soft_mud_slab", MapColor.DIRT, 8, 8);
-    public static final DeferredBlock<TruckMudSlabBlock> DEEP_MUD_SLAB =
-        mudSlab("deep_mud_slab", MapColor.TERRACOTTA_BROWN, 12, 0);
+    public static final DeferredBlock<SinkingSlabBlock> SOFT_MUD_SLAB = sinkingSlab("soft_mud_slab", MUD, 8, 8);
+    public static final DeferredBlock<SinkingSlabBlock> DEEP_MUD_SLAB = sinkingSlab("deep_mud_slab", DARK_MUD, 12, 0);
+
+    public static final DeferredBlock<SinkingBlock> SOFT_SAND = sinking("soft_sand", SAND, 8, 8);
+    public static final DeferredBlock<SinkingBlock> DEEP_SAND = sinking("deep_sand", SAND, 12, 0);
+    public static final DeferredBlock<SinkingSlabBlock> SOFT_SAND_SLAB = sinkingSlab("soft_sand_slab", SAND, 8, 8);
+    public static final DeferredBlock<SinkingSlabBlock> DEEP_SAND_SLAB = sinkingSlab("deep_sand_slab", SAND, 12, 0);
 
     public static final DeferredItem<BlockItem> GRASS_SLAB_ITEM = ITEMS.registerSimpleBlockItem(GRASS_SLAB);
     public static final DeferredItem<BlockItem> DIRT_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DIRT_SLAB);
@@ -40,8 +49,16 @@ public final class RoadGround {
     public static final DeferredItem<BlockItem> DEEP_MUD_ITEM = ITEMS.registerSimpleBlockItem(DEEP_MUD);
     public static final DeferredItem<BlockItem> SOFT_MUD_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_MUD_SLAB);
     public static final DeferredItem<BlockItem> DEEP_MUD_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DEEP_MUD_SLAB);
+    public static final DeferredItem<BlockItem> SOFT_SAND_ITEM = ITEMS.registerSimpleBlockItem(SOFT_SAND);
+    public static final DeferredItem<BlockItem> DEEP_SAND_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SAND);
+    public static final DeferredItem<BlockItem> SOFT_SAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_SAND_SLAB);
+    public static final DeferredItem<BlockItem> DEEP_SAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SAND_SLAB);
 
     private static final double HALF = 0.5;
+
+    /** What a kind of sinking ground is made of. */
+    private record Material(RutProfile rutProfile, MapColor mapColor, SoundType sound) {
+    }
 
     private RoadGround() {
     }
@@ -51,48 +68,62 @@ public final class RoadGround {
         ITEMS.register(modEventBus);
     }
 
-    /** Whether trucks sink into it; not Minecraft's own mud. */
-    public static boolean isMud(BlockState state) {
-        return state.getBlock() instanceof TruckMudGround;
+    /** Whether trucks sink into it; not Minecraft's own mud and sand. */
+    public static boolean isSinking(BlockState state) {
+        return state.getBlock() instanceof SinkingGround;
     }
 
-    /** Whether this is one slab of mud, in the given half of its block. */
-    public static boolean isMudSlab(BlockState state, SlabType half) {
-        return state.getBlock() instanceof TruckMudSlabBlock && state.getValue(SlabBlock.TYPE) == half;
+    /** Whether this is one slab to sink into, in the given half of its block. */
+    public static boolean isSinkingSlab(BlockState state, SlabType half) {
+        return state.getBlock() instanceof SinkingSlabBlock && state.getValue(SlabBlock.TYPE) == half;
     }
 
-    public static boolean isUnderBottomlessMud(BlockGetter level, BlockPos position) {
-        return level.getBlockState(position.above()).getBlock() instanceof TruckMudGround above && above.isBottomless();
+    public static boolean isUnderBottomless(BlockGetter level, BlockPos position) {
+        return level.getBlockState(position.above()).getBlock() instanceof SinkingGround above && above.isBottomless();
     }
 
     /**
-     * How far a truck sinks into the mud whose top is at a height, in blocks; 0 when there is no mud with its top there,
+     * How far a truck sinks into the mud or sand whose top is at a height, in blocks; 0 when there is none with its top there,
      * or when other ground lies on it.
      *
      * @param halfY the height in half blocks
      */
     public static double sinkDepth(BlockGetter level, int blockX, int halfY, int blockZ) {
-        BlockPos position = new BlockPos(blockX, Math.floorDiv(halfY - 1, 2), blockZ);
+        BlockPos position = blockBelow(blockX, halfY, blockZ);
         BlockState state = level.getBlockState(position);
         boolean isHalfway = Math.floorMod(halfY, 2) == 1;
 
-        if (!(state.getBlock() instanceof TruckMudGround mud) || isMudSlab(state, SlabType.BOTTOM) != isHalfway) {
+        if (!(state.getBlock() instanceof SinkingGround mud) || isSinkingSlab(state, SlabType.BOTTOM) != isHalfway) {
             return 0;
         }
 
         if (isHalfway) {
             // no deeper than the slab on firm ground
-            return isMud(level.getBlockState(position.below())) ? mud.sinkDepth() : Math.min(mud.sinkDepth(), HALF);
+            return isSinking(level.getBlockState(position.below())) ? mud.sinkDepth() : Math.min(mud.sinkDepth(), HALF);
         }
 
         if (isCovered(level, position.above())) {
             return 0;
         }
 
-        return isMudSlab(state, SlabType.TOP) ? Math.min(mud.sinkDepth(), HALF) : mud.sinkDepth();
+        return isSinkingSlab(state, SlabType.TOP) ? Math.min(mud.sinkDepth(), HALF) : mud.sinkDepth();
     }
 
-    /** Whether the block above mud lies on it as ground; a flat road does not, a steep one brings its own earth. */
+    /** The shape of the tracks in the ground whose top is at a height, in half blocks. */
+    public static RutProfile rutProfile(BlockGetter level, int blockX, int halfY, int blockZ) {
+        return rutProfile(level.getBlockState(blockBelow(blockX, halfY, blockZ)));
+    }
+
+    public static RutProfile rutProfile(BlockState state) {
+        return state.getBlock() instanceof SinkingGround ground ? ground.rutProfile() : RutProfile.MUD;
+    }
+
+    /** The block that has its top, or the top of its lower half, at a height in half blocks. */
+    public static BlockPos blockBelow(int blockX, int halfY, int blockZ) {
+        return new BlockPos(blockX, Math.floorDiv(halfY - 1, 2), blockZ);
+    }
+
+    /** Whether the block above mud or sand lies on it as ground; a flat road does not, a steep one brings its own earth. */
     private static boolean isCovered(BlockGetter level, BlockPos above) {
         BlockState state = level.getBlockState(above);
 
@@ -110,27 +141,28 @@ public final class RoadGround {
             .sound(sound)));
     }
 
-    private static DeferredBlock<TruckMudSlabBlock> mudSlab(String name, MapColor mapColor, int sinkPixels,
+    private static DeferredBlock<SinkingSlabBlock> sinkingSlab(String name, Material material, int sinkPixels,
         int collisionPixels) {
-        return BLOCKS.register(name, () -> new TruckMudSlabBlock(mudProperties(mapColor)
+        return BLOCKS.register(name, () -> new SinkingSlabBlock(sinkingProperties(material)
             .isRedstoneConductor((state, level, position) -> state.getValue(SlabBlock.TYPE) == SlabType.DOUBLE),
+            material.rutProfile, sinkPixels, collisionPixels));
+    }
+
+    private static DeferredBlock<SinkingBlock> sinking(String name, Material material, int sinkPixels,
+        int collisionPixels) {
+        return BLOCKS.register(name, () -> new SinkingBlock(
+            sinkingProperties(material).isRedstoneConductor((state, level, position) -> true), material.rutProfile,
             sinkPixels, collisionPixels));
     }
 
-    private static DeferredBlock<TruckMudBlock> mud(String name, MapColor mapColor, int sinkPixels,
-        int collisionPixels) {
-        return BLOCKS.register(name, () -> new TruckMudBlock(
-            mudProperties(mapColor).isRedstoneConductor((state, level, position) -> true), sinkPixels, collisionPixels));
-    }
-
-    // dynamic: what you stand on in the mud depends on the block above it; such a block only keeps water out when it is
-    // forced to be solid
-    private static BlockBehaviour.Properties mudProperties(MapColor mapColor) {
+    // dynamic: what you stand on in it depends on the block above; such a block only keeps water out when it is forced
+    // to be solid
+    private static BlockBehaviour.Properties sinkingProperties(Material material) {
         return BlockBehaviour.Properties.of()
-            .mapColor(mapColor)
+            .mapColor(material.mapColor)
             .strength(0.5F)
             .dynamicShape()
             .forceSolidOn()
-            .sound(SoundType.MUD);
+            .sound(material.sound);
     }
 }

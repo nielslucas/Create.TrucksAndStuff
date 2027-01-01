@@ -9,6 +9,7 @@ import net.forshen.createtrucksandstuff.ground.MudDepth;
 import net.forshen.createtrucksandstuff.ground.MudSurface;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.ground.RutGrooves;
+import net.forshen.createtrucksandstuff.ground.RutProfile;
 import net.forshen.createtrucksandstuff.track.RoadTrackBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -39,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * Mud with the grooves of the road over it. Worked out when the chunk is drawn, from the road blocks close by and the
+ * Mud or sand with the grooves of the road over it. Worked out when the chunk is drawn, from the road blocks close by and the
  * bends in {@link BendGrooves}.
  */
 public final class MudModel extends BakedModelWrapper<BakedModel> {
@@ -48,7 +49,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     private static final ModelProperty<Grooved> GROOVED = new ModelProperty<>();
     private static final FaceBakery BAKERY = new FaceBakery();
     private static final int SIZE = 16;
-    /** From this deep on, in pixels, water stands in the mud; the sides of a groove look like the mud itself. */
+    /** From this deep on, in pixels, the bottom is wet mud or the darker sand from below; the sides of a groove look like the mud itself. */
     private static final int WET_DEPTH = 2;
     /** In pixels. Faces of different sizes meet along their edges, which lets the sky shine through in tiny dots. */
     private static final float OVERLAP = 0.02F;
@@ -76,10 +77,10 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             return original;
         }
 
-        boolean isLowSlab = RoadGround.isMudSlab(state, SlabType.BOTTOM);
+        boolean isLowSlab = RoadGround.isSinkingSlab(state, SlabType.BOTTOM);
         int light = light(level, isLowSlab ? position : position.above());
 
-        return original.derive().with(GROOVED, bake(surface, light, topPixels(state))).build();
+        return original.derive().with(GROOVED, bake(surface, light, state)).build();
     }
 
     @Override
@@ -113,26 +114,35 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
     /** The height of the top of the mud in its block. */
     private static int topPixels(BlockState state) {
-        return RoadGround.isMudSlab(state, SlabType.BOTTOM) ? SIZE / 2 : SIZE;
+        return RoadGround.isSinkingSlab(state, SlabType.BOTTOM) ? SIZE / 2 : SIZE;
     }
 
     private static MudSurface surface(BlockAndTintGetter level, BlockPos position, BlockState state) {
-        int bottom = RoadGround.isMudSlab(state, SlabType.TOP) ? SIZE / 2 : 0;
+        int bottom = RoadGround.isSinkingSlab(state, SlabType.TOP) ? SIZE / 2 : 0;
         MudSurface surface = new MudSurface(bottom, topPixels(state));
         boolean[][] isMud = new boolean[5][5];
         boolean[][] isFirm = new boolean[5][5];
+        RutProfile[][] ruts = new RutProfile[5][5];
 
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 BlockState beside = level.getBlockState(position.offset(x, 0, z));
 
-                isMud[x + 2][z + 2] = RoadGround.isMud(beside);
-                isFirm[x + 2][z + 2] = !RoadGround.isMud(beside) && beside.canOcclude();
+                ruts[x + 2][z + 2] = RoadGround.rutProfile(beside);
+                isMud[x + 2][z + 2] = RoadGround.isSinking(beside);
+                isFirm[x + 2][z + 2] = !RoadGround.isSinking(beside) && beside.canOcclude();
             }
         }
 
         int startX = position.getX() * SIZE;
         int startZ = position.getZ() * SIZE;
+        RutGrooves.Profiles profiles = (blockX, blockZ) -> {
+            int x = blockX - position.getX() + 2;
+            int z = blockZ - position.getZ() + 2;
+            boolean isNear = x >= 0 && x < 5 && z >= 0 && z < 5;
+
+            return isNear ? ruts[x][z] : RutProfile.MUD;
+        };
         RutGrooves.Pixels pixels = (pixelX, pixelZ, depth) -> {
             int x = pixelX - startX;
             int z = pixelZ - startZ;
@@ -145,8 +155,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             }
         };
 
-        if (!RoadGround.isMudSlab(state, SlabType.BOTTOM)) {
-            cutUnderRoadBlocks(level, position, pixels);
+        if (!RoadGround.isSinkingSlab(state, SlabType.BOTTOM)) {
+            cutUnderRoadBlocks(level, position, profiles, pixels);
         }
 
         BendGrooves.cut(position, pixels);
@@ -158,7 +168,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
         return surface;
     }
 
-    private static void cutUnderRoadBlocks(BlockAndTintGetter level, BlockPos position, RutGrooves.Pixels pixels) {
+    private static void cutUnderRoadBlocks(BlockAndTintGetter level, BlockPos position,
+        RutGrooves.Profiles profiles, RutGrooves.Pixels pixels) {
         MudDepth.Ground ground = (x, halfY, z) -> RoadGround.sinkDepth(level, x, halfY, z);
 
         for (BlockPos road : BlockPos.betweenClosed(position.offset(-ROAD_REACH, 1, -ROAD_REACH),
@@ -173,7 +184,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
                 // a slope lies on its own earth, and a road without a shape has no axis
                 if (axis.y == 0 && axis.lengthSqr() > 0) {
                     RutGrooves.straight(road.getX() + 0.5, road.getY(), road.getZ() + 0.5, axis.x, axis.z, ground,
-                        pixels);
+                        profiles, pixels);
                 }
             }
         }
@@ -211,7 +222,9 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             level.getBrightness(LightLayer.SKY, position));
     }
 
-    private Grooved bake(MudSurface surface, int light, int top) {
+    private Grooved bake(MudSurface surface, int light, BlockState state) {
+        int top = topPixels(state);
+        boolean hasShadedSteps = RoadGround.rutProfile(state).hasShadedSteps;
         TextureAtlasSprite mud = originalModel.getParticleIcon(ModelData.EMPTY);
         TextureAtlasSprite bottom = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(bottomTexture);
         Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
@@ -221,8 +234,10 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             Direction side = direction(face.side());
 
             if (face.isInside()) {
-                boolean isWet = side == Direction.UP && top - face.toY() >= WET_DEPTH;
-                BakedQuad quad = bake(face, side, isWet ? bottom : mud);
+                // the sides of smooth steps go with the bottom they come from
+                boolean isLikeBottom = side == Direction.UP || !hasShadedSteps;
+                boolean isFromBelow = isLikeBottom && top - face.fromY() >= WET_DEPTH;
+                BakedQuad quad = bake(face, side, isFromBelow ? bottom : mud, hasShadedSteps);
 
                 for (int corner = 0; corner < 4; corner++) {
                     quad.getVertices()[corner * VERTEX_SIZE + LIGHT_OFFSET] = light;
@@ -231,16 +246,17 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
                 inside.add(quad);
             } else if (side == Direction.UP && top < SIZE) {
                 // a block above does not hide the top of a low slab
-                inside.add(bake(face, side, mud));
+                inside.add(bake(face, side, mud, true));
             } else {
-                sides.computeIfAbsent(side, key -> new ArrayList<>()).add(bake(face, side, mud));
+                sides.computeIfAbsent(side, key -> new ArrayList<>()).add(bake(face, side, mud, true));
             }
         }
 
         return new Grooved(sides, inside);
     }
 
-    private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite) {
+    private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite,
+        boolean isShaded) {
         BlockFaceUV texture = new BlockFaceUV(texturePlace(face), 0);
         // only within its own plane
         Vector3f overlap = new Vector3f(side.getStepX() == 0 ? OVERLAP : 0, side.getStepY() == 0 ? OVERLAP : 0,
@@ -248,7 +264,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
         return BAKERY.bakeQuad(new Vector3f(face.fromX(), face.fromY(), face.fromZ()).sub(overlap),
             new Vector3f(face.toX(), face.toY(), face.toZ()).add(overlap), new BlockElementFace(null, -1, "", texture), sprite, side,
-            BlockModelRotation.X0_Y0, null, true);
+            BlockModelRotation.X0_Y0, null, isShaded);
     }
 
     /** The part of the texture that lies there on a whole block. */

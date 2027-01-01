@@ -1,0 +1,118 @@
+# Soft Sand and Deep Sand: vanilla sand's noise, loose, with small hollows (w, v) and their lit rims (l, m) over it.
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+image block/soft_sand.png
+base vanilla:block/sand
+gradient c9b283 dacb9b e8deb6
+palette
+  w c6ae80
+  v cfba8c
+  l ebe2bd
+  m e4d8ae
+end
+blend 0.8
+grid
+...vv.......m...
+..vwwv.....mll..
+.mlvv.......m...
+..mm.....v......
+........vwv.....
+.v......lvv..m..
+vwv......lm.mlm.
+lvv.............
+.lm....vv.......
+......vwwv......
+..m...mvvl....v.
+.mlm...mm....vwv
+..m..........lvv
+.....v........l.
+....vwv..m......
+....mlv.........
+end
+
+# a little darker, with more and bigger hollows
+image block/deep_sand.png
+base vanilla:block/sand
+gradient b0966a c6af80 d6c495
+palette
+  w ae9467
+  v b99f71
+  l d4c294
+  m cdb98a
+end
+blend 0.75
+grid
+..vvv.......m...
+.vwwvv.....ml...
+.vwwwv......m...
+..vvm....vv.....
+...m....vwwv....
+.......vvwwv...v
+v.......vvv...vw
+wv.......m.m..vw
+wv..m.......m..v
+v..ml...........
+....m..vvv......
+.......vwwv..m..
+.vv....vwwvm.lm.
+vwwv....vvm..m..
+vvvm.....m......
+..m.............
+end
+
+# the sand from below that a tyre brings up: darker, and run back into loose lumps
+image block/soft_sand_rut.png
+base vanilla:block/sand
+gradient b39a6a c4ae7e d3c196
+palette
+  w aa9062
+  v b79f70
+  l d8c89e
+end
+blend 0.85
+grid
+..vv....l.......
+.vwwv..ll...vv..
+..vv........vwv.
+....v...v....v..
+.l.....vwv......
+ll....vwwv...l..
+.......vv...ll..
+...v........l...
+..vwv...........
+.vwwv.....vv....
+..vv.....vwwv..l
+..........vv...l
+.l...l..........
+....ll....l.....
+vv.......ll..v..
+wv..........vwv.
+end
+
+image block/deep_sand_rut.png
+base vanilla:block/sand
+gradient 99814f ac9566 bfaa7c
+palette
+  w 92794d
+  v 9f875a
+  l c2ae80
+end
+blend 0.85
+grid
+......v....ll...
+..l..vwv....l...
+.ll..vwwv.......
+......vv....v...
+...........vwv..
+v...l.......vwwv
+wv..ll.......vvw
+vv............vv
+......vv........
+.....vwwv..l....
+.l....vvv..ll...
+ll..............
+...v.........v..
+..vwv...l...vwv.
+...vv...ll...v..
+....v...........
+end

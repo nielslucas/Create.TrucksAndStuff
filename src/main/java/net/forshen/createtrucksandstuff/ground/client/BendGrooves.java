@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.forshen.createtrucksandstuff.ground.MudDepth;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.ground.RutGrooves;
+import net.forshen.createtrucksandstuff.ground.RutProfile;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 import net.forshen.createtrucksandstuff.track.slope.SteppedBezier;
 import net.forshen.createtrucksandstuff.track.slope.SteppedSlope;
@@ -42,12 +43,16 @@ public final class BendGrooves {
     private record Place(int x, int halfY, int z) {
     }
 
+    /** What the ground at a place does with a road. */
+    private record Footing(double sinkDepth, RutProfile rutProfile) {
+    }
+
     /** What a bend was worked out from, and the mud blocks it cuts. */
-    private record Bend(BezierConnection connection, Vec3 start, Vec3 end, Map<Place, Double> ground,
+    private record Bend(BezierConnection connection, Vec3 start, Vec3 end, Map<Place, Footing> ground,
         Set<BlockPos> blocks) {
         boolean isCurrent(BezierConnection other, Level level) {
             return connection == other && start == other.starts.getFirst() && end == other.starts.getSecond()
-                && ground.entrySet().stream().allMatch(entry -> sinkDepth(level, entry.getKey()) == entry.getValue());
+                && ground.entrySet().stream().allMatch(entry -> footing(level, entry.getKey()).equals(entry.getValue()));
         }
     }
 
@@ -141,10 +146,10 @@ public final class BendGrooves {
     }
 
     private static Bend press(BendKey key, BezierConnection connection, Level level) {
-        Map<Place, Double> ground = new HashMap<>();
+        Map<Place, Footing> ground = new HashMap<>();
         Map<BlockPos, byte[]> cut = new HashMap<>();
         MudDepth.Ground sinkDepth = (x, halfY, z) -> ground.computeIfAbsent(new Place(x, halfY, z),
-            place -> sinkDepth(level, place));
+            place -> footing(level, place)).sinkDepth;
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         // twice as close as the mesh: the outer rut is longer than the middle of the road
         int samples = RoadSlopes.sampleCount(connection) * 2;
@@ -153,7 +158,14 @@ public final class BendGrooves {
             double t = (index + 0.5) / samples;
             double roadY = connection.getPosition(t).y;
 
-            press(connection, t, sinkDepth, (pixelX, pixelZ, depth) -> {
+            RutGrooves.Profiles profiles = (blockX, blockZ) -> {
+                OptionalInt halfY = groundHeight(slope, blockX, roadY, blockZ, sinkDepth);
+
+                return halfY.isEmpty() ? RutProfile.MUD
+                    : ground.get(new Place(blockX, halfY.getAsInt(), blockZ)).rutProfile;
+            };
+
+            press(connection, t, sinkDepth, profiles, (pixelX, pixelZ, depth) -> {
                 int blockX = Math.floorDiv(pixelX, SIZE);
                 int blockZ = Math.floorDiv(pixelZ, SIZE);
                 OptionalInt halfY = groundHeight(slope, blockX, roadY, blockZ, sinkDepth);
@@ -162,7 +174,7 @@ public final class BendGrooves {
                     return;
                 }
 
-                BlockPos block = new BlockPos(blockX, Math.floorDiv(halfY.getAsInt() - 1, 2), blockZ);
+                BlockPos block = RoadGround.blockBelow(blockX, halfY.getAsInt(), blockZ);
                 byte[] depths = cut.computeIfAbsent(block, missing -> new byte[SIZE * SIZE]);
                 int pixel = Math.floorMod(pixelX, SIZE) * SIZE + Math.floorMod(pixelZ, SIZE);
 
@@ -204,15 +216,16 @@ public final class BendGrooves {
         return OptionalInt.empty();
     }
 
-    private static void press(BezierConnection connection, double t, MudDepth.Ground ground, RutGrooves.Pixels pixels) {
+    private static void press(BezierConnection connection, double t, MudDepth.Ground ground,
+        RutGrooves.Profiles profiles, RutGrooves.Pixels pixels) {
         Vec3 middle = connection.getPosition(t);
         Vec3 derivative = RoadSlopes.smoothDerivative(connection, t);
         Vec3 forward = new Vec3(derivative.x, 0, derivative.z).normalize();
         Vec3 side = RoadSlopes.railSide(connection, t);
         double depth = RutGrooves.depth(middle.x, middle.y, middle.z, forward.x, forward.z, ground);
 
-        RutGrooves.across(middle.x + side.x, middle.z + side.z, forward.x, forward.z, depth, pixels);
-        RutGrooves.across(middle.x - side.x, middle.z - side.z, forward.x, forward.z, depth, pixels);
+        RutGrooves.across(middle.x + side.x, middle.z + side.z, forward.x, forward.z, depth, profiles, pixels);
+        RutGrooves.across(middle.x - side.x, middle.z - side.z, forward.x, forward.z, depth, profiles, pixels);
     }
 
     private static void erase(BendKey key, @Nullable Bend bend) {
@@ -238,7 +251,8 @@ public final class BendGrooves {
         }
     }
 
-    private static double sinkDepth(Level level, Place place) {
-        return RoadGround.sinkDepth(level, place.x, place.halfY, place.z);
+    private static Footing footing(Level level, Place place) {
+        return new Footing(RoadGround.sinkDepth(level, place.x, place.halfY, place.z),
+            RoadGround.rutProfile(level, place.x, place.halfY, place.z));
     }
 }
