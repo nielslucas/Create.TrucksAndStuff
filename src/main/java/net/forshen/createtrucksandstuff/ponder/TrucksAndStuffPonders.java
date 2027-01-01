@@ -33,7 +33,7 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(Welders.WELDER_ITEM.getId(), Welders.WELDING_TABLE_ITEM.getId())
             .addStoryBoard("welder/welding", WelderScenes::welding, AllCreatePonderTags.KINETIC_APPLIANCES);
 
-        helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId(), RoadTracks.MUD_WHEEL_RUTS_ITEM.getId())
+        helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
             .addStoryBoard("road/laying", RoadScenes::laying)
             .addStoryBoard("road/slope", RoadScenes::slope);
 

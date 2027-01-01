@@ -19,8 +19,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class MudRutsModelTest {
     private static final Path TRACKS = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/track");
     private static final Path MUD = TRACKS.resolve("mud_wheel_ruts");
-    private static final Path DIRT = TRACKS.resolve("dirt_wheel_ruts");
-    private static final Path DATA = Path.of("src/main/resources/data");
+    private static final Path BLOCKSTATE =
+        Path.of("src/main/resources/assets/create_trucksandstuff/blockstates/dirt_wheel_ruts.json");
     private static final double EDGE_HEIGHT = 1.5 / 16;
     private static final double INNER_SIDE = 9.95 / 16;
     private static final double OUTER_SIDE = 25.95 / 16;
@@ -28,7 +28,7 @@ class MudRutsModelTest {
 
     /** GridClip drops upright faces, so an upright side would be missing in bends. */
     @ParameterizedTest
-    @ValueSource(strings = {"z_ortho", "x_ortho", "diag", "diag_2", "segment_left", "segment_right", "ascending_ruts"})
+    @ValueSource(strings = {"z_ortho", "x_ortho", "diag", "diag_2", "segment_left", "segment_right"})
     void everyFaceLooksUp(String model) throws IOException {
         List<double[][]> faces = faces(model);
 
@@ -62,30 +62,24 @@ class MudRutsModelTest {
         assertEquals(OUTER_SIDE, distances.stream().max(Double::compare).orElseThrow(), TOLERANCE);
     }
 
-    @Test
-    void hasEveryShapeInItsOwnTexture() throws IOException {
-        try (Stream<Path> files = Files.list(DIRT)) {
-            for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
-                if (file.getFileName().toString().startsWith("ascending_fill")) {
-                    continue;
-                }
+    /** The block model holds both; the game shows the one that fits the ground (RutFaces). */
+    @ParameterizedTest
+    @ValueSource(strings = {"z_ortho", "x_ortho", "diag", "diag_2", "cross_ortho", "cross_diag", "cross_d1_xo",
+        "cross_d1_zo", "cross_d2_xo", "cross_d2_zo"})
+    void roadBlockHoldsDirtAndMud(String shape) throws IOException {
+        String blockstate = Files.readString(BLOCKSTATE);
+        String model = Files.readString(TRACKS.resolve("dirt_or_mud_wheel_ruts/" + shape + ".json"));
 
-                String model = Files.readString(MUD.resolve(file.getFileName()));
-
-                assertTrue(model.contains("create_trucksandstuff:block/mud_wheel_ruts"), file + " without mud");
-                assertFalse(model.contains("block/dirt_wheel_ruts"), file + " with the dirt texture");
-            }
-        }
+        assertTrue(blockstate.contains("block/track/dirt_or_mud_wheel_ruts/" + shape + "\""), shape);
+        assertFalse(blockstate.contains("block/track/dirt_wheel_ruts/" + shape + "\""), shape);
+        assertTrue(model.contains("create_trucksandstuff:block/track/dirt_wheel_ruts/" + shape + "\""));
+        assertTrue(model.contains("create_trucksandstuff:block/track/mud_wheel_ruts/" + shape + "\""));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"create/tags/block/tracks", "create/tags/item/tracks", "create/tags/block/girdable_tracks",
-        "c/tags/block/relocation_not_supported", "minecraft/tags/block/mineable/shovel"})
-    void isInEveryTagOfTheDirtRuts(String tag) throws IOException {
-        String json = Files.readString(DATA.resolve(tag + ".json"));
-
-        assertTrue(json.contains("\"create_trucksandstuff:dirt_wheel_ruts\""));
-        assertTrue(json.contains("\"create_trucksandstuff:mud_wheel_ruts\""));
+    /** One road item for both: the ground decides. */
+    @Test
+    void mudRutsAreNoBlockOfTheirOwn() {
+        assertFalse(Files.exists(BLOCKSTATE.resolveSibling("mud_wheel_ruts.json")));
     }
 
     /** The corners of every face of an OBJ model, in blocks. */

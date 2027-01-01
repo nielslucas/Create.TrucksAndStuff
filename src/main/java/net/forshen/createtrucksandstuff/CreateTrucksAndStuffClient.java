@@ -5,7 +5,6 @@ import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
-import com.simibubi.create.content.trains.track.TrackModel;
 import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
@@ -41,6 +40,8 @@ import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.track.WheelRutsModel;
+import net.forshen.createtrucksandstuff.track.mesh.MudRutPartials;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
@@ -74,16 +75,16 @@ public final class CreateTrucksAndStuffClient {
         Looks.of("steel_block", CreateTrucksAndStuffClient::connectedSprite);
 
     public CreateTrucksAndStuffClient(IEventBus modEventBus) {
-        // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes
-        for (String ruts : List.of("dirt_wheel_ruts", "mud_wheel_ruts")) {
-            CreateClient.MODEL_SWAPPER.getCustomBlockModels()
-                .register(modResource(ruts), TrackModel::new);
-        }
+        // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes. This one also turns
+        // the ruts on mud into mud
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(modResource("dirt_wheel_ruts"), WheelRutsModel::new);
 
         for (boolean industrial : List.of(false, true)) {
             registerConnectedModels(industrial);
         }
 
+        MudRutPartials.init();
         TruckBogeyPartials.init();
         TruckFramePartials.init();
         TruckDepotPartials.init();
@@ -176,8 +177,7 @@ public final class CreateTrucksAndStuffClient {
     }
 
     private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerBlock(new TrackBlock.RenderProperties(), RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(),
-            RoadTracks.MUD_WHEEL_RUTS_BLOCK.get());
+        event.registerBlock(new TrackBlock.RenderProperties(), RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get());
     }
 
     private static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
@@ -191,7 +191,7 @@ public final class CreateTrucksAndStuffClient {
             }
 
             return BiomeColors.getAverageGrassColor(level, position);
-        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadTracks.MUD_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get());
+        }, RoadTracks.DIRT_WHEEL_RUTS_BLOCK.get(), RoadGround.GRASS_SLAB.get());
     }
 
     private static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {

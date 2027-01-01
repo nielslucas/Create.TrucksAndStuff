@@ -1,9 +1,8 @@
 package net.forshen.createtrucksandstuff.mixin;
 
 import com.simibubi.create.content.trains.track.BezierConnection;
-import java.util.List;
 import net.createmod.catnip.math.VecHelper;
-import net.forshen.createtrucksandstuff.track.mesh.MeshQuad;
+import net.forshen.createtrucksandstuff.track.mesh.BendMesh;
 import net.forshen.createtrucksandstuff.track.slope.BuiltFrom;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 import net.forshen.createtrucksandstuff.track.slope.SteppedBezier;
@@ -32,7 +31,7 @@ public abstract class BezierConnectionMixin implements SteppedBezier {
 
     /** Filled by the client's {@code RoadBendMeshes}; nothing else touches it, so no client class is named here. */
     @Unique
-    private volatile BuiltFrom<List<MeshQuad>> createTrucksAndStuff$bendMesh;
+    private volatile BuiltFrom<BendMesh> createTrucksAndStuff$bendMesh;
 
     /** Filled by the client's {@code RoadBendModels} with a client type; held as an Object so none is named here. */
     @Unique
@@ -49,12 +48,12 @@ public abstract class BezierConnectionMixin implements SteppedBezier {
     }
 
     @Override
-    public @Nullable BuiltFrom<List<MeshQuad>> createTrucksAndStuff$bendMesh() {
+    public @Nullable BuiltFrom<BendMesh> createTrucksAndStuff$bendMesh() {
         return createTrucksAndStuff$bendMesh;
     }
 
     @Override
-    public void createTrucksAndStuff$bendMesh(BuiltFrom<List<MeshQuad>> mesh) {
+    public void createTrucksAndStuff$bendMesh(BuiltFrom<BendMesh> mesh) {
         createTrucksAndStuff$bendMesh = mesh;
     }
 

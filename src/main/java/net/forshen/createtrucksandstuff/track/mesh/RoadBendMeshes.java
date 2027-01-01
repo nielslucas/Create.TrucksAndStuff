@@ -6,6 +6,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.track.slope.BlockPath;
 import net.forshen.createtrucksandstuff.track.slope.BuiltFrom;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
@@ -14,6 +15,7 @@ import net.forshen.createtrucksandstuff.track.slope.SteppedSlope;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
@@ -27,11 +29,27 @@ public final class RoadBendMeshes {
 
     private RoadBendMeshes() {}
 
+    /** The quads of {@code connection} on the ground it lies on now: the same list as long as nothing changed. */
+    public static List<MeshQuad> of(BezierConnection connection, Level level) {
+        return mesh(connection).on(ground(level));
+    }
+
+    /** Whether the ground under {@code connection} changed since its quads were last asked for. */
+    public static boolean isOutdated(BezierConnection connection, Level level) {
+        BuiltFrom<BendMesh> cached = ((SteppedBezier) connection).createTrucksAndStuff$bendMesh();
+
+        return cached != null && cached.value.isOutdated(ground(level));
+    }
+
+    private static BendMesh.Ground ground(Level level) {
+        return (x, y, z) -> RoadGround.isMud(level.getBlockState(new BlockPos(x, y, z)));
+    }
+
     /**
      * The mesh of {@code connection}, built now when there is none yet or one of the things it is built from changed.
      * Only for road track: this does not check {@code isRoad}.
      */
-    public static List<MeshQuad> of(BezierConnection connection) {
+    private static BendMesh mesh(BezierConnection connection) {
         SteppedBezier bezier = (SteppedBezier) connection;
         TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         // a model reload bakes new model objects, so a mesh built from the old ones is stale
@@ -45,23 +63,26 @@ public final class RoadBendMeshes {
             connection.getMaterial(),
             models.leftSegment().get(),
             models.rightSegment().get(),
-            models.tie().get()
+            models.tie().get(),
+            MudRutPartials.MODELS.leftSegment().get(),
+            MudRutPartials.MODELS.rightSegment().get(),
+            MudRutPartials.MODELS.tie().get()
         };
-        BuiltFrom<List<MeshQuad>> cached = bezier.createTrucksAndStuff$bendMesh();
+        BuiltFrom<BendMesh> cached = bezier.createTrucksAndStuff$bendMesh();
 
         if (cached != null && cached.isBuiltFrom(sources)) {
             return cached.value;
         }
 
-        BuiltFrom<List<MeshQuad>> built = new BuiltFrom<>(build(connection), sources);
+        BendMesh mesh = new BendMesh(build(connection, models), build(connection, MudRutPartials.MODELS));
+        BuiltFrom<BendMesh> built = new BuiltFrom<>(mesh, sources);
 
         bezier.createTrucksAndStuff$bendMesh(built);
 
         return built.value;
     }
 
-    private static List<MeshQuad> build(BezierConnection connection) {
-        TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
+    private static List<MeshQuad> build(BezierConnection connection, TrackMaterial.TrackModelHolder models) {
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
         int samples = RoadSlopes.sampleCount(connection);

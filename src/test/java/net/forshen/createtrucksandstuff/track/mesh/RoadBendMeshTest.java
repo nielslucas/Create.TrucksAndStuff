@@ -56,6 +56,18 @@ class RoadBendMeshTest {
         return List.of(quad.a(), quad.b(), quad.c(), quad.d());
     }
 
+    /** The ground is looked up under this cell, so a curve a hair below its road must not read one block too low. */
+    @Test
+    void cellIsTheRoadBlockDespiteRounding() {
+        RailLine line = RailLine.of(new double[] {0.5, 0.5}, new double[] {0.1, 0.9});
+        List<MeshQuad> quads = RoadBendMesh.build(
+                List.of(new RoadBendMesh.Rut(line, List.of(strip(0)), distance -> 64 - 1e-9)),
+                CellHeights.smooth(),
+                RISER);
+
+        assertTrue(quads.stream().allMatch(quad -> quad.cellY() == 64));
+    }
+
     @Test
     void flatBendLiesAtCurveHeightPlusTheLift() {
         RailLine line = RailLine.of(new double[] {0.5, 0.5}, new double[] {0, 2});

@@ -36,7 +36,7 @@ public abstract class TrackRendererMixin {
         int light = 0;
         boolean hasLight = false;
 
-        for (MeshQuad quad : RoadBendMeshes.of(connection)) {
+        for (MeshQuad quad : RoadBendMeshes.of(connection, level)) {
             // neighbouring quads mostly share a block column, so the light is looked up again only when the cell changes
             boolean sameCell = cell.getX() == quad.cellX() && cell.getY() == quad.cellY() && cell.getZ() == quad.cellZ();
 

@@ -28,7 +28,6 @@ public final class TrucksAndStuffTab {
             .icon(() -> TruckSteeringWheels.TRUCK_STEERING_WHEEL.lightItem().toStack())
             .displayItems((parameters, output) -> {
                 output.accept(RoadTracks.DIRT_WHEEL_RUTS_ITEM.get());
-                output.accept(RoadTracks.MUD_WHEEL_RUTS_ITEM.get());
                 output.accept(RoadGround.GRASS_SLAB_ITEM.get());
                 output.accept(RoadGround.DIRT_SLAB_ITEM.get());
                 output.accept(RoadGround.GRAVEL_SLAB_ITEM.get());

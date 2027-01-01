@@ -12,6 +12,9 @@ public final class RoadBendMesh {
     /** A rut sits this far above the curve: the model's lift over the road, less the sink and the z-fighting offset. */
     private static final double LIFT = 3 / 16.0 - 2 / 16.0 - 1 / 256.0;
 
+    /** Keeps a curve that is rounded to a hair below its block in that block. */
+    private static final double ROUNDING = 1e-6;
+
     private RoadBendMesh() {}
 
     /** One rut: its rail line, the model laid along it and the smooth curve height at a distance along the line. */
@@ -57,7 +60,7 @@ public final class RoadBendMesh {
                     corner.x(), base + LIFT + corner.y(), corner.z(), corner.u(), corner.v(), corner.along()));
         }
 
-        fan(quads, top, piece.cellX(), (int) Math.floor(height), piece.cellZ());
+        fan(quads, top, piece.cellX(), (int) Math.floor(height + ROUNDING), piece.cellZ());
 
         if (heights.stepped()) {
             risers.add(quads, piece, top, height, rut);

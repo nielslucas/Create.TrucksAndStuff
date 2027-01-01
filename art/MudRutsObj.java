@@ -4,12 +4,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
 
 /**
- * Writes the models of the Wheel Mud Ruts: the flat Wheel Dirt Ruts with a raised edge of mud along both sides of each
- * rut. The straight and diagonal meshes are made from the dirt ones, so both kinds of road line up. Run from the
- * repository root:
+ * Writes the models of the Wheel Dirt Ruts on mud: the flat ruts with a raised edge of mud along both sides of each. The
+ * straight and diagonal meshes are made from the dirt ones, so both line up. It also writes the block models, which hold
+ * both; the game picks. A slope lies on its own earth and has no mud. Run from the repository root:
  *
  *   java art/MudRutsObj.java
  *
@@ -20,17 +19,16 @@ public final class MudRutsObj {
     private static final Path TRACKS = Path.of("src/main/resources/assets/create_trucksandstuff/models/block/track");
     private static final Path DIRT = TRACKS.resolve("dirt_wheel_ruts");
     private static final Path MUD = TRACKS.resolve("mud_wheel_ruts");
+    private static final Path BOTH = TRACKS.resolve("dirt_or_mud_wheel_ruts");
+    private static final List<String> STRAIGHT = List.of("z_ortho", "x_ortho", "diag", "diag_2");
+    private static final List<String> CROSSINGS =
+        List.of("cross_ortho", "cross_diag", "cross_d1_xo", "cross_d1_zo", "cross_d2_xo", "cross_d2_zo");
     private static final double PIXEL = 1 / 16d;
     /** Across a rut: the pixel, and how many pixels the mud is raised there. */
     private static final double[][] PROFILE = {{0, 0}, {2, 1.5}, {4, 0}, {12, 0}, {14, 1.5}, {16, 0}};
     /** Keeps the texture coordinates just inside the sprite, as the dirt meshes do. */
     private static final double TEXTURE_INSET = 0.000625;
     private static final double SEGMENT_Y = -0.7875 * PIXEL;
-    private static final double SLOPE_LIFT = 0.2 * PIXEL;
-    /** The earth under a slope is 3 blocks wide: 1.95 px of each rut would hang beside it. */
-    private static final double SLOPE_CUT = 1.95;
-    /** From the side of the block to the near side of the rut right of the middle, in pixels. */
-    private static final double RIGHT_RUT = 17.95;
 
     /** One corner of a rut seen from above: its place, and its texture coordinates. */
     private record Corner(double x, double y, double z, double across, double along) {
@@ -54,28 +52,23 @@ public final class MudRutsObj {
     public static void main(String[] arguments) throws IOException {
         Files.createDirectories(MUD);
 
-        for (String shape : List.of("z_ortho", "x_ortho", "diag", "diag_2")) {
-            writeMesh(shape, readRuts(DIRT.resolve(shape + ".obj")), 0, 16);
+        Files.createDirectories(BOTH);
+
+        for (String shape : STRAIGHT) {
+            writeMesh(shape, readRuts(DIRT.resolve(shape + ".obj")));
         }
 
-        List<Rut> segment = List.of(rut(-8, SEGMENT_Y, SEGMENT_Y));
-
-        writeMesh("segment_left", segment, 0, 16);
-        writeMesh("segment_right", segment, 0, 16);
-        Files.writeString(MUD.resolve("ascending_ruts.obj"), mesh(
-            strips(rut(-RIGHT_RUT, SLOPE_LIFT, 1 + SLOPE_LIFT), SLOPE_CUT, 16),
-            strips(rut(RIGHT_RUT, SLOPE_LIFT, 1 + SLOPE_LIFT), 0, 16 - SLOPE_CUT)));
+        writeMesh("segment_left", List.of(segment()));
+        writeMesh("segment_right", List.of(segment()));
         writeModels();
     }
 
-    /** A rut along z that starts at the given pixel, with its height at both ends. */
-    private static Rut rut(double fromPixel, double startY, double endY) {
-        double near = fromPixel * PIXEL;
-
-        return new Rut(new Corner(near, startY, 0, TEXTURE_INSET, TEXTURE_INSET),
-            new Corner(near, endY, 1, TEXTURE_INSET, 1 - TEXTURE_INSET),
-            new Corner(near + 1, endY, 1, 1 - TEXTURE_INSET, 1 - TEXTURE_INSET),
-            new Corner(near + 1, startY, 0, 1 - TEXTURE_INSET, TEXTURE_INSET));
+    /** One rut of a bend, along z around the rail. */
+    private static Rut segment() {
+        return new Rut(new Corner(-0.5, SEGMENT_Y, 0, TEXTURE_INSET, TEXTURE_INSET),
+            new Corner(-0.5, SEGMENT_Y, 1, TEXTURE_INSET, 1 - TEXTURE_INSET),
+            new Corner(0.5, SEGMENT_Y, 1, 1 - TEXTURE_INSET, 1 - TEXTURE_INSET),
+            new Corner(0.5, SEGMENT_Y, 0, 1 - TEXTURE_INSET, TEXTURE_INSET));
     }
 
     /** Reads a flat mesh of one face per rut, its corners in the order of {@link Rut}. */
@@ -106,17 +99,13 @@ public final class MudRutsObj {
         return ruts;
     }
 
-    /** The rut from one pixel across it to another, cut lengthwise where the profile bends. */
-    private static List<Rut> strips(Rut rut, double fromPixel, double toPixel) {
+    /** The rut, cut lengthwise where the profile bends. */
+    private static List<Rut> strips(Rut rut) {
         List<Rut> strips = new ArrayList<>();
 
         for (int index = 0; index + 1 < PROFILE.length; index++) {
-            double near = Math.max(PROFILE[index][0], fromPixel);
-            double far = Math.min(PROFILE[index + 1][0], toPixel);
-
-            if (near >= far) {
-                continue;
-            }
+            double[] near = PROFILE[index];
+            double[] far = PROFILE[index + 1];
 
             strips.add(new Rut(across(rut.nearStart, rut.farStart, near), across(rut.nearEnd, rut.farEnd, near),
                 across(rut.nearEnd, rut.farEnd, far), across(rut.nearStart, rut.farStart, far)));
@@ -125,36 +114,26 @@ public final class MudRutsObj {
         return strips;
     }
 
-    private static Corner across(Corner near, Corner far, double pixel) {
-        int index = 0;
-
-        while (pixel > PROFILE[index + 1][0]) {
-            index++;
-        }
-
-        double[] from = PROFILE[index];
-        double[] to = PROFILE[index + 1];
-        double raised = from[1] + (to[1] - from[1]) * (pixel - from[0]) / (to[0] - from[0]);
-
-        return near.towards(far, pixel / 16).raised(raised * PIXEL);
+    private static Corner across(Corner near, Corner far, double[] bend) {
+        return near.towards(far, bend[0] / 16).raised(bend[1] * PIXEL);
     }
 
-    private static void writeMesh(String shape, List<Rut> ruts, double fromPixel, double toPixel) throws IOException {
+    private static void writeMesh(String shape, List<Rut> ruts) throws IOException {
         List<Rut> strips = new ArrayList<>();
 
         for (Rut rut : ruts) {
-            strips.addAll(strips(rut, fromPixel, toPixel));
+            strips.addAll(strips(rut));
         }
 
-        Files.writeString(MUD.resolve(shape + ".obj"), mesh(strips, List.of()));
+        Files.writeString(MUD.resolve(shape + ".obj"), mesh(strips));
         Files.writeString(MUD.resolve(shape + ".json"), meshModel(shape));
     }
 
-    private static String mesh(List<Rut> first, List<Rut> second) {
+    private static String mesh(List<Rut> strips) {
         StringBuilder text = new StringBuilder("# Made by art/MudRutsObj.java.\nmtllib ruts.mtl\no ruts\n");
         int count = 0;
 
-        for (Rut strip : Stream.concat(first.stream(), second.stream()).toList()) {
+        for (Rut strip : strips) {
             List<Corner> corners = List.of(strip.nearStart, strip.nearEnd, strip.farEnd, strip.farStart);
             StringBuilder face = new StringBuilder("usemtl ruts\nf");
 
@@ -215,29 +194,39 @@ public final class MudRutsObj {
             """.formatted(shape);
     }
 
-    /** The slope lies on the same earth as the dirt one; the riser and the crossings are the dirt ones in mud. */
     private static void writeModels() throws IOException {
+        List<String> shapes = new ArrayList<>(STRAIGHT);
+
         Files.writeString(MUD.resolve("ruts.mtl"), "newmtl ruts\nmap_Kd #ruts\n");
-        Files.writeString(MUD.resolve("ascending_ruts.json"), meshModel("ascending_ruts"));
-        Files.writeString(MUD.resolve("ascending.json"), """
-            {
-              "loader": "neoforge:composite",
-              "render_type": "minecraft:cutout_mipped",
-              "textures": {
-                "particle": "create_trucksandstuff:block/mud_wheel_ruts"
-              },
-              "children": {
-                "fill": {"parent": "create_trucksandstuff:block/track/dirt_wheel_ruts/ascending_fill"},
-                "ruts": {"parent": "create_trucksandstuff:block/track/mud_wheel_ruts/ascending_ruts"}
-              }
-            }
-            """);
+        writeInMud("tie");
+        shapes.addAll(CROSSINGS);
 
-        for (String model : List.of("tie", "cross_ortho", "cross_diag", "cross_d1_xo", "cross_d1_zo", "cross_d2_xo",
-            "cross_d2_zo")) {
-            String dirt = Files.readString(DIRT.resolve(model + ".json"));
-
-            Files.writeString(MUD.resolve(model + ".json"), dirt.replace("dirt_wheel_ruts", "mud_wheel_ruts"));
+        for (String crossing : CROSSINGS) {
+            writeInMud(crossing);
         }
+
+        for (String shape : shapes) {
+            Files.writeString(BOTH.resolve(shape + ".json"), """
+                {
+                  "loader": "neoforge:composite",
+                  "ambientocclusion": false,
+                  "render_type": "minecraft:cutout_mipped",
+                  "textures": {
+                    "particle": "create_trucksandstuff:block/dirt_wheel_ruts"
+                  },
+                  "children": {
+                    "dirt": {"parent": "create_trucksandstuff:block/track/dirt_wheel_ruts/%1$s"},
+                    "mud": {"parent": "create_trucksandstuff:block/track/mud_wheel_ruts/%1$s"}
+                  }
+                }
+                """.formatted(shape));
+        }
+    }
+
+    /** The dirt model with the mud texture and meshes. */
+    private static void writeInMud(String model) throws IOException {
+        String dirt = Files.readString(DIRT.resolve(model + ".json"));
+
+        Files.writeString(MUD.resolve(model + ".json"), dirt.replace("dirt_wheel_ruts", "mud_wheel_ruts"));
     }
 }

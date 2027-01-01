@@ -15,6 +15,7 @@ import dev.engine_room.flywheel.lib.vertex.FullVertexView;
 import java.util.List;
 import net.forshen.createtrucksandstuff.track.slope.SteppedBezier;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.level.Level;
 
 /**
  * The Flywheel model of a road bend's mesh, kept on the connection next to the mesh so rebuilding a visual reuses it.
@@ -36,9 +37,9 @@ public final class RoadBendModels {
     private RoadBendModels() {}
 
     /** The model of {@code connection}, built from the current mesh only when the mesh is not the one it was made of. */
-    public static Model of(BezierConnection connection) {
+    public static Model of(BezierConnection connection, Level level) {
         SteppedBezier bezier = (SteppedBezier) connection;
-        List<MeshQuad> quads = RoadBendMeshes.of(connection);
+        List<MeshQuad> quads = RoadBendMeshes.of(connection, level);
 
         if (bezier.createTrucksAndStuff$bendModel() instanceof Built built && built.quads == quads) {
             return built.model;

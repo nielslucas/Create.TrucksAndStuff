@@ -39,6 +39,7 @@
     "StationScreenTextsMixin",
     "StationScreenTruckIconMixin",
     "StockKeeperMachineMixin",
+    "TrackBendGroundMixin",
     "TrackPonderScenesMixin",
     "TrackRendererMixin",
     "TrackVisualMixin",

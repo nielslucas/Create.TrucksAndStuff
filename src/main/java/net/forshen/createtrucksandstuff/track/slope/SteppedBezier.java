@@ -1,7 +1,6 @@
 package net.forshen.createtrucksandstuff.track.slope;
 
-import java.util.List;
-import net.forshen.createtrucksandstuff.track.mesh.MeshQuad;
+import net.forshen.createtrucksandstuff.track.mesh.BendMesh;
 import org.jetbrains.annotations.Nullable;
 
 /** Added to Create's {@code BezierConnection} by a mixin: the stepped profile of a road slope and the cached mesh. */
@@ -12,9 +11,9 @@ public interface SteppedBezier {
 
     /** The mesh last stored with {@link #createTrucksAndStuff$bendMesh(BuiltFrom)}; null until then. Plain storage only. */
     @Nullable
-    BuiltFrom<List<MeshQuad>> createTrucksAndStuff$bendMesh();
+    BuiltFrom<BendMesh> createTrucksAndStuff$bendMesh();
 
-    void createTrucksAndStuff$bendMesh(BuiltFrom<List<MeshQuad>> mesh);
+    void createTrucksAndStuff$bendMesh(BuiltFrom<BendMesh> mesh);
 
     /** The model last stored with {@link #createTrucksAndStuff$bendModel(Object)}; null until then. Plain storage only. */
     @Nullable

@@ -1,8 +1,6 @@
 {
   "block.create_trucksandstuff.dirt_slab": "Dirt Slab",
   "block.create_trucksandstuff.dirt_wheel_ruts": "Wheel Dirt Ruts",
-  "block.create_trucksandstuff.mud_wheel_ruts": "Wheel Mud Ruts",
-  "block.create_trucksandstuff.mud_wheel_ruts.tooltip.summary": "A _road_ for trucks: two wet _wheel ruts_ with raised edges of mud.",
   "block.create_trucksandstuff.grass_slab": "Grass Slab",
   "block.create_trucksandstuff.gravel_slab": "Gravel Slab",
   "block.create_trucksandstuff.soft_mud": "Soft Mud",

@@ -54,7 +54,7 @@ public abstract class TrackVisualMixin extends AbstractVisual {
                 continue;
             }
 
-            Model model = RoadBendModels.of(connection);
+            Model model = RoadBendModels.of(connection, level);
 
             if (model == EmptyModel.INSTANCE) {
                 continue;

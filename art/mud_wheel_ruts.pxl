@@ -1,4 +1,4 @@
-# Wheel Mud Ruts: rut strip, for the block and for the 3D item.
+# The Wheel Dirt Ruts on mud: rut strip.
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
 # Columns 0-3 and 12-15 are the raised edges: squeezed-up lighter mud, lightest on the ridge (columns 1-2 and 13-14).
