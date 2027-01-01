@@ -122,18 +122,6 @@ public final class RoadGround {
         return isSinkingSlab(state, SlabType.TOP) ? Math.min(mud.sinkDepth(), HALF) : mud.sinkDepth();
     }
 
-    /** Whether the ground has its top at a height, in half blocks, with nothing solid on it. */
-    public static boolean carriesRuts(BlockGetter level, int blockX, int halfY, int blockZ) {
-        BlockPos position = blockBelow(blockX, halfY, blockZ);
-        BlockState state = level.getBlockState(position);
-
-        if (Math.floorMod(halfY, 2) == 1) {
-            return state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
-        }
-
-        return state.isFaceSturdy(level, position, Direction.UP) && !isCovered(level, position.above());
-    }
-
     /** The shape of the tracks in the ground whose top is at a height, in half blocks. */
     public static RutProfile rutProfile(BlockGetter level, int blockX, int halfY, int blockZ) {
         return rutProfile(level.getBlockState(blockBelow(blockX, halfY, blockZ)));
@@ -148,7 +136,7 @@ public final class RoadGround {
         return new BlockPos(blockX, Math.floorDiv(halfY - 1, 2), blockZ);
     }
 
-    /** Whether the block above lies on it as ground; a flat road does not, a steep one brings its own earth. */
+    /** Whether the block above mud or sand lies on it as ground; a flat road does not, a steep one brings its own earth. */
     private static boolean isCovered(BlockGetter level, BlockPos above) {
         BlockState state = level.getBlockState(above);
 

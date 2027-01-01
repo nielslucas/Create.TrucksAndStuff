@@ -43,17 +43,7 @@ public final class RoadBendMeshes {
     }
 
     private static BendMesh.Ground ground(Level level) {
-        return new BendMesh.Ground() {
-            @Override
-            public boolean isMud(int x, int halfY, int z) {
-                return RoadGround.sinkDepth(level, x, halfY, z) > 0;
-            }
-
-            @Override
-            public boolean isOpen(int x, int halfY, int z) {
-                return !RoadGround.carriesRuts(level, x, halfY, z);
-            }
-        };
+        return (x, halfY, z) -> RoadGround.sinkDepth(level, x, halfY, z) > 0;
     }
 
     /**
@@ -83,8 +73,12 @@ public final class RoadBendMeshes {
             return cached;
         }
 
-        BuiltFrom<BendMesh> built = new BuiltFrom<>(new BendMesh(build(connection), buildFixedAxleRuts(connection),
-            connection.bePositions.getFirst().getY()), sources);
+        List<MeshQuad> quads = new ArrayList<>(build(connection));
+
+        quads.addAll(buildFixedAxleRuts(connection));
+
+        BuiltFrom<BendMesh> built =
+            new BuiltFrom<>(new BendMesh(quads, connection.bePositions.getFirst().getY()), sources);
 
         bezier.createTrucksAndStuff$bendMesh(built);
 
