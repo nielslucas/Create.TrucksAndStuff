@@ -68,7 +68,7 @@ class FittingPricesTest {
     @Test
     void everyExhaustPieceIsMadeFromAPipeOrAnotherPiece() throws IOException {
         for (String piece : EXHAUST_PIECES) {
-            assertMadeFromTheOthers("", piece, "{\"item\":\"create_trucksandstuff:steel_pipe\"},");
+            assertMadeFromTheOthers("", piece, "{\"item\":\"create_trucksandstuff:steel_fluid_pipe\"},");
             assertMadeFromTheOthers("industrial_", piece, "");
             assertMadeFromTheOthers("copper_", piece, "{\"item\":\"create:fluid_pipe\"},");
         }

@@ -8,6 +8,7 @@ import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.material.SteelItems;
 import net.forshen.createtrucksandstuff.part.TruckPartRegister;
+import net.forshen.createtrucksandstuff.pipe.SteelFluidPipes;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
@@ -37,7 +38,7 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.DEEP_MUD_SLAB_ITEM.get());
                 output.accept(SteelItems.STEEL_INGOT.get());
                 output.accept(SteelItems.STEEL_SHEET.get());
-                output.accept(SteelItems.STEEL_PIPE.get());
+                output.accept(SteelFluidPipes.PIPE_ITEM.get());
                 output.accept(Waterjets.WATERJET_ITEM.get());
                 output.accept(Waterjets.CUTTING_TABLE_ITEM.get());
                 output.accept(Welders.WELDER_ITEM.get());

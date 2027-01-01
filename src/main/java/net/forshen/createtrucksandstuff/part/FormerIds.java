@@ -26,6 +26,7 @@ public final class FormerIds {
         Map.entry("truck_glass_pane_connected", "steel_glass_pane_connected"),
         Map.entry("truck_glass_edge_pane", "steel_glass_edge_pane"),
         Map.entry("truck_glass_half_edge_pane", "steel_glass_half_edge_pane"),
+        Map.entry("steel_pipe", "steel_fluid_pipe"),
         Map.entry("truck_steel_deck", "steel_deck"),
         Map.entry("truck_steel_deck_with_cargo_pallet", "steel_deck_with_cargo_pallet"),
         Map.entry("truck_steel_deck_corner", "steel_deck_corner"),

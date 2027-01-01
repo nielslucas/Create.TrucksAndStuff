@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SIS"
+    "S",
+    "I",
+    "S"
   ],
   "key": {
     "I": {
@@ -13,7 +15,7 @@
     }
   },
   "result": {
-    "id": "create_trucksandstuff:steel_pipe",
+    "id": "create_trucksandstuff:steel_fluid_pipe",
     "count": 4
   }
 }

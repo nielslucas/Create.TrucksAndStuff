@@ -2,6 +2,10 @@ package net.forshen.createtrucksandstuff;
 
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.CreateClient;
+import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
+import com.simibubi.create.content.fluids.pipes.GlassPipeVisual;
+import com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
 import com.simibubi.create.content.trains.track.TrackBlock;
@@ -10,7 +14,6 @@ import com.simibubi.create.foundation.block.connected.CTModel;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
-import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
@@ -38,6 +41,8 @@ import net.forshen.createtrucksandstuff.ground.client.MudModel;
 import net.forshen.createtrucksandstuff.machine.client.MachineTableRenderer;
 import net.forshen.createtrucksandstuff.part.Looks;
 import net.forshen.createtrucksandstuff.part.TruckPart;
+import net.forshen.createtrucksandstuff.pipe.SteelFluidPipes;
+import net.forshen.createtrucksandstuff.pipe.client.SteelPipeModel;
 import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
@@ -89,6 +94,12 @@ public final class CreateTrucksAndStuffClient {
             registerConnectedModels(industrial);
         }
 
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(SteelFluidPipes.PIPE.getId(), SteelPipeModel::new);
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(SteelFluidPipes.GLASS_PIPE.getId(), SteelPipeModel::new);
+
+        SteelPipeModel.init();
         TruckBogeyPartials.init();
         TruckFramePartials.init();
         TruckDepotPartials.init();
@@ -114,20 +125,32 @@ public final class CreateTrucksAndStuffClient {
 
     // the Truck Grille Block looks like a Steel Block on every side but its front, and joins it there; a Steel Panel joins
     // on its outward face; connected stairs, slabs and beams join the ones beside them, and the Steel Block on their full
-    // faces. The Truck Casing joins only itself
+    // faces. The Truck Casing joins only itself and the closed sides of the pipes inside one
     private static void registerConnectedModels(boolean industrial) {
         SteelBlockCTBehaviour steelBlocks = new SteelBlockCTBehaviour(STEEL_BLOCK_CONNECTED.pick(industrial),
             TruckDepots.STEEL_BLOCK.look(industrial), TruckDepots.STEEL_PANEL.look(industrial),
             TruckFrames.TRUCK_GRILLE_BLOCK.look(industrial), TruckDepots.STEEL_STAIRS_CONNECTED.look(industrial),
             TruckDepots.STEEL_SLAB_CONNECTED.look(industrial), TruckDepots.STEEL_BEAM_CONNECTED.look(industrial));
-        SimpleCTBehaviour truckCasings = new SimpleCTBehaviour(TRUCK_CASING_CONNECTED.pick(industrial));
+        EncasedCTBehaviour truckCasings = new EncasedCTBehaviour(TRUCK_CASING_CONNECTED.pick(industrial));
 
         registerConnectedModel(TruckDepots.TRUCK_CASING.look(industrial), truckCasings);
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(SteelFluidPipes.ENCASED_PIPE.pick(industrial).getId(),
+                model -> new SteelPipeModel(new CTModel(model, truckCasings)));
 
         for (TruckPart<?> part : List.of(TruckDepots.STEEL_BLOCK, TruckFrames.TRUCK_GRILLE_BLOCK, TruckDepots.STEEL_PANEL,
             TruckDepots.STEEL_STAIRS_CONNECTED, TruckDepots.STEEL_SLAB_CONNECTED, TruckDepots.STEEL_BEAM_CONNECTED)) {
             registerConnectedModel(part.look(industrial), steelBlocks);
         }
+    }
+
+    // which sides of a block are Truck Casing, for the border that runs on over them
+    private static void registerCasingSides(boolean industrial) {
+        CTSpriteShiftEntry casing = TRUCK_CASING_CONNECTED.pick(industrial);
+
+        CreateClient.CASING_CONNECTIVITY.makeCasing(TruckDepots.TRUCK_CASING.look(industrial).get(), casing);
+        CreateClient.CASING_CONNECTIVITY.make(SteelFluidPipes.ENCASED_PIPE.pick(industrial).get(), casing,
+            (state, side) -> !state.getValue(EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(side)));
     }
 
     private static void registerConnectedModel(DeferredBlock<?> block, ConnectedTextureBehaviour behaviour) {
@@ -155,6 +178,15 @@ public final class CreateTrucksAndStuffClient {
             .factory(SingleAxisRotatingVisual.of(AllPartialModels.SHAFTLESS_COGWHEEL))
             .skipVanillaRender(blockEntity -> false)
             .apply());
+        // the fluid behind the glass
+        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(SteelFluidPipes.GLASS_PIPE_ENTITY.get())
+            .factory(GlassPipeVisual::new)
+            .skipVanillaRender(blockEntity -> true)
+            .apply());
+        event.enqueueWork(() -> {
+            registerCasingSides(false);
+            registerCasingSides(true);
+        });
         event.enqueueWork(CreateTrucksAndStuffClient::registerTooltips);
         event.enqueueWork(() -> PonderIndex.addPlugin(new TrucksAndStuffPonders()));
     }
@@ -176,6 +208,7 @@ public final class CreateTrucksAndStuffClient {
         event.registerBlockEntityRenderer(Waterjets.WATERJET_ENTITY.get(), WaterjetRenderer::new);
         event.registerBlockEntityRenderer(Welders.WELDER_ENTITY.get(), WelderRenderer::new);
         event.registerBlockEntityRenderer(Welders.WELDING_TABLE_ENTITY.get(), MachineTableRenderer::new);
+        event.registerBlockEntityRenderer(SteelFluidPipes.GLASS_PIPE_ENTITY.get(), TransparentStraightPipeRenderer::new);
         event.registerBlockEntityRenderer(Waterjets.CUTTING_TABLE_ENTITY.get(), MachineTableRenderer::new);
     }
 

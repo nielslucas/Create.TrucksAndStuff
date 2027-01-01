@@ -48,7 +48,8 @@ class SteelBlockDataTest {
         for (String folder : List.of("blockstates", "models")) {
             try (Stream<Path> files = Files.walk(ASSETS.resolve(folder))) {
                 for (Path file : files.filter(path -> path.toString().endsWith(".json")
-                    && !path.getFileName().toString().endsWith("truck_casing.json")).toList()) {
+                    && !path.getFileName().toString().endsWith("truck_casing.json")
+                    && !path.getFileName().toString().contains("encased_steel_fluid_pipe")).toList()) {
                     assertFalse(read(file).contains("truck_casing\""), file + " uses the Truck Casing's look");
                 }
             }

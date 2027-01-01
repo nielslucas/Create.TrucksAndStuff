@@ -74,7 +74,7 @@ class WaterjetRecipesDataTest {
 
     @Test
     void anExhaustPipeIsCutFromAPipeOfItsMaterial() throws IOException {
-        Map<String, String> pipes = Map.of("truck_exhaust_pipe", "create_trucksandstuff:steel_pipe",
+        Map<String, String> pipes = Map.of("truck_exhaust_pipe", "create_trucksandstuff:steel_fluid_pipe",
             "copper_truck_exhaust_pipe", "create:fluid_pipe");
 
         for (Map.Entry<String, String> cut : pipes.entrySet()) {

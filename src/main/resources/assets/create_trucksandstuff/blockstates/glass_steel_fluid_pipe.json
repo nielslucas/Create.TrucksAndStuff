@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "create_trucksandstuff:block/glass_steel_fluid_pipe",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "create_trucksandstuff:block/glass_steel_fluid_pipe"
+    },
+    "axis=z": {
+      "model": "create_trucksandstuff:block/glass_steel_fluid_pipe",
+      "x": 90
+    }
+  }
+}
