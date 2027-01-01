@@ -67,6 +67,15 @@ public final class TrailerLinks {
         return computed.flatMap(link -> toLink(trailer, link));
     }
 
+    /** Whether {@link #find} gave a sure answer; not while an entity it depends on is not loaded. */
+    public static boolean isKnown(Carriage trailer) {
+        List<Carriage> carriages = trailer.train.carriages;
+        int trailerIndex = carriages.indexOf(trailer);
+        CachedAnswer cached = CACHE.get(trailer);
+
+        return trailerIndex >= 0 && cached != null && cached.neighbours().stillAround(carriages, trailerIndex);
+    }
+
     /** Whether one of the two neighbouring carriages rests on the other's Truck Saddle. */
     public static boolean isSaddleCoupled(Carriage front, Carriage back) {
         boolean backIsTrailer = find(back).filter(link -> link.tractor() == front).isPresent();
