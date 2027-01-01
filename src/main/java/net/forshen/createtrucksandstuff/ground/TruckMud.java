@@ -7,6 +7,7 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import java.util.Optional;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
+import net.forshen.createtrucksandstuff.fixedaxle.FixedAxleRoad;
 import net.forshen.createtrucksandstuff.hitch.TrailerLink;
 import net.forshen.createtrucksandstuff.hitch.TrailerLinks;
 import net.minecraft.core.BlockPos;
@@ -40,8 +41,9 @@ public final class TruckMud {
             return new double[] {0, 0};
         }
 
-        Vec3 leading = bogey.leading().getPosition(train.graph);
-        Vec3 trailing = bogey.trailing().getPosition(train.graph);
+        Vec3 shift = FixedAxleRoad.shiftOf(bogey, level);
+        Vec3 leading = bogey.leading().getPosition(train.graph).add(shift);
+        Vec3 trailing = bogey.trailing().getPosition(train.graph).add(shift);
         double headingX = leading.x - trailing.x;
         double headingZ = leading.z - trailing.z;
 

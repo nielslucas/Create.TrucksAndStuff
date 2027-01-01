@@ -69,15 +69,21 @@ public final class RailLine {
 
     /** The segment that holds {@code distance}; the first or last one outside the line. */
     private int segmentAt(double distance) {
-        int last = xs.length - 2;
+        int lowest = 0;
+        int highest = xs.length - 2;
 
-        for (int segment = 0; segment < last; segment++) {
-            if (distances[segment + 1] > distance) {
-                return segment;
+        while (lowest < highest) {
+            int middle = (lowest + highest) >>> 1;
+
+            if (distances[middle + 1] > distance) {
+                highest = middle;
+                continue;
             }
+
+            lowest = middle + 1;
         }
 
-        return last;
+        return lowest;
     }
 
     private double[] segmentDirection(int segment) {

@@ -10,6 +10,7 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import java.util.ArrayList;
 import java.util.List;
 import net.forshen.createtrucksandstuff.bogey.AxleRoad.Point;
+import net.forshen.createtrucksandstuff.fixedaxle.FixedAxleRoad;
 import net.forshen.createtrucksandstuff.ground.TruckMud;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -73,6 +74,7 @@ public final class AxleRoadPoints {
         List<Point> points = new ArrayList<>();
         Vec3 middle = bogey.getAnchorPosition();
         double middleDepth = TruckMud.meanDepth(bogey, level);
+        Vec3 shift = FixedAxleRoad.shiftOf(bogey, level);
         boolean frontTurnedOff = frontEnd.follow(bogey.leading());
         boolean rearTurnedOff = rearEnd.follow(bogey.trailing());
 
@@ -85,7 +87,7 @@ public final class AxleRoadPoints {
             Vec3 position = positions.get(index).subtract(middle);
             Vec3 heading = positions.get(Math.max(index - 1, 0))
                 .subtract(positions.get(Math.min(index + 1, positions.size() - 1)));
-            double depth = TruckMud.at(level, positions.get(index), heading.x, heading.z);
+            double depth = TruckMud.at(level, positions.get(index).add(shift), heading.x, heading.z);
             Point target = new Point(position.x, position.y - (depth - middleDepth), position.z);
             boolean turnedOff = distance > OWN_POINT_DISTANCE && frontTurnedOff
                 || distance < -OWN_POINT_DISTANCE && rearTurnedOff;

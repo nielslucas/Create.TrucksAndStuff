@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  * there: towards the next bogey of the truck, else where this bogey was before, else straight on. The last one is a
  * guess, and {@link #follow} tells when the bogey itself took another branch.
  */
-final class RoadEnd {
+public final class RoadEnd {
     /** Roads are cut into short stretches; this many reach past the outermost axle. */
     private static final int REMEMBERED_STRETCHES = 8;
 
@@ -105,7 +105,7 @@ final class RoadEnd {
         return null;
     }
 
-    private static Entry<TrackNode, TrackEdge> straightest(TrackEdge edge, boolean forward,
+    public static Entry<TrackNode, TrackEdge> straightest(TrackEdge edge, boolean forward,
         List<Entry<TrackNode, TrackEdge>> targets) {
         Vec3 heading = forward ? edge.getDirection(false) : edge.getDirection(true).reverse();
         Entry<TrackNode, TrackEdge> best = targets.getFirst();

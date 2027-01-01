@@ -11,6 +11,7 @@ import net.forshen.createtrucksandstuff.engine.EngineStartNetwork;
 import net.forshen.createtrucksandstuff.engine.TruckEngines;
 import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.fitting.FittingTables;
+import net.forshen.createtrucksandstuff.fixedaxle.NetworkSizesSync;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.material.SteelItems;
@@ -43,6 +44,8 @@ public final class CreateTrucksAndStuff {
         modEventBus.addListener(AxleAttributesNetwork::register);
         modEventBus.addListener(DepotEngineNetwork::register);
         modEventBus.addListener(EngineStartNetwork::register);
+        modEventBus.addListener(NetworkSizesSync::registerPayload);
+        NetworkSizesSync.register();
         RailBogeyWrench.register();
         RoadGround.register(modEventBus);
         Waterjets.register(modEventBus);

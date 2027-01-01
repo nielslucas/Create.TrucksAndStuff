@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BezierConnectionMixin",
+    "CarriageBogeyFixedAxleMixin",
     "CarriageControlsMixin",
+    "CarriageFixedAxleMixin",
     "CarriageLoadFrontFirstMixin",
     "CarriageMudMixin",
     "CarriageStorageFrontFirstMixin",
@@ -24,6 +26,7 @@
     "StorageInterfaceInMudMixin",
     "SuperGlueRaisedStepMixin",
     "TrackPaverRoadMixin",
+    "TrainDisassembleFixedAxleMixin",
     "TrainDisassembleInMudMixin",
     "TrainStatusTruckTextsMixin"
   ],

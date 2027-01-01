@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.hitch;
 
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
 import com.simibubi.create.content.trains.entity.CarriageContraption;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import java.util.Collections;
@@ -15,6 +16,8 @@ import net.forshen.createtrucksandstuff.frame.TruckSaddleBlock;
 import net.forshen.createtrucksandstuff.hitch.TrailerHitch.HitchBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
@@ -81,6 +84,31 @@ public final class TrailerLinks {
         boolean backIsTrailer = find(back).filter(link -> link.tractor() == front).isPresent();
 
         return backIsTrailer || find(front).filter(link -> link.tractor() == back).isPresent();
+    }
+
+    /**
+     * Whether the tractor's anchors can be used to place the trailer. On the client a carriage's anchors only move in its
+     * own entity tick, and Create keeps the last ones when that entity leaves the client, so without the tractor's entity
+     * its anchors may be old. The server moves every carriage's anchors each train tick (Carriage.travel), entity or not. A
+     * carriage without an entity here is only updated by the server.
+     */
+    public static boolean canFollow(Carriage trailer, TrailerLink link, ResourceKey<Level> dimension) {
+        DimensionalCarriageEntity trailerDimensional = trailer.getDimensionalIfPresent(dimension);
+        DimensionalCarriageEntity tractorDimensional = link.tractor().getDimensionalIfPresent(dimension);
+
+        if (!hasAnchors(trailerDimensional) || !hasAnchors(tractorDimensional)) {
+            return false;
+        }
+
+        CarriageContraptionEntity trailerEntity = trailerDimensional.entity.get();
+        boolean isClient = trailerEntity != null && trailerEntity.level().isClientSide();
+
+        return !isClient || tractorDimensional.entity.get() != null;
+    }
+
+    private static boolean hasAnchors(@Nullable DimensionalCarriageEntity dimensional) {
+        return dimensional != null && dimensional.positionAnchor != null
+            && dimensional.rotationAnchors.getFirst() != null && dimensional.rotationAnchors.getSecond() != null;
     }
 
     private static Optional<TrailerLink> toLink(Carriage trailer, CachedLink link) {

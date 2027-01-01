@@ -33,6 +33,7 @@ import net.forshen.createtrucksandstuff.depot.TruckDepotRenderer;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.fitting.FittingTables;
 import net.forshen.createtrucksandstuff.fitting.client.FittingTableScreen;
+import net.forshen.createtrucksandstuff.fixedaxle.NetworkSizesSync;
 import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
@@ -61,6 +62,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -122,6 +124,7 @@ public final class CreateTrucksAndStuffClient {
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
         NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> NetworkSizesSync.clearClient());
     }
 
     private static void registerMudModel(DeferredBlock<?> block, DeferredBlock<?> mud) {
