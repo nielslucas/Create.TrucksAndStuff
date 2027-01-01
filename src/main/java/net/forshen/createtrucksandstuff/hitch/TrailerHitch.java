@@ -79,6 +79,24 @@ public final class TrailerHitch {
     }
 
     /**
+     * The trailer's axle at its own distance behind (or ahead of) the saddle, seen from above, in the direction of the
+     * place it is pulled towards. It keeps the height of that place.
+     */
+    public static double[] pulledAxle(double[] saddle, double[] towards, double distance) {
+        double offsetX = towards[0] - saddle[0];
+        double offsetZ = towards[2] - saddle[2];
+        double length = Math.hypot(offsetX, offsetZ);
+
+        if (length < 1e-6) {
+            return towards.clone();
+        }
+
+        double scale = distance / length;
+
+        return new double[] {saddle[0] + offsetX * scale, towards[1], saddle[2] + offsetZ * scale};
+    }
+
+    /**
      * The trailer's first and second rotation anchor: the first is its front, so the saddle comes first when the
      * kingpin is ahead of the axle.
      */

@@ -32,7 +32,7 @@ public abstract class TrackBendGroundMixin {
         TrackBlockEntity track = (TrackBlockEntity) (Object) this;
         Level level = track.getLevel();
 
-        if (level == null || !level.isClientSide || level.getGameTime() % TICKS_BETWEEN_LOOKS != 0) {
+        if (level == null || !level.isClientSide || !createTrucksAndStuff$isTurn(track, level)) {
             return;
         }
 
@@ -51,5 +51,10 @@ public abstract class TrackBendGroundMixin {
                 return;
             }
         }
+    }
+
+    /** Not every bend in the same tick. */
+    private static boolean createTrucksAndStuff$isTurn(TrackBlockEntity track, Level level) {
+        return Math.floorMod(level.getGameTime() + track.getBlockPos().hashCode(), TICKS_BETWEEN_LOOKS) == 0;
     }
 }

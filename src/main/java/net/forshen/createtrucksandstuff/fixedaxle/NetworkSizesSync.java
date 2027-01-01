@@ -31,7 +31,6 @@ public final class NetworkSizesSync {
     private static Map<UUID, SortedSet<Double>> onServer = Map.of();
 
     private static volatile Map<UUID, SortedSet<Double>> onClient = Map.of();
-    private static volatile int clientVersion;
 
     private NetworkSizesSync() {
     }
@@ -52,14 +51,8 @@ public final class NetworkSizesSync {
         return onClient.getOrDefault(network, Collections.emptySortedSet());
     }
 
-    /** Another number after every change. */
-    public static int clientVersion() {
-        return clientVersion;
-    }
-
     public static void clearClient() {
         onClient = Map.of();
-        clientVersion++;
     }
 
     private static void tick(ServerTickEvent.Post event) {
@@ -118,9 +111,6 @@ public final class NetworkSizesSync {
         Map<UUID, SortedSet<Double>> sizes = new HashMap<>();
 
         payload.sizes().forEach((network, networkSizes) -> sizes.put(network, new TreeSet<>(networkSizes)));
-        context.enqueueWork(() -> {
-            onClient = sizes;
-            clientVersion++;
-        });
+        context.enqueueWork(() -> onClient = sizes);
     }
 }

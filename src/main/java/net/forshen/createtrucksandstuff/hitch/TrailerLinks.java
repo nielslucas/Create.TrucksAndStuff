@@ -106,7 +106,7 @@ public final class TrailerLinks {
         return !isClient || tractorDimensional.entity.get() != null;
     }
 
-    private static boolean hasAnchors(@Nullable DimensionalCarriageEntity dimensional) {
+    public static boolean hasAnchors(@Nullable DimensionalCarriageEntity dimensional) {
         return dimensional != null && dimensional.positionAnchor != null
             && dimensional.rotationAnchors.getFirst() != null && dimensional.rotationAnchors.getSecond() != null;
     }

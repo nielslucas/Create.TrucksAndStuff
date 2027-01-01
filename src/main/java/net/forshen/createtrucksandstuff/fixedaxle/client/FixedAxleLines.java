@@ -7,6 +7,7 @@ import com.simibubi.create.content.trains.graph.TrackNode;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,13 +34,16 @@ public final class FixedAxleLines {
     private static final double RUT_REACH = 2;
     /** A shorter stretch is not worth a rut. */
     private static final int FEWEST_SAMPLES = 8;
-    private static final FixedAxleLines NONE = new FixedAxleLines(List.of(), List.of(), List.of());
+    private static final FixedAxleLines NONE = new FixedAxleLines(List.of(), List.of(), List.of(), 0);
 
-    private static final Map<BezierConnection, FixedAxleLines> BY_BEND = new WeakHashMap<>();
+    /** Flywheel reads it from its own threads. */
+    private static final Map<BezierConnection, FixedAxleLines> BY_BEND = Collections.synchronizedMap(new WeakHashMap<>());
 
     public final List<Line> lines;
     private final List<Double> sizes;
     private final List<List<TrackNode>> roads;
+    /** Sets it apart from the bends around it, see {@link BendRoutes#rank}. */
+    public final int rank;
 
     /** The middle of an axle along a stretch of road: from above, and the height of the road there. */
     public record Line(double[] x, double[] z, double[] y) {
@@ -75,10 +79,11 @@ public final class FixedAxleLines {
         }
     }
 
-    private FixedAxleLines(List<Line> lines, List<Double> sizes, List<List<TrackNode>> roads) {
+    private FixedAxleLines(List<Line> lines, List<Double> sizes, List<List<TrackNode>> roads, int rank) {
         this.lines = lines;
         this.sizes = sizes;
         this.roads = roads;
+        this.rank = rank;
     }
 
     /** The lines as they were last looked up: the same object as long as nothing changed. */
@@ -117,14 +122,16 @@ public final class FixedAxleLines {
                 continue;
             }
 
-            List<Route> routes = BendRoutes.of(graph, edge, AxleLine.reach(sizes.last()));
+            double reach = AxleLine.reach(sizes.last());
+            int rank = BendRoutes.rank(graph, edge, reach);
+            List<Route> routes = BendRoutes.of(graph, edge, reach);
             List<Double> wanted = List.copyOf(sizes);
             List<List<TrackNode>> roads = routes.stream()
                 .map(Route::nodes)
                 .toList();
 
-            if (!known.sizes.equals(wanted) || !known.roads.equals(roads)) {
-                BY_BEND.put(bend, new FixedAxleLines(build(routes, wanted), wanted, roads));
+            if (known.rank != rank || !known.sizes.equals(wanted) || !known.roads.equals(roads)) {
+                BY_BEND.put(bend, new FixedAxleLines(build(routes, wanted), wanted, roads, rank));
             }
 
             return;

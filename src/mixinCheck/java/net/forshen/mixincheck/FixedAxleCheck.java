@@ -20,10 +20,14 @@ import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeys;
 import net.forshen.createtrucksandstuff.fixedaxle.AxleLine;
 import net.forshen.createtrucksandstuff.fixedaxle.FixedAxleRoad;
+import net.forshen.createtrucksandstuff.fixedaxle.RoadLine;
+import net.forshen.createtrucksandstuff.fixedaxle.TrackSize;
 import net.forshen.createtrucksandstuff.fixedaxle.TrackSizes;
 import net.forshen.createtrucksandstuff.fixedaxle.client.BendRoutes;
+import net.forshen.createtrucksandstuff.fixedaxle.client.BendRoutes.Route;
 import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines.Line;
+import net.forshen.createtrucksandstuff.hitch.TrailerHitch;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -56,7 +60,10 @@ final class FixedAxleCheck {
             result("a fixed axle drives on its ruts", () -> drive(0.1)),
             result("a fixed axle drives on its ruts in reverse", () -> drive(-0.1)),
             result("a truck that turns off does not jump", FixedAxleCheck::turnOff),
-            result("only the fixed axle of a truck has a size", FixedAxleCheck::sizes));
+            result("only the fixed axle of a truck has a size", FixedAxleCheck::sizes),
+            result("bends at one fork lie at other heights", FixedAxleCheck::forkHeights),
+            result("a pulled trailer stays on its ruts", FixedAxleCheck::pulledTrailer),
+            result("a truck stays in place while its road is gone", FixedAxleCheck::roadGone));
     }
 
     private static MixinCheck.Result result(String name, Supplier<String> check) {
@@ -320,5 +327,67 @@ final class FixedAxleCheck {
 
         return TrackSizes.of(carriage.leadingBogey()).isEmpty()
             && TrackSizes.of(carriage.trailingBogey()).orElse(0) == TRUCK ? null : "other sizes";
+    }
+
+    private static String forkHeights() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        TrackEdge right = road.quarterTurn();
+        TrackEdge left = road.bend(right.node1, road.node(12, -12), EAST, new Vec3(0, 0, 1));
+        // a second exit a little further on
+        TrackNode further = road.node(4, 0);
+
+        road.straight(right.node1, further);
+
+        TrackEdge second = road.bend(further, road.node(16, 12), EAST, NORTH);
+        double reach = AxleLine.reach(TRAILER);
+        int first = BendRoutes.rank(road.graph, right, reach);
+        int other = BendRoutes.rank(road.graph, left, reach);
+        int last = BendRoutes.rank(road.graph, second, reach);
+
+        return first != other && other != last && first != last ? null : first + ", " + other + " and " + last;
+    }
+
+    /** The trailer's axle is 8 blocks behind a saddle above the truck's own fixed axle. */
+    private static String pulledTrailer() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        TrackEdge bend = road.quarterTurn();
+        Route route = BendRoutes.of(road.graph, bend, AxleLine.reach(TRAILER)).getFirst();
+        RoadLine line = RoadLine.of(route.edges());
+        double size = TrackSize.rounded(TrackSize.trailer(TRUCK, 0, 8));
+        double bendStart = line.startOf(route.bendIndex());
+        double worst = 0;
+
+        for (double distance = bendStart - 10; distance < bendStart + 35; distance += 0.25) {
+            double[] saddle = line.axlePlace(distance, TRUCK);
+            double[] onLine = line.axlePlace(distance - 8, size);
+            double[] axle = TrailerHitch.pulledAxle(new double[] {saddle[0], Y, saddle[1]},
+                new double[] {onLine[0], Y, onLine[1]}, 8);
+            double beside = Double.MAX_VALUE;
+
+            for (double along = distance - 14; along < distance - 2; along += 0.02) {
+                double[] rut = line.axlePlace(along, size);
+
+                beside = Math.min(beside, Math.hypot(axle[0] - rut[0], axle[2] - rut[1]));
+            }
+
+            worst = Math.max(worst, beside);
+        }
+
+        return worst < 0.25 ? null : worst + " beside its ruts";
+    }
+
+    private static String roadGone() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        TrackEdge bend = road.quarterTurn();
+        Train train = road.truck(bend, 12);
+        CarriageBogey fixed = train.carriages.getFirst().trailingBogey();
+        Vec3 before = FixedAxleRoad.shiftOf(fixed, Level.OVERWORLD, 0);
+
+        train.graph = null;
+        train.derailed = true;
+
+        Vec3 after = FixedAxleRoad.shiftOf(fixed, Level.OVERWORLD, 1);
+
+        return before.length() > 0.5 && after.equals(before) ? null : before + " and then " + after;
     }
 }

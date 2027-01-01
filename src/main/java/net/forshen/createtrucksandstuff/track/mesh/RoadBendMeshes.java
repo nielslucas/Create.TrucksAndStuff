@@ -28,7 +28,9 @@ public final class RoadBendMeshes {
     private static final int VERTEX_SIZE = 8;
     private static final int UV_OFFSET = 4;
     private static final double LAYER_HEIGHT = 1 / 512.0;
-    private static final int LOWEST_LAYER = 12;
+    private static final int LAYER_COUNT = 15;
+    /** Bends at a fork draw over each other, so they take turns: each has every third layer. */
+    private static final int BENDS_APART = 3;
 
     private RoadBendMeshes() {}
 
@@ -125,14 +127,15 @@ public final class RoadBendMeshes {
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
         List<RoadBendMesh.Rut> ruts = new ArrayList<>();
-        int layer = 1;
+        FixedAxleLines fixedAxles = FixedAxleLines.of(connection);
+        int layer = fixedAxles.rank % BENDS_APART;
 
-        for (FixedAxleLines.Line line : FixedAxleLines.of(connection).lines) {
-            double sink = Math.min(layer, LOWEST_LAYER) * LAYER_HEIGHT;
+        for (FixedAxleLines.Line line : fixedAxles.lines) {
+            double sink = (layer % LAYER_COUNT + 1) * LAYER_HEIGHT;
 
             ruts.add(rut(line, 1, sink, models.leftSegment()));
             ruts.add(rut(line, -1, sink, models.rightSegment()));
-            layer++;
+            layer += BENDS_APART;
         }
 
         return build(connection, ruts, heights);

@@ -33,12 +33,7 @@ public abstract class CarriageFixedAxleMixin {
 
     @Inject(method = "alignEntity", at = @At("HEAD"))
     private void createTrucksAndStuff$findBody(CarriageContraptionEntity entity, CallbackInfo callback) {
-        Carriage carriage = entity.getCarriage();
-        boolean isKnown = carriage != null && positionAnchor != null && rotationAnchors.getFirst() != null
-            && rotationAnchors.getSecond() != null
-            && (Object) carriage.getDimensionalIfPresent(entity.level().dimension()) == this;
-
-        createTrucksAndStuff$body = isKnown ? FixedAxleBody.of(carriage, entity.level()) : null;
+        createTrucksAndStuff$body = FixedAxleBody.of(entity);
     }
 
     @ModifyExpressionValue(method = "alignEntity", at = @At(value = "INVOKE",

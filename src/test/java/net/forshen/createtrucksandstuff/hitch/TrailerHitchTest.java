@@ -128,4 +128,19 @@ class TrailerHitchTest {
         assertSame(axle, kingpinBehind[0]);
         assertSame(saddle, kingpinBehind[1]);
     }
+
+    /** The trailer cuts the corner more than the saddle does, so they come closer: its body may not get shorter. */
+    @Test
+    void trailerKeepsItsLengthBehindTheSaddle() {
+        double[] axle = TrailerHitch.pulledAxle(new double[] {10, 65, 20}, new double[] {4, 64, 20}, 8);
+
+        assertArrayEquals(new double[] {2, 64, 20}, axle, 1e-9);
+    }
+
+    @Test
+    void trailerOnItsSaddleStaysWhereItIs() {
+        double[] axle = {4, 64, 20};
+
+        assertArrayEquals(axle, TrailerHitch.pulledAxle(new double[] {4, 65, 20}, axle, 8), 1e-9);
+    }
 }

@@ -16,6 +16,7 @@ import java.util.Map.Entry;
 import java.util.OptionalDouble;
 import net.createmod.catnip.data.Pair;
 import net.forshen.createtrucksandstuff.bogey.RoadEnd;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -59,17 +60,21 @@ public final class FixedAxleRoad {
 
     /** From the bogey's place on the road to its place on its line; nothing for a bogey that stays on the road. */
     public static Vec3 shiftOf(CarriageBogey bogey, Level level) {
-        Train train = bogey.carriage.train;
-        boolean isOnRoad = !train.derailed && train.graph != null && bogey.leading().edge != null
-            && bogey.trailing().edge != null && level.dimension().equals(bogey.getDimension());
-        OptionalDouble size = isOnRoad ? TrackSizes.of(bogey) : OptionalDouble.empty();
+        return shiftOf(bogey, level.dimension(), level.getGameTime());
+    }
 
-        if (size.isEmpty()) {
-            return Vec3.ZERO;
+    public static Vec3 shiftOf(CarriageBogey bogey, ResourceKey<Level> dimension, long tick) {
+        FixedAxleRoad axle = ((Holder) bogey).createTrucksAndStuff$fixedAxleRoad();
+        Train train = bogey.carriage.train;
+
+        // also for a moment when the road under a parked truck changes: it must not hop to the road and back
+        if (train.derailed || train.graph == null || bogey.leading().edge == null || bogey.trailing().edge == null) {
+            return axle.shift;
         }
 
-        return ((Holder) bogey).createTrucksAndStuff$fixedAxleRoad().shift(bogey, size.getAsDouble(),
-            level.getGameTime());
+        OptionalDouble size = dimension.equals(bogey.getDimension()) ? TrackSizes.of(bogey) : OptionalDouble.empty();
+
+        return size.isEmpty() ? Vec3.ZERO : axle.shift(bogey, size.getAsDouble(), tick);
     }
 
     /** The same within a tick as long as the bogey does not move. */
