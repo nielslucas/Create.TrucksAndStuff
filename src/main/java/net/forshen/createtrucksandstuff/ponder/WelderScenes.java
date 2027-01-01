@@ -6,7 +6,7 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.machine.MachineTankBlockEntity;
-import net.forshen.createtrucksandstuff.material.TruckMaterials;
+import net.forshen.createtrucksandstuff.material.SteelItems;
 import net.forshen.createtrucksandstuff.welder.WelderBlockEntity;
 import net.forshen.createtrucksandstuff.welder.Welders;
 import net.forshen.createtrucksandstuff.welder.WeldingTableBlockEntity;
@@ -94,7 +94,7 @@ final class WelderScenes {
                 .getPrimaryHandler().fill(new FluidStack(Fluids.LAVA, LAVA_PER_FILL), FluidAction.EXECUTE));
         }
 
-        ItemStack sheets = new ItemStack(TruckMaterials.STEEL_SHEET.get(), 3);
+        ItemStack sheets = new ItemStack(SteelItems.STEEL_SHEET.get(), 3);
         ItemStack frames = TruckFrames.TRUCK_FRAME.light().toStack(2);
 
         scene.overlay().showText(80)

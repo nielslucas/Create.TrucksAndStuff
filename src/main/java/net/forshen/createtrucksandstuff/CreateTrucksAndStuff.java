@@ -13,7 +13,7 @@ import net.forshen.createtrucksandstuff.exhaust.TruckExhausts;
 import net.forshen.createtrucksandstuff.fitting.FittingTables;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
-import net.forshen.createtrucksandstuff.material.TruckMaterials;
+import net.forshen.createtrucksandstuff.material.SteelItems;
 import net.forshen.createtrucksandstuff.part.FormerIds;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
@@ -28,7 +28,7 @@ public final class CreateTrucksAndStuff {
 
     public CreateTrucksAndStuff(IEventBus modEventBus) {
         FormerIds.register(modEventBus);
-        TruckMaterials.register(modEventBus);
+        SteelItems.register(modEventBus);
         RoadTracks.register(modEventBus);
         TruckBogeys.register(modEventBus);
         TruckFrames.register(modEventBus);
