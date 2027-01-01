@@ -1,65 +1,61 @@
 root ../src/main/resources/assets/create_trucksandstuff/textures
 
-# The Cargo Pallet: worn boards in three wood tones that lie close together, with soft gaps and joints. Pallets link
-# into large floors, so the top stays calm: no nails, little grain. On the side only the bottom two rows show: the board
-# edge over three runner blocks.
+# The Cargo Pallet: worn spruce boards in the wood colours of Create's Andesite Casing, a step lighter on the lit edges,
+# so the pallet stands apart from the cardboard crates on it. Pallets link into large floors, so the top stays calm: the
+# grain is short streaks one step up or down, no nails. On the side only the bottom two rows show: the board edge over
+# three runner blocks.
 palette
-  # light board: lit edge, face, shaded edge
-  A c8a570
-  B b9925f
-  D a07b4d
-  # middle board
-  E bd9862
-  F ad8654
-  H 946f44
-  # dark board
-  I b08a57
-  J a07a4b
-  L 87643c
-  # gap, joint between two board ends, runner gap
-  V 644729
-  t 7d5b36
-  W 4a331c
+  # wood, light to dark; B to G are the casing's
+  A 9a7545
+  B 886539
+  C 82613a
+  D 7a5a34
+  E 70522e
+  F 614b2e
+  G 553a1f
+  # gap between boards, runner gap
+  V 38240f
+  W 24170b
 end
 
 # four boards of three pixels running along z, a gap between them; light left edge, shaded right edge
 image block/cargo_pallet_top.png
 grid
-ABDVIJLVEFHVIJLV
-ABDVIJLVEFHVIJLV
-ABDVIJLVEFHVIJLV
-ABDVILLVEFHVIJLV
-ABDVIJLVEFHVIJLV
-ADDVIJLVEFHVtttV
-ABDVIJLVEFHVIJLV
-ABDVIJLVEHHVIJLV
-ABDVIJLVEFHVIJLV
-ABDVIJLVEFHVIJLV
-ABDVIJLVEFHVILLV
-ABDVIJLVEFHVIJLV
-ABDVIJLVEFHVIJLV
-tttVIJLVEFHVIJLV
-ABDVIJLVEFHVIJLV
-ABDVIJLVEFHVIJLV
+ABDVCEFVBCEVBDFV
+ABDVCEFVADEVBDFV
+ABEVCDFVADEVCDFV
+BBEVBDFVACEVCEFV
+BCEVBDGVACFVCEFV
+ACDVBEGVBCFVGGGV
+ACDVCEGVBCFVADFV
+ABDVCEFVBDEVBDFV
+ABEVDEFVBDEVBDGV
+BBEVDEFVACEVBEGV
+BCEVCDFVACEVCEFV
+ACDVCDFVACFVCDFV
+ACDVCDGVBDFVCDFV
+GGGVBEGVBDEVBDFV
+ABDVBEFVBCEVBEFV
+ABDVCEFVBCEVBEFV
 end
 
 # rows 14-15 show on the model: the board edge, then three runner blocks with dark gaps between them
 image block/cargo_pallet_side.png
 grid
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FFFFFFFFFFFFFFFF
-BBBBBBBBBBBBBBBB
-FHLWWWFHLWWWWFHL
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BBABBCBBABBBCBBA
+EDEEFEDEEFEEDEFE
+BAABCBBAABCBBAAB
+DEGWWWDEGWWWWDEG
 end
