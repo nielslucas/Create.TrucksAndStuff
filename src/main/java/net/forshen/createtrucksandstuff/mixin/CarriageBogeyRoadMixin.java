@@ -1,18 +1,23 @@
 package net.forshen.createtrucksandstuff.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.trains.entity.CarriageBogey;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import net.forshen.createtrucksandstuff.bogey.AxleRoadPoints;
 import net.forshen.createtrucksandstuff.bogey.TruckBogeyStyles;
+import net.forshen.createtrucksandstuff.ground.TruckMud;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Create follows two points of the road per bogey. A truck bogey with independent suspension needs one more than it
- * has axles, so they are looked up right after Create worked out the bogey's own angles for this tick.
+ * has axles, so they are looked up right after Create worked out the bogey's own angles for this tick. In mud the
+ * bogey tilts toward its deeper end.
  */
 @Mixin(value = CarriageBogey.class, remap = false)
 public abstract class CarriageBogeyRoadMixin implements AxleRoadPoints.Holder {
@@ -38,5 +43,24 @@ public abstract class CarriageBogeyRoadMixin implements AxleRoadPoints.Holder {
         }
 
         createTrucksAndStuff$roadPoints().tick(bogey, entity);
+    }
+
+    /** Create sets the wheel angle, the pitch and the yaw, in that order. */
+    @ModifyArg(method = "updateAngles", at = @At(value = "INVOKE", ordinal = 1,
+        target = "Lnet/createmod/catnip/animation/LerpedFloat;setValue(D)V"))
+    private double createTrucksAndStuff$tiltIntoMud(double pitch,
+        @Local(argsOnly = true) CarriageContraptionEntity entity) {
+        CarriageBogey bogey = (CarriageBogey) (Object) this;
+        double[] depths = TruckMud.pointDepths(bogey, entity.level());
+
+        if (depths[0] == depths[1]) {
+            return pitch;
+        }
+
+        Vec3 leading = bogey.leading().getPosition(bogey.carriage.train.graph);
+        Vec3 trailing = bogey.trailing().getPosition(bogey.carriage.train.graph);
+        double distance = Math.hypot(leading.x - trailing.x, leading.z - trailing.z);
+
+        return Math.toDegrees(Math.atan(Math.tan(Math.toRadians(pitch)) - (depths[0] - depths[1]) / distance));
     }
 }

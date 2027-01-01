@@ -11,6 +11,8 @@
     "ContraptionRaisedStepMixin",
     "SuperGlueRaisedStepMixin",
     "CarriageTrailerAnchorsMixin",
+    "CarriageMudMixin",
+    "TrainDisassembleInMudMixin",
     "NavigationWaitForEngineMixin",
     "StationMarkerMixin",
     "StationAssemblyMessagesMixin",
