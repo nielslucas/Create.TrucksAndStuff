@@ -27,8 +27,8 @@ import net.minecraft.world.level.Level;
  * sizes, whichever trucks they come from. Client only.
  */
 public final class FixedAxleLines {
-    /** Closer than this to the main ruts or to another line, a line is left out. */
-    private static final double SMALLEST_DISTANCE = 2 / 16.0;
+    /** Closer than this to the main ruts or to another line, a line is left out. More would show as a step there. */
+    private static final double SMALLEST_DISTANCE = 1 / 64.0;
     private static final double SAMPLE_DISTANCE = 1 / 8.0;
     /** From the middle of the road to past the outside of a rut. */
     private static final double RUT_REACH = 2;
@@ -162,8 +162,9 @@ public final class FixedAxleLines {
         double reach = AxleLine.reach(size);
         double start = road.startOf(route.bendIndex());
         double end = road.startOf(route.bendIndex() + 1);
-        int first = (int) Math.ceil(-Math.min(reach, route.ownBefore(road)) / SAMPLE_DISTANCE);
-        int last = (int) Math.floor((end - start + Math.min(reach, route.ownAfter(road))) / SAMPLE_DISTANCE);
+        // rounded outwards, so the lines of two bends meet
+        int first = (int) Math.floor(-Math.min(reach, route.ownBefore(road)) / SAMPLE_DISTANCE);
+        int last = (int) Math.ceil((end - start + Math.min(reach, route.ownAfter(road))) / SAMPLE_DISTANCE);
         Map<Integer, double[]> own = new HashMap<>();
         List<double[]> stretch = new ArrayList<>();
 

@@ -53,8 +53,10 @@ final class FixedAxleCheck {
     static List<MixinCheck.Result> checkAll() {
         return List.of(
             result("one bend has a line per size", FixedAxleCheck::oneBend),
+            result("a line leaves the main ruts without a step", FixedAxleCheck::smoothStart),
             result("no sizes, no lines", FixedAxleCheck::noSizes),
             result("the straight road between two bends is shared", FixedAxleCheck::twoBends),
+            result("the lines of two bends in a U meet", FixedAxleCheck::uTurn),
             result("a fork behind the bend gives both ways a line", FixedAxleCheck::fork),
             result("two bends at one fork each have lines", FixedAxleCheck::forkOfBends),
             result("a fixed axle drives on its ruts", () -> drive(0.1)),
@@ -159,6 +161,20 @@ final class FixedAxleCheck {
         return isInside && truck > 0.5 && trailer > truck + 0.5 && trailer < 5 ? null : truck + " and " + trailer + " inwards";
     }
 
+    /** The road before the bend is at z 0 and the one after it at x 12. */
+    private static String smoothStart() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        double worst = 0;
+
+        for (Line line : road.lines(road.quarterTurn(), TRUCK, TRAILER)) {
+            worst = Math.max(worst, Math.abs(line.z()[0]));
+            worst = Math.max(worst, Math.abs(line.x()[line.x().length - 1] - 12));
+        }
+
+        // half a pixel
+        return worst < 1 / 32.0 ? null : "a step of " + worst;
+    }
+
     private static String noSizes() {
         FixedAxleCheck road = new FixedAxleCheck();
 
@@ -188,6 +204,30 @@ final class FixedAxleCheck {
 
         return lastOfFirst <= 15.2 && firstOfSecond >= 14.8 ? null
             : "the first reaches " + lastOfFirst + ", the second starts at " + firstOfSecond;
+    }
+
+    /** Two bends the same way: halfway between them the lines are still beside the road. */
+    private static String uTurn() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        TrackNode start = road.node(0, 0);
+        TrackNode middleStart = road.node(12, 12);
+        TrackNode middleEnd = road.node(12, 15.5);
+        TrackNode end = road.node(0, 27.5);
+
+        road.straight(road.node(-60, 0), start);
+
+        TrackEdge first = road.bend(start, middleStart, EAST, NORTH);
+
+        road.straight(middleStart, middleEnd);
+
+        TrackEdge second = road.bend(middleEnd, end, new Vec3(0, 0, 1), EAST);
+
+        road.straight(end, road.node(-60, 27.5));
+
+        double lastOfFirst = furthest(road.lines(first, TRAILER), 1);
+        double firstOfSecond = -furthest(road.lines(second, TRAILER), -1);
+
+        return lastOfFirst >= firstOfSecond ? null : lastOfFirst + " and then " + firstOfSecond;
     }
 
     private static double furthest(List<Line> lines, int direction) {
