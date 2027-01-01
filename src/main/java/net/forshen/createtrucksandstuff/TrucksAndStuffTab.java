@@ -25,7 +25,7 @@ public final class TrucksAndStuffTab {
     static {
         TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + CreateTrucksAndStuff.MOD_ID))
-            .icon(() -> RoadTracks.DIRT_WHEEL_RUTS_ITEM.get().getDefaultInstance())
+            .icon(() -> TruckSteeringWheels.TRUCK_STEERING_WHEEL.lightItem().toStack())
             .displayItems((parameters, output) -> {
                 output.accept(RoadTracks.DIRT_WHEEL_RUTS_ITEM.get());
                 output.accept(RoadGround.GRASS_SLAB_ITEM.get());
