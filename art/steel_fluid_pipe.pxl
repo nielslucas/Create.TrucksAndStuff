@@ -1,0 +1,159 @@
+root ../src/main/resources/assets/create_trucksandstuff/textures
+jar create create-1.21.1-*.jar
+
+# The Steel Fluid Pipe. The sheets have the layout of Create's pipes, pipes_connected and glass_fluid_pipe, because
+# Create's own models are drawn with them (SteelPipeModel puts them in place of the copper ones).
+palette
+  z b9c2c9
+  B a7b2ba
+  b 9aa5ae
+  a 8c97a0
+  A 838e98
+  C 7a8590
+  c 717c86
+  d 656f79
+  D 5b656f
+  l 4c5660
+  m 343b43
+  k 22272c
+end
+
+palette
+  # glass
+  1 8bc1cd
+  2 d0eae9
+  3 a8d0d9
+  4 7baeb7
+end
+
+palette @industrial
+  z 69737d
+  B 5b656f
+  b 4d5761
+  a 434b55
+  A 3d454f
+  C 373e48
+  c 333a43
+  d 2d343c
+  D 262c34
+  l 1f242b
+  m 14181c
+  k 101316
+end
+
+image block/steel_pipes.png
+size 32 32
+grid
+dAababAcCcaaaACc................
+dabBBbCcaabBBaBa................
+dAabbbCcDdcCcCcl................
+dbbBbbcdCbBBBBba................
+DCabbbCddAbBbBCD................
+caBbBBadDCaBbBAd................
+DCbBBaadcAbBbACD................
+cCBBBaacCAbBaAAc................
+daBBbbadcaBbaaAd................
+cCbbbaCCCabBbaac................
+cAbbbbaCCCaBBbac................
+cAbBbbAdcAabbaCd................
+cAbBBBacAbBBBbBA................
+cABBbbaCDccCCdcD................
+CABBBaaCAbbBBbBa................
+cCaBbaaCCCabaACC................
+........................mlCbbBaa
+........................kkacDddB
+........................mlbcBbla
+........................mlaDaADB
+........................kkaDDDDa
+........................mlcCAACc
+..AAabbaaaAA......ddA.ACaABBAaaC
+..CBCCCCcbCa......cda.aDDlDDlDcC
+..bcdaACCDda......dCb.aDmkkkkmda
+..BdbbACcdDb......dCB.alkkkkkkDb
+..BdaACcccDb......cCB.bDkkkkkkDb
+..BDACccCCla......dCB.bDkkkkkkDb
+..BDCCcCAcla......dCB.bdkkkkkkDb
+..bbCCAAABAA......dAB.AlmkkkkmDa
+..AddDDDldcC......Dca.AdDldlDdca
+..AAabbabaAc......cca.CAbAbabbAA
+end
+
+image block/steel_pipes_connected.png
+size 32 32
+grid
+cAAaaaAcCcccccdDDDCCCcCcccCcdcDD
+caabbCCcaCCAAAACdcACAAaAAAAAAACc
+cbbbbaCCBBBaAbCCCbbbaababbbbBaCC
+dbbBBBcdBBBBBBaCdabBBBBbBBBBBbcC
+cabbbacCabBBBBbACaBBBBBbAaBBBbcC
+cabBBaAcbbBBBBAACaBBbabAAAaBBbAd
+CCabBbaCaAAAAACcdCBBbacCCcaBBAAC
+cCbbBaacCCCcccDddCabbACDDcaBaAAD
+cdccccccdAbbbbADDCabbAAddCabaAAd
+CAaCabCAcCBBBbAddAbBBbACCCaBBbaC
+CCBabBaBcCbBBBbddCaBBbbaaabBBBAd
+aabbBBBBdCaBBbbccAbBBBBbbbbbbbbC
+abBBbBBBcCABbbadcAbbBBbaaaBBBaaC
+aabbbabacCaabbadcAbbbaAACAbbbaCd
+CAACCCCCDCaAaCaDdCaaaaAACAAAAAcc
+DDcddcCdDcaaACccdDCcddcccddcdCcc
+dAbBBbCdCCcdCDDc...........BB...
+dAbbBbaDaaAaaaAA...........BB...
+cabBBaacbBbBBbaa................
+CaBBbaaCBBBBbBBB................
+caBBbbCcBBBBbBBB................
+caBBBBacbbbabbBb................
+cAbBBbbCbaAAAAaA................
+cCABBbaddcCdCDcd................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+end
+
+image block/glass_steel_fluid_pipe.png
+grid
+AbA2233223232AaC
+CAdCccccddddCcAd
+................
+................
+................
+................
+CCddCCCDcdcDddCC
+AbA1144114111CBa
+caccccCdcdcdcdad
+CBC2233223232Aba
+AB2..........1Ba
+bB3..........4BB
+AB3..........1Bb
+Ab3..........1Ba
+AbA1144114111CBA
+CAccdCCDCcDcddac
+end
+
+# a Truck Casing with the opening of the pipe in it
+define @opening
+ldcdddccld
+DmkkkkkkmD
+dkkkkkkkkd
+ckkkkkkkkd
+Dkkkkkkkkd
+Dkkkkkkkkd
+dkkkkkkkkd
+Dkkkkkkkkd
+lmkkkkkkmD
+llDdDcccdd
+end
+
+image block/encased_steel_pipe.png
+base block/truck_casing.png
+stamp 3 3 @opening
+
+image block/industrial_encased_steel_pipe.png
+base block/industrial_truck_casing.png
+use @industrial
+stamp 3 3 @opening

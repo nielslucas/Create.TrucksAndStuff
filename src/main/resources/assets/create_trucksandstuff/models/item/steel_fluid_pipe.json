@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/fluid_pipe/item",
+  "textures": {
+    "1": "create_trucksandstuff:block/steel_pipes",
+    "particle": "create_trucksandstuff:block/steel_block"
+  }
+}

@@ -72,7 +72,7 @@ public class SteelDataTest {
     /** Like Create's Fluid Pipe, in steel. */
     @Test
     void aSteelPipeIsCraftedLikeAFluidPipe() throws IOException {
-        Map<String, String> patterns = Map.of("steel_pipe", "[\"SIS\"]", "steel_pipe_vertical", "[\"S\",\"I\",\"S\"]");
+        Map<String, String> patterns = Map.of("steel_fluid_pipe", "[\"SIS\"]", "steel_fluid_pipe_vertical", "[\"S\",\"I\",\"S\"]");
 
         for (Map.Entry<String, String> pattern : patterns.entrySet()) {
             String recipe = Files.readString(RECIPES.resolve(pattern.getKey() + ".json")).replaceAll("\\s+", "");
@@ -80,7 +80,7 @@ public class SteelDataTest {
             assertTrue(recipe.contains("\"pattern\":" + pattern.getValue()), pattern.getKey());
             assertTrue(recipe.contains("\"key\":{\"I\":{\"tag\":\"c:ingots/steel\"},\"S\":{\"tag\":\"c:plates/steel\"}}"),
                 pattern.getKey());
-            assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_pipe\",\"count\":4"), pattern.getKey());
+            assertTrue(recipe.contains("\"id\":\"create_trucksandstuff:steel_fluid_pipe\",\"count\":4"), pattern.getKey());
         }
     }
 

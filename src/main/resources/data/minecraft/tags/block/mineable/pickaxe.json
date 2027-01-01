@@ -85,6 +85,10 @@
     "create_trucksandstuff:industrial_shielded_truck_exhaust_tip",
     "create_trucksandstuff:copper_shielded_truck_exhaust_tip",
     "create_trucksandstuff:truck_cab_door",
-    "create_trucksandstuff:industrial_truck_cab_door"
+    "create_trucksandstuff:industrial_truck_cab_door",
+    "create_trucksandstuff:steel_fluid_pipe",
+    "create_trucksandstuff:glass_steel_fluid_pipe",
+    "create_trucksandstuff:encased_steel_fluid_pipe",
+    "create_trucksandstuff:industrial_encased_steel_fluid_pipe"
   ]
 }

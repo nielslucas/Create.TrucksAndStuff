@@ -1,7 +1,7 @@
 {
   "type": "create_trucksandstuff:fitting",
   "ingredient": [
-    {"item": "create_trucksandstuff:steel_pipe"},
+    {"item": "create_trucksandstuff:steel_fluid_pipe"},
     {"item": "create_trucksandstuff:truck_exhaust_pipe"},
     {"item": "create_trucksandstuff:truck_exhaust_tip"},
     {"item": "create_trucksandstuff:truck_exhaust_heat_shield"},
