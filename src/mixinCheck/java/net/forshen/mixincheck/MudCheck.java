@@ -1,5 +1,6 @@
 package net.forshen.mixincheck;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackShape;
 import java.util.List;
@@ -67,6 +68,13 @@ final class MudCheck {
             result("a truck sinks a little into Soft Dirt", sinkDepth(mud("soft_dirt"), air, 2) == 0.125),
             result("a truck sinks as little into a Soft Grass Slab", sinkDepth(dirt, mud("soft_grass_slab"), 3) == 0.125),
             result("Minecraft's dirt stays firm", sinkDepth(dirt, air, 2) == 0),
+            result("ruts lie on firm ground", carriesRuts(dirt, air, 2)),
+            result("ruts lie on the ground under a road", carriesRuts(dirt, mud("dirt_wheel_ruts"), 2)),
+            result("ruts lie on the ground under the blocks of a bend",
+                carriesRuts(dirt, AllBlocks.FAKE_TRACK.getDefaultState(), 2)),
+            result("no ruts under a block", !carriesRuts(dirt, dirt, 2)),
+            result("no ruts under a steep road", !carriesRuts(dirt, steepRoad(), 2)),
+            result("no ruts in the air", !carriesRuts(air, air, 2)),
             result("a slab's top is not at the top of its block", sinkDepth(dirt, softSlab, 4) == 0));
     }
 
@@ -86,6 +94,10 @@ final class MudCheck {
     /** How deep a truck sinks into the mud whose top is at this height, in half blocks. */
     private static double sinkDepth(BlockState lower, BlockState upper, int halfY) {
         return RoadGround.sinkDepth(new TwoBlocks(lower, upper), 0, halfY, 0);
+    }
+
+    private static boolean carriesRuts(BlockState lower, BlockState upper, int halfY) {
+        return RoadGround.carriesRuts(new TwoBlocks(lower, upper), 0, halfY, 0);
     }
 
     private static RutProfile profile(BlockState state) {

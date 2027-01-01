@@ -131,10 +131,7 @@ public final class RoadGround {
             return state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
         }
 
-        BlockPos above = position.above();
-
-        return state.isFaceSturdy(level, position, Direction.UP)
-            && !level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN);
+        return state.isFaceSturdy(level, position, Direction.UP) && !isCovered(level, position.above());
     }
 
     /** The shape of the tracks in the ground whose top is at a height, in half blocks. */
@@ -151,7 +148,7 @@ public final class RoadGround {
         return new BlockPos(blockX, Math.floorDiv(halfY - 1, 2), blockZ);
     }
 
-    /** Whether the block above mud or sand lies on it as ground; a flat road does not, a steep one brings its own earth. */
+    /** Whether the block above lies on it as ground; a flat road does not, a steep one brings its own earth. */
     private static boolean isCovered(BlockGetter level, BlockPos above) {
         BlockState state = level.getBlockState(above);
 
