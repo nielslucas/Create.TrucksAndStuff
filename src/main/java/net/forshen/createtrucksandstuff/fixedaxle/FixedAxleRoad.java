@@ -72,7 +72,8 @@ public final class FixedAxleRoad {
             level.getGameTime());
     }
 
-    private Vec3 shift(CarriageBogey bogey, double size, long tick) {
+    /** The same within a tick as long as the bogey does not move. */
+    public Vec3 shift(CarriageBogey bogey, double size, long tick) {
         Vec3 now = bogey.getAnchorPosition();
 
         if (tick != lastTick) {

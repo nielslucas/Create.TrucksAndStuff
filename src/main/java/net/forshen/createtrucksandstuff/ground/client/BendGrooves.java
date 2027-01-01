@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.ground.MudDepth;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.ground.RutGrooves;
@@ -29,6 +30,7 @@ public final class BendGrooves {
     private static final int SIZE = 16;
     /** A bend without steps lies on the ground when it is no higher above it than this. */
     private static final double ON_GROUND = 0.1;
+    private static final int STEPS_PER_SAMPLE = 4;
 
     /** Per mud block the depth of its pixels, for each bend that runs over it. */
     private static final Map<BlockPos, Map<BendKey, byte[]>> PIXELS = new ConcurrentHashMap<>();
@@ -48,10 +50,11 @@ public final class BendGrooves {
     }
 
     /** What a bend was worked out from, and the mud blocks it cuts. */
-    private record Bend(BezierConnection connection, Vec3 start, Vec3 end, Map<Place, Footing> ground,
-        Set<BlockPos> blocks) {
+    private record Bend(BezierConnection connection, Vec3 start, Vec3 end, FixedAxleLines fixedAxles,
+        Map<Place, Footing> ground, Set<BlockPos> blocks) {
         boolean isCurrent(BezierConnection other, Level level) {
             return connection == other && start == other.starts.getFirst() && end == other.starts.getSecond()
+                && fixedAxles == FixedAxleLines.of(other)
                 && ground.entrySet().stream().allMatch(entry -> footing(level, entry.getKey()).equals(entry.getValue()));
         }
     }
@@ -156,37 +159,23 @@ public final class BendGrooves {
 
         for (int index = 0; index < samples; index++) {
             double t = (index + 0.5) / samples;
-            double roadY = connection.getPosition(t).y;
+            Vec3 derivative = RoadSlopes.smoothDerivative(connection, t);
 
-            RutGrooves.Profiles profiles = (blockX, blockZ) -> {
-                OptionalInt halfY = groundHeight(slope, blockX, roadY, blockZ, sinkDepth);
+            press(connection.getPosition(t), new Vec3(derivative.x, 0, derivative.z).normalize(), slope, ground,
+                sinkDepth, cut);
+        }
 
-                return halfY.isEmpty() ? RutProfile.MUD
-                    : ground.get(new Place(blockX, halfY.getAsInt(), blockZ)).rutProfile;
-            };
+        FixedAxleLines fixedAxles = FixedAxleLines.of(connection);
 
-            press(connection, t, sinkDepth, profiles, (pixelX, pixelZ, depth) -> {
-                int blockX = Math.floorDiv(pixelX, SIZE);
-                int blockZ = Math.floorDiv(pixelZ, SIZE);
-                OptionalInt halfY = groundHeight(slope, blockX, roadY, blockZ, sinkDepth);
-
-                if (halfY.isEmpty()) {
-                    return;
-                }
-
-                BlockPos block = RoadGround.blockBelow(blockX, halfY.getAsInt(), blockZ);
-                byte[] depths = cut.computeIfAbsent(block, missing -> new byte[SIZE * SIZE]);
-                int pixel = Math.floorMod(pixelX, SIZE) * SIZE + Math.floorMod(pixelZ, SIZE);
-
-                depths[pixel] = (byte) Math.max(depths[pixel], depth);
-            });
+        for (FixedAxleLines.Line line : fixedAxles.lines) {
+            press(line, slope, ground, sinkDepth, cut);
         }
 
         cut.forEach((block, depths) -> PIXELS.computeIfAbsent(block, missing -> new ConcurrentHashMap<>())
             .put(key, depths));
         redraw(cut.keySet());
 
-        return new Bend(connection, connection.starts.getFirst(), connection.starts.getSecond(), ground,
+        return new Bend(connection, connection.starts.getFirst(), connection.starts.getSecond(), fixedAxles, ground,
             new HashSet<>(cut.keySet()));
     }
 
@@ -216,16 +205,62 @@ public final class BendGrooves {
         return OptionalInt.empty();
     }
 
-    private static void press(BezierConnection connection, double t, MudDepth.Ground ground,
-        RutGrooves.Profiles profiles, RutGrooves.Pixels pixels) {
-        Vec3 middle = connection.getPosition(t);
-        Vec3 derivative = RoadSlopes.smoothDerivative(connection, t);
-        Vec3 forward = new Vec3(derivative.x, 0, derivative.z).normalize();
-        Vec3 side = RoadSlopes.railSide(connection, t);
-        double depth = RutGrooves.depth(middle.x, middle.y, middle.z, forward.x, forward.z, ground);
+    /** The tracks of a fixed axle, one piece for every half a pixel. */
+    private static void press(FixedAxleLines.Line line, @Nullable SteppedSlope slope, Map<Place, Footing> ground,
+        MudDepth.Ground sinkDepth, Map<BlockPos, byte[]> cut) {
+        int last = line.x().length - 1;
 
-        RutGrooves.across(middle.x + side.x, middle.z + side.z, forward.x, forward.z, depth, profiles, pixels);
-        RutGrooves.across(middle.x - side.x, middle.z - side.z, forward.x, forward.z, depth, profiles, pixels);
+        for (int index = 0; index < last; index++) {
+            double[] forward = line.forward(index);
+            Vec3 from = new Vec3(line.x()[index], line.y()[index], line.z()[index]);
+            Vec3 to = new Vec3(line.x()[index + 1], line.y()[index + 1], line.z()[index + 1]);
+
+            for (int step = 0; step < STEPS_PER_SAMPLE; step++) {
+                Vec3 middle = from.lerp(to, (step + 0.5) / STEPS_PER_SAMPLE);
+                Vec3 onRoad = slope == null ? middle : new Vec3(middle.x, steppedHeight(slope, middle), middle.z);
+
+                press(onRoad, new Vec3(forward[0], 0, forward[1]), slope, ground, sinkDepth, cut);
+            }
+        }
+    }
+
+    private static double steppedHeight(SteppedSlope slope, Vec3 place) {
+        Double known = slope.knownCellHeight((int) Math.floor(place.x), (int) Math.floor(place.z));
+
+        return known == null ? Math.round(place.y / SteppedSlope.STEP) * SteppedSlope.STEP : known;
+    }
+
+    /** Both tracks at one place in the middle of the road. */
+    private static void press(Vec3 middle, Vec3 forward, @Nullable SteppedSlope slope, Map<Place, Footing> ground,
+        MudDepth.Ground sinkDepth, Map<BlockPos, byte[]> cut) {
+        double roadY = middle.y;
+        double sideX = forward.z * RoadSlopes.RAIL_OFFSET;
+        double sideZ = -forward.x * RoadSlopes.RAIL_OFFSET;
+        double middleDepth = RutGrooves.depth(middle.x, middle.y, middle.z, forward.x, forward.z, sinkDepth);
+        RutGrooves.Profiles profiles = (blockX, blockZ) -> {
+            OptionalInt halfY = groundHeight(slope, blockX, roadY, blockZ, sinkDepth);
+
+            return halfY.isEmpty() ? RutProfile.MUD
+                : ground.get(new Place(blockX, halfY.getAsInt(), blockZ)).rutProfile;
+        };
+        RutGrooves.Pixels pixels = (pixelX, pixelZ, depth) -> {
+            int blockX = Math.floorDiv(pixelX, SIZE);
+            int blockZ = Math.floorDiv(pixelZ, SIZE);
+            OptionalInt halfY = groundHeight(slope, blockX, roadY, blockZ, sinkDepth);
+
+            if (halfY.isEmpty()) {
+                return;
+            }
+
+            BlockPos block = RoadGround.blockBelow(blockX, halfY.getAsInt(), blockZ);
+            byte[] depths = cut.computeIfAbsent(block, missing -> new byte[SIZE * SIZE]);
+            int pixel = Math.floorMod(pixelX, SIZE) * SIZE + Math.floorMod(pixelZ, SIZE);
+
+            depths[pixel] = (byte) Math.max(depths[pixel], depth);
+        };
+
+        RutGrooves.across(middle.x + sideX, middle.z + sideZ, forward.x, forward.z, middleDepth, profiles, pixels);
+        RutGrooves.across(middle.x - sideX, middle.z - sideZ, forward.x, forward.z, middleDepth, profiles, pixels);
     }
 
     private static void erase(BendKey key, @Nullable Bend bend) {

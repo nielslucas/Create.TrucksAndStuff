@@ -3,8 +3,10 @@ package net.forshen.createtrucksandstuff.mixin;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
+import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.ground.client.BendGrooves;
 import net.forshen.createtrucksandstuff.track.mesh.RoadBendMeshes;
+import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * A road bend is drawn once and kept, and so is its groove in mud. The ground under the bend can change, or load later
- * than the bend, so twice a second this looks whether both still fit.
+ * than the bend, so twice a second this looks whether both still fit. The same goes for the ruts
+ * of fixed axles, which come and go with the trucks on the road.
  */
 @Mixin(value = TrackBlockEntity.class, remap = false)
 public abstract class TrackBendGroundMixin {
@@ -31,6 +34,12 @@ public abstract class TrackBendGroundMixin {
 
         if (level == null || !level.isClientSide || level.getGameTime() % TICKS_BETWEEN_LOOKS != 0) {
             return;
+        }
+
+        for (BezierConnection connection : track.getConnections().values()) {
+            if (connection.isPrimary() && RoadSlopes.isRoad(connection)) {
+                FixedAxleLines.refresh(connection, level);
+            }
         }
 
         BendGrooves.update(track, level);

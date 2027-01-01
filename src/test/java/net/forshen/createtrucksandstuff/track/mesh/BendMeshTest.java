@@ -19,6 +19,20 @@ class BendMeshTest {
     /** Mud in the block under the second column: the road itself lies at y 64. */
     private static final BendMesh.Ground SECOND_IS_MUD = (x, halfY, z) -> x == 1 && halfY == 128 && z == 5;
 
+    private static final MeshQuad EXTRA_FIRST = quad(0, 64.04);
+    private static final MeshQuad EXTRA_SECOND = quad(1, 64.04);
+    private static final BendMesh.Ground SECOND_IS_A_HOLE = new BendMesh.Ground() {
+        @Override
+        public boolean isMud(int x, int halfY, int z) {
+            return false;
+        }
+
+        @Override
+        public boolean isOpen(int x, int halfY, int z) {
+            return x == 1;
+        }
+    };
+
     /** Against the second column, from half a block up down to the first column. */
     private static final MeshQuad RISER = MeshQuad.of(new MeshVertex(1, 64.55, 5, 0, 0, 0),
         new MeshVertex(1, 64.05, 5, 0, 1, 0), new MeshVertex(1, 64.05, 6, 1, 1, 0), new MeshVertex(1, 64.55, 6, 1, 0, 0), 0,
@@ -77,6 +91,17 @@ class BendMeshTest {
 
         assertFalse(mesh.isOutdated(FIRM));
         assertTrue(mesh.isOutdated(SECOND_IS_MUD));
+    }
+
+    /** The ruts of fixed axles can lie beside the road, where there may be a hole. */
+    @Test
+    void extraRutsNeedGround() {
+        BendMesh bend = new BendMesh(List.of(FIRST, SECOND), List.of(EXTRA_FIRST, EXTRA_SECOND), 0);
+
+        assertEquals(List.of(FIRST, SECOND, EXTRA_FIRST, EXTRA_SECOND), bend.on(FIRM));
+        assertEquals(List.of(FIRST, SECOND, EXTRA_FIRST), bend.on(SECOND_IS_A_HOLE));
+        assertEquals(List.of(FIRST, EXTRA_FIRST), bend.on(SECOND_IS_MUD));
+        assertTrue(bend.isOutdated(SECOND_IS_A_HOLE));
     }
 
     private static MeshQuad quad(int cellX, double y) {

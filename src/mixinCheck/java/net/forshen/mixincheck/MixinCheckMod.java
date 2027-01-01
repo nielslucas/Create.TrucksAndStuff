@@ -34,6 +34,7 @@ public final class MixinCheckMod {
 
             results.addAll(MudCheck.checkAll());
             results.addAll(PavingCheck.checkAll());
+            results.addAll(FixedAxleCheck.checkAll());
             allFit = report(results);
         } catch (IOException exception) {
             LOGGER.error("The mixin check broke off", exception);

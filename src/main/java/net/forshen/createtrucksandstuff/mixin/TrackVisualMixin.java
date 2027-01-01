@@ -1,5 +1,6 @@
 package net.forshen.createtrucksandstuff.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
 import com.simibubi.create.content.trains.track.TrackVisual;
@@ -10,9 +11,12 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.lib.model.EmptyModel;
 import dev.engine_room.flywheel.lib.visual.AbstractVisual;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.track.mesh.RoadBendModels;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 import net.minecraft.core.BlockPos;
@@ -68,6 +72,18 @@ public abstract class TrackVisualMixin extends AbstractVisual {
             instance.translate(visualPos.getX(), visualPos.getY(), visualPos.getZ()).setChanged();
             createTrucksAndStuff$bends.add(instance);
         }
+    }
+
+    /** Flywheel only lights the sections it is told about, and the ruts of fixed axles reach past the bend. */
+    @ModifyReturnValue(method = "collectLightSections", at = @At("RETURN"))
+    private LongSet createTrucksAndStuff$lightFixedAxleRuts(LongSet sections) {
+        LongSet lit = new LongOpenHashSet(sections);
+
+        for (BezierConnection connection : blockEntity.getConnections().values()) {
+            FixedAxleLines.of(connection).addSections(lit);
+        }
+
+        return lit;
     }
 
     @Inject(method = "_delete", at = @At("TAIL"))

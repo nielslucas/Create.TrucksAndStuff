@@ -6,6 +6,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
+import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.track.slope.BlockPath;
 import net.forshen.createtrucksandstuff.track.slope.BuiltFrom;
@@ -26,30 +27,42 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class RoadBendMeshes {
     private static final int VERTEX_SIZE = 8;
     private static final int UV_OFFSET = 4;
+    private static final double LAYER_HEIGHT = 1 / 512.0;
+    private static final int LOWEST_LAYER = 12;
 
     private RoadBendMeshes() {}
 
     /** The quads of {@code connection} on the ground it lies on now: the same list as long as nothing changed. */
     public static List<MeshQuad> of(BezierConnection connection, Level level) {
-        return mesh(connection).on(ground(level));
+        return mesh(connection).value.on(ground(level));
     }
 
     /** Whether the ground under {@code connection} changed since its quads were last asked for. */
     public static boolean isOutdated(BezierConnection connection, Level level) {
         BuiltFrom<BendMesh> cached = ((SteppedBezier) connection).createTrucksAndStuff$bendMesh();
 
-        return cached != null && cached.value.isOutdated(ground(level));
+        return cached != null && (cached != mesh(connection) || cached.value.isOutdated(ground(level)));
     }
 
     private static BendMesh.Ground ground(Level level) {
-        return (x, halfY, z) -> RoadGround.sinkDepth(level, x, halfY, z) > 0;
+        return new BendMesh.Ground() {
+            @Override
+            public boolean isMud(int x, int halfY, int z) {
+                return RoadGround.sinkDepth(level, x, halfY, z) > 0;
+            }
+
+            @Override
+            public boolean isOpen(int x, int halfY, int z) {
+                return !RoadGround.carriesRuts(level, x, halfY, z);
+            }
+        };
     }
 
     /**
      * The mesh of {@code connection}, built now when there is none yet or one of the things it is built from changed.
      * Only for road track: this does not check {@code isRoad}.
      */
-    private static BendMesh mesh(BezierConnection connection) {
+    private static BuiltFrom<BendMesh> mesh(BezierConnection connection) {
         SteppedBezier bezier = (SteppedBezier) connection;
         TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         // a model reload bakes new model objects, so a mesh built from the old ones is stale
@@ -63,19 +76,21 @@ public final class RoadBendMeshes {
             connection.getMaterial(),
             models.leftSegment().get(),
             models.rightSegment().get(),
-            models.tie().get()
+            models.tie().get(),
+            FixedAxleLines.of(connection)
         };
         BuiltFrom<BendMesh> cached = bezier.createTrucksAndStuff$bendMesh();
 
         if (cached != null && cached.isBuiltFrom(sources)) {
-            return cached.value;
+            return cached;
         }
 
-        BuiltFrom<BendMesh> built = new BuiltFrom<>(new BendMesh(build(connection), connection.bePositions.getFirst().getY()), sources);
+        BuiltFrom<BendMesh> built = new BuiltFrom<>(new BendMesh(build(connection), buildFixedAxleRuts(connection),
+            connection.bePositions.getFirst().getY()), sources);
 
         bezier.createTrucksAndStuff$bendMesh(built);
 
-        return built.value;
+        return built;
     }
 
     private static List<MeshQuad> build(BezierConnection connection) {
@@ -100,6 +115,52 @@ public final class RoadBendMeshes {
         // Create pairs its first rail with the left segment
         List<RoadBendMesh.Rut> ruts = List.of(
                 rut(connection, first, models.leftSegment()), rut(connection, second, models.rightSegment()));
+
+        return build(connection, ruts, heights);
+    }
+
+    /** The ruts beside the main ones. Each line lies a little lower than the one before it, or they would flicker. */
+    private static List<MeshQuad> buildFixedAxleRuts(BezierConnection connection) {
+        TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
+        SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
+        CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
+        List<RoadBendMesh.Rut> ruts = new ArrayList<>();
+        int layer = 1;
+
+        for (FixedAxleLines.Line line : FixedAxleLines.of(connection).lines) {
+            double sink = Math.min(layer, LOWEST_LAYER) * LAYER_HEIGHT;
+
+            ruts.add(rut(line, 1, sink, models.leftSegment()));
+            ruts.add(rut(line, -1, sink, models.rightSegment()));
+            layer++;
+        }
+
+        return build(connection, ruts, heights);
+    }
+
+    private static RoadBendMesh.Rut rut(FixedAxleLines.Line line, int side, double sink, PartialModel model) {
+        double[][] rail = line.rail(side);
+        RailLine railLine = RailLine.of(rail[0], rail[1]);
+        BlockPath path = BlockPath.of(rail[0], rail[1]);
+        DoubleUnaryOperator height = distance -> line.heightAt(path.tAt(distance));
+
+        return new RoadBendMesh.Rut(railLine, lowered(modelQuads(model), sink), height);
+    }
+
+    private static List<ModelQuad> lowered(List<ModelQuad> quads, double sink) {
+        List<ModelQuad> lowered = new ArrayList<>();
+
+        for (ModelQuad quad : quads) {
+            lowered.add(new ModelQuad(quad.corners().stream()
+                .map(corner -> new MeshVertex(corner.x(), corner.y() - sink, corner.z(), corner.u(), corner.v(), corner.along()))
+                .toList()));
+        }
+
+        return lowered;
+    }
+
+    private static List<MeshQuad> build(BezierConnection connection, List<RoadBendMesh.Rut> ruts, CellHeights heights) {
+        TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         BlockPos origin = connection.bePositions.getFirst();
         List<MeshQuad> quads = new ArrayList<>();
 
@@ -123,13 +184,18 @@ public final class RoadBendMeshes {
     private static RoadBendMesh.Rut rut(BezierConnection connection, double[][] rail, PartialModel model) {
         BlockPath path = BlockPath.of(rail[0], rail[1]);
         DoubleUnaryOperator curveY = distance -> RoadSlopes.smoothPosition(connection, path.tAt(distance)).y;
+
+        return new RoadBendMesh.Rut(RailLine.of(rail[0], rail[1]), modelQuads(model), curveY);
+    }
+
+    private static List<ModelQuad> modelQuads(PartialModel model) {
         List<ModelQuad> quads = new ArrayList<>();
 
         for (BakedQuad quad : bakedQuads(model)) {
             quads.add(modelQuad(quad));
         }
 
-        return new RoadBendMesh.Rut(RailLine.of(rail[0], rail[1]), quads, curveY);
+        return quads;
     }
 
     private static List<BakedQuad> bakedQuads(PartialModel model) {

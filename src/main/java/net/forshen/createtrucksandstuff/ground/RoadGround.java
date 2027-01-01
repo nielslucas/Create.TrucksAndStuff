@@ -122,6 +122,21 @@ public final class RoadGround {
         return isSinkingSlab(state, SlabType.TOP) ? Math.min(mud.sinkDepth(), HALF) : mud.sinkDepth();
     }
 
+    /** Whether the ground has its top at a height, in half blocks, with nothing solid on it. */
+    public static boolean carriesRuts(BlockGetter level, int blockX, int halfY, int blockZ) {
+        BlockPos position = blockBelow(blockX, halfY, blockZ);
+        BlockState state = level.getBlockState(position);
+
+        if (Math.floorMod(halfY, 2) == 1) {
+            return state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
+        }
+
+        BlockPos above = position.above();
+
+        return state.isFaceSturdy(level, position, Direction.UP)
+            && !level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN);
+    }
+
     /** The shape of the tracks in the ground whose top is at a height, in half blocks. */
     public static RutProfile rutProfile(BlockGetter level, int blockX, int halfY, int blockZ) {
         return rutProfile(level.getBlockState(blockBelow(blockX, halfY, blockZ)));
