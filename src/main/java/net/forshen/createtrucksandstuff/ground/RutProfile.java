@@ -3,9 +3,11 @@ package net.forshen.createtrucksandstuff.ground;
 /** The shape across a track in soft ground, in pixels. */
 public enum RutProfile {
     /** Sticks together: ragged sides that stand up. */
-    MUD(4.5, 9.5, 1.5, 1.1, true),
+    MUD(4.5, 9.5, 1.5, 1.1, true, 2),
     /** Runs back from the sides: wider and rounder. */
-    SAND(1, 10.5, 1, 0.9, false);
+    SAND(1, 10.5, 1, 0.9, false, 2),
+    /** Firm enough for a shallow track only; where the grass is gone, the earth shows. */
+    EARTH(4.5, 9.5, 1.5, 0.6, true, 1);
 
     /** The widest a track gets to each side of its middle. */
     static final double REACH = 12;
@@ -19,13 +21,16 @@ public enum RutProfile {
     final double bottomLumps;
     /** Whether its small steps have a shaded side; without it they flow together into a slope. */
     public final boolean hasShadedSteps;
+    /** From this deep on the bottom looks different: wet mud, darker sand from below, or bare earth. */
+    public final int bottomFrom;
 
     RutProfile(double flat, double halfWidth, double edgeLumps, double bottomLumps,
-        boolean hasShadedSteps) {
+        boolean hasShadedSteps, int bottomFrom) {
         this.flat = flat;
         this.halfWidth = halfWidth;
         this.edgeLumps = edgeLumps;
         this.bottomLumps = bottomLumps;
         this.hasShadedSteps = hasShadedSteps;
+        this.bottomFrom = bottomFrom;
     }
 }

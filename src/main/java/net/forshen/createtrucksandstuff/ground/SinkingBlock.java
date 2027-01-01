@@ -9,7 +9,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Mud or sand that looks like a full block, but trucks, players and animals sink into it. */
+/** Ground that looks like a full block, but trucks, players and animals sink into it. */
 public final class SinkingBlock extends Block implements SinkingGround {
     private static final double PIXELS = 16;
     static final float SHADE_BRIGHTNESS = 0.2F;

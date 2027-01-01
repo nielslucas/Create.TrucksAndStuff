@@ -76,6 +76,16 @@ class RutGroovesTest {
         assertTrue(meanDepth(MIDDLE + 3) > meanDepth(MIDDLE + 6) + 0.5);
     }
 
+    /** A truck sinks two pixels into soft earth: its wheels stand on the bottom of the track. */
+    @Test
+    void softEarthGetsAShallowTrack() {
+        profiles = (x, z) -> RutProfile.EARTH;
+        road((x, y, z) -> y == 128 ? 2 / 16.0 : 0);
+
+        assertEquals(2, meanDepth(MIDDLE), 0.4);
+        assertTrue(depths.values().stream().allMatch(depth -> depth >= 1 && depth <= 3));
+    }
+
     /** Where sand meets mud, each block draws its own side, so a pixel goes by the block it lies in. */
     @Test
     void eachBlockKeepsItsOwnProfile() {

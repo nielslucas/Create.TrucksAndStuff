@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_trucksandstuff:soft_dirt",
+    "create_trucksandstuff:soft_grass"
+  ]
+}

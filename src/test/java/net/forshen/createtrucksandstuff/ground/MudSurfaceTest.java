@@ -49,6 +49,20 @@ class MudSurfaceTest {
         assertEquals(256, area(Side.EAST));
     }
 
+    /** Flat ruts go on over firm ground beside the block: the wall below their end has to reach them. */
+    @Test
+    void wallAtTheEdgeOfTheBlockEndsUnderAFlatRut() {
+        for (int x = 4; x < 12; x++) {
+            for (int z = 0; z < 8; z++) {
+                surface.cut(x, z, 2);
+            }
+        }
+
+        List<Face> reaching = surface.faces().stream().filter(surface::endsUnderFlatRut).toList();
+
+        assertEquals(List.of(new Face(Side.SOUTH, true, 4, 14, 0, 12, 16, 0)), reaching);
+    }
+
     @Test
     void slabIsHalfAsHigh() {
         MudSurface slab = new MudSurface(0, 8);
