@@ -1,6 +1,22 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "block/block",
   "textures": {
-    "layer0": "create_trucksandstuff:item/dirt_wheel_ruts"
+    "ruts": "create_trucksandstuff:block/dirt_wheel_ruts",
+    "particle": "create_trucksandstuff:block/dirt_wheel_ruts"
+  },
+  "elements": [
+    {"name": "loose_dirt", "from": [0,0,0], "to": [1,0,16], "faces": {"up": {"uv": [1,0,2,16], "texture": "#ruts"}, "down": {"uv": [1,0,2,16], "texture": "#ruts"}}},
+    {"name": "edge", "from": [1,0,0], "to": [2,1,16], "faces": {"up": {"uv": [2,0,3,16], "texture": "#ruts"}, "down": {"uv": [2,0,3,16], "texture": "#ruts"}, "north": {"uv": [2,0,3,1], "texture": "#ruts"}, "south": {"uv": [2,15,3,16], "texture": "#ruts"}, "west": {"uv": [4,0,5,16], "rotation": 90, "texture": "#ruts"}}},
+    {"name": "middle", "from": [2,0,0], "to": [5,1,16], "faces": {"up": {"uv": [4,0,7,16], "texture": "#ruts"}, "down": {"uv": [4,0,7,16], "texture": "#ruts"}, "north": {"uv": [4,0,7,1], "texture": "#ruts"}, "south": {"uv": [4,15,7,16], "texture": "#ruts"}}},
+    {"name": "edge", "from": [5,0,0], "to": [6,1,16], "faces": {"up": {"uv": [13,0,14,16], "texture": "#ruts"}, "down": {"uv": [13,0,14,16], "texture": "#ruts"}, "north": {"uv": [13,0,14,1], "texture": "#ruts"}, "south": {"uv": [13,15,14,16], "texture": "#ruts"}, "east": {"uv": [4,0,5,16], "rotation": 90, "texture": "#ruts"}}},
+    {"name": "loose_dirt", "from": [6,0,0], "to": [7,0,16], "faces": {"up": {"uv": [14,0,15,16], "texture": "#ruts"}, "down": {"uv": [14,0,15,16], "texture": "#ruts"}}},
+    {"name": "loose_dirt", "from": [9,0,0], "to": [10,0,16], "faces": {"up": {"uv": [1,0,2,16], "texture": "#ruts"}, "down": {"uv": [1,0,2,16], "texture": "#ruts"}}},
+    {"name": "edge", "from": [10,0,0], "to": [11,1,16], "faces": {"up": {"uv": [2,0,3,16], "texture": "#ruts"}, "down": {"uv": [2,0,3,16], "texture": "#ruts"}, "north": {"uv": [2,0,3,1], "texture": "#ruts"}, "south": {"uv": [2,15,3,16], "texture": "#ruts"}, "west": {"uv": [8,0,9,16], "rotation": 90, "texture": "#ruts"}}},
+    {"name": "middle", "from": [11,0,0], "to": [14,1,16], "faces": {"up": {"uv": [8,0,11,16], "texture": "#ruts"}, "down": {"uv": [8,0,11,16], "texture": "#ruts"}, "north": {"uv": [8,0,11,1], "texture": "#ruts"}, "south": {"uv": [8,15,11,16], "texture": "#ruts"}}},
+    {"name": "edge", "from": [14,0,0], "to": [15,1,16], "faces": {"up": {"uv": [13,0,14,16], "texture": "#ruts"}, "down": {"uv": [13,0,14,16], "texture": "#ruts"}, "north": {"uv": [13,0,14,1], "texture": "#ruts"}, "south": {"uv": [13,15,14,16], "texture": "#ruts"}, "east": {"uv": [8,0,9,16], "rotation": 90, "texture": "#ruts"}}},
+    {"name": "loose_dirt", "from": [15,0,0], "to": [16,0,16], "faces": {"up": {"uv": [14,0,15,16], "texture": "#ruts"}, "down": {"uv": [14,0,15,16], "texture": "#ruts"}}}
+  ],
+  "display": {
+    "gui": {"rotation": [30, 225, 0], "translation": [0, 4.06, 0], "scale": [0.625, 0.625, 0.625]}
   }
 }
