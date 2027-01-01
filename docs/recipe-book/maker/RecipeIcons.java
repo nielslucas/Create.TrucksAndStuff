@@ -697,9 +697,7 @@ public class RecipeIcons {
 			}
 
 			if (current.get("children") instanceof Map<?, ?> children) {
-				// the road holds its ruts in dirt and in mud, and the game picks by the ground: no scene lies on mud
-				for (Object child : children.entrySet().stream().filter(entry -> !entry.getKey().equals("mud"))
-						.map(Map.Entry::getValue).toList())
+				for (Object child : children.values())
 					addModel((Map<String, Object>) child, name, textures, rotationX, rotationY, offset, outerX, outerY);
 
 				return;

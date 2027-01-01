@@ -2,7 +2,6 @@ package net.forshen.createtrucksandstuff.ground;
 
 import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -39,9 +38,14 @@ public final class RoadGround {
         ITEMS.register(modEventBus);
     }
 
-    /** Ground that wheels leave muddy ruts in: the mud trucks sink into, and Minecraft's own. */
+    /** Whether trucks sink into it; not Minecraft's own mud. */
     public static boolean isMud(BlockState state) {
-        return state.getBlock() instanceof TruckMudBlock || state.is(Blocks.MUD);
+        return state.getBlock() instanceof TruckMudBlock;
+    }
+
+    /** How far a truck sinks into this block, in blocks; 0 for anything but mud. */
+    public static double sinkDepth(BlockState state) {
+        return state.getBlock() instanceof TruckMudBlock mud ? mud.sinkDepth : 0;
     }
 
     private static DeferredBlock<SlabBlock> slab(String name, MapColor mapColor, SoundType sound) {

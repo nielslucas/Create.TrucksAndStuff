@@ -104,10 +104,6 @@ public final class TruckMud {
     }
 
     private static double sinkDepth(Level level, BlockPos position) {
-        if (!level.isLoaded(position)) {
-            return 0;
-        }
-
-        return level.getBlockState(position).getBlock() instanceof TruckMudBlock mud ? mud.sinkDepth : 0;
+        return level.isLoaded(position) ? RoadGround.sinkDepth(level.getBlockState(position)) : 0;
     }
 }

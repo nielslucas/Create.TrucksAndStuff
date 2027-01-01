@@ -9,27 +9,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** A bend shows mud in the columns where the ground is mud, and is only made again when that changes. */
+/** A bend leaves out the block columns on mud, which has its own groove there, and is only made again on a change. */
 class BendMeshTest {
-    private static final MeshQuad DIRT_FIRST = quad(0, 0);
-    private static final MeshQuad DIRT_SECOND = quad(1, 0);
-    private static final MeshQuad MUD_FIRST = quad(0, 0.1);
-    private static final MeshQuad MUD_SECOND = quad(1, 0.1);
+    private static final MeshQuad FIRST = quad(0, 64.05);
+    private static final MeshQuad SECOND = quad(1, 64.05);
+    /** Half a block up on a slope: it lies on something else than the ground. */
+    private static final MeshQuad RAISED = quad(1, 64.55);
     private static final BendMesh.Ground FIRM = (x, y, z) -> false;
     /** Mud in the block under the second column: the road itself lies at y 64. */
     private static final BendMesh.Ground SECOND_IS_MUD = (x, y, z) -> x == 1 && y == 63 && z == 5;
 
-    private final BendMesh mesh =
-        new BendMesh(List.of(DIRT_FIRST, DIRT_SECOND), List.of(MUD_FIRST, MUD_SECOND));
+    private final BendMesh mesh = new BendMesh(List.of(FIRST, SECOND));
 
     @Test
-    void firmGroundShowsDirt() {
-        assertEquals(List.of(DIRT_FIRST, DIRT_SECOND), mesh.on(FIRM));
+    void firmGroundShowsEverything() {
+        assertEquals(List.of(FIRST, SECOND), mesh.on(FIRM));
     }
 
     @Test
-    void eachColumnGoesByTheBlockUnderIt() {
-        assertEquals(List.of(DIRT_FIRST, MUD_SECOND), mesh.on(SECOND_IS_MUD));
+    void leavesOutTheColumnOnMud() {
+        assertEquals(List.of(FIRST), mesh.on(SECOND_IS_MUD));
+    }
+
+    @Test
+    void keepsWhatLiesAboveTheMud() {
+        assertEquals(List.of(FIRST, RAISED), new BendMesh(List.of(FIRST, RAISED)).on(SECOND_IS_MUD));
     }
 
     /** The Flywheel model is kept as long as the list is the same object. */
@@ -52,7 +56,7 @@ class BendMeshTest {
     }
 
     private static MeshQuad quad(int cellX, double y) {
-        return MeshQuad.of(new MeshVertex(cellX, 64 + y, 5, 0, 0, 0), new MeshVertex(cellX, 64 + y, 6, 0, 1, 0),
-            new MeshVertex(cellX + 1, 64 + y, 6, 1, 1, 0), new MeshVertex(cellX + 1, 64 + y, 5, 1, 0, 0), cellX, 64, 5);
+        return MeshQuad.of(new MeshVertex(cellX, y, 5, 0, 0, 0), new MeshVertex(cellX, y, 6, 0, 1, 0),
+            new MeshVertex(cellX + 1, y, 6, 1, 1, 0), new MeshVertex(cellX + 1, y, 5, 1, 0, 0), cellX, 64, 5);
     }
 }

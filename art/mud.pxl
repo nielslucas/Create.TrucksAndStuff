@@ -59,3 +59,63 @@ w...wtw.........
 .t...www.....wtw
 ..............w.
 end
+
+# the wet bottom of the ruts in Soft Mud: lumps the tyres left, with water between them
+image block/soft_mud_rut.png
+base vanilla:block/mud
+gradient 21170f 35261b 463325
+palette
+  w 1d140e
+  v 2a1e15
+  l 4e3a2a
+  s 453a31
+end
+blend 0.85
+grid
+..ww....l.......
+.wvvw..ll...ww..
+..wsw.......wvw.
+....w...w....w..
+.l.....wvw......
+ll....wvsw...l..
+.......ww...ll..
+...w........l...
+..wvw...........
+.wvsvw....ww....
+..www....wvvw..l
+..........wsvw.l
+.l...l.....ww...
+....ll..........
+ww.......l...w..
+vw......ll..wvw.
+end
+
+# the same in Deep Mud, darker still
+image block/deep_mud_rut.png
+base vanilla:block/mud
+gradient 120c08 1e150e 2b1f16
+palette
+  w 0f0a06
+  v 18110b
+  l 33261b
+  s 322a24
+end
+blend 0.85
+grid
+......w....ll...
+..l..wvw....l...
+.ll..wsvw.......
+......ww....w...
+...........wvw..
+w...l.......wvww
+vw..ll.......wsv
+ww............ww
+......ww........
+.....wvvw..l....
+.l....wsvw.ll...
+ll.....ww.......
+...w.........w..
+..wvw...l...wvw.
+...wsw..ll...w..
+....w...........
+end

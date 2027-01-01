@@ -1,18 +1,19 @@
 package net.forshen.createtrucksandstuff.track.mesh;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The quads of a road bend, in dirt and in mud; each block column shows the one of the ground under it. Pure logic: no
- * Minecraft types.
+ * The quads of a road bend. The ones that lie on mud are left out: the mud has a groove there. Pure logic: no Minecraft
+ * types.
  */
 public final class BendMesh {
-    private final List<MeshQuad> dirt;
-    private final List<MeshQuad> mud;
+    /** A quad higher above its block than this lies on something else than the ground. */
+    private static final double ON_GROUND = 0.25;
+
+    private final List<MeshQuad> quads;
     private final Set<Cell> cells = new HashSet<>();
     private volatile @Nullable Drawn drawn;
 
@@ -22,11 +23,9 @@ public final class BendMesh {
         boolean isMud(int x, int y, int z);
     }
 
-    public BendMesh(List<MeshQuad> dirt, List<MeshQuad> mud) {
-        this.dirt = dirt;
-        this.mud = mud;
-        dirt.forEach(quad -> cells.add(Cell.of(quad)));
-        mud.forEach(quad -> cells.add(Cell.of(quad)));
+    public BendMesh(List<MeshQuad> quads) {
+        this.quads = quads;
+        quads.stream().filter(BendMesh::isOnGround).forEach(quad -> cells.add(Cell.of(quad)));
     }
 
     /** The quads to draw on this ground: the same list as last time when nothing changed. */
@@ -38,12 +37,10 @@ public final class BendMesh {
             return last.quads;
         }
 
-        List<MeshQuad> quads = new ArrayList<>();
-
-        dirt.stream().filter(quad -> !muddy.contains(Cell.of(quad))).forEach(quads::add);
-        mud.stream().filter(quad -> muddy.contains(Cell.of(quad))).forEach(quads::add);
-
-        Drawn now = new Drawn(muddy, List.copyOf(quads));
+        List<MeshQuad> shown = quads.stream()
+            .filter(quad -> !isOnGround(quad) || !muddy.contains(Cell.of(quad)))
+            .toList();
+        Drawn now = new Drawn(muddy, shown);
 
         drawn = now;
 
@@ -55,6 +52,10 @@ public final class BendMesh {
         Drawn last = drawn;
 
         return last != null && !last.muddy.equals(muddyCells(ground));
+    }
+
+    private static boolean isOnGround(MeshQuad quad) {
+        return quad.normalY() > 0 && quad.a().y() - quad.cellY() < ON_GROUND;
     }
 
     private Set<Cell> muddyCells(Ground ground) {

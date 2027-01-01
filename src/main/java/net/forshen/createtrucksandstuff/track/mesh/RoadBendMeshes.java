@@ -63,10 +63,7 @@ public final class RoadBendMeshes {
             connection.getMaterial(),
             models.leftSegment().get(),
             models.rightSegment().get(),
-            models.tie().get(),
-            MudRutPartials.MODELS.leftSegment().get(),
-            MudRutPartials.MODELS.rightSegment().get(),
-            MudRutPartials.MODELS.tie().get()
+            models.tie().get()
         };
         BuiltFrom<BendMesh> cached = bezier.createTrucksAndStuff$bendMesh();
 
@@ -74,15 +71,15 @@ public final class RoadBendMeshes {
             return cached.value;
         }
 
-        BendMesh mesh = new BendMesh(build(connection, models), build(connection, MudRutPartials.MODELS));
-        BuiltFrom<BendMesh> built = new BuiltFrom<>(mesh, sources);
+        BuiltFrom<BendMesh> built = new BuiltFrom<>(new BendMesh(build(connection)), sources);
 
         bezier.createTrucksAndStuff$bendMesh(built);
 
         return built.value;
     }
 
-    private static List<MeshQuad> build(BezierConnection connection, TrackMaterial.TrackModelHolder models) {
+    private static List<MeshQuad> build(BezierConnection connection) {
+        TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
         int samples = RoadSlopes.sampleCount(connection);

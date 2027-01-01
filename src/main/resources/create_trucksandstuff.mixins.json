@@ -32,6 +32,7 @@
     "CarriageCouplingRendererMixin",
     "CarriageSoundsMixin",
     "FactoryPanelScreenMachineMixin",
+    "LevelRendererMudMixin",
     "MountedStorageEmptyPalletMixin",
     "SegmentAnglesMixin",
     "StationScreenButtonIconsMixin",

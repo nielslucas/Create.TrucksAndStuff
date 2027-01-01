@@ -34,6 +34,7 @@ import net.forshen.createtrucksandstuff.frame.TruckFramePartials;
 import net.forshen.createtrucksandstuff.frame.TruckFrameRenderer;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.ground.client.MudModel;
 import net.forshen.createtrucksandstuff.machine.client.MachineTableRenderer;
 import net.forshen.createtrucksandstuff.part.Looks;
 import net.forshen.createtrucksandstuff.part.TruckPart;
@@ -41,7 +42,6 @@ import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.track.WheelRutsModel;
-import net.forshen.createtrucksandstuff.track.mesh.MudRutPartials;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
@@ -75,16 +75,18 @@ public final class CreateTrucksAndStuffClient {
         Looks.of("steel_block", CreateTrucksAndStuffClient::connectedSprite);
 
     public CreateTrucksAndStuffClient(IEventBus modEventBus) {
-        // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes. This one also turns
-        // the ruts on mud into mud
+        // Create's own track wraps its model the same way: it tilts the slope ends of curved slopes. This one also leaves
+        // out the ruts on mud, which has a groove there
         CreateClient.MODEL_SWAPPER.getCustomBlockModels()
             .register(modResource("dirt_wheel_ruts"), WheelRutsModel::new);
+
+        registerMudModel(RoadGround.SOFT_MUD);
+        registerMudModel(RoadGround.DEEP_MUD);
 
         for (boolean industrial : List.of(false, true)) {
             registerConnectedModels(industrial);
         }
 
-        MudRutPartials.init();
         TruckBogeyPartials.init();
         TruckFramePartials.init();
         TruckDepotPartials.init();
@@ -99,6 +101,13 @@ public final class CreateTrucksAndStuffClient {
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
         NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
+    }
+
+    private static void registerMudModel(DeferredBlock<?> mud) {
+        ResourceLocation bottomTexture = mud.getId().withPath(name -> "block/" + name + "_rut");
+
+        CreateClient.MODEL_SWAPPER.getCustomBlockModels()
+            .register(mud.getId(), model -> new MudModel(model, bottomTexture));
     }
 
     // the Truck Grille Block looks like a Steel Block on every side but its front, and joins it there; a Steel Panel joins

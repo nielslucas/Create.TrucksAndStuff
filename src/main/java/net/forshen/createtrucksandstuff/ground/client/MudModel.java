@@ -1,0 +1,227 @@
+package net.forshen.createtrucksandstuff.ground.client;
+
+import com.simibubi.create.content.trains.track.TrackBlock;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.forshen.createtrucksandstuff.ground.MudDepth;
+import net.forshen.createtrucksandstuff.ground.MudSurface;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.ground.RutGrooves;
+import net.forshen.createtrucksandstuff.track.RoadTrackBlock;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockElementFace;
+import net.minecraft.client.renderer.block.model.BlockFaceUV;
+import net.minecraft.client.renderer.block.model.FaceBakery;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.neoforge.common.util.TriState;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+
+/**
+ * Mud with the grooves of the road over it. Worked out when the chunk is drawn, from the road blocks close by and the
+ * bends in {@link BendGrooves}.
+ */
+public final class MudModel extends BakedModelWrapper<BakedModel> {
+    /** How many blocks away a road block can lie that still cuts this mud or the pixels beside it. */
+    public static final int ROAD_REACH = 3;
+    private static final ModelProperty<Grooved> GROOVED = new ModelProperty<>();
+    private static final FaceBakery BAKERY = new FaceBakery();
+    private static final int SIZE = 16;
+    private static final int VERTEX_SIZE = 8;
+    private static final int LIGHT_OFFSET = 6;
+
+    private final ResourceLocation bottomTexture;
+
+    /** The quads of a grooved block: the ones on its sides, which a neighbour can hide, and the ones inside. */
+    private record Grooved(Map<Direction, List<BakedQuad>> sides, List<BakedQuad> inside) {
+    }
+
+    /** @param bottomTexture of the bottom of the grooves */
+    public MudModel(BakedModel original, ResourceLocation bottomTexture) {
+        super(original);
+        this.bottomTexture = bottomTexture;
+    }
+
+    @Override
+    public ModelData getModelData(BlockAndTintGetter level, BlockPos position, BlockState state, ModelData data) {
+        ModelData original = super.getModelData(level, position, state, data);
+        MudSurface surface = surface(level, position);
+
+        if (!surface.isCut()) {
+            return original;
+        }
+
+        return original.derive().with(GROOVED, bake(surface, light(level, position.above()))).build();
+    }
+
+    @Override
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random,
+        ModelData data, @Nullable RenderType renderType) {
+        Grooved grooved = data.get(GROOVED);
+
+        if (grooved == null || side == Direction.DOWN) {
+            return super.getQuads(state, side, random, data, renderType);
+        }
+
+        return side == null ? grooved.inside : grooved.sides.getOrDefault(side, List.of());
+    }
+
+    // the light inside a groove is baked into it, which only the flat way of lighting uses as it is
+    @Override
+    public TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
+        return data.has(GROOVED) ? TriState.FALSE : super.useAmbientOcclusion(state, data, renderType);
+    }
+
+    private static MudSurface surface(BlockAndTintGetter level, BlockPos position) {
+        MudSurface surface = new MudSurface();
+        boolean[][] isMud = new boolean[3][3];
+
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                isMud[x + 1][z + 1] = RoadGround.isMud(level.getBlockState(position.offset(x, 0, z)));
+            }
+        }
+
+        int startX = position.getX() * SIZE;
+        int startZ = position.getZ() * SIZE;
+        RutGrooves.Pixels pixels = (pixelX, blockY, pixelZ, depth) -> {
+            int x = pixelX - startX;
+            int z = pixelZ - startZ;
+            boolean isNear = x >= -1 && x <= SIZE && z >= -1 && z <= SIZE;
+
+            if (isNear && isMud[Math.floorDiv(x, SIZE) + 1][Math.floorDiv(z, SIZE) + 1]) {
+                surface.cut(x, z, depth);
+            }
+        };
+
+        cutUnderRoadBlocks(level, position, pixels);
+        BendGrooves.cut(position, pixels);
+
+        if (surface.isCut()) {
+            openBesideGaps(level, position, surface);
+        }
+
+        return surface;
+    }
+
+    private static void cutUnderRoadBlocks(BlockAndTintGetter level, BlockPos position, RutGrooves.Pixels pixels) {
+        MudDepth.Ground ground = (x, y, z) -> RoadGround.sinkDepth(level.getBlockState(new BlockPos(x, y, z)));
+
+        for (BlockPos road : BlockPos.betweenClosed(position.offset(-ROAD_REACH, 1, -ROAD_REACH),
+            position.offset(ROAD_REACH, 1, ROAD_REACH))) {
+            BlockState state = level.getBlockState(road);
+
+            if (!(state.getBlock() instanceof RoadTrackBlock)) {
+                continue;
+            }
+
+            for (Vec3 axis : state.getValue(TrackBlock.SHAPE).getAxes()) {
+                // a slope lies on its own earth, and a road without a shape has no axis
+                if (axis.y == 0 && axis.lengthSqr() > 0) {
+                    RutGrooves.straight(road.getX() + 0.5, road.getY(), road.getZ() + 0.5, axis.x, axis.z, ground,
+                        pixels);
+                }
+            }
+        }
+    }
+
+    /** Beside a block that shows its own side, a wall of mud would stand in the air. */
+    private static void openBesideGaps(BlockAndTintGetter level, BlockPos position, MudSurface surface) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos beside = position.relative(side);
+
+            if (level.getBlockState(beside).isSolidRender(level, beside)) {
+                continue;
+            }
+
+            for (int along = 0; along < SIZE; along++) {
+                int edge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? SIZE : -1;
+
+                surface.open(side.getAxis() == Direction.Axis.X ? edge : along,
+                    side.getAxis() == Direction.Axis.X ? along : edge);
+            }
+        }
+    }
+
+    /** The light above the mud: inside the block itself it is dark. */
+    private static int light(BlockAndTintGetter level, BlockPos position) {
+        return LightTexture.pack(level.getBrightness(LightLayer.BLOCK, position),
+            level.getBrightness(LightLayer.SKY, position));
+    }
+
+    private Grooved bake(MudSurface surface, int light) {
+        TextureAtlasSprite mud = originalModel.getParticleIcon(ModelData.EMPTY);
+        TextureAtlasSprite bottom = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(bottomTexture);
+        Map<Direction, List<BakedQuad>> sides = new EnumMap<>(Direction.class);
+        List<BakedQuad> inside = new ArrayList<>();
+
+        for (MudSurface.Face face : surface.faces()) {
+            Direction side = direction(face.side());
+
+            if (face.isInside()) {
+                BakedQuad quad = bake(face, side, side == Direction.UP ? bottom : mud);
+
+                for (int corner = 0; corner < 4; corner++) {
+                    quad.getVertices()[corner * VERTEX_SIZE + LIGHT_OFFSET] = light;
+                }
+
+                inside.add(quad);
+            } else {
+                sides.computeIfAbsent(side, key -> new ArrayList<>()).add(bake(face, side, mud));
+            }
+        }
+
+        return new Grooved(sides, inside);
+    }
+
+    private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite) {
+        BlockFaceUV texture = new BlockFaceUV(texturePlace(face), 0);
+
+        return BAKERY.bakeQuad(new Vector3f(face.fromX(), face.fromY(), face.fromZ()),
+            new Vector3f(face.toX(), face.toY(), face.toZ()), new BlockElementFace(null, -1, "", texture), sprite, side,
+            BlockModelRotation.X0_Y0, null, true);
+    }
+
+    /** The part of the texture that lies there on a whole block. */
+    private static float[] texturePlace(MudSurface.Face face) {
+        float top = SIZE - face.toY();
+        float bottom = SIZE - face.fromY();
+
+        return switch (face.side()) {
+            case UP -> new float[] {face.fromX(), face.fromZ(), face.toX(), face.toZ()};
+            case NORTH -> new float[] {SIZE - face.toX(), top, SIZE - face.fromX(), bottom};
+            case SOUTH -> new float[] {face.fromX(), top, face.toX(), bottom};
+            case WEST -> new float[] {face.fromZ(), top, face.toZ(), bottom};
+            case EAST -> new float[] {SIZE - face.toZ(), top, SIZE - face.fromZ(), bottom};
+        };
+    }
+
+    private static Direction direction(MudSurface.Side side) {
+        return switch (side) {
+            case UP -> Direction.UP;
+            case NORTH -> Direction.NORTH;
+            case SOUTH -> Direction.SOUTH;
+            case WEST -> Direction.WEST;
+            case EAST -> Direction.EAST;
+        };
+    }
+}
