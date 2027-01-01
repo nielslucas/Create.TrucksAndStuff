@@ -50,6 +50,8 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
     private static final int SIZE = 16;
     /** From this deep on, in pixels, water stands in the mud; the sides of a groove look like the mud itself. */
     private static final int WET_DEPTH = 2;
+    /** In pixels. Faces of different sizes meet along their edges, which lets the sky shine through in tiny dots. */
+    private static final float OVERLAP = 0.02F;
     private static final int VERTEX_SIZE = 8;
     private static final int LIGHT_OFFSET = 6;
 
@@ -240,9 +242,12 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
     private static BakedQuad bake(MudSurface.Face face, Direction side, TextureAtlasSprite sprite) {
         BlockFaceUV texture = new BlockFaceUV(texturePlace(face), 0);
+        // only within its own plane
+        Vector3f overlap = new Vector3f(side.getStepX() == 0 ? OVERLAP : 0, side.getStepY() == 0 ? OVERLAP : 0,
+            side.getStepZ() == 0 ? OVERLAP : 0);
 
-        return BAKERY.bakeQuad(new Vector3f(face.fromX(), face.fromY(), face.fromZ()),
-            new Vector3f(face.toX(), face.toY(), face.toZ()), new BlockElementFace(null, -1, "", texture), sprite, side,
+        return BAKERY.bakeQuad(new Vector3f(face.fromX(), face.fromY(), face.fromZ()).sub(overlap),
+            new Vector3f(face.toX(), face.toY(), face.toZ()).add(overlap), new BlockElementFace(null, -1, "", texture), sprite, side,
             BlockModelRotation.X0_Y0, null, true);
     }
 
