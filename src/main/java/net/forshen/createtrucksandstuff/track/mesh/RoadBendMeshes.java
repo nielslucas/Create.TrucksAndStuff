@@ -119,7 +119,7 @@ public final class RoadBendMeshes {
     private static List<MeshQuad> buildFixedAxleRuts(BezierConnection connection) {
         TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
-        CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
+        CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.alongRut(slope);
         List<RoadBendMesh.Rut> ruts = new ArrayList<>();
         FixedAxleLines fixedAxles = FixedAxleLines.of(connection);
         int lineIndex = 0;

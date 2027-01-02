@@ -216,6 +216,46 @@ class RoadBendMeshTest {
         assertEquals(63.5, heights.height(1, 1, 64, 1.5, 0.95), EPSILON);
     }
 
+    /** Two ruts a block and a half apart, in other blocks, step at the same place along the road. */
+    @Test
+    void rutsBesideTheRoadStepTogether() {
+        BlockPath far = BlockPath.of(new double[] {90.5, 91.5}, new double[] {90.5, 90.5});
+        CellHeights heights = CellHeights.alongRut(SteppedSlope.of(new double[] {64, 63.5}, far, far, far));
+        List<Double> steps = new ArrayList<>();
+
+        for (double across : new double[] {0, 1.5}) {
+            // at 30 degrees, so the block borders do not line up with the road
+            double startX = 0.3 + across * COS_30;
+            double startZ = 0.2 - across * SIN_30;
+            RailLine line = RailLine.of(new double[] {startX, startX + SIN_30 * 2}, new double[] {startZ, startZ + COS_30 * 2});
+            RoadBendMesh.Rut rut =
+                new RoadBendMesh.Rut(line, List.of(strip(0)), along -> along < 1.1 ? 64 : 63.5);
+            List<MeshQuad> quads = RoadBendMesh.build(List.of(rut), heights, RISER);
+            List<MeshQuad> risers = quads.stream().filter(quad -> Math.abs(quad.normalY()) < EPSILON).toList();
+
+            assertTrue(!risers.isEmpty());
+
+            for (MeshQuad riser : risers) {
+                // it faces down the slope
+                assertEquals(1, riser.normalX() * SIN_30 + riser.normalZ() * COS_30, EPSILON);
+                corners(riser).forEach(corner -> steps.add(corner.along()));
+            }
+
+            for (MeshQuad quad : quads) {
+                if (risers.contains(quad)) {
+                    continue;
+                }
+
+                double middle = corners(quad).stream().mapToDouble(MeshVertex::along).average().orElseThrow();
+
+                assertEquals((middle < steps.getFirst() ? 64 : 63.5) + LIFT, quad.a().y(), EPSILON);
+            }
+        }
+
+        steps.forEach(step -> assertEquals(1.1, step, RutBender.SLICE));
+        steps.forEach(step -> assertEquals(steps.getFirst(), step, EPSILON));
+    }
+
     @Test
     void longPolygonsBecomeQuads() {
         RailLine line = RailLine.of(new double[] {0.5, 0.5}, new double[] {0, 1});

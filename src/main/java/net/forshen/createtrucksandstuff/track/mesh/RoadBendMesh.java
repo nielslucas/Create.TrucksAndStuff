@@ -18,7 +18,12 @@ public final class RoadBendMesh {
     private RoadBendMesh() {}
 
     /** One rut: its rail line, the model laid along it and the smooth curve height at a distance along the line. */
-    public record Rut(RailLine line, List<ModelQuad> model, DoubleUnaryOperator curveY) {}
+    public record Rut(RailLine line, List<ModelQuad> model, DoubleUnaryOperator curveY) {
+        /** The curve height that decides how high a piece lies; all pieces of one slice agree when steps follow the rut. */
+        double stepY(double along, CellHeights heights) {
+            return curveY.applyAsDouble(heights.stepsAlongRut() ? RutBender.sliceMiddle(along) : along);
+        }
+    }
 
     /**
      * The quads of all {@code ruts}, in world coordinates. Each piece of a rut inside one block column lies at that
@@ -50,7 +55,7 @@ public final class RoadBendMesh {
 
         double[] rail = rut.line().point(meanAlong);
         double height =
-                heights.height(piece.cellX(), piece.cellZ(), rut.curveY().applyAsDouble(meanAlong), rail[0], rail[1]);
+                heights.height(piece.cellX(), piece.cellZ(), rut.stepY(meanAlong, heights), rail[0], rail[1]);
         List<MeshVertex> top = new ArrayList<>();
 
         for (MeshVertex corner : piece.corners()) {

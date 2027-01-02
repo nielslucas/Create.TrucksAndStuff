@@ -12,22 +12,37 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class CellHeights {
     private final @Nullable SteppedSlope slope;
+    private final boolean alongRut;
     private final Map<Cell, Double> firstUse = new HashMap<>();
 
-    private CellHeights(@Nullable SteppedSlope slope) {
+    private CellHeights(@Nullable SteppedSlope slope, boolean alongRut) {
         this.slope = slope;
+        this.alongRut = alongRut;
     }
 
     public static CellHeights stepped(SteppedSlope slope) {
-        return new CellHeights(slope);
+        return new CellHeights(slope, false);
+    }
+
+    /**
+     * For ruts beside the main ones: on the slope's own blocks they lie on those, and elsewhere both ruts step where the
+     * wheels do, also halfway a block.
+     */
+    public static CellHeights alongRut(SteppedSlope slope) {
+        return new CellHeights(slope, true);
     }
 
     public static CellHeights smooth() {
-        return new CellHeights(null);
+        return new CellHeights(null, false);
     }
 
     public boolean stepped() {
         return slope != null;
+    }
+
+    /** Whether a step can be anywhere along a rut instead of only between two blocks. */
+    public boolean stepsAlongRut() {
+        return alongRut;
     }
 
     /**
@@ -46,6 +61,10 @@ public final class CellHeights {
             return known;
         }
 
+        if (alongRut) {
+            return rounded(curveY);
+        }
+
         return firstUse.computeIfAbsent(new Cell(cellX, cellZ), cell -> {
             Double railCell = slope.knownCellHeight((int) Math.floor(railX), (int) Math.floor(railZ));
 
@@ -53,8 +72,12 @@ public final class CellHeights {
                 return railCell;
             }
 
-            return Math.round(curveY / SteppedSlope.STEP) * SteppedSlope.STEP;
+            return rounded(curveY);
         });
+    }
+
+    private static double rounded(double curveY) {
+        return Math.round(curveY / SteppedSlope.STEP) * SteppedSlope.STEP;
     }
 
     private record Cell(int cellX, int cellZ) {}

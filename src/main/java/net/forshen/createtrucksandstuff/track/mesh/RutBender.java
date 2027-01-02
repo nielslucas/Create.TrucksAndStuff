@@ -18,6 +18,11 @@ public final class RutBender {
 
     private RutBender() {}
 
+    /** The distance along the line of the middle of the slice that holds a distance. */
+    static double sliceMiddle(double along) {
+        return (Math.floor((along + END_REACH) / SLICE) + 0.5) * SLICE - END_REACH;
+    }
+
     /**
      * Copies of {@code model} laid every {@link #COPY_LENGTH} from {@code -END_REACH} to {@code line.length + END_REACH}.
      * Each copy is cut into slices of {@link #SLICE} along model z and clipped to that range. Every corner lands at

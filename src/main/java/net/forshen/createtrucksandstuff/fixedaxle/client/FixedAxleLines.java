@@ -57,7 +57,7 @@ public final class FixedAxleLines {
     private final List<Ruts> ruts;
     private final boolean isInWorld;
 
-    /** The middle of an axle along a stretch of road: from above, and the height of the road there. */
+    /** The middle of an axle along a stretch of road: from above, and the height a wheel drives at there. */
     public record Line(double[] x, double[] z, double[] y) {
         /** The points {x, z} of the rut on one side (1 is the side Create calls first, -1 the other). */
         public double[][] rail(int side) {
@@ -110,7 +110,7 @@ public final class FixedAxleLines {
                 .toArray();
         }
 
-        /** The height of the road at a share of the samples, from 0 to 1. */
+        /** The height a wheel drives at, at a share of the samples, from 0 to 1. */
         public double heightAt(double share) {
             double sample = share * (y.length - 1);
             int lower = Math.min((int) sample, y.length - 2);
@@ -286,7 +286,7 @@ public final class FixedAxleLines {
             }
 
             own.put(sample, place);
-            stretch.add(new double[] {place[0], place[1], road.heightAt(distance)});
+            stretch.add(new double[] {place[0], place[1], road.drivenHeightAt(distance)});
         }
 
         finish(lines, stretch);
