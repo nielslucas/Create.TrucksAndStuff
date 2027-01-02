@@ -53,6 +53,7 @@ public final class RoadBendMeshes {
     private static BuiltFrom<BendMesh> mesh(BezierConnection connection) {
         SteppedBezier bezier = (SteppedBezier) connection;
         TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
+        FixedAxleLines fixedAxles = FixedAxleLines.of(connection);
         // a model reload bakes new model objects, so a mesh built from the old ones is stale
         Object[] sources = {
             connection.starts.getFirst(),
@@ -65,7 +66,8 @@ public final class RoadBendMeshes {
             models.leftSegment().get(),
             models.rightSegment().get(),
             models.tie().get(),
-            FixedAxleLines.of(connection)
+            fixedAxles.lines,
+            fixedAxles.mainLayer()
         };
         BuiltFrom<BendMesh> cached = bezier.createTrucksAndStuff$bendMesh();
 
@@ -86,6 +88,7 @@ public final class RoadBendMeshes {
     }
 
     private static List<MeshQuad> build(BezierConnection connection) {
+        double lift = RutLayers.lift(FixedAxleLines.of(connection).mainLayer());
         TrackMaterial.TrackModelHolder models = connection.getMaterial().getModelHolder();
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         CellHeights heights = slope == null ? CellHeights.smooth() : CellHeights.stepped(slope);
@@ -106,7 +109,8 @@ public final class RoadBendMeshes {
 
         // Create pairs its first rail with the left segment
         List<RoadBendMesh.Rut> ruts = List.of(
-                rut(connection, first, models.leftSegment()), rut(connection, second, models.rightSegment()));
+                rut(connection, first, lift, models.leftSegment()),
+                rut(connection, second, lift, models.rightSegment()));
 
         return build(connection, ruts, heights);
     }
@@ -121,7 +125,7 @@ public final class RoadBendMeshes {
         int lineIndex = 0;
 
         for (FixedAxleLines.Line line : fixedAxles.lines) {
-            double lift = RutLayers.lift(fixedAxles.rank, lineIndex);
+            double lift = RutLayers.lift(fixedAxles.layer(lineIndex));
 
             ruts.add(rut(line, 1, lift, models.leftSegment()));
             ruts.add(rut(line, -1, lift, models.rightSegment()));
@@ -174,11 +178,12 @@ public final class RoadBendMeshes {
         return List.copyOf(quads);
     }
 
-    private static RoadBendMesh.Rut rut(BezierConnection connection, double[][] rail, PartialModel model) {
+    private static RoadBendMesh.Rut rut(BezierConnection connection, double[][] rail, double lift,
+        PartialModel model) {
         BlockPath path = BlockPath.of(rail[0], rail[1]);
         DoubleUnaryOperator curveY = distance -> RoadSlopes.smoothPosition(connection, path.tAt(distance)).y;
 
-        return new RoadBendMesh.Rut(RailLine.of(rail[0], rail[1]), modelQuads(model), curveY);
+        return new RoadBendMesh.Rut(RailLine.of(rail[0], rail[1]), lifted(modelQuads(model), lift), curveY);
     }
 
     private static List<ModelQuad> modelQuads(PartialModel model) {

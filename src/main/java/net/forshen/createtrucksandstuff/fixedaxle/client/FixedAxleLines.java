@@ -20,11 +20,14 @@ import net.forshen.createtrucksandstuff.fixedaxle.AxleLine;
 import net.forshen.createtrucksandstuff.fixedaxle.NetworkSizesSync;
 import net.forshen.createtrucksandstuff.fixedaxle.RoadLine;
 import net.forshen.createtrucksandstuff.fixedaxle.client.BendRoutes.Route;
+import net.forshen.createtrucksandstuff.track.mesh.RutLayers;
+import net.forshen.createtrucksandstuff.track.mesh.RutLayers.Ruts;
 import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Where fixed axles run in and around a bend: a line for every track size of the road network. The lines belong to those
@@ -38,7 +41,11 @@ public final class FixedAxleLines {
     private static final double RUT_REACH = 2;
     /** A shorter stretch is not worth a rut. */
     private static final int FEWEST_SAMPLES = 8;
-    private static final FixedAxleLines NONE = new FixedAxleLines(List.of(), List.of(), List.of(), 0);
+    /** Ruts are compared every half block, which is close enough for ruts of a block wide. */
+    private static final int SAMPLES_APART = 4;
+    private static final int FEWEST_MAIN_SAMPLES = 8;
+    private static final double MAIN_SAMPLES_PER_BLOCK = 2;
+    private static final FixedAxleLines NONE = new FixedAxleLines(List.of(), List.of(), List.of(), List.of(), false);
 
     /** Flywheel reads it from its own threads. */
     private static final Map<BezierConnection, FixedAxleLines> BY_BEND = Collections.synchronizedMap(new WeakHashMap<>());
@@ -46,8 +53,9 @@ public final class FixedAxleLines {
     public final List<Line> lines;
     private final List<Double> sizes;
     private final List<List<TrackNode>> roads;
-    /** Sets it apart from the bends around it, see {@link BendRoutes#rank}. */
-    public final int rank;
+    /** The main ruts of the bend and then those on the lines, each on a layer of its own; empty before the first look. */
+    private final List<Ruts> ruts;
+    private final boolean isInWorld;
 
     /** The middle of an axle along a stretch of road: from above, and the height of the road there. */
     public record Line(double[] x, double[] z, double[] y) {
@@ -86,6 +94,22 @@ public final class FixedAxleLines {
                 Arrays.copyOfRange(y, first, end));
         }
 
+        /** The same line with fewer samples, and still its last one. */
+        private Line thinned() {
+            int last = x.length - 1;
+            int[] kept = IntStream.rangeClosed(0, (last + SAMPLES_APART - 1) / SAMPLES_APART)
+                .map(index -> Math.min(index * SAMPLES_APART, last))
+                .toArray();
+
+            return new Line(pick(x, kept), pick(z, kept), pick(y, kept));
+        }
+
+        private static double[] pick(double[] values, int[] kept) {
+            return Arrays.stream(kept)
+                .mapToDouble(index -> values[index])
+                .toArray();
+        }
+
         /** The height of the road at a share of the samples, from 0 to 1. */
         public double heightAt(double share) {
             double sample = share * (y.length - 1);
@@ -95,16 +119,27 @@ public final class FixedAxleLines {
         }
     }
 
-    private FixedAxleLines(List<Line> lines, List<Double> sizes, List<List<TrackNode>> roads, int rank) {
+    private FixedAxleLines(List<Line> lines, List<Ruts> ruts, List<Double> sizes, List<List<TrackNode>> roads,
+        boolean isInWorld) {
         this.lines = lines;
+        this.ruts = ruts;
         this.sizes = sizes;
         this.roads = roads;
-        this.rank = rank;
+        this.isInWorld = isInWorld;
     }
 
     /** The lines as they were last looked up: the same object as long as nothing changed. */
     public static FixedAxleLines of(BezierConnection bend) {
         return BY_BEND.getOrDefault(bend, NONE);
+    }
+
+    /** The layer of the main ruts, see {@link RutLayers}. */
+    public int mainLayer() {
+        return ruts.isEmpty() ? RutLayers.MAIN : ruts.getFirst().layer();
+    }
+
+    public int layer(int lineIndex) {
+        return ruts.get(lineIndex + 1).layer();
     }
 
     /** Adds the sections of the world that the ruts on these lines lie in. */
@@ -128,32 +163,73 @@ public final class FixedAxleLines {
 
     /** Looks whether the sizes on this network or the road around the bend changed. */
     public static void refresh(BezierConnection bend, Level level) {
-        FixedAxleLines known = of(bend);
+        List<Double> sizes = List.of();
+        List<Route> routes = List.of();
 
         for (TrackGraph graph : CreateClient.RAILWAYS.trackNetworks.values()) {
-            SortedSet<Double> sizes = NetworkSizesSync.onClient(graph.id);
-            TrackEdge edge = sizes.isEmpty() ? null : BendRoutes.find(graph, bend, level.dimension());
+            SortedSet<Double> onNetwork = NetworkSizesSync.onClient(graph.id);
+            TrackEdge edge = onNetwork.isEmpty() ? null : BendRoutes.find(graph, bend, level.dimension());
 
             if (edge == null) {
                 continue;
             }
 
-            double reach = AxleLine.reach(sizes.last());
-            int rank = BendRoutes.rank(graph, edge, reach);
-            List<Route> routes = BendRoutes.of(graph, edge, reach);
-            List<Double> wanted = List.copyOf(sizes);
-            List<List<TrackNode>> roads = routes.stream()
-                .map(Route::nodes)
-                .toList();
+            sizes = List.copyOf(onNetwork);
+            routes = BendRoutes.of(graph, edge, AxleLine.reach(onNetwork.last()));
 
-            if (known.rank != rank || !known.sizes.equals(wanted) || !known.roads.equals(roads)) {
-                BY_BEND.put(bend, new FixedAxleLines(build(routes, wanted), wanted, roads, rank));
-            }
+            break;
+        }
 
+        FixedAxleLines known = of(bend);
+        List<List<TrackNode>> roads = routes.stream()
+            .map(Route::nodes)
+            .toList();
+
+        if (known != NONE && known.sizes.equals(sizes) && known.roads.equals(roads)) {
             return;
         }
 
-        BY_BEND.remove(bend);
+        List<Line> lines = List.copyOf(build(routes, sizes));
+
+        BY_BEND.put(bend, new FixedAxleLines(lines, place(bend, lines, others(bend)), sizes, roads, true));
+    }
+
+    /** The ruts of all other bends in the world. */
+    private static List<Ruts> others(BezierConnection bend) {
+        synchronized (BY_BEND) {
+            // after a change Create makes the same bend anew, and the old one can still be here
+            return BY_BEND.entrySet().stream()
+                .filter(entry -> entry.getValue().isInWorld && !entry.getKey().bePositions.equals(bend.bePositions))
+                .flatMap(entry -> entry.getValue().ruts.stream())
+                .toList();
+        }
+    }
+
+    /** The main ruts and those on the lines, each on the lowest layer that is free there. */
+    public static List<Ruts> place(BezierConnection bend, List<Line> lines, List<Ruts> others) {
+        List<Ruts> placed = new ArrayList<>(others);
+
+        placed.add(place(mainLine(bend), RutLayers.MAIN, placed));
+        lines.forEach(line -> placed.add(place(line.thinned(), RutLayers.FIRST_RAISED, placed)));
+
+        return List.copyOf(placed.subList(others.size(), placed.size()));
+    }
+
+    private static Ruts place(Line line, int lowest, List<Ruts> others) {
+        return RutLayers.place(line.rail(1), line.rail(-1), line.y, lowest, others);
+    }
+
+    private static Line mainLine(BezierConnection bend) {
+        int samples = Math.max(FEWEST_MAIN_SAMPLES, (int) Math.ceil(bend.getLength() * MAIN_SAMPLES_PER_BLOCK) + 1);
+        List<double[]> points = new ArrayList<>();
+
+        for (int index = 0; index < samples; index++) {
+            Vec3 point = RoadSlopes.smoothPosition(bend, index / (samples - 1.0));
+
+            points.add(new double[] {point.x, point.z, point.y});
+        }
+
+        return new Line(column(points, 0), column(points, 1), column(points, 2));
     }
 
     /** Gives a bend in a ponder the lines of these sizes: there is no road network to take them from. */
@@ -168,7 +244,7 @@ public final class FixedAxleLines {
             .map(line -> line.within(plate))
             .toList();
 
-        BY_BEND.put(bend, new FixedAxleLines(lines, sizes, List.of(), 0));
+        BY_BEND.put(bend, new FixedAxleLines(lines, place(bend, lines, List.of()), sizes, List.of(), false));
     }
 
     /** The lines of all sizes on all ways through one bend, without the parts that lie on each other. */

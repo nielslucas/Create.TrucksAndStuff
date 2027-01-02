@@ -5,18 +5,11 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNode;
 import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import com.simibubi.create.content.trains.track.BezierConnection;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 import net.forshen.createtrucksandstuff.bogey.RoadEnd;
 import net.forshen.createtrucksandstuff.fixedaxle.RoadLine;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -24,23 +17,6 @@ import org.jetbrains.annotations.Nullable;
 /** The ways trucks can drive through a bend, with the road before and after it. */
 public final class BendRoutes {
     private static final int MOST_ROUTES = 4;
-
-    /** A bend by its two ends, the same from both sides. */
-    private record Ends(BlockPos first, BlockPos second) implements Comparable<Ends> {
-        static Ends of(TrackEdge edge) {
-            BlockPos start = edge.getTurn().bePositions.getFirst();
-            BlockPos end = edge.getTurn().bePositions.getSecond();
-
-            return start.compareTo(end) <= 0 ? new Ends(start, end) : new Ends(end, start);
-        }
-
-        @Override
-        public int compareTo(Ends other) {
-            int byFirst = first.compareTo(other.first);
-
-            return byFirst == 0 ? second.compareTo(other.second) : byFirst;
-        }
-    }
 
     /** One way through a bend. The edges follow each other; the one at {@code bendIndex} is the bend itself. */
     public record Route(List<TrackEdge> edges, int bendIndex) {
@@ -98,34 +74,6 @@ public final class BendRoutes {
         }
 
         return null;
-    }
-
-    /** How many of the bends around this one, whose lines can lie over its own, come before it. */
-    public static int rank(TrackGraph graph, TrackEdge bend, double reach) {
-        Map<TrackNode, Double> reached = new HashMap<>();
-        Deque<TrackNode> open = new ArrayDeque<>(List.of(bend.node1, bend.node2));
-        Set<Ends> before = new HashSet<>();
-
-        open.forEach(node -> reached.put(node, 2 * reach));
-
-        while (!open.isEmpty()) {
-            TrackNode node = open.removeFirst();
-
-            for (TrackEdge edge : graph.getConnectionsFrom(node).values()) {
-                double left = reached.get(node) - edge.getLength();
-
-                if (edge.isTurn() && Ends.of(edge).compareTo(Ends.of(bend)) < 0) {
-                    before.add(Ends.of(edge));
-                }
-
-                if (left > reached.getOrDefault(edge.node2, 0.0) && !edge.isInterDimensional()) {
-                    reached.put(edge.node2, left);
-                    open.addLast(edge.node2);
-                }
-            }
-        }
-
-        return before.size();
     }
 
     /**

@@ -4,6 +4,7 @@ import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -59,11 +60,11 @@ public final class BendGrooves {
     }
 
     /** What a bend was worked out from, and the mud blocks it cuts. */
-    private record Bend(BezierConnection connection, Vec3 start, Vec3 end, FixedAxleLines fixedAxles,
+    private record Bend(BezierConnection connection, Vec3 start, Vec3 end, List<FixedAxleLines.Line> fixedAxles,
         Map<Place, Footing> ground, Set<BlockPos> blocks) {
         boolean isCurrent(BezierConnection other, Level level) {
             return connection == other && start == other.starts.getFirst() && end == other.starts.getSecond()
-                && fixedAxles == FixedAxleLines.of(other)
+                && fixedAxles == FixedAxleLines.of(other).lines
                 && ground.entrySet().stream().allMatch(entry -> footing(level, entry.getKey()).equals(entry.getValue()));
         }
     }
@@ -191,9 +192,9 @@ public final class BendGrooves {
                 sinkDepth, cut);
         }
 
-        FixedAxleLines fixedAxles = FixedAxleLines.of(connection);
+        List<FixedAxleLines.Line> fixedAxles = FixedAxleLines.of(connection).lines;
 
-        for (FixedAxleLines.Line line : fixedAxles.lines) {
+        for (FixedAxleLines.Line line : fixedAxles) {
             press(line, slope, ground, sinkDepth, cut);
         }
 

@@ -30,6 +30,7 @@ import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines.Line;
 import net.forshen.createtrucksandstuff.hitch.TrailerHitch;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
+import net.forshen.createtrucksandstuff.track.mesh.RutLayers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
@@ -400,12 +401,16 @@ final class FixedAxleCheck {
         road.straight(right.node1, further);
 
         TrackEdge second = road.bend(further, road.node(16, 12), EAST, NORTH);
-        double reach = AxleLine.reach(TRAILER);
-        int first = BendRoutes.rank(road.graph, right, reach);
-        int other = BendRoutes.rank(road.graph, left, reach);
-        int last = BendRoutes.rank(road.graph, second, reach);
+        List<RutLayers.Ruts> placed = new ArrayList<>();
 
-        return first != other && other != last && first != last ? null : first + ", " + other + " and " + last;
+        for (TrackEdge bend : List.of(right, left, second)) {
+            placed.addAll(FixedAxleLines.place(bend.getTurn(), road.lines(bend, TRUCK, TRAILER), placed));
+        }
+
+        long layers = placed.stream().mapToInt(RutLayers.Ruts::layer).distinct().count();
+
+        // all three bends start together
+        return layers >= 6 && layers <= 12 ? null : layers + " layers for " + placed.size() + " ruts";
     }
 
     /** The trailer's axle is 8 blocks behind a saddle above the truck's own fixed axle. */
