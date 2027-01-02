@@ -17,6 +17,8 @@ final class Risers {
     static final double FACE_OFFSET = 1 / 512.0;
 
     private static final double TOLERANCE = 1e-9;
+    /** Past the edge, so the height is looked up in the lower column and not in the one the piece lies in. */
+    private static final double PAST_EDGE = 1 / 64.0;
 
     private final CellHeights heights;
     private final SpriteRect sprite;
@@ -53,7 +55,8 @@ final class Risers {
             int lowerX = piece.cellX() + stepX;
             int lowerZ = piece.cellZ() + stepZ;
             double lowerHeight =
-                    heights.height(lowerX, lowerZ, rut.curveY().applyAsDouble(meanAlong), rail[0], rail[1]);
+                    heights.height(lowerX, lowerZ, rut.curveY().applyAsDouble(meanAlong),
+                            rail[0] + stepX * PAST_EDGE, rail[1] + stepZ * PAST_EDGE);
             double drop = height - lowerHeight;
 
             if (drop <= TOLERANCE) {

@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.track.mesh;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
 import net.forshen.createtrucksandstuff.track.slope.BlockPath;
@@ -190,6 +191,29 @@ class RoadBendMeshTest {
         // the strip's u runs from 0 on one long side to 1 on the other, as on its top
         assertEquals(0, minimumU, EPSILON);
         assertEquals(1, maximumU, EPSILON);
+    }
+
+    /**
+     * The edge of a rut lies over cells no path enters. At the step the rail is a hair before x = 1 by rounding, but the
+     * cell past it is the lower one.
+     */
+    @Test
+    void edgeBesideTheRoadStepsDownToo() {
+        CellHeights heights = stepped(63.5);
+        double railAtEdge = 0.5 - 1e-9;
+        CellPolygon piece = new CellPolygon(0, 1, List.of(
+                new MeshVertex(0.9, 0, 1, 0, 0, 0.4),
+                new MeshVertex(0.9, 0, 1.05, 0, 0, 0.4),
+                new MeshVertex(1, 0, 1.05, 0, 0, railAtEdge),
+                new MeshVertex(1, 0, 1, 0, 0, railAtEdge)));
+        RailLine line = RailLine.of(new double[] {0.5, 1.5}, new double[] {0.95, 0.95});
+        List<MeshQuad> risers = new ArrayList<>();
+
+        new Risers(heights, RISER).add(risers, piece, piece.corners(), 64,
+                new RoadBendMesh.Rut(line, List.of(strip(0)), distance -> 64));
+
+        assertEquals(1, risers.size());
+        assertEquals(63.5, heights.height(1, 1, 64, 1.5, 0.95), EPSILON);
     }
 
     @Test
