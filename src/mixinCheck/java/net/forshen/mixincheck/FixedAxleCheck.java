@@ -10,6 +10,7 @@ import com.simibubi.create.content.trains.graph.TrackNode;
 import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -32,6 +33,7 @@ import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Drives a truck over Create's own track graph and holds it against the ruts that are drawn for it. */
@@ -55,6 +57,7 @@ final class FixedAxleCheck {
             result("one bend has a line per size", FixedAxleCheck::oneBend),
             result("a line leaves the main ruts without a step", FixedAxleCheck::smoothStart),
             result("no sizes, no lines", FixedAxleCheck::noSizes),
+            result("a bend in a ponder has lines on its plate only", FixedAxleCheck::ponderBend),
             result("the straight road between two bends is shared", FixedAxleCheck::twoBends),
             result("the lines of two bends in a U meet", FixedAxleCheck::uTurn),
             result("a fork behind the bend gives both ways a line", FixedAxleCheck::fork),
@@ -159,6 +162,24 @@ final class FixedAxleCheck {
         boolean isInside = lines.get(1).x()[lines.get(1).x().length / 2] < middle.x;
 
         return isInside && truck > 0.5 && trailer > truck + 0.5 && trailer < 5 ? null : truck + " and " + trailer + " inwards";
+    }
+
+    /** The bend of the trailer ponders, on a plate of 17 x 17. */
+    private static String ponderBend() {
+        BezierConnection bend = new BezierConnection(Couple.create(new BlockPos(4, 1, 12), new BlockPos(12, 1, 4)),
+            Couple.create(new Vec3(5, 1, 12.5), new Vec3(12.5, 1, 5)), Couple.create(EAST, NORTH.scale(-1)),
+            Couple.create(UP, UP), true, false, RoadTracks.DIRT_WHEEL_RUTS);
+
+        FixedAxleLines.showInPonder(bend, List.of(5.0, 7.5), new AABB(0, 0, 0, 17, 1, 17));
+
+        List<Line> lines = FixedAxleLines.of(bend).lines;
+        boolean isOnPlate = lines.stream()
+            .allMatch(line -> Arrays.stream(line.x()).allMatch(x -> x >= 0) && Arrays.stream(line.z()).allMatch(z -> z >= 0));
+        boolean reachesEdges = lines.stream()
+            .allMatch(line -> line.x()[0] < 0.2 && line.z()[line.z().length - 1] < 0.2);
+
+        return lines.size() == 2 && isOnPlate && reachesEdges ? null
+            : lines.size() + " lines, on the plate: " + isOnPlate + ", up to its edges: " + reachesEdges;
     }
 
     /** The road before the bend is at z 0 and the one after it at x 12. */

@@ -4,15 +4,18 @@ import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.trains.graph.TrackEdge;
 import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNode;
+import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.WeakHashMap;
+import java.util.stream.IntStream;
 import net.forshen.createtrucksandstuff.fixedaxle.AxleLine;
 import net.forshen.createtrucksandstuff.fixedaxle.NetworkSizesSync;
 import net.forshen.createtrucksandstuff.fixedaxle.RoadLine;
@@ -21,6 +24,7 @@ import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Where fixed axles run in and around a bend: a line for every track size of the road network. The lines belong to those
@@ -68,6 +72,18 @@ public final class FixedAxleLines {
             double length = Math.hypot(x[after] - x[before], z[after] - z[before]);
 
             return new double[] {(x[after] - x[before]) / length, (z[after] - z[before]) / length};
+        }
+
+        /** The stretch of the line that lies in a box, seen from above; the line may not leave it halfway. */
+        Line within(AABB box) {
+            int[] inside = IntStream.range(0, x.length)
+                .filter(index -> x[index] >= box.minX && x[index] <= box.maxX && z[index] >= box.minZ && z[index] <= box.maxZ)
+                .toArray();
+            int first = inside[0];
+            int end = inside[inside.length - 1] + 1;
+
+            return new Line(Arrays.copyOfRange(x, first, end), Arrays.copyOfRange(z, first, end),
+                Arrays.copyOfRange(y, first, end));
         }
 
         /** The height of the road at a share of the samples, from 0 to 1. */
@@ -138,6 +154,21 @@ public final class FixedAxleLines {
         }
 
         BY_BEND.remove(bend);
+    }
+
+    /** Gives a bend in a ponder the lines of these sizes: there is no road network to take them from. */
+    public static void showInPonder(BezierConnection bend, List<Double> sizes, AABB plate) {
+        // a node needs a dimension; which one makes no difference here
+        TrackNode start = new TrackNode(new TrackNodeLocation(bend.starts.getFirst()).in(Level.OVERWORLD), 0,
+            bend.normals.getFirst());
+        TrackNode end = new TrackNode(new TrackNodeLocation(bend.starts.getSecond()).in(Level.OVERWORLD), 1,
+            bend.normals.getSecond());
+        Route route = new Route(List.of(new TrackEdge(start, end, bend, bend.getMaterial())), 0);
+        List<Line> lines = build(List.of(route), sizes).stream()
+            .map(line -> line.within(plate))
+            .toList();
+
+        BY_BEND.put(bend, new FixedAxleLines(lines, sizes, List.of(), 0));
     }
 
     /** The lines of all sizes on all ways through one bend, without the parts that lie on each other. */

@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.mixin;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
 import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.ground.client.BendGrooves;
 import net.forshen.createtrucksandstuff.track.mesh.RoadBendMeshes;
@@ -32,7 +33,8 @@ public abstract class TrackBendGroundMixin {
         TrackBlockEntity track = (TrackBlockEntity) (Object) this;
         Level level = track.getLevel();
 
-        if (level == null || !level.isClientSide || !createTrucksAndStuff$isTurn(track, level)) {
+        // a ponder scene says itself what its bends look like
+        if (level == null || !level.isClientSide || level instanceof PonderLevel || !createTrucksAndStuff$isTurn(track, level)) {
             return;
         }
 

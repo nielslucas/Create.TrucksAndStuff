@@ -14,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What the kinds of ground do under a road. The structures with a straight road share one layout: the road goes east from one
- * kind of ground onto the other, with a truck at its start and slabs of both beside it. So do those with a bend and a slope. The texts stay in the scenes themselves, because they are
- * numbered by the scene they are in.
+ * kind of ground onto the other, with a truck at its start and slabs of both beside it. So do those with a bend and a slope.
+ * The texts stay in the scenes themselves, because they are numbered by the scene they are in.
  */
 final class GroundScenes {
     private static final int ROAD_REST_TICKS = 25;

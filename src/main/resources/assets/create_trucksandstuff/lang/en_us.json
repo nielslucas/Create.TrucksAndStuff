@@ -781,5 +781,11 @@
   "create_trucksandstuff.ponder.ground/dirt_bends.header": "Bends and Slopes on Soft Dirt",
   "create_trucksandstuff.ponder.ground/dirt_bends.text_1": "Bends press shallow tracks too",
   "create_trucksandstuff.ponder.ground/dirt_bends.text_2": "On a slope, every step gets its tracks",
-  "create_trucksandstuff.ponder.ground/dirt_bends.text_3": "Build the slope out of Soft Dirt, Soft Grass and their slabs"
+  "create_trucksandstuff.ponder.ground/dirt_bends.text_3": "Build the slope out of Soft Dirt, Soft Grass and their slabs",
+  "create_trucksandstuff.ponder.road/fixed_axles.header": "Ruts beside the Road",
+  "create_trucksandstuff.ponder.road/fixed_axles.text_1": "In a bend, the fixed axles of a truck cut the corner",
+  "create_trucksandstuff.ponder.road/fixed_axles.text_2": "They get ruts of their own beside the main ones",
+  "create_trucksandstuff.ponder.road/fixed_axles.text_3": "The longer the truck or trailer, the further it cuts",
+  "create_trucksandstuff.ponder.road/fixed_axles.text_4": "Trucks of about the same size share their ruts",
+  "create_trucksandstuff.ponder.road/fixed_axles.text_5": "The ruts appear when you assemble the truck"
 }

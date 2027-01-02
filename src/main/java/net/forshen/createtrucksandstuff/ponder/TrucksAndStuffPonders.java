@@ -44,6 +44,7 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
             .addStoryBoard("road/laying", RoadScenes::laying)
             .addStoryBoard("road/slope", RoadScenes::slope)
+            .addStoryBoard("truck/trailer_bend", TrailerScenes::fixedAxles)
             .addStoryBoard("ground/dirt", GroundScenes::dirt)
             .addStoryBoard("ground/dirt_bends", GroundScenes::dirtBends)
             .addStoryBoard("ground/mud", GroundScenes::mud)
