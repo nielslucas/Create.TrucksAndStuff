@@ -41,22 +41,26 @@ public record FixedAxleBody(Vec3 position, Vec3 first, Vec3 second) {
             return onRoad.moved(leading, leading, FixedAxleRoad.shiftOf(carriage.trailingBogey(), level));
         }
 
+        FixedAxleRoad axleRoad = ((FixedAxleRoad.Holder) carriage.leadingBogey()).createTrucksAndStuff$fixedAxleRoad();
         Optional<TrailerLink> link = TrailerLinks.find(carriage);
 
         if (link.isEmpty() || !TrailerLinks.canFollow(carriage, link.get(), level.dimension())) {
+            axleRoad.stayOnOwnPlace();
+
             return onRoad.moved(leading, leading, leading);
         }
 
-        return onRoad.pulled(link.get(), level, leading);
+        return onRoad.pulled(link.get(), level, leading, axleRoad);
     }
 
     /** The trailer keeps its length: its axle stays as far from the saddle as on the road, or the kingpin would leave it. */
-    private FixedAxleBody pulled(TrailerLink link, Level level, Vec3 axleShift) {
+    private FixedAxleBody pulled(TrailerLink link, Level level, Vec3 axleShift, FixedAxleRoad axleRoad) {
         double saddleAhead = link.saddleAhead();
         Vec3 saddleOnRoad = onRoad(link.tractor(), level).ahead(saddleAhead);
         Vec3 saddle = of(link.tractor(), level).ahead(saddleAhead);
         double length = saddleOnRoad.subtract(position).horizontalDistance();
-        Vec3 axle = toVector(TrailerHitch.pulledAxle(toArray(saddle), toArray(position.add(axleShift)), length));
+        Vec3 atOldHeight = toVector(TrailerHitch.pulledAxle(toArray(saddle), toArray(position.add(axleShift)), length));
+        Vec3 axle = atOldHeight.add(0, axleRoad.slideTo(atOldHeight), 0);
 
         return link.kingpinAhead() ? new FixedAxleBody(axle, saddle, axle) : new FixedAxleBody(axle, axle, saddle);
     }

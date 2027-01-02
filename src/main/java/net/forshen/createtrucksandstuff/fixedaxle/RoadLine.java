@@ -26,12 +26,15 @@ public final class RoadLine {
     /** Per sample its distance along the line and its height. */
     private final double[] distances;
     private final double[] heights;
+    private final List<TrackEdge> edges;
 
-    private RoadLine(RailLine line, double[] edgeStarts, double[] distances, double[] heights) {
+    private RoadLine(RailLine line, double[] edgeStarts, double[] distances, double[] heights,
+        List<TrackEdge> edges) {
         this.line = line;
         this.edgeStarts = edgeStarts;
         this.distances = distances;
         this.heights = heights;
+        this.edges = edges;
     }
 
     /** Chooses where to go on after an edge; only asked when there is more than one way. */
@@ -71,7 +74,7 @@ public final class RoadLine {
             edgeStarts[index] = distances[firstPoints[index]];
         }
 
-        return new RoadLine(RailLine.of(x, z), edgeStarts, distances, heights);
+        return new RoadLine(RailLine.of(x, z), edgeStarts, distances, heights, List.copyOf(edges));
     }
 
     /** The edges that follow on an edge, as far as the distance reaches; a portal ends the road. */
@@ -140,6 +143,29 @@ public final class RoadLine {
         double share = stretch == 0 ? 0 : Math.clamp((distance - distances[after - 1]) / stretch, 0, 1);
 
         return heights[after - 1] + (heights[after] - heights[after - 1]) * share;
+    }
+
+    /** The height a wheel drives at: on a slope with its steps. */
+    public double drivenHeightAt(double distance) {
+        int index = edges.size() - 1;
+
+        while (index > 0 && distance < edgeStarts[index]) {
+            index--;
+        }
+
+        BezierConnection turn = edges.get(index).getTurn();
+
+        if (turn == null || distance < edgeStarts[index] || distance > edgeStarts[index + 1]) {
+            return heightAt(distance);
+        }
+
+        int first = sampleAt(edgeStarts[index]);
+        int last = sampleAt(edgeStarts[index + 1]);
+        int after = Math.clamp(sampleAt(distance), first + 1, last);
+        double stretch = distances[after] - distances[after - 1];
+        double part = stretch == 0 ? 0 : (distance - distances[after - 1]) / stretch;
+
+        return turn.getPosition((after - 1 - first + part) / (last - first)).y;
     }
 
     /** Where an axle of this size runs when its own place on the road is at a distance along the line. */

@@ -30,6 +30,11 @@ public final class FixedAxleRoad {
     private static final int REMEMBERED_STRETCHES = 32;
     /** How fast it slides to its line, in blocks per tick, when a guess was wrong; faster while it drives. */
     private static final double SLOWEST_SLIDE = 0.05;
+    private static final int SEARCH_STEPS = 10;
+    /** As a share of its size; an axle that is further off is on its way to another road. */
+    private static final double FURTHEST_SLIDE = 0.5;
+    private static final double NEARBY = 0.1;
+    private static final double SMALLEST_DISTANCE = 0.001;
 
     private final Deque<Stretch> drivenStretches = new ArrayDeque<>();
     private long lastTick = Long.MIN_VALUE;
@@ -37,6 +42,12 @@ public final class FixedAxleRoad {
     private @Nullable Vec3 place;
     private Vec3 lastShift = Vec3.ZERO;
     private Vec3 shift = Vec3.ZERO;
+    /** The road around the bogey, where it is on it and its size; null for a bogey that stays on the road. */
+    private @Nullable RoadLine road;
+    private double ownDistance;
+    private double size;
+    /** How far along the road from its own place the axle really stands, forwards is positive. */
+    private double slide;
 
     /** Gives access to what is kept with each of Create's bogeys. */
     public interface Holder {
@@ -74,6 +85,11 @@ public final class FixedAxleRoad {
 
         OptionalDouble size = dimension.equals(bogey.getDimension()) ? TrackSizes.of(bogey) : OptionalDouble.empty();
 
+        if (size.isEmpty()) {
+            axle.road = null;
+            axle.slide = 0;
+        }
+
         return size.isEmpty() ? Vec3.ZERO : axle.shift(bogey, size.getAsDouble(), tick);
     }
 
@@ -99,6 +115,60 @@ public final class FixedAxleRoad {
         return shift;
     }
 
+    /**
+     * A trailer keeps its length, so where it cuts a corner its axle stands further back on its line than on the road.
+     * Gives how much higher the road is there.
+     *
+     * @param axle where the axle stands, seen from above
+     */
+    public double slideTo(Vec3 axle) {
+        slide = 0;
+
+        if (road == null) {
+            return 0;
+        }
+
+        for (int step = 0; step < SEARCH_STEPS; step++) {
+            double distance = ownDistance + slide;
+            double[] place = road.axlePlace(distance, size);
+            double[] ahead = road.axlePlace(distance + NEARBY, size);
+            double aheadX = ahead[0] - place[0];
+            double aheadZ = ahead[1] - place[1];
+            double length = Math.hypot(aheadX, aheadZ);
+
+            // past the end of the road there is no way ahead
+            if (length < SMALLEST_DISTANCE) {
+                break;
+            }
+
+            double missing = ((axle.x - place[0]) * aheadX + (axle.z - place[1]) * aheadZ) / length;
+
+            slide = Math.clamp(slide + missing, -FURTHEST_SLIDE * size, FURTHEST_SLIDE * size);
+
+            if (Math.abs(missing) < SMALLEST_DISTANCE) {
+                break;
+            }
+        }
+
+        return rise(1) / 2 + rise(-1) / 2;
+    }
+
+    /** For a bogey that is not pulled along by another carriage. */
+    public void stayOnOwnPlace() {
+        slide = 0;
+    }
+
+    /** How much higher the road is a few blocks ahead of where the axle really stands than that far ahead of its own place. */
+    public double rise(double blocksAhead) {
+        if (road == null || slide == 0) {
+            return 0;
+        }
+
+        double distance = ownDistance + blocksAhead;
+
+        return road.drivenHeightAt(distance + slide) - road.drivenHeightAt(distance);
+    }
+
     private static Vec3 slide(Vec3 from, Vec3 to, double furthest) {
         Vec3 way = to.subtract(from);
         double distance = way.length();
@@ -106,7 +176,7 @@ public final class FixedAxleRoad {
         return distance <= furthest ? to : from.add(way.scale(furthest / distance));
     }
 
-    private Vec3 target(CarriageBogey bogey, double size, Vec3 now) {
+    private Vec3 target(CarriageBogey bogey, double trackSize, Vec3 now) {
         TrackGraph graph = bogey.carriage.train.graph;
         TravellingPoint point = bogey.leading();
         TrackEdge backwards = RoadLine.reversed(graph, point.edge);
@@ -116,7 +186,7 @@ public final class FixedAxleRoad {
         }
 
         double halfSpacing = point.getPosition(graph).distanceTo(now);
-        double reach = AxleLine.reach(size) + halfSpacing;
+        double reach = AxleLine.reach(trackSize) + halfSpacing;
         List<TrackEdge> edges = new ArrayList<>();
 
         for (TrackEdge edge : RoadLine.follow(graph, backwards, reach, choice(bogey, false)).reversed()) {
@@ -134,9 +204,14 @@ public final class FixedAxleRoad {
         edges.add(point.edge);
         edges.addAll(RoadLine.follow(graph, point.edge, reach, choice(bogey, true)));
 
-        RoadLine road = RoadLine.of(edges);
+        road = RoadLine.of(edges);
+        size = trackSize;
+
         double share = point.position / point.edge.getLength();
-        double[] onLine = road.axlePlace(road.distanceAt(ownIndex, share) - halfSpacing, size);
+
+        ownDistance = road.distanceAt(ownIndex, share) - halfSpacing;
+
+        double[] onLine = road.axlePlace(ownDistance, size);
 
         return new Vec3(onLine[0] - now.x, 0, onLine[1] - now.z);
     }

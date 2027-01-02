@@ -43,6 +43,7 @@ final class FixedAxleCheck {
     private static final Vec3 EAST = new Vec3(1, 0, 0);
     private static final Vec3 WEST = new Vec3(-1, 0, 0);
     private static final Vec3 NORTH = new Vec3(0, 0, -1);
+    private static final Vec3 SOUTH = new Vec3(0, 0, 1);
     private static final int Y = 64;
     private static final double TRUCK = 5;
     private static final double TRAILER = 9.5;
@@ -69,6 +70,7 @@ final class FixedAxleCheck {
             result("only the fixed axle of a truck has a size", FixedAxleCheck::sizes),
             result("bends at one fork lie at other heights", FixedAxleCheck::forkHeights),
             result("a pulled trailer stays on its ruts", FixedAxleCheck::pulledTrailer),
+            result("a pulled trailer is as high as its road on a slope", FixedAxleCheck::trailerOnSlope),
             result("a truck stays in place while its road is gone", FixedAxleCheck::roadGone));
     }
 
@@ -85,7 +87,11 @@ final class FixedAxleCheck {
     }
 
     private TrackNode node(double x, double z) {
-        TrackNode node = new TrackNode(new TrackNodeLocation(x, Y, z).in(Level.OVERWORLD), ++nodeCount, UP);
+        return node(x, Y, z);
+    }
+
+    private TrackNode node(double x, double y, double z) {
+        TrackNode node = new TrackNode(new TrackNodeLocation(x, y, z).in(Level.OVERWORLD), ++nodeCount, UP);
 
         graph.addNode(node);
 
@@ -440,6 +446,73 @@ final class FixedAxleCheck {
         }
 
         return worst < 0.25 ? null : worst + " beside its ruts";
+    }
+
+    /**
+     * A U-turn over a hill two blocks high. The trailer's axle is 8 blocks behind a saddle above the truck's own fixed
+     * axle, and has to stand as high as the ruts of its line there.
+     */
+    private static String trailerOnSlope() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        TrackNode start = road.node(0, 0);
+        TrackNode topStart = road.node(7.5, Y + 2, 7.5);
+        TrackNode topEnd = road.node(7.5, Y + 2, 8.5);
+        TrackNode end = road.node(0, 16);
+
+        road.straight(road.node(-60, 0), start);
+
+        TrackEdge up = road.bend(start, topStart, EAST, NORTH);
+
+        road.straight(topStart, topEnd);
+
+        TrackEdge down = road.bend(topEnd, end, SOUTH, EAST);
+
+        road.straight(end, road.node(-60, 16));
+
+        double size = TrackSize.rounded(TrackSize.trailer(TRUCK, 0, 8));
+        RoadLine line = RoadLine.of(BendRoutes.of(road.graph, up, AxleLine.reach(size) + 20).getFirst().edges());
+        double worst = 0;
+
+        for (TrackEdge bend : List.of(up, down)) {
+            int edgeIndex = bend == up ? 1 : 3;
+
+            for (double position = 1.5; position < bend.getLength() - 1.5; position += 0.25) {
+                CarriageBogey trailer = new CarriageBogey(TruckBogeys.TRUCK_BOGEY.get(), false, new CompoundTag(),
+                    new TravellingPoint(bend.node1, bend.node2, bend, position + 1, false),
+                    new TravellingPoint(bend.node1, bend.node2, bend, position - 1, false));
+
+                new Train(UUID.randomUUID(), UUID.randomUUID(), road.graph, List.of(new Carriage(trailer, null, 0)),
+                    List.of(), false, 0);
+
+                FixedAxleRoad axleRoad = ((FixedAxleRoad.Holder) trailer).createTrucksAndStuff$fixedAxleRoad();
+                Vec3 onRoad = trailer.getAnchorPosition();
+                Vec3 onLine = onRoad.add(axleRoad.shift(trailer, size, 0));
+                double own = line.distanceAt(edgeIndex, position / bend.getLength());
+                double[] roadSaddle = line.line.point(own + 8);
+                double length = Math.hypot(roadSaddle[0] - onRoad.x, roadSaddle[1] - onRoad.z);
+                double[] saddle = line.axlePlace(own + 8, TRUCK);
+                double[] axle = TrailerHitch.pulledAxle(new double[] {saddle[0], onRoad.y, saddle[1]},
+                    new double[] {onLine.x, onRoad.y, onLine.z}, length);
+                double height = onRoad.y - 1 + axleRoad.slideTo(new Vec3(axle[0], axle[1], axle[2]));
+                double nearest = Double.MAX_VALUE;
+                double rutHeight = 0;
+
+                for (double along = own - 6; along < own + 6; along += 0.05) {
+                    double[] rut = line.axlePlace(along, size);
+                    double distance = Math.hypot(axle[0] - rut[0], axle[2] - rut[1]);
+
+                    if (distance < nearest) {
+                        nearest = distance;
+                        rutHeight = line.heightAt(along);
+                    }
+                }
+
+                worst = Math.max(worst, Math.abs(height - rutHeight));
+            }
+        }
+
+        // the ruts follow the smooth curve here, the truck its steps of half a block
+        return worst < 0.6 ? null : worst + " above or below its ruts";
     }
 
     private static String roadGone() {

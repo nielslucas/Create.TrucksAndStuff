@@ -75,6 +75,8 @@ public final class AxleRoadPoints {
         Vec3 middle = bogey.getAnchorPosition();
         double middleDepth = TruckMud.meanDepth(bogey, level);
         Vec3 shift = FixedAxleRoad.shiftOf(bogey, level);
+        FixedAxleRoad axleRoad = ((FixedAxleRoad.Holder) bogey).createTrucksAndStuff$fixedAxleRoad();
+        double middleRise = (axleRoad.rise(OWN_POINT_DISTANCE) + axleRoad.rise(-OWN_POINT_DISTANCE)) / 2;
         boolean frontTurnedOff = frontEnd.follow(bogey.leading());
         boolean rearTurnedOff = rearEnd.follow(bogey.trailing());
 
@@ -88,7 +90,8 @@ public final class AxleRoadPoints {
             Vec3 heading = positions.get(Math.max(index - 1, 0))
                 .subtract(positions.get(Math.min(index + 1, positions.size() - 1)));
             double depth = TruckMud.at(level, positions.get(index).add(shift), heading.x, heading.z);
-            Point target = new Point(position.x, position.y - (depth - middleDepth), position.z);
+            Point target = new Point(position.x,
+                position.y + axleRoad.rise(distance) - middleRise - (depth - middleDepth), position.z);
             boolean turnedOff = distance > OWN_POINT_DISTANCE && frontTurnedOff
                 || distance < -OWN_POINT_DISTANCE && rearTurnedOff;
 
