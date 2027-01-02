@@ -6,6 +6,7 @@ import net.createmod.ponder.api.element.EntityElement;
 import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
+import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -19,8 +20,11 @@ import net.minecraft.world.phys.Vec3;
  * numbered by the scene they are in.
  */
 final class GroundScenes {
-    private static final int ROAD_LENGTH = 15;
-    private static final int ROAD_PIECE_TICKS = 5;
+    private static final int ROAD_REST_TICKS = 25;
+    private static final int ROAD_SINK_TICKS = 40;
+    /** In blocks: below the bottom of the grooves. */
+    private static final double BELOW_DEEP_TRACKS = 0.5;
+    private static final double BELOW_SHALLOW_TRACKS = 0.25;
     private static final BlockPos REAR_AXLE = new BlockPos(1, 2, 7);
     private static final BlockPos FRONT_AXLE = new BlockPos(6, 2, 7);
     private static final double REAR_AXLE_X = 1.5;
@@ -42,14 +46,17 @@ final class GroundScenes {
 
         scene.title("ground/mud", "Driving through Mud");
         showGround(scene);
-        scene.overlay().showText(130)
+
+        ElementLink<WorldSectionElement> road = showRoad(scene, util);
+
+        scene.overlay().showText(100)
             .text("A road presses its tracks into mud")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(softSide);
-        scene.idle(20);
-        layRoad(scene, util);
-        scene.idle(45);
+        scene.idle(15);
+        sinkRoad(scene, util, road, BELOW_DEEP_TRACKS);
+        scene.idle(50);
 
         ElementLink<WorldSectionElement> truck = showTruck(scene, util);
 
@@ -101,14 +108,17 @@ final class GroundScenes {
 
         scene.title("ground/sand", "Driving through Loose Sand");
         showGround(scene);
-        scene.overlay().showText(130)
+
+        ElementLink<WorldSectionElement> road = showRoad(scene, util);
+
+        scene.overlay().showText(100)
             .text("A road presses its tracks into loose sand")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(softSide);
-        scene.idle(20);
-        layRoad(scene, util);
-        scene.idle(45);
+        scene.idle(15);
+        sinkRoad(scene, util, road, BELOW_DEEP_TRACKS);
+        scene.idle(50);
 
         ElementLink<WorldSectionElement> truck = showTruck(scene, util);
 
@@ -160,14 +170,17 @@ final class GroundScenes {
 
         scene.title("ground/dirt", "Driving over Soft Dirt");
         showGround(scene);
-        scene.overlay().showText(130)
+
+        ElementLink<WorldSectionElement> road = showRoad(scene, util);
+
+        scene.overlay().showText(100)
             .text("A road presses shallow tracks into Soft Dirt and Soft Grass")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(dirtSide);
-        scene.idle(20);
-        layRoad(scene, util);
-        scene.idle(45);
+        scene.idle(15);
+        sinkRoad(scene, util, road, BELOW_SHALLOW_TRACKS);
+        scene.idle(50);
 
         ElementLink<WorldSectionElement> truck = showTruck(scene, util);
 
@@ -213,12 +226,27 @@ final class GroundScenes {
         scene.idle(30);
     }
 
-    /** Piece by piece, to see each of them press its tracks: Ponder draws those as soon as the piece has landed. */
-    private static void layRoad(CreateSceneBuilder scene, SceneBuildingUtil util) {
-        for (int x = 0; x < ROAD_LENGTH; x++) {
-            scene.world().showSection(util.select().position(x, 1, 7), Direction.DOWN);
-            scene.idle(ROAD_PIECE_TICKS);
-        }
+    /** Apart from the ground, so it lies flat on top of it: only together do they get tracks. */
+    private static ElementLink<WorldSectionElement> showRoad(CreateSceneBuilder scene, SceneBuildingUtil util) {
+        ElementLink<WorldSectionElement> road = scene.world().showIndependentSection(road(util), Direction.DOWN);
+
+        scene.idle(15 + ROAD_REST_TICKS);
+
+        return road;
+    }
+
+    /** The ground gets its tracks at once, still covered by the flat road, which then goes down into them. */
+    private static void sinkRoad(CreateSceneBuilder scene, SceneBuildingUtil util,
+                                 ElementLink<WorldSectionElement> road, double depth) {
+        scene.addInstruction(ponder -> ponder.getBaseWorldSection().add(road(util)));
+        scene.idle(1);
+        scene.world().moveSection(road, new Vec3(0, -depth, 0), ROAD_SINK_TICKS);
+        scene.idle(ROAD_SINK_TICKS);
+        scene.world().hideIndependentSection(road, null);
+    }
+
+    private static Selection road(SceneBuildingUtil util) {
+        return util.select().fromTo(0, 1, 7, 14, 1, 7);
     }
 
     private static ElementLink<WorldSectionElement> showTruck(CreateSceneBuilder scene, SceneBuildingUtil util) {
