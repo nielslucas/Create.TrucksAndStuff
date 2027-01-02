@@ -3,6 +3,7 @@ package net.forshen.createtrucksandstuff.ponder;
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 import java.util.List;
 import java.util.stream.Stream;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
@@ -11,6 +12,7 @@ import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
+import net.forshen.createtrucksandstuff.ground.client.BendGrooves;
 import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
@@ -26,6 +28,11 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
     }
 
     @Override
+    public void onPonderLevelRestore(PonderLevel level) {
+        BendGrooves.clearPonder(level);
+    }
+
+    @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         helper.forComponents(Waterjets.WATERJET_ITEM.getId(), Waterjets.CUTTING_TABLE_ITEM.getId())
             .addStoryBoard("waterjet/cutting", WaterjetScenes::cutting, AllCreatePonderTags.KINETIC_APPLIANCES)
@@ -38,20 +45,26 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
             .addStoryBoard("road/laying", RoadScenes::laying)
             .addStoryBoard("road/slope", RoadScenes::slope)
             .addStoryBoard("ground/dirt", GroundScenes::dirt)
+            .addStoryBoard("ground/dirt_bends", GroundScenes::dirtBends)
             .addStoryBoard("ground/mud", GroundScenes::mud)
-            .addStoryBoard("ground/sand", GroundScenes::sand);
+            .addStoryBoard("ground/mud_bends", GroundScenes::mudBends)
+            .addStoryBoard("ground/sand", GroundScenes::sand)
+            .addStoryBoard("ground/sand_bends", GroundScenes::sandBends);
 
         helper.forComponents(RoadGround.SOFT_DIRT_ITEM.getId(), RoadGround.SOFT_GRASS_ITEM.getId(),
                 RoadGround.SOFT_DIRT_SLAB_ITEM.getId(), RoadGround.SOFT_GRASS_SLAB_ITEM.getId())
-            .addStoryBoard("ground/dirt", GroundScenes::dirt);
+            .addStoryBoard("ground/dirt", GroundScenes::dirt)
+            .addStoryBoard("ground/dirt_bends", GroundScenes::dirtBends);
 
         helper.forComponents(RoadGround.SOFT_SAND_ITEM.getId(), RoadGround.DEEP_SAND_ITEM.getId(),
                 RoadGround.SOFT_SAND_SLAB_ITEM.getId(), RoadGround.DEEP_SAND_SLAB_ITEM.getId())
-            .addStoryBoard("ground/sand", GroundScenes::sand);
+            .addStoryBoard("ground/sand", GroundScenes::sand)
+            .addStoryBoard("ground/sand_bends", GroundScenes::sandBends);
 
         helper.forComponents(RoadGround.SOFT_MUD_ITEM.getId(), RoadGround.DEEP_MUD_ITEM.getId(),
                 RoadGround.SOFT_MUD_SLAB_ITEM.getId(), RoadGround.DEEP_MUD_SLAB_ITEM.getId())
-            .addStoryBoard("ground/mud", GroundScenes::mud);
+            .addStoryBoard("ground/mud", GroundScenes::mud)
+            .addStoryBoard("ground/mud_bends", GroundScenes::mudBends);
 
         helper.forComponents(bothLooks(TruckDepots.TRUCK_CASING))
             .addStoryBoard("truck/building", TruckScenes::axles)
