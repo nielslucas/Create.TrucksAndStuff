@@ -22,6 +22,11 @@ public final class RutGrooves {
     @FunctionalInterface
     public interface Pixels {
         void cut(int pixelX, int pixelZ, int depth);
+
+        /** Pixels that are not wanted are not worked out, which takes most of the time. */
+        default boolean isWanted(int pixelX, int pixelZ) {
+            return true;
+        }
     }
 
     /** The shape of a track in each block, so the two sides of a border between mud and sand fit. */
@@ -114,6 +119,11 @@ public final class RutGrooves {
         for (double offset = -RutProfile.REACH; offset <= RutProfile.REACH; offset += STEP) {
             int pixelX = (int) Math.floor(railX * PIXELS + forwardZ * offset);
             int pixelZ = (int) Math.floor(railZ * PIXELS - forwardX * offset);
+
+            if (!pixels.isWanted(pixelX, pixelZ)) {
+                continue;
+            }
+
             RutProfile profile = profiles.at(Math.floorDiv(pixelX, size), Math.floorDiv(pixelZ, size));
             double sideways = (pixelX + 0.5 - railX * PIXELS) * forwardZ - (pixelZ + 0.5 - railZ * PIXELS) * forwardX;
             double fromMiddle = Math.abs(sideways) + profile.edgeLumps * lump(pixelX, pixelZ, 1);

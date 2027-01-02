@@ -162,6 +162,34 @@ class RutGroovesTest {
         }
     }
 
+    @Test
+    void leavesOutPixelsThatAreNotWanted() {
+        road(SOFT_MUD);
+
+        Map<String, Integer> expected = new HashMap<>(depths);
+
+        expected.keySet().removeIf(pixel -> pixel.startsWith("-"));
+        depths.clear();
+
+        RutGrooves.Pixels eastSide = new RutGrooves.Pixels() {
+            @Override
+            public void cut(int pixelX, int pixelZ, int depth) {
+                RutGroovesTest.this.cut(pixelX, pixelZ, depth);
+            }
+
+            @Override
+            public boolean isWanted(int pixelX, int pixelZ) {
+                return pixelX >= 0;
+            }
+        };
+
+        for (int block = 0; block < LENGTH / 16; block++) {
+            RutGrooves.straight(0.5, 64, block + 0.5, 0, 1, SOFT_MUD, profiles, eastSide);
+        }
+
+        assertEquals(expected, depths);
+    }
+
     /** Four road blocks in a row along z. */
     private void road(MudDepth.Ground ground) {
         for (int block = 0; block < LENGTH / 16; block++) {

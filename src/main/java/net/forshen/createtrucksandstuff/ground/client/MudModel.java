@@ -146,15 +146,27 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
 
             return isNear ? ruts[x][z] : RutProfile.MUD;
         };
-        RutGrooves.Pixels pixels = (pixelX, pixelZ, depth) -> {
-            int x = pixelX - startX;
-            int z = pixelZ - startZ;
-            boolean isNear = x >= -1 && x <= SIZE && z >= -1 && z <= SIZE;
+        RutGrooves.Pixels pixels = new RutGrooves.Pixels() {
+            @Override
+            public void cut(int pixelX, int pixelZ, int depth) {
+                if (!isWanted(pixelX, pixelZ)) {
+                    return;
+                }
 
-            if (isNear && isMud[Math.floorDiv(x, SIZE) + 2][Math.floorDiv(z, SIZE) + 2]) {
+                int x = pixelX - startX;
+                int z = pixelZ - startZ;
                 int deepest = RutGrooves.deepestBesideFirmGround(x, z, (blockX, blockZ) -> isFirm[blockX + 2][blockZ + 2]);
 
                 surface.cut(x, z, Math.min(depth, deepest));
+            }
+
+            @Override
+            public boolean isWanted(int pixelX, int pixelZ) {
+                int x = pixelX - startX;
+                int z = pixelZ - startZ;
+                boolean isNear = x >= -1 && x <= SIZE && z >= -1 && z <= SIZE;
+
+                return isNear && isMud[Math.floorDiv(x, SIZE) + 2][Math.floorDiv(z, SIZE) + 2];
             }
         };
 
