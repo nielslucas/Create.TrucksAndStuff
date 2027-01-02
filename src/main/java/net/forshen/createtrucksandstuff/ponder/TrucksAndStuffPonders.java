@@ -37,7 +37,17 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
         helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
             .addStoryBoard("road/laying", RoadScenes::laying)
             .addStoryBoard("road/slope", RoadScenes::slope)
-            .addStoryBoard("ground/mud", GroundScenes::mud);
+            .addStoryBoard("ground/dirt", GroundScenes::dirt)
+            .addStoryBoard("ground/mud", GroundScenes::mud)
+            .addStoryBoard("ground/sand", GroundScenes::sand);
+
+        helper.forComponents(RoadGround.SOFT_DIRT_ITEM.getId(), RoadGround.SOFT_GRASS_ITEM.getId(),
+                RoadGround.SOFT_DIRT_SLAB_ITEM.getId(), RoadGround.SOFT_GRASS_SLAB_ITEM.getId())
+            .addStoryBoard("ground/dirt", GroundScenes::dirt);
+
+        helper.forComponents(RoadGround.SOFT_SAND_ITEM.getId(), RoadGround.DEEP_SAND_ITEM.getId(),
+                RoadGround.SOFT_SAND_SLAB_ITEM.getId(), RoadGround.DEEP_SAND_SLAB_ITEM.getId())
+            .addStoryBoard("ground/sand", GroundScenes::sand);
 
         helper.forComponents(RoadGround.SOFT_MUD_ITEM.getId(), RoadGround.DEEP_MUD_ITEM.getId(),
                 RoadGround.SOFT_MUD_SLAB_ITEM.getId(), RoadGround.DEEP_MUD_SLAB_ITEM.getId())

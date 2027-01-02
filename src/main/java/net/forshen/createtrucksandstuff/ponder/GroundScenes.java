@@ -14,11 +14,13 @@ import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the kinds of ground do under a road. Every structure has the same layout: a road to the east from soft onto deep
- * ground, a truck at its start and slabs of both beside it. The texts stay in the scenes themselves, because they are
+ * What the kinds of ground do under a road. Every structure has the same layout: a road to the east from one kind of ground
+ * onto the other, a truck at its start and slabs of both beside it. The texts stay in the scenes themselves, because they are
  * numbered by the scene they are in.
  */
 final class GroundScenes {
+    private static final int ROAD_LENGTH = 15;
+    private static final int ROAD_PIECE_TICKS = 5;
     private static final BlockPos REAR_AXLE = new BlockPos(1, 2, 7);
     private static final BlockPos FRONT_AXLE = new BlockPos(6, 2, 7);
     private static final double REAR_AXLE_X = 1.5;
@@ -27,7 +29,8 @@ final class GroundScenes {
     private static final int SINK_TICKS = 15;
     private static final int LEAVE_TICKS = 40;
     private static final double LEAVE_DISTANCE = 10;
-    private static final SinkingDrive INTO_DEEP_GROUND = new SinkingDrive(8, 0.5, 0.75, 5);
+    private static final SinkingDrive SOFT_TO_DEEP = new SinkingDrive(8, 0.5, 0.75, 5);
+    private static final SinkingDrive DIRT_TO_GRASS = new SinkingDrive(8, 0.125, 0.125, 5);
 
     private GroundScenes() {
     }
@@ -39,24 +42,25 @@ final class GroundScenes {
 
         scene.title("ground/mud", "Driving through Mud");
         showGround(scene);
-        showRoad(scene, util);
-        scene.overlay().showText(70)
+        scene.overlay().showText(130)
             .text("A road presses its tracks into mud")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(softSide);
-        scene.idle(80);
+        scene.idle(20);
+        layRoad(scene, util);
+        scene.idle(45);
 
         ElementLink<WorldSectionElement> truck = showTruck(scene, util);
 
-        sink(scene, truck);
+        sink(scene, truck, SOFT_TO_DEEP);
         scene.overlay().showText(60)
             .text("Trucks sink into Soft Mud...")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(softSide);
         scene.idle(70);
-        driveIntoDeepGround(scene, truck);
+        driveAcross(scene, truck, SOFT_TO_DEEP);
         scene.overlay().showText(70)
             .text("...and even deeper into Deep Mud")
             .placeNearTarget()
@@ -90,18 +94,131 @@ final class GroundScenes {
         scene.markAsFinished();
     }
 
+    static void sand(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        Vec3 softSide = util.vector().of(4, 1, 5.5);
+        Vec3 deepSide = util.vector().of(11, 1, 5.5);
+
+        scene.title("ground/sand", "Driving through Loose Sand");
+        showGround(scene);
+        scene.overlay().showText(130)
+            .text("A road presses its tracks into loose sand")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(softSide);
+        scene.idle(20);
+        layRoad(scene, util);
+        scene.idle(45);
+
+        ElementLink<WorldSectionElement> truck = showTruck(scene, util);
+
+        sink(scene, truck, SOFT_TO_DEEP);
+        scene.overlay().showText(60)
+            .text("Trucks sink into Soft Sand...")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(softSide);
+        scene.idle(70);
+        driveAcross(scene, truck, SOFT_TO_DEEP);
+        scene.overlay().showText(70)
+            .text("...and even deeper into Deep Sand")
+            .placeNearTarget()
+            .pointAt(deepSide);
+        scene.idle(80);
+        leave(scene, truck);
+
+        ElementLink<EntityElement> softSheep = sheep(scene, util.vector().of(4.5, 0.5, 7.5));
+        ElementLink<EntityElement> deepSheep = sheep(scene, util.vector().of(10.5, 0, 7.5));
+
+        scene.idle(10);
+        scene.overlay().showText(70)
+            .text("Players and animals sink into it too")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(deepSide);
+        scene.idle(80);
+
+        scene.world().modifyEntity(softSheep, Entity::discard);
+        scene.world().modifyEntity(deepSheep, Entity::discard);
+        showSlabs(scene, util);
+        sheep(scene, util.vector().of(4.5, 1.25, 2.5));
+        sheep(scene, util.vector().of(10.5, 1, 2.5));
+        scene.idle(10);
+        scene.overlay().showText(80)
+            .text("Sand Slabs work the same, but are only half a block deep")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(4.5, 1.5, 2));
+        scene.idle(90);
+        scene.markAsFinished();
+    }
+
+    static void dirt(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        Vec3 dirtSide = util.vector().of(4, 1, 5.5);
+        Vec3 grassSide = util.vector().of(11, 1, 5.5);
+
+        scene.title("ground/dirt", "Driving over Soft Dirt");
+        showGround(scene);
+        scene.overlay().showText(130)
+            .text("A road presses shallow tracks into Soft Dirt and Soft Grass")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(dirtSide);
+        scene.idle(20);
+        layRoad(scene, util);
+        scene.idle(45);
+
+        ElementLink<WorldSectionElement> truck = showTruck(scene, util);
+
+        scene.overlay().showText(90)
+            .text("Trucks sink to the bottom of the tracks")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(dirtSide);
+        scene.idle(15);
+        sink(scene, truck, DIRT_TO_GRASS);
+        driveAcross(scene, truck, DIRT_TO_GRASS);
+        scene.idle(10);
+        leave(scene, truck);
+
+        ElementLink<EntityElement> dirtSheep = sheep(scene, util.vector().of(4.5, 1, 5.7));
+        ElementLink<EntityElement> grassSheep = sheep(scene, util.vector().of(10.5, 1, 5.7));
+
+        scene.idle(10);
+        scene.overlay().showText(70)
+            .text("Players and animals walk over it as usual")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(grassSide);
+        scene.idle(80);
+
+        scene.world().modifyEntity(dirtSheep, Entity::discard);
+        scene.world().modifyEntity(grassSheep, Entity::discard);
+        showSlabs(scene, util);
+        scene.overlay().showText(70)
+            .text("The slabs work the same")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(4.5, 1.5, 2));
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
     private static void showGround(CreateSceneBuilder scene) {
         scene.configureBasePlate(0, 0, 15);
         scene.scaleSceneView(0.55F);
         scene.setSceneOffsetY(-1);
         scene.showBasePlate();
-        scene.idle(20);
+        scene.idle(30);
     }
 
-    /** Ponder draws the tracks in the ground once the road is part of the same section, so when it has landed. */
-    private static void showRoad(CreateSceneBuilder scene, SceneBuildingUtil util) {
-        scene.world().showSection(util.select().fromTo(0, 1, 7, 14, 1, 7), Direction.DOWN);
-        scene.idle(20);
+    /** Piece by piece, to see each of them press its tracks: Ponder draws those as soon as the piece has landed. */
+    private static void layRoad(CreateSceneBuilder scene, SceneBuildingUtil util) {
+        for (int x = 0; x < ROAD_LENGTH; x++) {
+            scene.world().showSection(util.select().position(x, 1, 7), Direction.DOWN);
+            scene.idle(ROAD_PIECE_TICKS);
+        }
     }
 
     private static ElementLink<WorldSectionElement> showTruck(CreateSceneBuilder scene, SceneBuildingUtil util) {
@@ -114,12 +231,14 @@ final class GroundScenes {
         return truck;
     }
 
-    private static void sink(CreateSceneBuilder scene, ElementLink<WorldSectionElement> truck) {
-        scene.world().moveSection(truck, new Vec3(0, -INTO_DEEP_GROUND.rearDepth(REAR_AXLE_X), 0), SINK_TICKS);
+    private static void sink(CreateSceneBuilder scene, ElementLink<WorldSectionElement> truck,
+                             SinkingDrive ground) {
+        scene.world().moveSection(truck, new Vec3(0, -ground.rearDepth(REAR_AXLE_X), 0), SINK_TICKS);
         scene.idle(SINK_TICKS + 5);
     }
 
-    private static void driveIntoDeepGround(CreateSceneBuilder scene, ElementLink<WorldSectionElement> truck) {
+    private static void driveAcross(CreateSceneBuilder scene, ElementLink<WorldSectionElement> truck,
+                                    SinkingDrive ground) {
         double step = DRIVE_DISTANCE / DRIVE_TICKS;
 
         rollWheels(scene, DRIVE_DISTANCE, DRIVE_TICKS);
@@ -127,10 +246,10 @@ final class GroundScenes {
         for (int tick = 0; tick < DRIVE_TICKS; tick++) {
             double from = REAR_AXLE_X + tick * step;
             double to = from + step;
-            double down = INTO_DEEP_GROUND.rearDepth(to) - INTO_DEEP_GROUND.rearDepth(from);
+            double down = ground.rearDepth(to) - ground.rearDepth(from);
 
             scene.world().moveSection(truck, new Vec3(step, -down, 0), 1);
-            scene.world().rotateSection(truck, 0, 0, INTO_DEEP_GROUND.tilt(to) - INTO_DEEP_GROUND.tilt(from), 1);
+            scene.world().rotateSection(truck, 0, 0, ground.tilt(to) - ground.tilt(from), 1);
             scene.idle(1);
         }
 

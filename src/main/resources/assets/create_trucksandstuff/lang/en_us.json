@@ -761,5 +761,16 @@
   "create_trucksandstuff.ponder.ground/mud.text_2": "Trucks sink into Soft Mud...",
   "create_trucksandstuff.ponder.ground/mud.text_3": "...and even deeper into Deep Mud",
   "create_trucksandstuff.ponder.ground/mud.text_4": "Players and animals sink into it too",
-  "create_trucksandstuff.ponder.ground/mud.text_5": "Mud Slabs work the same, but are only half a block deep"
+  "create_trucksandstuff.ponder.ground/mud.text_5": "Mud Slabs work the same, but are only half a block deep",
+  "create_trucksandstuff.ponder.ground/sand.header": "Driving through Loose Sand",
+  "create_trucksandstuff.ponder.ground/sand.text_1": "A road presses its tracks into loose sand",
+  "create_trucksandstuff.ponder.ground/sand.text_2": "Trucks sink into Soft Sand...",
+  "create_trucksandstuff.ponder.ground/sand.text_3": "...and even deeper into Deep Sand",
+  "create_trucksandstuff.ponder.ground/sand.text_4": "Players and animals sink into it too",
+  "create_trucksandstuff.ponder.ground/sand.text_5": "Sand Slabs work the same, but are only half a block deep",
+  "create_trucksandstuff.ponder.ground/dirt.header": "Driving over Soft Dirt",
+  "create_trucksandstuff.ponder.ground/dirt.text_1": "A road presses shallow tracks into Soft Dirt and Soft Grass",
+  "create_trucksandstuff.ponder.ground/dirt.text_2": "Trucks sink to the bottom of the tracks",
+  "create_trucksandstuff.ponder.ground/dirt.text_3": "Players and animals walk over it as usual",
+  "create_trucksandstuff.ponder.ground/dirt.text_4": "The slabs work the same"
 }
