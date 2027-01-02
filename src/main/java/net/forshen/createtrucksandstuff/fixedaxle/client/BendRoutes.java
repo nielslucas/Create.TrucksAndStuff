@@ -18,6 +18,9 @@ import org.jetbrains.annotations.Nullable;
 public final class BendRoutes {
     private static final int MOST_ROUTES = 4;
 
+    /** Create's own points of a bogey stand this far before and behind its middle, so it gets no closer to a dead end. */
+    private static final double BEFORE_ROAD_END = 1;
+
     /** One way through a bend. The edges follow each other; the one at {@code bendIndex} is the bend itself. */
     public record Route(List<TrackEdge> edges, int bendIndex) {
         /** The nodes it passes: the same road as long as these are the same. */
@@ -30,7 +33,7 @@ public final class BendRoutes {
             return nodes;
         }
 
-        /** How much of the straight road before the bend is its own: up to halfway to the bend before it. */
+        /** How much of the straight road before the bend is its own: up to halfway to the bend before it, or its end. */
         double ownBefore(RoadLine road) {
             for (int index = bendIndex - 1; index >= 0; index--) {
                 if (edges.get(index).isTurn()) {
@@ -38,7 +41,7 @@ public final class BendRoutes {
                 }
             }
 
-            return Double.MAX_VALUE;
+            return Math.max(0, road.startOf(bendIndex) - BEFORE_ROAD_END);
         }
 
         double ownAfter(RoadLine road) {
@@ -48,7 +51,7 @@ public final class BendRoutes {
                 }
             }
 
-            return Double.MAX_VALUE;
+            return Math.max(0, road.startOf(edges.size()) - road.startOf(bendIndex + 1) - BEFORE_ROAD_END);
         }
     }
 

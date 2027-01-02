@@ -234,17 +234,28 @@ public final class FixedAxleLines {
 
     /** Gives a bend in a ponder the lines of these sizes: there is no road network to take them from. */
     public static void showInPonder(BezierConnection bend, List<Double> sizes, AABB plate) {
-        // a node needs a dimension; which one makes no difference here
-        TrackNode start = new TrackNode(new TrackNodeLocation(bend.starts.getFirst()).in(Level.OVERWORLD), 0,
-            bend.normals.getFirst());
-        TrackNode end = new TrackNode(new TrackNodeLocation(bend.starts.getSecond()).in(Level.OVERWORLD), 1,
-            bend.normals.getSecond());
-        Route route = new Route(List.of(new TrackEdge(start, end, bend, bend.getMaterial())), 0);
+        Vec3 startPlace = bend.starts.getFirst();
+        Vec3 endPlace = bend.starts.getSecond();
+        // straight road on both sides, to past the plate
+        double reach = 2 * AxleLine.reach(Collections.max(sizes));
+        TrackNode before = ponderNode(startPlace.subtract(bend.axes.getFirst().normalize().scale(reach)),
+            bend.normals.getFirst(), 0);
+        TrackNode start = ponderNode(startPlace, bend.normals.getFirst(), 1);
+        TrackNode end = ponderNode(endPlace, bend.normals.getSecond(), 2);
+        TrackNode after = ponderNode(endPlace.subtract(bend.axes.getSecond().normalize().scale(reach)),
+            bend.normals.getSecond(), 3);
+        Route route = new Route(List.of(new TrackEdge(before, start, null, bend.getMaterial()),
+            new TrackEdge(start, end, bend, bend.getMaterial()), new TrackEdge(end, after, null, bend.getMaterial())), 1);
         List<Line> lines = build(List.of(route), sizes).stream()
             .map(line -> line.within(plate))
             .toList();
 
         BY_BEND.put(bend, new FixedAxleLines(lines, place(bend, lines, List.of()), sizes, List.of(), false));
+    }
+
+    /** A node needs a dimension; which one makes no difference in a ponder. */
+    private static TrackNode ponderNode(Vec3 place, Vec3 normal, int id) {
+        return new TrackNode(new TrackNodeLocation(place).in(Level.OVERWORLD), id, normal);
     }
 
     /** The lines of all sizes on all ways through one bend, without the parts that lie on each other. */

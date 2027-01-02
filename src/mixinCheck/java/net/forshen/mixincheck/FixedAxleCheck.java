@@ -71,6 +71,7 @@ final class FixedAxleCheck {
             result("bends at one fork lie at other heights", FixedAxleCheck::forkHeights),
             result("a pulled trailer stays on its ruts", FixedAxleCheck::pulledTrailer),
             result("a pulled trailer is as high as its road on a slope", FixedAxleCheck::trailerOnSlope),
+            result("ruts stop where the road ends", FixedAxleCheck::deadEnd),
             result("a truck stays in place while its road is gone", FixedAxleCheck::roadGone));
     }
 
@@ -513,6 +514,29 @@ final class FixedAxleCheck {
 
         // the ruts follow the smooth curve here, the truck its steps of half a block
         return worst < 0.6 ? null : worst + " above or below its ruts";
+    }
+
+    /** A bend with a block of road on both sides and nothing after that. */
+    private static String deadEnd() {
+        FixedAxleCheck road = new FixedAxleCheck();
+        TrackNode start = road.node(0, 0);
+        TrackNode end = road.node(12, 12);
+
+        road.straight(road.node(-1, 0), start);
+
+        TrackEdge bend = road.bend(start, end, EAST, NORTH);
+
+        road.straight(end, road.node(12, 13));
+
+        for (Line line : road.lines(bend, TRUCK, TRAILER)) {
+            for (int index = 0; index < line.x().length; index++) {
+                if (line.x()[index] < -1.2 || line.z()[index] > 13.2) {
+                    return "a rut at " + line.x()[index] + ", " + line.z()[index];
+                }
+            }
+        }
+
+        return null;
     }
 
     private static String roadGone() {
