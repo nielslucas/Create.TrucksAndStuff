@@ -42,14 +42,12 @@ final class TrailerScenes {
     private static final int DRIVE_DISTANCE = 20;
     private static final int DRIVE_TICKS = 80;
 
-    private static final BendDrive BEND = new BendDrive(5, 12.5, 7.5, FRONT_AXLE.getX() - REAR_AXLE.getX(),
-        FRONT_AXLE.getX() - SADDLE.getX(), KINGPIN.getX() - TRAILER_AXLE.getX(), 0, 0);
     /** As the mod measures them on this truck and trailer. */
     private static final double TRUCK_SIZE = TrackSize.rounded(FRONT_AXLE.getX() - REAR_AXLE.getX());
     private static final double TRAILER_SIZE = TrackSize.rounded(TrackSize.trailer(FRONT_AXLE.getX() - REAR_AXLE.getX(),
         SADDLE.getX() - REAR_AXLE.getX(), KINGPIN.getX() - TRAILER_AXLE.getX()));
-    private static final BendDrive FIXED_BEND = new BendDrive(BEND.bendX(), BEND.roadZ(), BEND.radius(), BEND.wheelbase(),
-        BEND.saddleDistance(), BEND.trailerLength(), TRUCK_SIZE, TRAILER_SIZE);
+    private static final BendDrive BEND = new BendDrive(5, 12.5, 7.5, FRONT_AXLE.getX() - REAR_AXLE.getX(),
+        FRONT_AXLE.getX() - SADDLE.getX(), KINGPIN.getX() - TRAILER_AXLE.getX(), TRUCK_SIZE, TRAILER_SIZE);
     /** How far the front axle is along the road, counted from the start of the bend. */
     private static final double BEFORE_BEND = -7;
     private static final double IN_BEND = 12;
@@ -185,6 +183,7 @@ final class TrailerScenes {
         scene.title("truck/trailer_bend", "Driving with a Trailer");
         setUp(scene);
         RoadScenes.curve(scene, BEND_START, Direction.EAST, util.grid().at(12, 1, 4), Direction.SOUTH);
+        showFixedAxleRuts(scene);
         fixRearAxles(scene);
         TruckWheelScenes.set(scene, TRAILER_AXLE, AxleAttributes.DEFAULT.withSteering(false));
         scene.world().cycleBlockProperty(SADDLE, TruckSaddleBlock.CLOSED);
@@ -202,7 +201,7 @@ final class TrailerScenes {
         scene.world().moveSection(trailer, trailerOffset(BEND.at(BEFORE_BEND)), 0);
 
         // slows down to a stop
-        drive(scene, BEND, truck, trailer, BEFORE_BEND, IN_BEND, progress -> progress * (2 - progress));
+        drive(scene, truck, trailer, BEFORE_BEND, IN_BEND, progress -> progress * (2 - progress));
         scene.idle(5);
         scene.overlay().showText(80)
             .text("In a bend the trailer turns on its Kingpin and follows the truck")
@@ -211,7 +210,7 @@ final class TrailerScenes {
             .pointAt(saddleInBend());
         scene.idle(90);
         // sets off again
-        drive(scene, BEND, truck, trailer, IN_BEND, AFTER_BEND, progress -> progress * progress);
+        drive(scene, truck, trailer, IN_BEND, AFTER_BEND, progress -> progress * progress);
         scene.world().hideIndependentSection(truck, null);
         scene.world().hideIndependentSection(trailer, null);
         scene.idle(20);
@@ -226,7 +225,7 @@ final class TrailerScenes {
 
     static void fixedAxles(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        BendDrive.Pose stop = FIXED_BEND.at(TRAILER_IN_BEND);
+        BendDrive.Pose stop = BEND.at(TRAILER_IN_BEND);
         Vec3 truckWheels = util.vector().of(stop.rear().x(), 1.5, stop.rear().z());
         Vec3 trailerWheels = util.vector().of(stop.trailerAxle().x(), 1.5, stop.trailerAxle().z());
 
@@ -246,11 +245,11 @@ final class TrailerScenes {
 
         scene.world().configureCenterOfRotation(truck, util.vector().centerOf(FRONT_AXLE));
         scene.world().configureCenterOfRotation(trailer, util.vector().centerOf(KINGPIN));
-        scene.world().moveSection(truck, truckOffset(FIXED_BEND.at(BEFORE_BEND)), 0);
-        scene.world().moveSection(trailer, trailerOffset(FIXED_BEND.at(BEFORE_BEND)), 0);
+        scene.world().moveSection(truck, truckOffset(BEND.at(BEFORE_BEND)), 0);
+        scene.world().moveSection(trailer, trailerOffset(BEND.at(BEFORE_BEND)), 0);
 
         // slows down to a stop
-        drive(scene, FIXED_BEND, truck, trailer, BEFORE_BEND, TRAILER_IN_BEND, progress -> progress * (2 - progress));
+        drive(scene, truck, trailer, BEFORE_BEND, TRAILER_IN_BEND, progress -> progress * (2 - progress));
         scene.idle(5);
         scene.overlay().showText(80)
             .text("In a bend, the fixed axles of a truck cut the corner")
@@ -269,7 +268,7 @@ final class TrailerScenes {
         scene.idle(70);
 
         // sets off again
-        drive(scene, FIXED_BEND, truck, trailer, TRAILER_IN_BEND, AFTER_BEND, progress -> progress * progress);
+        drive(scene, truck, trailer, TRAILER_IN_BEND, AFTER_BEND, progress -> progress * progress);
         scene.world().hideIndependentSection(truck, null);
         scene.world().hideIndependentSection(trailer, null);
         scene.idle(20);
@@ -363,15 +362,15 @@ final class TrailerScenes {
     }
 
     // each tick moves and turns both parts on from where the last one left them
-    private static void drive(CreateSceneBuilder scene, BendDrive bend, ElementLink<WorldSectionElement> truck,
+    private static void drive(CreateSceneBuilder scene, ElementLink<WorldSectionElement> truck,
                               ElementLink<WorldSectionElement> trailer, double from, double to,
                               DoubleUnaryOperator progressAtTime) {
         double lastDistance = from;
 
         for (int tick = 1; tick <= BEND_TICKS; tick++) {
             double distance = from + (to - from) * progressAtTime.applyAsDouble((double) tick / BEND_TICKS);
-            BendDrive.Pose last = bend.at(lastDistance);
-            BendDrive.Pose next = bend.at(distance);
+            BendDrive.Pose last = BEND.at(lastDistance);
+            BendDrive.Pose next = BEND.at(distance);
 
             scene.world().moveSection(truck, truckOffset(next).subtract(truckOffset(last)), 1);
             scene.world().rotateSection(truck, 0, next.truckAngle() - last.truckAngle(), 0, 1);
@@ -385,7 +384,7 @@ final class TrailerScenes {
 
         // standing still: once more without a change, so the wheels come to rest
         rollWheels(scene, 0);
-        steer(scene, bend.at(to));
+        steer(scene, BEND.at(to));
     }
 
     private static void rollWheels(CreateSceneBuilder scene, double distance) {
