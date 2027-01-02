@@ -10,6 +10,7 @@ import net.forshen.createtrucksandstuff.CreateTrucksAndStuff;
 import net.forshen.createtrucksandstuff.cargo.CargoPallets;
 import net.forshen.createtrucksandstuff.depot.TruckDepots;
 import net.forshen.createtrucksandstuff.frame.TruckFrames;
+import net.forshen.createtrucksandstuff.ground.RoadGround;
 import net.forshen.createtrucksandstuff.part.TruckPart;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheels;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
@@ -35,7 +36,12 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
 
         helper.forComponents(RoadTracks.DIRT_WHEEL_RUTS_ITEM.getId())
             .addStoryBoard("road/laying", RoadScenes::laying)
-            .addStoryBoard("road/slope", RoadScenes::slope);
+            .addStoryBoard("road/slope", RoadScenes::slope)
+            .addStoryBoard("ground/mud", GroundScenes::mud);
+
+        helper.forComponents(RoadGround.SOFT_MUD_ITEM.getId(), RoadGround.DEEP_MUD_ITEM.getId(),
+                RoadGround.SOFT_MUD_SLAB_ITEM.getId(), RoadGround.DEEP_MUD_SLAB_ITEM.getId())
+            .addStoryBoard("ground/mud", GroundScenes::mud);
 
         helper.forComponents(bothLooks(TruckDepots.TRUCK_CASING))
             .addStoryBoard("truck/building", TruckScenes::axles)
