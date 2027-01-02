@@ -7,7 +7,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import net.createmod.ponder.api.level.PonderLevel;
 import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.ground.MudDepth;
 import net.forshen.createtrucksandstuff.ground.RoadGround;
@@ -18,13 +20,15 @@ import net.forshen.createtrucksandstuff.track.slope.SteppedBezier;
 import net.forshen.createtrucksandstuff.track.slope.SteppedSlope;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The grooves of the road bends in the level the player is in. A mud block cannot see which bend runs over it, so each
- * bend writes its pixels here and has the mud drawn again. Written by the client's tick, read while chunks are drawn.
+ * The grooves of the road bends in the level the player is in, and in ponders. A mud block cannot see which bend runs over it,
+ * so each bend writes its pixels here and has the mud drawn again. Those of the level are written by the client's tick and read
+ * while chunks are drawn.
  */
 public final class BendGrooves {
     private static final int SIZE = 16;
@@ -32,11 +36,16 @@ public final class BendGrooves {
     private static final double ON_GROUND = 0.1;
     private static final int STEPS_PER_SAMPLE = 4;
 
-    /** Per mud block the depth of its pixels, for each bend that runs over it. */
-    private static final Map<BlockPos, Map<BendKey, byte[]>> PIXELS = new ConcurrentHashMap<>();
-    /** Per track block entity its bends by their other end. */
-    private static final Map<BlockPos, Map<BlockPos, Bend>> BENDS = new HashMap<>();
+    private static final BendGrooves WORLD = new BendGrooves(true);
+    /** Only used while drawing a ponder, so by one thread. */
+    private static final Map<Level, BendGrooves> PONDERS = new WeakHashMap<>();
     private static @Nullable Level currentLevel;
+
+    /** Per mud block the depth of its pixels, for each bend that runs over it. */
+    private final Map<BlockPos, Map<BendKey, byte[]>> pixels = new ConcurrentHashMap<>();
+    /** Per track block entity its bends by their other end. */
+    private final Map<BlockPos, Map<BlockPos, Bend>> bends = new HashMap<>();
+    private final boolean isWorld;
 
     private record BendKey(BlockPos start, BlockPos end) {
     }
@@ -59,7 +68,8 @@ public final class BendGrooves {
         }
     }
 
-    private BendGrooves() {
+    private BendGrooves(boolean isWorld) {
+        this.isWorld = isWorld;
     }
 
     /** Looks whether the bends of a track block entity or the ground under them changed. */
@@ -70,11 +80,25 @@ public final class BendGrooves {
 
         if (level != currentLevel) {
             currentLevel = level;
-            PIXELS.clear();
-            BENDS.clear();
+            WORLD.pixels.clear();
+            WORLD.bends.clear();
         }
 
-        Map<BlockPos, Bend> known = BENDS.getOrDefault(track.getBlockPos(), Map.of());
+        WORLD.look(track, level);
+    }
+
+    /** Presses the bends of a track block entity in a ponder. Have its ground drawn again after this. */
+    public static void pressInPonder(TrackBlockEntity track, PonderLevel level) {
+        PONDERS.computeIfAbsent(level, missing -> new BendGrooves(false)).look(track, level);
+    }
+
+    /** A ponder starts again, without grooves. */
+    public static void clearPonder(PonderLevel level) {
+        PONDERS.remove(level);
+    }
+
+    private void look(TrackBlockEntity track, Level level) {
+        Map<BlockPos, Bend> known = bends.getOrDefault(track.getBlockPos(), Map.of());
         Map<BlockPos, Bend> now = new HashMap<>();
 
         for (Map.Entry<BlockPos, BezierConnection> entry : track.getConnections().entrySet()) {
@@ -103,9 +127,9 @@ public final class BendGrooves {
         });
 
         if (now.isEmpty()) {
-            BENDS.remove(track.getBlockPos());
+            bends.remove(track.getBlockPos());
         } else {
-            BENDS.put(track.getBlockPos(), now);
+            bends.put(track.getBlockPos(), now);
         }
     }
 
@@ -115,16 +139,18 @@ public final class BendGrooves {
             return;
         }
 
-        Map<BlockPos, Bend> bends = BENDS.remove(track.getBlockPos());
+        Map<BlockPos, Bend> bends = WORLD.bends.remove(track.getBlockPos());
 
         if (bends != null) {
-            bends.forEach((end, bend) -> erase(new BendKey(track.getBlockPos(), end), bend));
+            bends.forEach((end, bend) -> WORLD.erase(new BendKey(track.getBlockPos(), end), bend));
         }
     }
 
     /** Cuts the pixels of all bends in a mud block and in the blocks around it. */
-    static void cut(BlockPos position, RutGrooves.Pixels pixels) {
-        if (PIXELS.isEmpty()) {
+    static void cut(BlockAndTintGetter level, BlockPos position, RutGrooves.Pixels target) {
+        BendGrooves grooves = level instanceof PonderLevel ponder ? PONDERS.get(ponder) : WORLD;
+
+        if (grooves == null || grooves.pixels.isEmpty()) {
             return;
         }
 
@@ -132,8 +158,8 @@ public final class BendGrooves {
             for (int z = -1; z <= 1; z++) {
                 BlockPos block = position.offset(x, 0, z);
 
-                for (byte[] depths : PIXELS.getOrDefault(block, Map.of()).values()) {
-                    cut(block, depths, pixels);
+                for (byte[] depths : grooves.pixels.getOrDefault(block, Map.of()).values()) {
+                    cut(block, depths, target);
                 }
             }
         }
@@ -148,7 +174,7 @@ public final class BendGrooves {
         }
     }
 
-    private static Bend press(BendKey key, BezierConnection connection, Level level) {
+    private Bend press(BendKey key, BezierConnection connection, Level level) {
         Map<Place, Footing> ground = new HashMap<>();
         Map<BlockPos, byte[]> cut = new HashMap<>();
         MudDepth.Ground sinkDepth = (x, halfY, z) -> ground.computeIfAbsent(new Place(x, halfY, z),
@@ -171,7 +197,7 @@ public final class BendGrooves {
             press(line, slope, ground, sinkDepth, cut);
         }
 
-        cut.forEach((block, depths) -> PIXELS.computeIfAbsent(block, missing -> new ConcurrentHashMap<>())
+        cut.forEach((block, depths) -> pixels.computeIfAbsent(block, missing -> new ConcurrentHashMap<>())
             .put(key, depths));
         redraw(cut.keySet());
 
@@ -263,13 +289,13 @@ public final class BendGrooves {
         RutGrooves.across(middle.x - sideX, middle.z - sideZ, forward.x, forward.z, middleDepth, profiles, pixels);
     }
 
-    private static void erase(BendKey key, @Nullable Bend bend) {
+    private void erase(BendKey key, @Nullable Bend bend) {
         if (bend == null) {
             return;
         }
 
         for (BlockPos block : bend.blocks) {
-            PIXELS.computeIfPresent(block, (position, bends) -> {
+            pixels.computeIfPresent(block, (position, bends) -> {
                 bends.remove(key);
 
                 return bends.isEmpty() ? null : bends;
@@ -279,7 +305,11 @@ public final class BendGrooves {
         redraw(bend.blocks);
     }
 
-    private static void redraw(Set<BlockPos> blocks) {
+    private void redraw(Set<BlockPos> blocks) {
+        if (!isWorld) {
+            return;
+        }
+
         for (BlockPos block : blocks) {
             Minecraft.getInstance().levelRenderer.setBlocksDirty(block.getX(), block.getY(), block.getZ(), block.getX(),
                 block.getY(), block.getZ());

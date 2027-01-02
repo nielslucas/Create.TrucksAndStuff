@@ -174,7 +174,7 @@ public final class MudModel extends BakedModelWrapper<BakedModel> {
             cutUnderRoadBlocks(level, position, profiles, pixels);
         }
 
-        BendGrooves.cut(position, pixels);
+        BendGrooves.cut(level, position, pixels);
 
         if (surface.isCut()) {
             openBesideGaps(level, position, state, surface);
