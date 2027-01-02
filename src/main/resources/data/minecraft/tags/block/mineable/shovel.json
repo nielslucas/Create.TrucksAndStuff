@@ -10,9 +10,13 @@
     "create_trucksandstuff:soft_grass_slab",
     "create_trucksandstuff:soft_mud_slab",
     "create_trucksandstuff:soft_sand",
+    "create_trucksandstuff:soft_snow",
     "create_trucksandstuff:deep_sand",
+    "create_trucksandstuff:deep_snow",
     "create_trucksandstuff:soft_sand_slab",
+    "create_trucksandstuff:soft_snow_slab",
     "create_trucksandstuff:deep_sand_slab",
+    "create_trucksandstuff:deep_snow_slab",
     "create_trucksandstuff:deep_mud_slab",
     "create_trucksandstuff:soft_mud",
     "create_trucksandstuff:deep_mud"

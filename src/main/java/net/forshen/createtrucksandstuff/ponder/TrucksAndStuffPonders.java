@@ -50,7 +50,9 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
             .addStoryBoard("ground/mud", GroundScenes::mud)
             .addStoryBoard("ground/mud_bends", GroundScenes::mudBends)
             .addStoryBoard("ground/sand", GroundScenes::sand)
-            .addStoryBoard("ground/sand_bends", GroundScenes::sandBends);
+            .addStoryBoard("ground/sand_bends", GroundScenes::sandBends)
+            .addStoryBoard("ground/snow", GroundScenes::snow)
+            .addStoryBoard("ground/snow_bends", GroundScenes::snowBends);
 
         helper.forComponents(RoadGround.SOFT_DIRT_ITEM.getId(), RoadGround.SOFT_GRASS_ITEM.getId(),
                 RoadGround.SOFT_DIRT_SLAB_ITEM.getId(), RoadGround.SOFT_GRASS_SLAB_ITEM.getId())
@@ -61,6 +63,11 @@ public final class TrucksAndStuffPonders implements PonderPlugin {
                 RoadGround.SOFT_SAND_SLAB_ITEM.getId(), RoadGround.DEEP_SAND_SLAB_ITEM.getId())
             .addStoryBoard("ground/sand", GroundScenes::sand)
             .addStoryBoard("ground/sand_bends", GroundScenes::sandBends);
+
+        helper.forComponents(RoadGround.SOFT_SNOW_ITEM.getId(), RoadGround.DEEP_SNOW_ITEM.getId(),
+                RoadGround.SOFT_SNOW_SLAB_ITEM.getId(), RoadGround.DEEP_SNOW_SLAB_ITEM.getId())
+            .addStoryBoard("ground/snow", GroundScenes::snow)
+            .addStoryBoard("ground/snow_bends", GroundScenes::snowBends);
 
         helper.forComponents(RoadGround.SOFT_MUD_ITEM.getId(), RoadGround.DEEP_MUD_ITEM.getId(),
                 RoadGround.SOFT_MUD_SLAB_ITEM.getId(), RoadGround.DEEP_MUD_SLAB_ITEM.getId())

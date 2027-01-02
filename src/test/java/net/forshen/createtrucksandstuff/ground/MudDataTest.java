@@ -10,13 +10,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Mud and sand to sink into have everything a block needs, and the deep one is made from the soft one. */
+/** Mud, sand and snow to sink into have everything a block needs, and the deep one is made from the soft one. */
 class MudDataTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/create_trucksandstuff");
     private static final Path DATA = Path.of("src/main/resources/data");
 
     @ParameterizedTest
-    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_sand", "deep_sand"})
+    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_sand", "deep_sand", "soft_snow", "deep_snow"})
     void hasItsFiles(String mud) {
         assertExists(ASSETS.resolve("blockstates/" + mud + ".json"));
         assertExists(ASSETS.resolve("models/block/" + mud + ".json"));
@@ -28,7 +28,8 @@ class MudDataTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"soft_mud", "deep_mud", "soft_mud_slab", "deep_mud_slab", "soft_sand", "deep_sand",
-        "soft_sand_slab", "deep_sand_slab", "soft_dirt", "soft_grass", "soft_dirt_slab", "soft_grass_slab"})
+        "soft_sand_slab", "deep_sand_slab", "soft_dirt", "soft_grass", "soft_dirt_slab", "soft_grass_slab", "soft_snow",
+        "deep_snow", "soft_snow_slab", "deep_snow_slab"})
     void hasANameAndATooltip(String mud) throws IOException {
         String language = read(ASSETS.resolve("lang/en_us.json"));
 
@@ -38,7 +39,8 @@ class MudDataTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"soft_mud", "deep_mud", "soft_mud_slab", "deep_mud_slab", "soft_sand", "deep_sand",
-        "soft_sand_slab", "deep_sand_slab", "soft_dirt", "soft_grass", "soft_dirt_slab", "soft_grass_slab"})
+        "soft_sand_slab", "deep_sand_slab", "soft_dirt", "soft_grass", "soft_dirt_slab", "soft_grass_slab", "soft_snow",
+        "deep_snow", "soft_snow_slab", "deep_snow_slab"})
     void isDugWithAShovel(String mud) throws IOException {
         String shovel = read(DATA.resolve("minecraft/tags/block/mineable/shovel.json"));
 
@@ -69,7 +71,8 @@ class MudDataTest {
     @ParameterizedTest
     @CsvSource({"soft_mud, minecraft:mud", "deep_mud, create_trucksandstuff:soft_mud",
         "deep_sand, create_trucksandstuff:soft_sand", "soft_dirt, minecraft:dirt",
-        "soft_grass, minecraft:grass_block"})
+        "soft_grass, minecraft:grass_block", "soft_snow, minecraft:snow_block",
+        "deep_snow, create_trucksandstuff:soft_snow"})
     void fourInASquareMakeFour(String mud, String ingredient) throws IOException {
         String recipe = read(DATA.resolve("create_trucksandstuff/recipe/" + mud + ".json"));
         String letter = letter(mud);
@@ -80,7 +83,8 @@ class MudDataTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_sand", "deep_sand", "soft_dirt", "soft_grass"})
+    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_sand", "deep_sand", "soft_dirt", "soft_grass", "soft_snow",
+        "deep_snow"})
     void slabHasItsFiles(String mud) throws IOException {
         String slab = mud + "_slab";
 
@@ -95,7 +99,8 @@ class MudDataTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_sand", "deep_sand", "soft_dirt", "soft_grass"})
+    @ValueSource(strings = {"soft_mud", "deep_mud", "soft_sand", "deep_sand", "soft_dirt", "soft_grass", "soft_snow",
+        "deep_snow"})
     void threeInARowMakeSixSlabs(String mud) throws IOException {
         String recipe = read(DATA.resolve("create_trucksandstuff/recipe/" + mud + "_slab.json"));
         String letter = letter(mud);
@@ -107,7 +112,7 @@ class MudDataTest {
 
     /** What stands for the ingredient in a recipe. */
     private static String letter(String ground) {
-        return ground.endsWith("sand") ? "S" : ground.endsWith("mud") ? "M" : "D";
+        return ground.endsWith("sand") || ground.endsWith("snow") ? "S" : ground.endsWith("mud") ? "M" : "D";
     }
 
     private static void assertExists(Path path) {

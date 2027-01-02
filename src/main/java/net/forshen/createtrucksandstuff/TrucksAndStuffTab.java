@@ -44,6 +44,10 @@ public final class TrucksAndStuffTab {
                 output.accept(RoadGround.DEEP_SAND_ITEM.get());
                 output.accept(RoadGround.SOFT_SAND_SLAB_ITEM.get());
                 output.accept(RoadGround.DEEP_SAND_SLAB_ITEM.get());
+                output.accept(RoadGround.SOFT_SNOW_ITEM.get());
+                output.accept(RoadGround.DEEP_SNOW_ITEM.get());
+                output.accept(RoadGround.SOFT_SNOW_SLAB_ITEM.get());
+                output.accept(RoadGround.DEEP_SNOW_SLAB_ITEM.get());
                 output.accept(SteelItems.STEEL_INGOT.get());
                 output.accept(SteelItems.STEEL_SHEET.get());
                 output.accept(SteelFluidPipes.PIPE_ITEM.get());

@@ -131,6 +131,52 @@ final class GroundScenes {
         scene.markAsFinished();
     }
 
+    static void snow(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        Vec3 softSide = util.vector().of(4, 1, 5.5);
+        Vec3 deepSide = util.vector().of(11, 1, 5.5);
+
+        scene.title("ground/snow", "Driving through Snow");
+        showGround(scene);
+
+        ElementLink<WorldSectionElement> road = showRoad(scene, util);
+
+        scene.overlay().showText(100)
+            .text("A road presses its tracks into loose snow")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(softSide);
+        scene.idle(15);
+        sinkRoad(scene, road, road(util), BELOW_DEEP_TRACKS);
+        scene.idle(50);
+
+        ElementLink<WorldSectionElement> truck = showTruck(scene, util);
+
+        sink(scene, truck, SOFT_TO_DEEP);
+        scene.overlay().showText(60)
+            .text("Trucks sink into Soft Snow...")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(softSide);
+        scene.idle(70);
+        driveAcross(scene, truck, SOFT_TO_DEEP);
+        scene.overlay().showText(70)
+            .text("...and even deeper into Deep Snow")
+            .placeNearTarget()
+            .pointAt(deepSide);
+        scene.idle(80);
+        leave(scene, truck);
+
+        showSlabs(scene, util);
+        scene.overlay().showText(80)
+            .text("Snow Slabs work the same, but are only half a block deep")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(4.5, 1.5, 2));
+        scene.idle(90);
+        scene.markAsFinished();
+    }
+
     static void dirt(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         Vec3 dirtSide = util.vector().of(4, 1, 5.5);
@@ -245,6 +291,46 @@ final class GroundScenes {
 
         scene.overlay().showText(80)
             .text("Build the slope out of loose sand and Sand Slabs")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(8.5, 1.5, 12));
+        scene.idle(90);
+        scene.markAsFinished();
+    }
+
+    static void snowBends(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+
+        scene.title("ground/snow_bends", "Bends and Slopes in Snow");
+        setUpBends(scene);
+
+        ElementLink<WorldSectionElement> bend = showFlat(scene, flatBend(util), FLAT_BEND_HEIGHT);
+
+        scene.overlay().showText(100)
+            .text("Bends press their tracks into loose snow too")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(10, 1, 5));
+        scene.idle(15);
+        sinkRoad(scene, bend, bend(util), BELOW_DEEP_TRACKS);
+        scene.idle(50);
+
+        scene.world().showSection(hill(util), Direction.DOWN);
+        scene.idle(25);
+
+        ElementLink<WorldSectionElement> slope = showFlat(scene, flatSlope(util), FLAT_SLOPE_HEIGHT);
+
+        scene.overlay().showText(100)
+            .text("On a slope, every step gets its tracks")
+            .attachKeyFrame()
+            .placeNearTarget()
+            .pointAt(util.vector().of(7, 2, 12));
+        scene.idle(15);
+        sinkRoad(scene, slope, slope(util), BELOW_DEEP_TRACKS);
+        scene.idle(50);
+
+        scene.overlay().showText(80)
+            .text("Build the slope out of loose snow and Snow Slabs")
             .attachKeyFrame()
             .placeNearTarget()
             .pointAt(util.vector().of(8.5, 1.5, 12));

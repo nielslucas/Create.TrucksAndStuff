@@ -99,6 +99,10 @@ public final class CreateTrucksAndStuffClient {
         registerMudModel(RoadGround.SOFT_SAND_SLAB, RoadGround.SOFT_SAND);
         registerMudModel(RoadGround.DEEP_SAND, RoadGround.DEEP_SAND);
         registerMudModel(RoadGround.DEEP_SAND_SLAB, RoadGround.DEEP_SAND);
+        registerMudModel(RoadGround.SOFT_SNOW, RoadGround.SOFT_SNOW);
+        registerMudModel(RoadGround.SOFT_SNOW_SLAB, RoadGround.SOFT_SNOW);
+        registerMudModel(RoadGround.DEEP_SNOW, RoadGround.DEEP_SNOW);
+        registerMudModel(RoadGround.DEEP_SNOW_SLAB, RoadGround.DEEP_SNOW);
 
         for (boolean industrial : List.of(false, true)) {
             registerConnectedModels(industrial);

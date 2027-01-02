@@ -76,6 +76,17 @@ class RutGroovesTest {
         assertTrue(meanDepth(MIDDLE + 3) > meanDepth(MIDDLE + 6) + 0.5);
     }
 
+    /** Snow is pressed flat: an even bottom almost up to the edge, and a steep side. */
+    @Test
+    void snowIsPressedFlat() {
+        profiles = (x, z) -> RutProfile.SNOW;
+        road(SOFT_MUD);
+
+        assertEquals(meanDepth(MIDDLE), meanDepth(MIDDLE + 5), 0.3);
+        assertTrue(meanDepth(MIDDLE + 7) > 2.5);
+        assertTrue(meanDepth(MIDDLE + 10) < 0.5);
+    }
+
     /** A truck sinks two pixels into soft earth: its wheels stand on the bottom of the track. */
     @Test
     void softEarthGetsAShallowTrack() {

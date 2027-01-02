@@ -1,0 +1,116 @@
+# Soft Snow and Deep Snow: vanilla snow's noise, loose, with small blown hollows (w, v) and their lit rims (l) over it.
+root ../src/main/resources/assets/create_trucksandstuff/textures
+
+image block/soft_snow.png
+base vanilla:block/snow
+gradient e9f1f5 f0f7f9 f9fdfd
+palette
+  w dfe9ef
+  v e7eff4
+  l ffffff
+end
+blend 0.75
+grid
+....vv......l...
+.l.vwwv....ll...
+ll..vv...v......
+l.......vwv.....
+..v......vv...l.
+.vwv..l......ll.
+..vv.ll...v.....
+....ll...vwwv...
+.........lvv...v
+v..vv.....ll..vw
+v.vwwv.........v
+...vvl...vv..l..
+.l...ll.vwwv.ll.
+ll.......vvl....
+......v....ll.v.
+..v..vwv.....vv.
+end
+
+# a little bluer, with more and bigger hollows
+image block/deep_snow.png
+base vanilla:block/snow
+gradient d5e3ee dde9f2 e7f0f7
+palette
+  w c9d9e7
+  v d2e0ec
+  l eef5fa
+end
+blend 0.75
+grid
+..vvv.......l...
+.vwwvv.....ll...
+.vwwwv......l...
+..vvl....vv.....
+...l....vwwv....
+.......vvwwv...v
+v.......vvv...vw
+wv.......l.l..vw
+wv..l.......l..v
+v..ll...........
+....l..vvv......
+.......vwwv..l..
+.vv....vwwvl.ll.
+vwwv....vvl..l..
+vvvl.....l......
+..l.............
+end
+
+# pressed by tyres: closer together, greyer and bluer, with flakes that broke off
+image block/soft_snow_rut.png
+base vanilla:block/snow
+gradient c0cfda c8d6e0 d2dee7
+palette
+  w b5c6d3
+  v bdcdd9
+  l dae5ec
+end
+blend 0.8
+grid
+..vv....l.......
+.vwwv..ll...vv..
+..vv........vwv.
+....v...v....v..
+.l.....vwv......
+ll....vwwv...l..
+.......vv...ll..
+...v........l...
+..vwv...........
+.vwwv.....vv....
+..vv.....vwwv..l
+..........vv...l
+.l...l..........
+....ll....l.....
+vv.......ll..v..
+wv..........vwv.
+end
+
+image block/deep_snow_rut.png
+base vanilla:block/snow
+gradient abbfcf b3c6d5 bdcedb
+palette
+  w a0b6c8
+  v a9bdce
+  l c7d6e1
+end
+blend 0.8
+grid
+......v....ll...
+..l..vwv....l...
+.ll..vwwv.......
+......vv....v...
+...........vwv..
+v...l.......vwwv
+wv..ll.......vvw
+vv............vv
+......vv........
+.....vwwv..l....
+.l....vvv..ll...
+ll..............
+...v.........v..
+..vwv...l...vwv.
+...vv...ll...v..
+....v...........
+end

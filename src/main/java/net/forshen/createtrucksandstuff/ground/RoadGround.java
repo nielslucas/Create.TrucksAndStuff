@@ -26,6 +26,7 @@ public final class RoadGround {
     private static final Material DARK_MUD =
         new Material(RutProfile.MUD, MapColor.TERRACOTTA_BROWN, SoundType.MUD);
     private static final Material SAND = new Material(RutProfile.SAND, MapColor.SAND, SoundType.SAND);
+    private static final Material SNOW = new Material(RutProfile.SNOW, MapColor.SNOW, SoundType.SNOW);
 
     private static final Material EARTH = new Material(RutProfile.EARTH, MapColor.DIRT, SoundType.GRAVEL);
     private static final Material GRASS = new Material(RutProfile.EARTH, MapColor.GRASS, SoundType.GRASS);
@@ -45,6 +46,11 @@ public final class RoadGround {
     public static final DeferredBlock<SinkingSlabBlock> SOFT_SAND_SLAB = sinkingSlab("soft_sand_slab", SAND, 8, 8);
     public static final DeferredBlock<SinkingSlabBlock> DEEP_SAND_SLAB = sinkingSlab("deep_sand_slab", SAND, 12, 0);
 
+    public static final DeferredBlock<SinkingBlock> SOFT_SNOW = sinking("soft_snow", SNOW, 8, 8);
+    public static final DeferredBlock<SinkingBlock> DEEP_SNOW = sinking("deep_snow", SNOW, 12, 0);
+    public static final DeferredBlock<SinkingSlabBlock> SOFT_SNOW_SLAB = sinkingSlab("soft_snow_slab", SNOW, 8, 8);
+    public static final DeferredBlock<SinkingSlabBlock> DEEP_SNOW_SLAB = sinkingSlab("deep_snow_slab", SNOW, 12, 0);
+
     // firm enough to walk on
     public static final DeferredBlock<SinkingBlock> SOFT_DIRT = sinking("soft_dirt", EARTH, 2, 16);
     public static final DeferredBlock<SinkingBlock> SOFT_GRASS = sinking("soft_grass", GRASS, 2, 16);
@@ -62,6 +68,10 @@ public final class RoadGround {
     public static final DeferredItem<BlockItem> DEEP_SAND_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SAND);
     public static final DeferredItem<BlockItem> SOFT_SAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_SAND_SLAB);
     public static final DeferredItem<BlockItem> DEEP_SAND_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SAND_SLAB);
+    public static final DeferredItem<BlockItem> SOFT_SNOW_ITEM = ITEMS.registerSimpleBlockItem(SOFT_SNOW);
+    public static final DeferredItem<BlockItem> DEEP_SNOW_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SNOW);
+    public static final DeferredItem<BlockItem> SOFT_SNOW_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_SNOW_SLAB);
+    public static final DeferredItem<BlockItem> DEEP_SNOW_SLAB_ITEM = ITEMS.registerSimpleBlockItem(DEEP_SNOW_SLAB);
     public static final DeferredItem<BlockItem> SOFT_DIRT_ITEM = ITEMS.registerSimpleBlockItem(SOFT_DIRT);
     public static final DeferredItem<BlockItem> SOFT_GRASS_ITEM = ITEMS.registerSimpleBlockItem(SOFT_GRASS);
     public static final DeferredItem<BlockItem> SOFT_DIRT_SLAB_ITEM = ITEMS.registerSimpleBlockItem(SOFT_DIRT_SLAB);
@@ -81,7 +91,7 @@ public final class RoadGround {
         ITEMS.register(modEventBus);
     }
 
-    /** Whether trucks sink into it; not Minecraft's own mud and sand. */
+    /** Whether trucks sink into it; not Minecraft's own mud, sand and snow. */
     public static boolean isSinking(BlockState state) {
         return state.getBlock() instanceof SinkingGround;
     }
@@ -96,7 +106,7 @@ public final class RoadGround {
     }
 
     /**
-     * How far a truck sinks into the mud or sand whose top is at a height, in blocks; 0 when there is none with its top there,
+     * How far a truck sinks into the ground whose top is at a height, in blocks; 0 when there is none with its top there,
      * or when other ground lies on it.
      *
      * @param halfY the height in half blocks

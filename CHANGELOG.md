@@ -13,6 +13,7 @@ Versions are `<mod version>+mc<Minecraft version>`; each release is tagged `v<ve
 - Soft Dirt and Soft Grass, also as slabs: a road over them presses shallow tracks into the ground.
 - Soft Mud and Deep Mud, also as slabs: ground that trucks, players and animals sink into. A road over it leaves muddy tracks.
 - Soft Sand and Deep Sand, also as slabs: the same for deserts and beaches.
+- Soft Snow and Deep Snow, also as slabs: the same for winter roads, with tracks that are pressed flat.
 - The Mechanical Roller, and blocks in your off hand, now put the ground right under every step of a road slope.
 - Truck Casing: put it on road track at a station in assembly mode to place a truck axle.
 - Right-click a truck axle with a wrench to set its axles, tyres, tyre shape and driven.
