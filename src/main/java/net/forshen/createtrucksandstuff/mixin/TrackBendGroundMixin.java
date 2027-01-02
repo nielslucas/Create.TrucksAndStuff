@@ -1,13 +1,9 @@
 package net.forshen.createtrucksandstuff.mixin;
 
-import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
-import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import net.createmod.ponder.api.level.PonderLevel;
-import net.forshen.createtrucksandstuff.fixedaxle.client.FixedAxleLines;
 import net.forshen.createtrucksandstuff.ground.client.BendGrooves;
-import net.forshen.createtrucksandstuff.track.mesh.RoadBendMeshes;
-import net.forshen.createtrucksandstuff.track.slope.RoadSlopes;
+import net.forshen.createtrucksandstuff.track.client.BendUpdates;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -38,21 +34,7 @@ public abstract class TrackBendGroundMixin {
             return;
         }
 
-        for (BezierConnection connection : track.getConnections().values()) {
-            if (connection.isPrimary() && RoadSlopes.isRoad(connection)) {
-                FixedAxleLines.refresh(connection, level);
-            }
-        }
-
-        BendGrooves.update(track, level);
-
-        for (BezierConnection connection : track.getConnections().values()) {
-            if (RoadBendMeshes.isOutdated(connection, level)) {
-                VisualizationHelper.queueUpdate(track);
-
-                return;
-            }
-        }
+        BendUpdates.add(track);
     }
 
     /** Not every bend in the same tick. */

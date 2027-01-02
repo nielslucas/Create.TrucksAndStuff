@@ -2,6 +2,7 @@ package net.forshen.createtrucksandstuff.ground.client;
 
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -36,8 +37,13 @@ public final class BendGrooves {
     /** A bend without steps lies on the ground when it is no higher above it than this. */
     private static final double ON_GROUND = 0.1;
     private static final int STEPS_PER_SAMPLE = 4;
+    /** A block of road is looked at in one go: without mud there is nothing to work out. */
+    private static final int POINTS_PER_LOOK = 32;
+    private static final int POINTS_BETWEEN_LOOKS = 4;
+    /** From the middle of a rut to past its outermost pixels, in blocks. */
+    private static final double LOOK_REACH = 0.9;
 
-    private static final BendGrooves WORLD = new BendGrooves(true);
+    private static final BendGrooves WORLD = new BendGrooves();
     /** Only used while drawing a ponder, so by one thread. */
     private static final Map<Level, BendGrooves> PONDERS = new WeakHashMap<>();
     private static @Nullable Level currentLevel;
@@ -46,9 +52,12 @@ public final class BendGrooves {
     private final Map<BlockPos, Map<BendKey, byte[]>> pixels = new ConcurrentHashMap<>();
     /** Per track block entity its bends by their other end. */
     private final Map<BlockPos, Map<BlockPos, Bend>> bends = new HashMap<>();
-    private final boolean isWorld;
 
     private record BendKey(BlockPos start, BlockPos end) {
+    }
+
+    /** The middle of the road and the way it runs there. */
+    private record RoadPoint(Vec3 middle, Vec3 forward) {
     }
 
     /** A block column at a height in half blocks. */
@@ -69,10 +78,6 @@ public final class BendGrooves {
         }
     }
 
-    private BendGrooves(boolean isWorld) {
-        this.isWorld = isWorld;
-    }
-
     /** Looks whether the bends of a track block entity or the ground under them changed. */
     public static void update(TrackBlockEntity track, Level level) {
         if (level != Minecraft.getInstance().level) {
@@ -90,7 +95,7 @@ public final class BendGrooves {
 
     /** Presses the bends of a track block entity in a ponder. Have its ground drawn again after this. */
     public static void pressInPonder(TrackBlockEntity track, PonderLevel level) {
-        PONDERS.computeIfAbsent(level, missing -> new BendGrooves(false)).look(track, level);
+        PONDERS.computeIfAbsent(level, missing -> new BendGrooves()).look(track, level);
     }
 
     /** A ponder starts again, without grooves. */
@@ -183,14 +188,16 @@ public final class BendGrooves {
         SteppedSlope slope = ((SteppedBezier) connection).createTrucksAndStuff$steppedSlope();
         // twice as close as the mesh: the outer rut is longer than the middle of the road
         int samples = RoadSlopes.sampleCount(connection) * 2;
+        List<RoadPoint> road = new ArrayList<>();
 
         for (int index = 0; index < samples; index++) {
             double t = (index + 0.5) / samples;
             Vec3 derivative = RoadSlopes.smoothDerivative(connection, t);
 
-            press(connection.getPosition(t), new Vec3(derivative.x, 0, derivative.z).normalize(), slope, ground,
-                sinkDepth, cut);
+            road.add(new RoadPoint(connection.getPosition(t), new Vec3(derivative.x, 0, derivative.z).normalize()));
         }
+
+        press(road, slope, ground, sinkDepth, cut);
 
         List<FixedAxleLines.Line> fixedAxles = FixedAxleLines.of(connection).lines;
 
@@ -235,6 +242,7 @@ public final class BendGrooves {
     /** The tracks of a fixed axle, one piece for every half a pixel. */
     private static void press(FixedAxleLines.Line line, @Nullable SteppedSlope slope, Map<Place, Footing> ground,
         MudDepth.Ground sinkDepth, Map<BlockPos, byte[]> cut) {
+        List<RoadPoint> road = new ArrayList<>();
         int last = line.x().length - 1;
 
         for (int index = 0; index < last; index++) {
@@ -246,9 +254,57 @@ public final class BendGrooves {
                 Vec3 middle = from.lerp(to, (step + 0.5) / STEPS_PER_SAMPLE);
                 Vec3 onRoad = slope == null ? middle : new Vec3(middle.x, steppedHeight(slope, middle), middle.z);
 
-                press(onRoad, new Vec3(forward[0], 0, forward[1]), slope, ground, sinkDepth, cut);
+                road.add(new RoadPoint(onRoad, new Vec3(forward[0], 0, forward[1])));
             }
         }
+
+        press(road, slope, ground, sinkDepth, cut);
+    }
+
+    private static void press(List<RoadPoint> road, @Nullable SteppedSlope slope, Map<Place, Footing> ground,
+        MudDepth.Ground sinkDepth, Map<BlockPos, byte[]> cut) {
+        for (int start = 0; start < road.size(); start += POINTS_PER_LOOK) {
+            List<RoadPoint> stretch = road.subList(start, Math.min(start + POINTS_PER_LOOK, road.size()));
+
+            if (!isNearMud(stretch, slope, sinkDepth)) {
+                continue;
+            }
+
+            for (RoadPoint point : stretch) {
+                press(point.middle, point.forward, slope, ground, sinkDepth, cut);
+            }
+        }
+    }
+
+    /** Whether any block the ruts of a stretch of road can touch is mud. */
+    private static boolean isNearMud(List<RoadPoint> stretch, @Nullable SteppedSlope slope, MudDepth.Ground sinkDepth) {
+        for (int index = 0; index < stretch.size(); index += POINTS_BETWEEN_LOOKS) {
+            RoadPoint point = stretch.get(index);
+
+            for (int side = -1; side <= 1; side += 2) {
+                double railX = point.middle.x + side * point.forward.z * RoadSlopes.RAIL_OFFSET;
+                double railZ = point.middle.z - side * point.forward.x * RoadSlopes.RAIL_OFFSET;
+
+                if (isNearMud(railX, point.middle.y, railZ, slope, sinkDepth)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean isNearMud(double railX, double roadY, double railZ, @Nullable SteppedSlope slope,
+        MudDepth.Ground sinkDepth) {
+        for (int blockX = (int) Math.floor(railX - LOOK_REACH); blockX <= Math.floor(railX + LOOK_REACH); blockX++) {
+            for (int blockZ = (int) Math.floor(railZ - LOOK_REACH); blockZ <= Math.floor(railZ + LOOK_REACH); blockZ++) {
+                if (groundHeight(slope, blockX, roadY, blockZ, sinkDepth).isPresent()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static double steppedHeight(SteppedSlope slope, Vec3 place) {
@@ -307,7 +363,7 @@ public final class BendGrooves {
     }
 
     private void redraw(Set<BlockPos> blocks) {
-        if (!isWorld) {
+        if (this != WORLD) {
             return;
         }
 

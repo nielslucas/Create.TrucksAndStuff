@@ -48,6 +48,7 @@ import net.forshen.createtrucksandstuff.ponder.TrucksAndStuffPonders;
 import net.forshen.createtrucksandstuff.steering.TruckSteeringWheelPartials;
 import net.forshen.createtrucksandstuff.track.RoadTracks;
 import net.forshen.createtrucksandstuff.track.WheelRutsModel;
+import net.forshen.createtrucksandstuff.track.client.BendUpdates;
 import net.forshen.createtrucksandstuff.waterjet.Waterjets;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetPartials;
 import net.forshen.createtrucksandstuff.waterjet.client.WaterjetRenderer;
@@ -128,6 +129,7 @@ public final class CreateTrucksAndStuffClient {
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterBlockColors);
         modEventBus.addListener(CreateTrucksAndStuffClient::onRegisterItemColors);
         NeoForge.EVENT_BUS.addListener(CargoPalletEdgeIndicator::tick);
+        NeoForge.EVENT_BUS.addListener(BendUpdates::tick);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> NetworkSizesSync.clearClient());
     }
 
